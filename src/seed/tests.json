@@ -13,7 +13,8 @@
     "confianza": "bajo",
     "aplicaA": "general",
     "revisadoPor": null,
-    "fechaRevision": null
+    "fechaRevision": null,
+    "generadoPorModelo": true
   },
   {
     "id": "te-puente-una-pierna",
@@ -29,6 +30,7 @@
     "confianza": "bajo",
     "aplicaA": "general",
     "revisadoPor": null,
-    "fechaRevision": null
+    "fechaRevision": null,
+    "generadoPorModelo": true
   }
 ]

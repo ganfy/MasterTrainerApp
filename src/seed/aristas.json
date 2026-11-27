@@ -12,7 +12,8 @@
     "confianza": "bajo",
     "aplicaA": "general",
     "revisadoPor": null,
-    "fechaRevision": null
+    "fechaRevision": null,
+    "generadoPorModelo": true
   },
   {
     "id": "ar-tobillo-rodilla",
@@ -27,7 +28,88 @@
     "confianza": "bajo",
     "aplicaA": "general",
     "revisadoPor": null,
-    "fechaRevision": null
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ar-cadera-lumbar",
+    "origenId": "z-cadera",
+    "destinoId": "z-lumbar",
+    "tipo": "contribuye a",
+    "peso": 0.6,
+    "origenDato": "conocimiento",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ar-pie-tobillo",
+    "origenId": "z-pie",
+    "destinoId": "z-tobillo",
+    "tipo": "contribuye a",
+    "peso": 0.4,
+    "origenDato": "conocimiento",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ar-escapula-hombro",
+    "origenId": "z-escapula",
+    "destinoId": "z-hombro",
+    "tipo": "contribuye a",
+    "peso": 0.7,
+    "origenDato": "conocimiento",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ar-dorsal-hombro",
+    "origenId": "z-dorsal",
+    "destinoId": "z-hombro",
+    "tipo": "contribuye a",
+    "peso": 0.5,
+    "origenDato": "conocimiento",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ar-dorsal-cervical",
+    "origenId": "z-dorsal",
+    "destinoId": "z-cervical",
+    "tipo": "contribuye a",
+    "peso": 0.5,
+    "origenDato": "conocimiento",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
   },
   {
     "id": "ar-te-rodilla-pared",
@@ -42,7 +124,8 @@
     "confianza": "bajo",
     "aplicaA": "general",
     "revisadoPor": null,
-    "fechaRevision": null
+    "fechaRevision": null,
+    "generadoPorModelo": true
   },
   {
     "id": "ar-te-puente",
@@ -57,6 +140,7 @@
     "confianza": "bajo",
     "aplicaA": "general",
     "revisadoPor": null,
-    "fechaRevision": null
+    "fechaRevision": null,
+    "generadoPorModelo": true
   }
 ]

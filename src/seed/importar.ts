@@ -9,7 +9,7 @@ import movilidades from './movilidades.json';
 import reglas from './reglas.json';
 
 /** Súbela cuando cambie el contenido de la semilla; la app la reimporta al iniciar. */
-export const VERSION_SEMILLA = 1;
+export const VERSION_SEMILLA = 2;
 
 export interface Semilla {
   zonas: Zona[];
@@ -41,6 +41,7 @@ export function aristasDeCarga(ejs: Ejercicio[]): Arista[] {
       aplicaA: e.aplicaA,
       revisadoPor: e.revisadoPor,
       fechaRevision: e.fechaRevision,
+      generadoPorModelo: e.generadoPorModelo,
     })),
   );
 }

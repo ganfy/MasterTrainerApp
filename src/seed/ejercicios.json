@@ -1,40 +1,5 @@
 [
   {
-    "id": "ej-hip-thrust",
-    "nombre": "Hip thrust",
-    "patron": "bisagra de cadera",
-    "musculosPrimarios": [
-      "glúteo mayor"
-    ],
-    "musculosSecundarios": [
-      "isquiotibiales",
-      "aductores"
-    ],
-    "zonasCargadas": [
-      "z-cadera"
-    ],
-    "tipoCarga": "externa",
-    "equipo": [
-      "banco",
-      "barra o mancuerna"
-    ],
-    "contraindicadoEn": [],
-    "progresion": [],
-    "regresion": [],
-    "sustitutos": [
-      "ej-peso-muerto-unilateral"
-    ],
-    "unilateral": false,
-    "instrucciones": "Con la espalda alta apoyada en un banco y los pies firmes en el suelo, sube la cadera hasta alinear tronco y muslos. Pausa arriba y baja con control.",
-    "fuente": "por completar",
-    "origen": "investigación",
-    "estado": "borrador",
-    "confianza": "bajo",
-    "aplicaA": "general",
-    "revisadoPor": null,
-    "fechaRevision": null
-  },
-  {
     "id": "ej-sentadilla-bulgara",
     "nombre": "Sentadilla búlgara",
     "patron": "dominante de rodilla",
@@ -51,7 +16,7 @@
       "z-cadera",
       "z-tobillo"
     ],
-    "tipoCarga": "externa",
+    "tipoCarga": "externa libre",
     "equipo": [
       "banco",
       "mancuernas"
@@ -59,10 +24,12 @@
     "contraindicadoEn": [],
     "progresion": [],
     "regresion": [
+      "ej-sentadilla-dividida",
       "ej-prensa-trineo"
     ],
     "sustitutos": [
-      "ej-prensa-trineo"
+      "ej-zancada-atras",
+      "ej-subida-cajon"
     ],
     "unilateral": true,
     "instrucciones": "Apoya el pie de atrás en un banco y baja en vertical sobre la pierna de adelante, con el tronco estable. Empuja el suelo para subir.",
@@ -72,7 +39,8 @@
     "confianza": "bajo",
     "aplicaA": "general",
     "revisadoPor": null,
-    "fechaRevision": null
+    "fechaRevision": null,
+    "generadoPorModelo": true
   },
   {
     "id": "ej-prensa-trineo",
@@ -88,7 +56,7 @@
       "z-rodilla",
       "z-cadera"
     ],
-    "tipoCarga": "externa",
+    "tipoCarga": "máquina o polea",
     "equipo": [
       "trineo de prensa"
     ],
@@ -98,7 +66,8 @@
     ],
     "regresion": [],
     "sustitutos": [
-      "ej-sentadilla-bulgara"
+      "ej-prensa-piernas",
+      "ej-sentadilla-goblet"
     ],
     "unilateral": false,
     "instrucciones": "Con la espalda apoyada y los pies a la anchura de la cadera, baja hasta un rango cómodo y empuja de vuelta sin bloquear las rodillas.",
@@ -108,7 +77,567 @@
     "confianza": "bajo",
     "aplicaA": "general",
     "revisadoPor": null,
-    "fechaRevision": null
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-sentadilla-goblet",
+    "nombre": "Sentadilla goblet",
+    "patron": "dominante de rodilla",
+    "musculosPrimarios": [
+      "cuádriceps",
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "aductores",
+      "abdominales"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-cadera",
+      "z-tobillo"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "mancuerna o kettlebell"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-sentadilla-barra"
+    ],
+    "regresion": [
+      "ej-sentadilla-caja"
+    ],
+    "sustitutos": [
+      "ej-prensa-piernas",
+      "ej-sentadilla-dividida"
+    ],
+    "unilateral": false,
+    "instrucciones": "Sostén una pesa contra el pecho, separa un poco los pies y baja con el tronco erguido y las rodillas siguiendo la dirección de los pies. Sube empujando el suelo.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-sentadilla-caja",
+    "nombre": "Sentadilla a la caja",
+    "patron": "dominante de rodilla",
+    "musculosPrimarios": [
+      "cuádriceps",
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "aductores"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-cadera"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "caja o banco"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-sentadilla-goblet"
+    ],
+    "regresion": [],
+    "sustitutos": [
+      "ej-isometrico-pared"
+    ],
+    "unilateral": false,
+    "instrucciones": "Frente a una caja o banco, baja hasta rozarlo con control y levántate sin balancearte. Ajusta la altura para limitar la profundidad.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-sentadilla-barra",
+    "nombre": "Sentadilla con barra",
+    "patron": "dominante de rodilla",
+    "musculosPrimarios": [
+      "cuádriceps",
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "aductores",
+      "erectores espinales"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-cadera",
+      "z-tobillo",
+      "z-lumbar"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "barra",
+      "rack"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-sentadilla-goblet"
+    ],
+    "sustitutos": [
+      "ej-prensa-piernas"
+    ],
+    "unilateral": false,
+    "instrucciones": "Con la barra sobre la espalda alta, baja con el tronco firme y las rodillas alineadas con los pies hasta una profundidad que controles. Sube empujando el suelo.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-zancada-atras",
+    "nombre": "Zancada hacia atrás",
+    "patron": "dominante de rodilla",
+    "musculosPrimarios": [
+      "cuádriceps",
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "isquiotibiales"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-cadera"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "mancuernas opcionales"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-sentadilla-bulgara"
+    ],
+    "regresion": [
+      "ej-sentadilla-dividida"
+    ],
+    "sustitutos": [
+      "ej-subida-cajon"
+    ],
+    "unilateral": true,
+    "instrucciones": "Da un paso largo hacia atrás y baja la rodilla trasera hacia el suelo sin dejar que el tronco se desplome; vuelve empujando con la pierna de adelante.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-zancada-lateral",
+    "nombre": "Zancada lateral",
+    "patron": "dominante de rodilla",
+    "musculosPrimarios": [
+      "cuádriceps",
+      "glúteo mayor",
+      "aductores"
+    ],
+    "musculosSecundarios": [
+      "isquiotibiales"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-cadera",
+      "z-ingle",
+      "z-tobillo"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "mancuerna opcional"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-sentadilla-goblet"
+    ],
+    "sustitutos": [
+      "ej-zancada-atras"
+    ],
+    "unilateral": true,
+    "instrucciones": "Da un paso largo hacia un lado y lleva la cadera hacia atrás sobre esa pierna mientras la otra queda estirada; regresa al centro empujando el suelo.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-subida-cajon",
+    "nombre": "Subida al cajón",
+    "patron": "dominante de rodilla",
+    "musculosPrimarios": [
+      "cuádriceps",
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "gemelos"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-cadera",
+      "z-tobillo"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "cajón o banco",
+      "mancuernas opcionales"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-sentadilla-bulgara"
+    ],
+    "regresion": [
+      "ej-sentadilla-caja"
+    ],
+    "sustitutos": [
+      "ej-zancada-atras",
+      "ej-sentadilla-dividida"
+    ],
+    "unilateral": true,
+    "instrucciones": "Apoya todo el pie en un cajón, sube empujando con esa pierna sin impulsarte con la de atrás y baja despacio.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-sentadilla-dividida",
+    "nombre": "Sentadilla dividida",
+    "patron": "dominante de rodilla",
+    "musculosPrimarios": [
+      "cuádriceps",
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "aductores"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-cadera"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "mancuernas opcionales"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-sentadilla-bulgara"
+    ],
+    "regresion": [
+      "ej-sentadilla-goblet"
+    ],
+    "sustitutos": [
+      "ej-zancada-atras",
+      "ej-prensa-piernas"
+    ],
+    "unilateral": true,
+    "instrucciones": "Con un pie adelante y otro atrás, ambos en el suelo, baja y sube en vertical sin cambiar la posición de los pies.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-extension-cuadriceps",
+    "nombre": "Extensión de cuádriceps en máquina",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "cuádriceps"
+    ],
+    "musculosSecundarios": [],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-rotula"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "máquina de extensión"
+    ],
+    "contraindicadoEn": [
+      "z-rotula"
+    ],
+    "progresion": [],
+    "regresion": [
+      "ej-isometrico-pared"
+    ],
+    "sustitutos": [
+      "ej-prensa-piernas"
+    ],
+    "unilateral": false,
+    "instrucciones": "Sentada en la máquina con el cojín sobre los tobillos, estira las rodillas hasta casi extenderlas y baja sin dejar caer el peso.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-isometrico-pared",
+    "nombre": "Sentadilla isométrica en pared",
+    "patron": "dominante de rodilla",
+    "musculosPrimarios": [
+      "cuádriceps"
+    ],
+    "musculosSecundarios": [
+      "glúteo mayor"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-cadera"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "pared"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-sentadilla-goblet"
+    ],
+    "regresion": [],
+    "sustitutos": [
+      "ej-sentadilla-caja"
+    ],
+    "unilateral": false,
+    "instrucciones": "Con la espalda apoyada en la pared, baja hasta un ángulo cómodo en las rodillas y mantén la posición el tiempo indicado, respirando con normalidad.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-prensa-piernas",
+    "nombre": "Prensa de piernas",
+    "patron": "dominante de rodilla",
+    "musculosPrimarios": [
+      "cuádriceps",
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "isquiotibiales"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-cadera"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "máquina de prensa"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-sentadilla-goblet"
+    ],
+    "regresion": [],
+    "sustitutos": [
+      "ej-prensa-trineo",
+      "ej-sentadilla-goblet"
+    ],
+    "unilateral": false,
+    "instrucciones": "Con la espalda y la cadera apoyadas, baja las rodillas hacia el pecho hasta donde la zona lumbar siga pegada al respaldo y empuja sin bloquear las rodillas.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-hip-thrust",
+    "nombre": "Hip thrust",
+    "patron": "bisagra de cadera",
+    "musculosPrimarios": [
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "isquiotibiales",
+      "aductores"
+    ],
+    "zonasCargadas": [
+      "z-cadera"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "banco",
+      "barra o mancuerna"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-puente-gluteo"
+    ],
+    "sustitutos": [
+      "ej-puente-una-pierna",
+      "ej-patada-gluteo"
+    ],
+    "unilateral": false,
+    "instrucciones": "Con la espalda alta apoyada en un banco y los pies firmes en el suelo, sube la cadera hasta alinear tronco y muslos. Pausa arriba y baja con control.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-puente-gluteo",
+    "nombre": "Puente de glúteo",
+    "patron": "bisagra de cadera",
+    "musculosPrimarios": [
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "isquiotibiales"
+    ],
+    "zonasCargadas": [
+      "z-cadera"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-puente-una-pierna",
+      "ej-hip-thrust"
+    ],
+    "regresion": [],
+    "sustitutos": [
+      "ej-clamshell"
+    ],
+    "unilateral": false,
+    "instrucciones": "Acostada boca arriba con las rodillas dobladas y los pies apoyados, eleva la cadera hasta alinear tronco y muslos, aprieta el glúteo arriba y baja con control.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-puente-una-pierna",
+    "nombre": "Puente de glúteo a una pierna",
+    "patron": "bisagra de cadera",
+    "musculosPrimarios": [
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "isquiotibiales"
+    ],
+    "zonasCargadas": [
+      "z-cadera"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-hip-thrust"
+    ],
+    "regresion": [
+      "ej-puente-gluteo"
+    ],
+    "sustitutos": [
+      "ej-patada-gluteo"
+    ],
+    "unilateral": true,
+    "instrucciones": "Igual que el puente, pero con un pie levantado; sube manteniendo la pelvis nivelada y sin girar el tronco.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-peso-muerto-rumano",
+    "nombre": "Peso muerto rumano",
+    "patron": "bisagra de cadera",
+    "musculosPrimarios": [
+      "isquiotibiales",
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "erectores espinales"
+    ],
+    "zonasCargadas": [
+      "z-cadera",
+      "z-lumbar",
+      "z-isquiotibial"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "barra o mancuernas"
+    ],
+    "contraindicadoEn": [
+      "z-lumbar"
+    ],
+    "progresion": [
+      "ej-peso-muerto-unilateral"
+    ],
+    "regresion": [
+      "ej-puente-gluteo"
+    ],
+    "sustitutos": [
+      "ej-hip-thrust",
+      "ej-curl-femoral"
+    ],
+    "unilateral": false,
+    "instrucciones": "De pie con las pesas cerca de las piernas, lleva la cadera hacia atrás con las rodillas apenas flexionadas y la espalda larga hasta notar el estiramiento detrás del muslo; vuelve llevando la cadera al frente.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
   },
   {
     "id": "ej-peso-muerto-unilateral",
@@ -125,15 +654,18 @@
       "z-cadera",
       "z-tobillo"
     ],
-    "tipoCarga": "externa",
+    "tipoCarga": "externa libre",
     "equipo": [
       "mancuerna"
     ],
     "contraindicadoEn": [],
     "progresion": [],
-    "regresion": [],
+    "regresion": [
+      "ej-peso-muerto-rumano"
+    ],
     "sustitutos": [
-      "ej-hip-thrust"
+      "ej-hip-thrust",
+      "ej-peso-muerto-rumano"
     ],
     "unilateral": true,
     "instrucciones": "Sobre una pierna, inclina el tronco llevando la cadera hacia atrás mientras la otra pierna se extiende. Mantén la columna larga y vuelve apretando el glúteo.",
@@ -143,7 +675,452 @@
     "confianza": "bajo",
     "aplicaA": "general",
     "revisadoPor": null,
-    "fechaRevision": null
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-peso-muerto-trap",
+    "nombre": "Peso muerto con barra hexagonal",
+    "patron": "bisagra de cadera",
+    "musculosPrimarios": [
+      "glúteo mayor",
+      "cuádriceps"
+    ],
+    "musculosSecundarios": [
+      "isquiotibiales",
+      "erectores espinales"
+    ],
+    "zonasCargadas": [
+      "z-cadera",
+      "z-rodilla",
+      "z-lumbar"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "barra hexagonal"
+    ],
+    "contraindicadoEn": [
+      "z-lumbar"
+    ],
+    "progresion": [],
+    "regresion": [
+      "ej-peso-muerto-rumano"
+    ],
+    "sustitutos": [
+      "ej-peso-muerto-rumano",
+      "ej-prensa-piernas"
+    ],
+    "unilateral": false,
+    "instrucciones": "Dentro de la barra hexagonal, con los pies a la anchura de la cadera, toma las asas, tensa el tronco y empuja el suelo hasta quedar de pie; baja por el mismo camino.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-curl-femoral",
+    "nombre": "Curl femoral en máquina",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "isquiotibiales"
+    ],
+    "musculosSecundarios": [
+      "gemelos"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-isquiotibial"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "máquina de curl femoral"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-curl-nordico"
+    ],
+    "regresion": [],
+    "sustitutos": [
+      "ej-peso-muerto-rumano"
+    ],
+    "unilateral": false,
+    "instrucciones": "En la máquina, flexiona las rodillas llevando los talones hacia los glúteos y baja el peso despacio sin despegar la cadera del apoyo.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-curl-nordico",
+    "nombre": "Curl nórdico",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "isquiotibiales"
+    ],
+    "musculosSecundarios": [
+      "glúteo mayor",
+      "gemelos"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-isquiotibial"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "anclaje para los tobillos"
+    ],
+    "contraindicadoEn": [
+      "z-isquiotibial"
+    ],
+    "progresion": [],
+    "regresion": [
+      "ej-curl-femoral"
+    ],
+    "sustitutos": [
+      "ej-curl-femoral"
+    ],
+    "unilateral": false,
+    "instrucciones": "Con los tobillos sujetos y las rodillas en el suelo, deja caer el tronco hacia delante resistiendo con los muslos lo más lento que puedas; ayúdate con las manos para volver.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-patada-gluteo",
+    "nombre": "Patada de glúteo en polea",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "isquiotibiales"
+    ],
+    "zonasCargadas": [
+      "z-cadera"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "polea",
+      "tobillera"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [
+      "ej-hip-thrust",
+      "ej-puente-una-pierna"
+    ],
+    "unilateral": true,
+    "instrucciones": "Con el tobillo enganchado a la polea y el tronco estable, lleva la pierna hacia atrás extendiendo la cadera sin arquear la espalda baja.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-abduccion-maquina",
+    "nombre": "Abducción de cadera en máquina",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "glúteo medio",
+      "glúteo menor"
+    ],
+    "musculosSecundarios": [
+      "tensor de la fascia lata"
+    ],
+    "zonasCargadas": [
+      "z-cadera"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "máquina de abducción"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-caminata-banda"
+    ],
+    "sustitutos": [
+      "ej-caminata-banda",
+      "ej-clamshell"
+    ],
+    "unilateral": false,
+    "instrucciones": "Sentada con la espalda apoyada, abre las piernas contra los cojines hasta un rango cómodo y regresa con control.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-caminata-banda",
+    "nombre": "Caminata lateral con banda",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "glúteo medio"
+    ],
+    "musculosSecundarios": [
+      "glúteo menor",
+      "cuádriceps"
+    ],
+    "zonasCargadas": [
+      "z-cadera",
+      "z-rodilla"
+    ],
+    "tipoCarga": "banda",
+    "equipo": [
+      "banda elástica"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-abduccion-maquina"
+    ],
+    "regresion": [
+      "ej-clamshell"
+    ],
+    "sustitutos": [
+      "ej-abduccion-maquina"
+    ],
+    "unilateral": false,
+    "instrucciones": "Con una banda sobre las rodillas y las rodillas algo flexionadas, da pasos laterales manteniendo tensión constante y los pies paralelos.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-aduccion-maquina",
+    "nombre": "Aducción de cadera en máquina",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "aductores"
+    ],
+    "musculosSecundarios": [],
+    "zonasCargadas": [
+      "z-ingle",
+      "z-cadera"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "máquina de aducción"
+    ],
+    "contraindicadoEn": [
+      "z-ingle"
+    ],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [
+      "ej-zancada-lateral"
+    ],
+    "unilateral": false,
+    "instrucciones": "Sentada con la espalda apoyada, junta las piernas contra los cojines despacio y vuelve sin dejar que el peso caiga.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-clamshell",
+    "nombre": "Almeja (clamshell)",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "glúteo medio"
+    ],
+    "musculosSecundarios": [
+      "rotadores externos de cadera"
+    ],
+    "zonasCargadas": [
+      "z-cadera"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta",
+      "banda opcional"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-caminata-banda"
+    ],
+    "regresion": [],
+    "sustitutos": [
+      "ej-puente-gluteo"
+    ],
+    "unilateral": true,
+    "instrucciones": "De lado con las rodillas dobladas y los pies juntos, abre la rodilla de arriba sin girar la pelvis y baja despacio.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-gemelos-pie",
+    "nombre": "Elevación de talones de pie",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "gemelos"
+    ],
+    "musculosSecundarios": [
+      "sóleo"
+    ],
+    "zonasCargadas": [
+      "z-tobillo",
+      "z-aquiles"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "escalón opcional",
+      "mancuernas opcionales"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [
+      "ej-gemelos-sentada"
+    ],
+    "unilateral": false,
+    "instrucciones": "De pie sobre las puntas de los pies, sube los talones lo más alto posible, pausa arriba y baja lento hasta sentir el estiramiento.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-gemelos-sentada",
+    "nombre": "Elevación de talones sentada",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "sóleo"
+    ],
+    "musculosSecundarios": [
+      "gemelos"
+    ],
+    "zonasCargadas": [
+      "z-tobillo",
+      "z-aquiles"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "máquina de gemelos sentada"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [
+      "ej-gemelos-pie"
+    ],
+    "unilateral": false,
+    "instrucciones": "Sentada con las rodillas dobladas y el peso sobre los muslos, sube los talones al máximo y baja controlando el estiramiento.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-tibial",
+    "nombre": "Elevación de puntas",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "tibial anterior"
+    ],
+    "musculosSecundarios": [],
+    "zonasCargadas": [
+      "z-tobillo"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "pared"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Con la espalda apoyada en una pared y los talones algo separados de ella, sube las puntas de los pies y baja despacio.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-aterrizaje",
+    "nombre": "Aterrizaje controlado",
+    "patron": "impacto",
+    "musculosPrimarios": [
+      "cuádriceps",
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "gemelos"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-tobillo",
+      "z-cadera"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "escalón bajo"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-sentadilla-salto"
+    ],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Desde un escalón bajo, baja y aterriza en silencio con las rodillas alineadas sobre los pies; mantén la posición dos segundos.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
   },
   {
     "id": "ej-sentadilla-salto",
@@ -167,11 +1144,16 @@
       "z-rodilla",
       "z-tobillo"
     ],
-    "progresion": [],
-    "regresion": [
-      "ej-prensa-trineo"
+    "progresion": [
+      "ej-salto-cajon"
     ],
-    "sustitutos": [],
+    "regresion": [
+      "ej-aterrizaje",
+      "ej-sentadilla-goblet"
+    ],
+    "sustitutos": [
+      "ej-sentadilla-goblet"
+    ],
     "unilateral": false,
     "instrucciones": "Baja a una sentadilla corta y salta con intención; aterriza en silencio, con las rodillas alineadas sobre los pies, y amortigua la caída.",
     "fuente": "por completar",
@@ -180,6 +1162,849 @@
     "confianza": "bajo",
     "aplicaA": "general",
     "revisadoPor": null,
-    "fechaRevision": null
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-salto-cajon",
+    "nombre": "Salto al cajón",
+    "patron": "impacto",
+    "musculosPrimarios": [
+      "cuádriceps",
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "gemelos"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-tobillo",
+      "z-cadera"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "cajón estable"
+    ],
+    "contraindicadoEn": [
+      "z-rodilla",
+      "z-tobillo"
+    ],
+    "progresion": [],
+    "regresion": [
+      "ej-sentadilla-salto"
+    ],
+    "sustitutos": [
+      "ej-sentadilla-salto"
+    ],
+    "unilateral": false,
+    "instrucciones": "Salta con ambos pies sobre un cajón estable, aterriza suave con las rodillas flexionadas y baja caminando, sin saltar hacia atrás.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-salto-lateral",
+    "nombre": "Salto lateral (patinador)",
+    "patron": "impacto",
+    "musculosPrimarios": [
+      "glúteo medio",
+      "cuádriceps"
+    ],
+    "musculosSecundarios": [
+      "gemelos"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-tobillo",
+      "z-cadera"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [],
+    "contraindicadoEn": [
+      "z-rodilla",
+      "z-tobillo"
+    ],
+    "progresion": [],
+    "regresion": [
+      "ej-zancada-lateral"
+    ],
+    "sustitutos": [
+      "ej-zancada-lateral"
+    ],
+    "unilateral": true,
+    "instrucciones": "Salta de lado de una pierna a la otra, aterrizando sobre un pie con la rodilla alineada y el tronco inclinado; mantén el equilibrio un instante.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-comba",
+    "nombre": "Salto de cuerda",
+    "patron": "impacto",
+    "musculosPrimarios": [
+      "gemelos"
+    ],
+    "musculosSecundarios": [
+      "cuádriceps"
+    ],
+    "zonasCargadas": [
+      "z-tobillo",
+      "z-pie",
+      "z-aquiles"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "cuerda"
+    ],
+    "contraindicadoEn": [
+      "z-tobillo",
+      "z-pie"
+    ],
+    "progresion": [],
+    "regresion": [
+      "ej-aterrizaje"
+    ],
+    "sustitutos": [
+      "ej-gemelos-pie"
+    ],
+    "unilateral": false,
+    "instrucciones": "Da saltos cortos y bajos sobre la parte delantera del pie, con los codos pegados al cuerpo y las muñecas moviendo la cuerda.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-flexiones",
+    "nombre": "Flexiones",
+    "patron": "empuje horizontal",
+    "musculosPrimarios": [
+      "pectoral mayor",
+      "tríceps"
+    ],
+    "musculosSecundarios": [
+      "deltoides anterior",
+      "abdominales"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-codo",
+      "z-muneca"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-flexiones-inclinadas"
+    ],
+    "sustitutos": [
+      "ej-press-banca-mancuernas",
+      "ej-press-pecho-maquina"
+    ],
+    "unilateral": false,
+    "instrucciones": "Con las manos bajo los hombros y el cuerpo en línea recta, baja el pecho hacia el suelo con los codos algo hacia atrás y empuja para volver.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-flexiones-inclinadas",
+    "nombre": "Flexiones inclinadas",
+    "patron": "empuje horizontal",
+    "musculosPrimarios": [
+      "pectoral mayor",
+      "tríceps"
+    ],
+    "musculosSecundarios": [
+      "deltoides anterior"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-codo",
+      "z-muneca"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "banco o barra firme"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-flexiones"
+    ],
+    "regresion": [],
+    "sustitutos": [
+      "ej-press-pecho-maquina"
+    ],
+    "unilateral": false,
+    "instrucciones": "Apoya las manos en un banco o barra firme y haz la flexión con el cuerpo recto; cuanto más alta la superficie, más fácil.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-press-banca-mancuernas",
+    "nombre": "Press de pecho con mancuernas",
+    "patron": "empuje horizontal",
+    "musculosPrimarios": [
+      "pectoral mayor",
+      "tríceps"
+    ],
+    "musculosSecundarios": [
+      "deltoides anterior"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-codo"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "banco",
+      "mancuernas"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-press-pecho-maquina"
+    ],
+    "sustitutos": [
+      "ej-press-pecho-maquina",
+      "ej-flexiones"
+    ],
+    "unilateral": false,
+    "instrucciones": "Acostada en un banco, baja las mancuernas hacia los lados del pecho con los codos a unos 45 grados del tronco y empuja hacia arriba.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-press-pecho-maquina",
+    "nombre": "Press de pecho en máquina",
+    "patron": "empuje horizontal",
+    "musculosPrimarios": [
+      "pectoral mayor",
+      "tríceps"
+    ],
+    "musculosSecundarios": [
+      "deltoides anterior"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-codo"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "máquina de press de pecho"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-press-banca-mancuernas"
+    ],
+    "regresion": [],
+    "sustitutos": [
+      "ej-flexiones-inclinadas"
+    ],
+    "unilateral": false,
+    "instrucciones": "Con la espalda apoyada y el asiento a la altura del pecho, empuja las asas hacia delante sin despegar los omóplatos del respaldo y vuelve con control.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-press-hombro",
+    "nombre": "Press de hombro con mancuernas",
+    "patron": "empuje vertical",
+    "musculosPrimarios": [
+      "deltoides",
+      "tríceps"
+    ],
+    "musculosSecundarios": [
+      "trapecio superior"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-codo",
+      "z-cervical"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "banco con respaldo",
+      "mancuernas"
+    ],
+    "contraindicadoEn": [
+      "z-hombro"
+    ],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [
+      "ej-elevaciones-laterales"
+    ],
+    "unilateral": false,
+    "instrucciones": "Sentada con la espalda apoyada, empuja las mancuernas desde la altura de los hombros hasta estirar los brazos arriba sin arquear la espalda baja.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-elevaciones-laterales",
+    "nombre": "Elevaciones laterales",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "deltoides medio"
+    ],
+    "musculosSecundarios": [
+      "trapecio superior"
+    ],
+    "zonasCargadas": [
+      "z-hombro"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "mancuernas"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "De pie con una mancuerna en cada mano, eleva los brazos hacia los lados hasta la altura de los hombros con los codos suaves y baja lento.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-triceps-polea",
+    "nombre": "Extensión de tríceps en polea",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "tríceps"
+    ],
+    "musculosSecundarios": [],
+    "zonasCargadas": [
+      "z-codo"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "polea",
+      "cuerda o barra"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Con los codos pegados a las costillas, estira los codos empujando el agarre hacia abajo y vuelve controlando.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-jalon",
+    "nombre": "Jalón al pecho",
+    "patron": "tracción vertical",
+    "musculosPrimarios": [
+      "dorsal ancho"
+    ],
+    "musculosSecundarios": [
+      "bíceps",
+      "romboides"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-codo",
+      "z-escapula"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "polea alta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-dominada-asistida"
+    ],
+    "regresion": [],
+    "sustitutos": [
+      "ej-dominada-asistida"
+    ],
+    "unilateral": false,
+    "instrucciones": "Sentada con los muslos fijos, tira de la barra hacia la parte alta del pecho llevando los codos abajo y atrás, y sube la barra con control.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-remo-polea",
+    "nombre": "Remo en polea sentada",
+    "patron": "tracción horizontal",
+    "musculosPrimarios": [
+      "dorsal ancho",
+      "romboides"
+    ],
+    "musculosSecundarios": [
+      "bíceps",
+      "trapecio medio"
+    ],
+    "zonasCargadas": [
+      "z-escapula",
+      "z-hombro",
+      "z-lumbar"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "polea baja"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-remo-mancuerna"
+    ],
+    "regresion": [],
+    "sustitutos": [
+      "ej-remo-mancuerna"
+    ],
+    "unilateral": false,
+    "instrucciones": "Sentada con el tronco erguido, tira del agarre hacia el abdomen juntando los omóplatos y regresa estirando los brazos sin encorvarte.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-remo-mancuerna",
+    "nombre": "Remo a una mano con mancuerna",
+    "patron": "tracción horizontal",
+    "musculosPrimarios": [
+      "dorsal ancho",
+      "romboides"
+    ],
+    "musculosSecundarios": [
+      "bíceps",
+      "trapecio medio"
+    ],
+    "zonasCargadas": [
+      "z-escapula",
+      "z-hombro",
+      "z-lumbar"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "banco",
+      "mancuerna"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-remo-polea"
+    ],
+    "sustitutos": [
+      "ej-remo-polea"
+    ],
+    "unilateral": true,
+    "instrucciones": "Con una mano y una rodilla apoyadas en un banco, tira de la mancuerna hacia la cadera con la espalda plana y baja sin girar el tronco.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-dominada-asistida",
+    "nombre": "Dominada asistida",
+    "patron": "tracción vertical",
+    "musculosPrimarios": [
+      "dorsal ancho",
+      "bíceps"
+    ],
+    "musculosSecundarios": [
+      "romboides",
+      "trapecio inferior"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-codo",
+      "z-escapula"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "barra de dominadas",
+      "banda o máquina de asistencia"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-jalon"
+    ],
+    "sustitutos": [
+      "ej-jalon"
+    ],
+    "unilateral": false,
+    "instrucciones": "Toma la barra con las palmas hacia delante, usa la asistencia para subir hasta pasar la barbilla de la barra y baja despacio con los codos controlados.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-aperturas-posteriores",
+    "nombre": "Aperturas posteriores",
+    "patron": "tracción horizontal",
+    "musculosPrimarios": [
+      "deltoides posterior"
+    ],
+    "musculosSecundarios": [
+      "romboides",
+      "trapecio medio"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-escapula"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "máquina de aperturas o mancuernas"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [
+      "ej-face-pull"
+    ],
+    "unilateral": false,
+    "instrucciones": "Inclinada hacia delante o en la máquina, abre los brazos hacia los lados juntando los omóplatos y vuelve despacio sin impulso.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-face-pull",
+    "nombre": "Face pull",
+    "patron": "tracción horizontal",
+    "musculosPrimarios": [
+      "deltoides posterior",
+      "trapecio medio"
+    ],
+    "musculosSecundarios": [
+      "manguito rotador"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-escapula",
+      "z-cervical"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "polea",
+      "cuerda"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [
+      "ej-aperturas-posteriores"
+    ],
+    "unilateral": false,
+    "instrucciones": "Con la polea a la altura de la cara, tira de la cuerda hacia las orejas separando las manos y llevando los codos atrás, y regresa controlando.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-curl-biceps",
+    "nombre": "Curl de bíceps con mancuernas",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "bíceps"
+    ],
+    "musculosSecundarios": [
+      "braquial"
+    ],
+    "zonasCargadas": [
+      "z-codo"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "mancuernas"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "De pie con los codos pegados al tronco, flexiona los codos subiendo las mancuernas sin balancear el cuerpo y baja lento.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-plancha",
+    "nombre": "Plancha",
+    "patron": "core",
+    "musculosPrimarios": [
+      "abdominales"
+    ],
+    "musculosSecundarios": [
+      "glúteo mayor",
+      "deltoides anterior"
+    ],
+    "zonasCargadas": [
+      "z-lumbar",
+      "z-hombro"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-plancha-lateral"
+    ],
+    "regresion": [
+      "ej-bird-dog"
+    ],
+    "sustitutos": [
+      "ej-dead-bug"
+    ],
+    "unilateral": false,
+    "instrucciones": "Apoyada en antebrazos y puntas de los pies, mantén el cuerpo en línea recta con abdomen y glúteos firmes, sin hundir la zona lumbar.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-plancha-lateral",
+    "nombre": "Plancha lateral",
+    "patron": "core",
+    "musculosPrimarios": [
+      "oblicuos"
+    ],
+    "musculosSecundarios": [
+      "glúteo medio",
+      "deltoides"
+    ],
+    "zonasCargadas": [
+      "z-lumbar",
+      "z-hombro",
+      "z-cadera"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-bird-dog"
+    ],
+    "sustitutos": [
+      "ej-dead-bug"
+    ],
+    "unilateral": true,
+    "instrucciones": "De lado, apoyada en un antebrazo y el borde del pie, eleva la cadera hasta alinear el cuerpo y mantén sin girar.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-bird-dog",
+    "nombre": "Bird dog",
+    "patron": "core",
+    "musculosPrimarios": [
+      "abdominales",
+      "erectores espinales"
+    ],
+    "musculosSecundarios": [
+      "glúteo mayor"
+    ],
+    "zonasCargadas": [
+      "z-lumbar",
+      "z-cadera"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-plancha"
+    ],
+    "regresion": [],
+    "sustitutos": [
+      "ej-dead-bug"
+    ],
+    "unilateral": true,
+    "instrucciones": "En cuatro apoyos, extiende un brazo y la pierna contraria a la vez con la pelvis nivelada y la espalda quieta; alterna los lados.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-dead-bug",
+    "nombre": "Dead bug",
+    "patron": "core",
+    "musculosPrimarios": [
+      "abdominales"
+    ],
+    "musculosSecundarios": [
+      "flexores de cadera"
+    ],
+    "zonasCargadas": [
+      "z-lumbar"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-bird-dog"
+    ],
+    "regresion": [],
+    "sustitutos": [
+      "ej-bird-dog"
+    ],
+    "unilateral": true,
+    "instrucciones": "Acostada boca arriba con rodillas y brazos en alto, baja un brazo y la pierna contraria sin que la espalda baja se despegue del suelo; alterna.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-pallof",
+    "nombre": "Press Pallof",
+    "patron": "core",
+    "musculosPrimarios": [
+      "oblicuos",
+      "abdominales"
+    ],
+    "musculosSecundarios": [
+      "deltoides"
+    ],
+    "zonasCargadas": [
+      "z-lumbar",
+      "z-hombro"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "polea o banda"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-dead-bug"
+    ],
+    "sustitutos": [
+      "ej-plancha"
+    ],
+    "unilateral": false,
+    "instrucciones": "De lado a la polea, sostén el agarre al pecho y estira los brazos al frente resistiendo que la polea te gire; vuelve y repite.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
   }
 ]

@@ -2,15 +2,18 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { MasterTrainerDB } from '../db/db';
 import { validarTrazabilidad } from '../domain/trazabilidad';
+import { PATRONES, TIPOS_CARGA } from '../domain/listas';
 import { asegurarSemilla, importarSemilla, semillaIncluida, validarSemilla } from './importar';
 
 let n = 0;
 const nuevaDB = () => new MasterTrainerDB(`test-seed-${++n}`);
 
 describe('semilla mínima', () => {
-  it('tiene 5 ejercicios, 3 zonas y 2 tests', () => {
-    expect(semillaIncluida.ejercicios).toHaveLength(5);
-    expect(semillaIncluida.zonas).toHaveLength(3);
+  it('tiene de 40 a 60 ejercicios, unas 15 zonas y 2 tests', () => {
+    const n = semillaIncluida.ejercicios.length;
+    expect(n).toBeGreaterThanOrEqual(40);
+    expect(n).toBeLessThanOrEqual(60);
+    expect(semillaIncluida.zonas).toHaveLength(15);
     expect(semillaIncluida.tests).toHaveLength(2);
   });
 
@@ -28,13 +31,52 @@ describe('semilla mínima', () => {
     for (const t of semillaIncluida.tests) expect(zs.has(t.evaluaId)).toBe(true);
   });
 
+  it('el catálogo es coherente: ids únicos, listas cerradas y referencias válidas', () => {
+    const ids = semillaIncluida.ejercicios.map((e) => e.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const nombres = semillaIncluida.ejercicios.map((e) => e.nombre.toLowerCase());
+    expect(new Set(nombres).size).toBe(nombres.length);
+    const zs = new Set(semillaIncluida.zonas.map((z) => z.id));
+    const todos = new Set(ids);
+    for (const z of semillaIncluida.zonas) if (z.padreId) expect(zs.has(z.padreId), z.id).toBe(true);
+    for (const e of semillaIncluida.ejercicios) {
+      expect(PATRONES, e.id).toContain(e.patron);
+      expect(TIPOS_CARGA, e.id).toContain(e.tipoCarga);
+      expect(e.zonasCargadas.length, e.id).toBeGreaterThan(0);
+      expect(e.musculosPrimarios.length, e.id).toBeGreaterThan(0);
+      expect(e.instrucciones.length, e.id).toBeGreaterThan(30);
+      for (const z of e.contraindicadoEn) expect(e.zonasCargadas, `${e.id} contraindicado en ${z}`).toContain(z);
+      for (const x of [...e.progresion, ...e.regresion, ...e.sustitutos]) {
+        expect(todos.has(x), `${e.id} → ${x}`).toBe(true);
+        expect(x, `${e.id} se refiere a sí mismo`).not.toBe(e.id);
+      }
+    }
+  });
+
+  it('el catálogo cubre todos los patrones del balance semanal y las zonas prioritarias', () => {
+    const patrones = new Set(semillaIncluida.ejercicios.map((e) => e.patron));
+    for (const p of ['empuje horizontal', 'empuje vertical', 'tracción horizontal', 'tracción vertical', 'dominante de rodilla', 'bisagra de cadera', 'impacto', 'core']) {
+      expect(patrones.has(p as never), p).toBe(true);
+    }
+    for (const z of ['z-rodilla', 'z-cadera', 'z-lumbar', 'z-hombro', 'z-tobillo']) {
+      expect(semillaIncluida.ejercicios.filter((e) => e.zonasCargadas.includes(z)).length, z).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  it('todo el contenido generado por un modelo sigue en borrador', () => {
+    for (const r of [...semillaIncluida.ejercicios, ...semillaIncluida.tests, ...semillaIncluida.aristas]) {
+      expect(r.generadoPorModelo, r.id).toBe(true);
+      expect(r.estado, r.id).toBe('borrador');
+    }
+  });
+
   it('se importa sin errores y es idempotente', async () => {
     const db = nuevaDB();
     await importarSemilla(db);
     await asegurarSemilla(db);
     await importarSemilla(db);
-    expect(await db.ejercicios.count()).toBe(5);
-    expect(await db.zonas.count()).toBe(3);
+    expect(await db.ejercicios.count()).toBe(semillaIncluida.ejercicios.length);
+    expect(await db.zonas.count()).toBe(15);
     expect(await db.tests.count()).toBe(2);
     expect(await db.aristas.where('tipo').equals('carga').count()).toBeGreaterThan(5);
     // cada arista importada lleva fuente, origen y estado
@@ -59,6 +101,10 @@ describe('validarTrazabilidad', () => {
   it('"por completar" solo vale en borrador', () => {
     expect(validarTrazabilidad({ ...base, fuente: 'por completar' })).not.toEqual([]);
     expect(validarTrazabilidad({ ...base, fuente: 'por completar', estado: 'borrador', revisadoPor: null, fechaRevision: null })).toEqual([]);
+  });
+  it('lo generado por un modelo no puede pasar a revisado sin contrastarlo', () => {
+    expect(validarTrazabilidad({ ...base, generadoPorModelo: true })).not.toEqual([]);
+    expect(validarTrazabilidad({ ...base, generadoPorModelo: false })).toEqual([]);
   });
   it('un borrador no puede tener revisor', () => {
     expect(validarTrazabilidad({ ...base, estado: 'borrador' })).not.toEqual([]);

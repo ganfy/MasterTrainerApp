@@ -23,6 +23,9 @@ export function validarTrazabilidad(r: Candidato): string[] {
   if (r.estado === 'borrador' && (r.revisadoPor || r.fechaRevision)) {
     e.push('un borrador no puede tener revisor ni fecha de revisión');
   }
+  if (r.generadoPorModelo === true && r.estado !== 'borrador') {
+    e.push('el contenido generado por un modelo debe seguir en borrador hasta contrastarlo con fuentes');
+  }
   if (r.origen === 'terapia personal' && r.aplicaA !== 'personal') {
     e.push('el contenido de terapia personal solo aplica a la capa personal');
   }

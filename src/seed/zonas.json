@@ -1,5 +1,107 @@
 [
-  { "id": "z-rodilla", "nombre": "Rodilla", "region": "miembro inferior", "padreId": null, "lado": "central" },
-  { "id": "z-cadera", "nombre": "Cadera", "region": "miembro inferior", "padreId": null, "lado": "central" },
-  { "id": "z-tobillo", "nombre": "Tobillo", "region": "miembro inferior", "padreId": null, "lado": "central" }
+  {
+    "id": "z-cadera",
+    "nombre": "Cadera",
+    "region": "miembro inferior",
+    "padreId": null,
+    "lado": "central"
+  },
+  {
+    "id": "z-rodilla",
+    "nombre": "Rodilla",
+    "region": "miembro inferior",
+    "padreId": null,
+    "lado": "central"
+  },
+  {
+    "id": "z-tobillo",
+    "nombre": "Tobillo",
+    "region": "miembro inferior",
+    "padreId": null,
+    "lado": "central"
+  },
+  {
+    "id": "z-pie",
+    "nombre": "Pie",
+    "region": "miembro inferior",
+    "padreId": null,
+    "lado": "central"
+  },
+  {
+    "id": "z-ingle",
+    "nombre": "Ingle (aductores)",
+    "region": "miembro inferior",
+    "padreId": "z-cadera",
+    "lado": "central"
+  },
+  {
+    "id": "z-isquiotibial",
+    "nombre": "Parte posterior del muslo (isquiotibiales)",
+    "region": "miembro inferior",
+    "padreId": "z-cadera",
+    "lado": "central"
+  },
+  {
+    "id": "z-rotula",
+    "nombre": "Parte delantera de la rodilla (rótula y tendón)",
+    "region": "miembro inferior",
+    "padreId": "z-rodilla",
+    "lado": "central"
+  },
+  {
+    "id": "z-aquiles",
+    "nombre": "Tendón de Aquiles",
+    "region": "miembro inferior",
+    "padreId": "z-tobillo",
+    "lado": "central"
+  },
+  {
+    "id": "z-lumbar",
+    "nombre": "Zona lumbar",
+    "region": "tronco",
+    "padreId": null,
+    "lado": "central"
+  },
+  {
+    "id": "z-dorsal",
+    "nombre": "Espalda alta (dorsal)",
+    "region": "tronco",
+    "padreId": null,
+    "lado": "central"
+  },
+  {
+    "id": "z-cervical",
+    "nombre": "Cuello (cervical)",
+    "region": "cabeza y cuello",
+    "padreId": null,
+    "lado": "central"
+  },
+  {
+    "id": "z-hombro",
+    "nombre": "Hombro",
+    "region": "miembro superior",
+    "padreId": null,
+    "lado": "central"
+  },
+  {
+    "id": "z-escapula",
+    "nombre": "Omóplato (escápula)",
+    "region": "miembro superior",
+    "padreId": "z-hombro",
+    "lado": "central"
+  },
+  {
+    "id": "z-codo",
+    "nombre": "Codo",
+    "region": "miembro superior",
+    "padreId": null,
+    "lado": "central"
+  },
+  {
+    "id": "z-muneca",
+    "nombre": "Muñeca",
+    "region": "miembro superior",
+    "padreId": null,
+    "lado": "central"
+  }
 ]

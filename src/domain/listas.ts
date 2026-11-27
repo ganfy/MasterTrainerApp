@@ -23,6 +23,23 @@ export type LadoSerie = (typeof LADOS_SERIE)[number];
 
 export const INTENSIDADES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 
+// Catálogo de ejercicios
+export const PATRONES = [
+  'dominante de rodilla',
+  'bisagra de cadera',
+  'empuje horizontal',
+  'empuje vertical',
+  'tracción horizontal',
+  'tracción vertical',
+  'impacto',
+  'core',
+  'aislamiento',
+] as const;
+export type Patron = (typeof PATRONES)[number];
+
+export const TIPOS_CARGA = ['peso corporal', 'externa libre', 'máquina o polea', 'banda'] as const;
+export type TipoCarga = (typeof TIPOS_CARGA)[number];
+
 // Metadatos de trazabilidad
 export const ORIGENES = ['investigación', 'app de referencia', 'terapia personal'] as const;
 export type Origen = (typeof ORIGENES)[number];

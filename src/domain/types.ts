@@ -1,6 +1,6 @@
 import type {
   AplicaA, Confianza, Cualidad, Estado, EstadoHipotesis, Lado, LadoSerie, Momento,
-  Origen, OrigenDato, TipoArista, TipoRegla,
+  Origen, OrigenDato, Patron, TipoArista, TipoCarga, TipoRegla,
 } from './listas';
 
 export interface Trazabilidad {
@@ -11,6 +11,8 @@ export interface Trazabilidad {
   aplicaA: AplicaA;
   revisadoPor: string | null; // vacío hasta la validación profesional
   fechaRevision: string | null;
+  /** Contenido redactado por un modelo de lenguaje: siempre entra como borrador y se contrasta con fuentes. */
+  generadoPorModelo?: boolean;
 }
 
 export interface Zona {
@@ -24,11 +26,11 @@ export interface Zona {
 export interface Ejercicio extends Trazabilidad {
   id: string;
   nombre: string;
-  patron: string; // patrón de movimiento
+  patron: Patron; // patrón de movimiento
   musculosPrimarios: string[];
   musculosSecundarios: string[];
   zonasCargadas: string[]; // ids de zona
-  tipoCarga: string;
+  tipoCarga: TipoCarga;
   equipo: string[];
   contraindicadoEn: string[]; // ids de zona
   progresion: string[]; // ids de ejercicio

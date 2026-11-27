@@ -9,10 +9,12 @@ App de entrenamiento, prehab y fisio basada en reglas. **Sin IA**: cada recomend
 Hecho (pasos 1 a 3 del plan de implementación):
 
 - Esquema de datos local (IndexedDB con Dexie): las 10 entidades de la especificación, más aristas del grafo.
-- Semilla mínima versionada (`src/seed/*.json`): 3 zonas, 5 ejercicios, 2 tests y aristas de conocimiento, todas con metadatos de trazabilidad. La importación falla si a un registro le falta la fuente, el origen o el estado.
+- Semilla versionada (`src/seed/*.json`): 15 zonas, 52 ejercicios, 2 tests y aristas de conocimiento, todas con metadatos de trazabilidad. La importación falla si a un registro le falta la fuente, el origen o el estado. Los ejercicios cubren empuje y tracción (horizontal y vertical), dominante de rodilla, bisagra de cadera, impacto, core y aislamiento, con progresiones, regresiones y sustitutos entre ellos.
 - Registro de sesiones: ejercicios, series (kg, reps, RPE, lado) y RPE global. Repetir la serie anterior cuesta un toque.
 - Registro de molestias con listas cerradas. «Sin molestia» (el 0 explícito) cuesta un toque por ejercicio; el resto, tres pasos.
 - Exportar, importar y borrar todos los datos. Descargo en el primer uso.
+
+Semilla pendiente: movilizaciones (30 a 40), batería de 8 tests y reglas (20 a 30).
 
 Pendiente: semáforo de seguridad (paso 4), sustitución y movilidad (5), grafo y consultas (6), patrones (7), hipótesis (8).
 
@@ -20,7 +22,7 @@ Pendiente: semáforo de seguridad (paso 4), sustitución y movilidad (5), grafo 
 
 ## Contenido en borrador
 
-Todo el contenido de la semilla está en estado `borrador`, con la fuente `por completar` y confianza `baja`, hasta que se contraste con fuentes y lo revise un profesional. Las descripciones están escritas con palabras propias.
+Todo el contenido de la semilla está en estado `borrador`, con la fuente `por completar` y confianza `baja`. Fue redactado por un modelo de lenguaje (`generadoPorModelo: true`) con palabras propias y debe contrastarse con fuentes y revisarlo un profesional antes de pasar a `revisado`. La validación impide que un registro generado por un modelo salga de borrador sin pasar por esa revisión.
 
 ## Privacidad
 
