@@ -4,18 +4,21 @@ App de entrenamiento, prehab y fisio basada en reglas. **Sin IA**: cada recomend
 
 > Master Trainer es un apoyo para llevar el entrenamiento. No diagnostica ni trata, y no sustituye la atención médica ni fisioterapéutica.
 
-## Estado (v0.1)
+## Estado (v0.2)
 
-Hecho (pasos 1 a 3 del plan de implementación):
+Hecho (pasos 1 a 3 del plan de implementación, más la semana de entrenamiento):
 
 - Esquema de datos local (IndexedDB con Dexie): las 10 entidades de la especificación, más aristas del grafo.
-- Semilla versionada (`src/seed/*.json`): 15 zonas, 52 ejercicios, 2 tests y aristas de conocimiento, todas con metadatos de trazabilidad. La importación falla si a un registro le falta la fuente, el origen o el estado. Los ejercicios cubren empuje y tracción (horizontal y vertical), dominante de rodilla, bisagra de cadera, impacto, core y aislamiento, con progresiones, regresiones y sustitutos entre ellos.
+- Semilla versionada (`src/seed/*.json`): 15 zonas, 55 ejercicios, 7 movilidades, 2 tests y aristas de conocimiento, todas con metadatos de trazabilidad. La importación falla si a un registro le falta la fuente, el origen o el estado. Los ejercicios cubren empuje y tracción (horizontal y vertical), dominante de rodilla, bisagra de cadera, impacto, core y aislamiento, con progresiones, regresiones y sustitutos entre ellos.
 - Registro de sesiones: ejercicios, series (kg, reps, RPE, lado) y RPE global. Repetir la serie anterior cuesta un toque.
 - Registro de molestias con listas cerradas. «Sin molestia» (el 0 explícito) cuesta un toque por ejercicio; el resto, tres pasos.
 - Exportar, importar y borrar todos los datos. Descargo en el primer uso.
 - Base de datos en la nube (Supabase / Postgres) con sincronización: se registra siempre en el dispositivo y se sube cuando hay internet.
 
-Semilla pendiente: movilizaciones (30 a 40), batería de 8 tests y reglas (20 a 30).
+- **Semana** (pantalla de inicio): los 7 días con su rutina precargada, series con un toque (se prellenan con lo planeado o con lo de la última vez), ejercicios unilaterales con una fila por lado, ejercicios medidos en segundos, movilidades con casilla, «Sin molestia» o molestia por ejercicio, RPE al cerrar el día y progreso de la semana. Los días pasados se pueden completar; los futuros son de solo lectura. La rutina se edita desde el propio día. **Libre** sigue sirviendo para entrenar fuera de la rutina.
+- **Zonas y ejecución** de cada ejercicio: figura animada (vistas lateral o frontal, con los puntos de color en las zonas que carga) y mapa corporal (frente y espalda) con las zonas resaltadas. Las figuras se dibujan con matemáticas propias, sin imágenes ni IA. Si un ejercicio no tiene dibujo propio se usa el de su patrón de movimiento y se avisa con la etiqueta «Dibujo genérico»; los de aislamiento sin dibujo no inventan ninguno. El mapa semanal de «Zonas cargadas en la semana» compara lo hecho con lo previsto.
+
+Semilla pendiente: más movilizaciones (hasta 30 a 40), batería de 8 tests y reglas (20 a 30).
 
 Pendiente: semáforo de seguridad (paso 4), sustitución y movilidad (5), grafo y consultas (6), patrones (7), hipótesis (8).
 
@@ -33,9 +36,10 @@ El repositorio es público: **no subas aquí tus exportaciones ni las notas de t
 
 ## Base de datos y sincronización
 
-- **Esquema:** `supabase/migrations/001_esquema_inicial.sql` (11 tablas, seguridad por fila y restricciones de trazabilidad en la base). Es lo mismo que está aplicado en el proyecto.
-- **Catálogo** (zonas, ejercicios, tests, aristas): vive en la nube con `user_id` nulo, es de solo lectura para la app y se baja al dispositivo. Lo personal (`aplica_a = 'personal'`) solo es visible para su dueña.
-- **Datos de la usuaria** (sesiones, series, molestias, resultados de tests, hipótesis): se escriben primero en local; una cola de cambios los sube. Cada dispositivo guarda un cursor por tabla y baja solo lo nuevo. Los borrados viajan como marcas (`deleted_at`). Si dos dispositivos editan lo mismo, gana la última subida.
+- **Esquema:** `supabase/migrations/001_esquema_inicial.sql` (11 tablas, seguridad por fila y restricciones de trazabilidad en la base) y `002_rutina_semanal.sql` (tabla `plan_dias`, `ejercicios.medida`, `sesiones.movilidad_ids` y el catálogo nuevo). Es lo mismo que está aplicado en el proyecto. **Aplica las migraciones antes de desplegar una versión que las necesite**: las series tienen clave foránea al catálogo, así que un ejercicio nuevo debe existir primero en la nube.
+- **Catálogo** (zonas, ejercicios, movilidades, tests, aristas): vive en la nube con `user_id` nulo, es de solo lectura para la app y se baja al dispositivo. Lo personal (`aplica_a = 'personal'`) solo es visible para su dueña.
+- **Datos de la usuaria** (sesiones, series, molestias, resultados de tests, hipótesis, rutina semanal): se escriben primero en local; una cola de cambios los sube. Cada dispositivo guarda un cursor por tabla y baja solo lo nuevo. Los borrados viajan como marcas (`deleted_at`). Si dos dispositivos editan lo mismo, gana la última subida.
+- **La rutina semanal** nace igual en todos los dispositivos (siete días con ids fijos, que no se suben) y solo viaja a la nube lo que edites. Por eso su clave en la nube es `(user_id, id)`.
 - **Borrar todo** elimina de forma definitiva los datos de la nube y de este dispositivo; otros dispositivos conservan su copia local hasta que también borres ahí.
 - **Sin conexión** todo funciona igual y se sube después.
 
@@ -72,8 +76,8 @@ Con sesión iniciada, los datos se sincronizan entre dispositivos. Sin sesión, 
 ## Estructura
 
 ```
-src/domain/   tipos, listas cerradas y validación de trazabilidad
-src/db/       esquema Dexie y operaciones (sesiones, series, molestias, exportar/importar)
+src/domain/   tipos, listas cerradas, validación de trazabilidad y dibujo de figuras (figura, ejecucion)
+src/db/       esquema Dexie y operaciones (sesiones, series, molestias, semana, exportar/importar)
 src/seed/     contenido versionado (JSON) e importador
 src/sync/     cliente de Supabase, cola de cambios y motor de sincronización
 src/ui/       pantallas (React)

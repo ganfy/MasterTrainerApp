@@ -1,0 +1,437 @@
+import { useMemo, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../db/db';
+import { actualizarSerie, agregarSerie, cerrarDia, eliminarSerie, fechaLocal } from '../db/repo';
+import {
+  DIAS, DIAS_CORTOS, asegurarSesionDelDia, cargaPorZona, diaDeSemana, elegirSesion, fechasSemana, filasDeItem,
+  lunesDe, marcarMovilidad, medidaDe, planPorZona, prepararEjercicio, primerNumero, resumenDia, seriesAnteriores, textoSerie,
+} from '../db/semana';
+import type { Ejercicio, ItemPlan, Movilidad, PlanDia, Serie, Sesion, Zona } from '../domain/types';
+import { Chips, Hoja } from './Chips';
+import { Cuerpo } from './Cuerpo';
+import { EditorDia } from './EditorDia';
+import { EjercicioHoja, MovilidadHoja } from './EjercicioHoja';
+import { MolestiasEjercicio } from './MolestiasEjercicio';
+
+const fmtCorto = (f: string) =>
+  new Date(`${f}T00:00:00`).toLocaleDateString('es', { day: 'numeric', month: 'short' });
+const fmtLargo = (f: string) =>
+  new Date(`${f}T00:00:00`).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+
+export function Semana() {
+  const hoy = fechaLocal();
+  const [offset, setOffset] = useState(0);
+  const [dia, setDia] = useState(diaDeSemana(hoy));
+  const [editando, setEditando] = useState(false);
+  const fechas = useMemo(() => fechasSemana(lunesDe(new Date(), offset)), [offset, hoy]);
+
+  const datos = useLiveQuery(async () => {
+    const sesiones = await db.sesiones.where('fecha').anyOf(fechas).toArray();
+    const series = sesiones.length ? await db.series.where('sesionId').anyOf(sesiones.map((s) => s.id)).toArray() : [];
+    return {
+      plan: (await db.planDias.toArray()).sort((a, b) => a.dia - b.dia),
+      ejercicios: await db.ejercicios.toArray(),
+      movilidades: await db.movilidades.toArray(),
+      zonas: await db.zonas.toArray(),
+      sesiones, series,
+    };
+  }, [fechas]);
+
+  const calc = useMemo(() => {
+    if (!datos) return null;
+    const ejercicios = new Map(datos.ejercicios.map((e) => [e.id, e]));
+    const movilidades = new Map(datos.movilidades.map((m) => [m.id, m]));
+    const sesionDe = (f: string) => elegirSesion(datos.sesiones.filter((s) => s.fecha === f));
+    const seriesDe = (s?: Sesion) => (s ? datos.series.filter((x) => x.sesionId === s.id) : []);
+    const resumenes = fechas.map((f, i) => {
+      const s = sesionDe(f);
+      return resumenDia(f, datos.plan[i], ejercicios, s, seriesDe(s));
+    });
+    return { ejercicios, movilidades, sesionDe, seriesDe, resumenes };
+  }, [datos, fechas]);
+
+  if (!datos || !calc) return <p className="suave">Cargando…</p>;
+
+  const { resumenes } = calc;
+  const planDia = datos.plan[dia];
+  const fecha = fechas[dia];
+  const sesion = calc.sesionDe(fecha);
+  const series = calc.seriesDe(sesion);
+  const totalPlan = resumenes.reduce((t, r) => t + r.planificadas, 0);
+  const totalHecho = resumenes.reduce((t, r) => t + Math.min(r.hechas, r.planificadas), 0);
+
+  return (
+    <section>
+      <div className="fila-split">
+        <h1>Semana</h1>
+        {offset !== 0 && <button type="button" className="secundario" onClick={() => { setOffset(0); setDia(diaDeSemana(hoy)); }}>Ir a hoy</button>}
+      </div>
+
+      <div className="fila-split semana-nav">
+        <button type="button" className="icono" aria-label="Semana anterior" onClick={() => setOffset(offset - 1)}>‹</button>
+        <span className="suave">{offset === 0 ? 'Esta semana · ' : ''}{fmtCorto(fechas[0])} – {fmtCorto(fechas[6])}</span>
+        <button type="button" className="icono" aria-label="Semana siguiente" onClick={() => setOffset(offset + 1)}>›</button>
+      </div>
+
+      <div className="dias" role="group" aria-label="Días de la semana">
+        {fechas.map((f, i) => {
+          const r = resumenes[i];
+          const esHoy = f === hoy;
+          const estado = r.conActividad ? (r.planificadas > 0 && r.hechas >= r.planificadas ? 'completo' : 'parcial') : r.planificadas > 0 ? 'previsto' : 'libre';
+          return (
+            <button key={f} type="button" className={'dia' + (esHoy ? ' hoy' : '')} aria-pressed={dia === i}
+              aria-label={`${DIAS[i]} ${Number(f.slice(8))}${esHoy ? ' (hoy)' : ''}: ${datos.plan[i]?.titulo ?? ''}, ${r.hechas} de ${r.planificadas} hechas`}
+              onClick={() => setDia(i)}>
+              <span className="dl">{DIAS_CORTOS[i]}</span>
+              <span className="dn">{Number(f.slice(8))}</span>
+              <span className={`punto ${estado}`} />
+            </button>
+          );
+        })}
+      </div>
+      <p className="suave centro" aria-live="polite">
+        {totalPlan > 0 ? `Semana: ${totalHecho} de ${totalPlan} series y movilidades hechas` : 'Semana sin rutina prevista'}
+      </p>
+
+      {planDia && (
+        <DiaVista
+          key={fecha}
+          fecha={fecha} diaIdx={dia} plan={planDia} hoy={hoy}
+          sesion={sesion} series={series}
+          ejercicios={calc.ejercicios} movilidades={calc.movilidades} zonas={datos.zonas}
+          onEditar={() => setEditando(true)}
+        />
+      )}
+
+      <ZonasSemana plan={datos.plan} series={datos.series} ejercicios={calc.ejercicios} zonas={datos.zonas} />
+
+      {editando && planDia && (
+        <EditorDia dia={planDia} ejercicios={datos.ejercicios} movilidades={datos.movilidades} onCerrar={() => setEditando(false)} />
+      )}
+    </section>
+  );
+}
+
+// ---------- Un día ----------
+
+function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movilidades, zonas, onEditar }: {
+  fecha: string; diaIdx: number; plan: PlanDia; hoy: string; sesion: Sesion | undefined; series: Serie[];
+  ejercicios: Map<string, Ejercicio>; movilidades: Map<string, Movilidad>; zonas: Zona[]; onEditar: () => void;
+}) {
+  const [cerrando, setCerrando] = useState(false);
+  const futuro = fecha > hoy;
+  const r = resumenDia(fecha, plan, ejercicios, sesion, series);
+  const pct = r.planificadas ? Math.min(100, Math.round((r.hechas / r.planificadas) * 100)) : 0;
+
+  const hecho = cargaPorZona(series, ejercicios);
+  const previsto = planPorZona([plan], ejercicios);
+  const valores: Record<string, number> = {};
+  const planificado: Record<string, number> = {};
+  for (const [z, n] of previsto) { planificado[z] = 1; valores[z] = Math.min(1, (hecho.get(z) ?? 0) / n); }
+  for (const [z] of hecho) if (!(z in valores)) { valores[z] = 1; planificado[z] = 0; }
+
+  let bloqueAnterior: string | null = null;
+  return (
+    <>
+      <div className="fila-split">
+        <div>
+          <p className="suave cap">{fmtLargo(fecha)}</p>
+          <h2 className="titulo-dia">{plan.titulo}</h2>
+        </div>
+        <button type="button" className="secundario" onClick={onEditar}>Editar rutina</button>
+      </div>
+
+      {plan.items.length === 0 ? (
+        <article className="tarjeta">
+          <strong>{plan.titulo}</strong>
+          <p className="suave">No hay rutina prevista. Si vas a entrenar, edita la rutina de este día o usa la pestaña «Libre».</p>
+        </article>
+      ) : (
+        <>
+          <div className="progreso" aria-label={`Avance del día: ${r.hechas} de ${r.planificadas}`}>
+            <span className="suave">{r.hechas} de {r.planificadas} hechas</span>
+            <div className="barra" role="progressbar" aria-valuemin={0} aria-valuemax={r.planificadas} aria-valuenow={Math.min(r.hechas, r.planificadas)}><i style={{ width: `${pct}%` }} /></div>
+          </div>
+          {futuro && <p className="aviso">Este día todavía no llega: aquí ves lo previsto. Podrás registrar cuando sea el día.</p>}
+
+          {plan.items.map((it) => {
+            const encabezado = it.bloque && it.bloque !== bloqueAnterior ? <h3 className="bloque-titulo">{it.bloque}</h3> : null;
+            bloqueAnterior = it.bloque;
+            if (it.tipo === 'movilidad') {
+              const m = movilidades.get(it.refId);
+              return (
+                <div key={it.id}>
+                  {encabezado}
+                  <ItemMovilidad item={it} movilidad={m} fecha={fecha} sesion={sesion} bloqueado={futuro} />
+                </div>
+              );
+            }
+            const e = ejercicios.get(it.refId);
+            return (
+              <div key={it.id}>
+                {encabezado}
+                {e ? (
+                  <ItemEjercicio key={`${fecha}-${it.id}`} item={it} ejercicio={e} fecha={fecha} sesion={sesion}
+                    series={series.filter((s) => s.ejercicioId === e.id).sort((a, b) => a.orden - b.orden)}
+                    zonas={zonas} bloqueado={futuro} />
+                ) : (
+                  <article className="tarjeta"><strong>{it.nombre}</strong><p className="error">Este ejercicio ya no está en el catálogo. Cámbialo en «Editar rutina».</p></article>
+                )}
+              </div>
+            );
+          })}
+
+          <details className="tarjeta">
+            <summary>Zonas de este día</summary>
+            <Cuerpo zonas={zonas} valores={valores} planificado={planificado} titulo={`Zonas cargadas el ${DIAS[diaIdx]}`} />
+            <p className="suave">Relleno: lo que ya hiciste. Contorno punteado: lo previsto en la rutina.</p>
+            <LeyendaZonas zonas={zonas} hecho={hecho} previsto={previsto} />
+          </details>
+
+          {!futuro && (
+            <div className="cierre">
+              {sesion?.fin && sesion.rpeGlobal !== null && <p className="ok-texto">Día cerrado · RPE {sesion.rpeGlobal}{sesion.duracionMin ? ` · ${sesion.duracionMin} min` : ''}</p>}
+              {sesion?.fin && sesion.rpeGlobal === null && <p className="ok-texto">Día cerrado{sesion.duracionMin ? ` · ${sesion.duracionMin} min` : ''}</p>}
+              <button type="button" className="principal grande" disabled={r.hechas === 0 && !sesion}
+                onClick={() => setCerrando(true)}>
+                {sesion?.fin ? 'Cambiar el RPE del día' : 'Cerrar el día'}
+              </button>
+            </div>
+          )}
+        </>
+      )}
+      {cerrando && <CerrarDiaHoja fecha={fecha} sesion={sesion} onCerrar={() => setCerrando(false)} />}
+    </>
+  );
+}
+
+function LeyendaZonas({ zonas, hecho, previsto }: { zonas: Zona[]; hecho: Map<string, number>; previsto: Map<string, number> }) {
+  const ids = [...new Set([...previsto.keys(), ...hecho.keys()])];
+  ids.sort((a, b) => (previsto.get(b) ?? 0) - (previsto.get(a) ?? 0));
+  return (
+    <ul className="leyenda-zonas">
+      {ids.map((id) => (
+        <li key={id} className={(hecho.get(id) ?? 0) === 0 ? 'plan' : ''}>
+          {zonas.find((z) => z.id === id)?.nombre ?? id}: {hecho.get(id) ?? 0}{previsto.has(id) ? ` de ${previsto.get(id)}` : ''} series
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function CerrarDiaHoja({ fecha, sesion, onCerrar }: { fecha: string; sesion: Sesion | undefined; onCerrar: () => void }) {
+  const [rpe, setRpe] = useState<number | null>(sesion?.rpeGlobal ?? null);
+  async function guardar() {
+    const s = sesion ?? await asegurarSesionDelDia(db, fecha);
+    await cerrarDia(db, s.id, rpe);
+    onCerrar();
+  }
+  return (
+    <Hoja titulo="Cerrar el día" onCerrar={onCerrar}>
+      <h3>¿Qué tan dura fue? (RPE global)</h3>
+      <Chips nombre="RPE global" opciones={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const} valor={rpe} onElegir={setRpe} />
+      <button type="button" className="principal" onClick={() => void guardar()}>{rpe === null ? 'Cerrar sin RPE' : 'Guardar y cerrar'}</button>
+    </Hoja>
+  );
+}
+
+// ---------- Movilidad (solo se marca) ----------
+
+function ItemMovilidad({ item, movilidad, fecha, sesion, bloqueado }: {
+  item: ItemPlan; movilidad: Movilidad | undefined; fecha: string; sesion: Sesion | undefined; bloqueado: boolean;
+}) {
+  const [ver, setVer] = useState(false);
+  const hecha = !!sesion?.movilidadIds?.includes(item.refId);
+  async function alternar() {
+    const s = sesion ?? await asegurarSesionDelDia(db, fecha);
+    await marcarMovilidad(db, s.id, item.refId, !hecha);
+  }
+  return (
+    <div className={'item-movilidad' + (hecha ? ' hecha' : '')}>
+      <button type="button" className={'tick' + (hecha ? ' on' : '')} aria-pressed={hecha} disabled={bloqueado}
+        aria-label={`Marcar ${item.nombre} como hecha`} onClick={() => void alternar()}>{hecha ? '✓' : ''}</button>
+      <div className="item-texto">
+        <strong>{item.nombre}</strong>
+        <span className="suave">{item.repeticiones}</span>
+      </div>
+      {movilidad && <button type="button" className="ghost" onClick={() => setVer(true)}>Ver</button>}
+      {ver && movilidad && <MovilidadHoja movilidad={movilidad} onCerrar={() => setVer(false)} />}
+    </div>
+  );
+}
+
+// ---------- Ejercicio con series ----------
+
+interface Borrador { kg: string; reps: string }
+
+function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloqueado }: {
+  item: ItemPlan; ejercicio: Ejercicio; fecha: string; sesion: Sesion | undefined; series: Serie[]; zonas: Zona[]; bloqueado: boolean;
+}) {
+  const medida = medidaDe(ejercicio);
+  const anteriores = useLiveQuery(() => seriesAnteriores(db, ejercicio.id, sesion?.id), [ejercicio.id, sesion?.id]);
+  const [borrador, setBorrador] = useState<Record<number, Borrador>>({});
+  const [edicion, setEdicion] = useState<Record<string, Borrador>>({});
+  const [adicionales, setAdicionales] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [detalle, setDetalle] = useState(false);
+
+  const planeadas = filasDeItem(item, ejercicio.unilateral);
+  const total = Math.max(planeadas.length + adicionales, series.length);
+  const hechas = series.length;
+  const completo = hechas >= planeadas.length && planeadas.length > 0;
+  const refKg = primerNumero(item.carga);
+  const refReps = primerNumero(item.repeticiones);
+
+  const ladoDe = (i: number) => planeadas[i]?.lado ?? (ejercicio.unilateral ? (i % 2 === 0 ? 'izquierdo' : 'derecho') : 'ambos');
+  const etiquetaLado = (l: string) => (l === 'izquierdo' ? 'Izq' : l === 'derecho' ? 'Der' : '');
+
+  function sugerido(i: number): { kg: number | null; reps: number | null } {
+    const previa = anteriores?.series[i];
+    const antes = i > 0 ? series[i - 1] : undefined;
+    return {
+      kg: previa?.carga ?? antes?.carga ?? refKg,
+      reps: previa?.repeticiones ?? antes?.repeticiones ?? (refReps !== null ? Math.round(refReps) : null),
+    };
+  }
+
+  async function marcar(i: number) {
+    setError(null);
+    const b = borrador[i] ?? { kg: '', reps: '' };
+    const sug = sugerido(i);
+    const carga = b.kg.trim() !== '' ? Number(b.kg.replace(',', '.')) : (sug.kg ?? 0);
+    const reps = b.reps.trim() !== '' ? Number(b.reps) : sug.reps;
+    if (reps === null || !Number.isInteger(reps) || reps < 1) { setError(medida === 'segundos' ? 'Indica los segundos.' : 'Indica las repeticiones.'); return; }
+    if (!Number.isFinite(carga) || carga < 0) { setError('La carga no es válida.'); return; }
+    try {
+      const s = await prepararEjercicio(db, fecha, ejercicio.id);
+      await agregarSerie(db, { sesionId: s.id, ejercicioId: ejercicio.id, lado: ladoDe(i), carga, repeticiones: reps, rpe: null });
+      setBorrador(({ [i]: _quitada, ...resto }) => resto);
+    } catch (e) { setError((e as Error).message); }
+  }
+
+  async function confirmarEdicion(s: Serie) {
+    const e = edicion[s.id];
+    if (!e) return;
+    setEdicion(({ [s.id]: _quitada, ...resto }) => resto);
+    const carga = e.kg.trim() !== '' ? Number(e.kg.replace(',', '.')) : s.carga;
+    const reps = e.reps.trim() !== '' ? Number(e.reps) : s.repeticiones;
+    if (carga === s.carga && reps === s.repeticiones) return;
+    try { await actualizarSerie(db, s.id, { carga, repeticiones: reps }); setError(null); }
+    catch (err) { setError((err as Error).message); }
+  }
+
+  const encabezadoReps = medida === 'segundos' ? 'Seg' : 'Reps';
+  return (
+    <article className={'tarjeta' + (completo ? ' completa' : '')}>
+      <header className="tarjeta-cab">
+        <div className="fila-split">
+          <h3 className="nombre-ej">{item.nombre}</h3>
+          <span className="objetivo">{item.repeticiones.trim() ? `${item.series} × ${item.repeticiones}` : `${item.series} ${item.series === 1 ? 'serie' : 'series'}`}</span>
+        </div>
+        {anteriores ? (
+          <span className="suave">Última vez ({fmtCorto(anteriores.fecha)}): {anteriores.series.map((s) => textoSerie(s, medida)).join(' · ')}</span>
+        ) : item.carga ? <span className="suave">Referencia: {item.carga}</span> : <span className="suave">Primera vez que lo registras</span>}
+      </header>
+
+      {bloqueado ? (
+        <p className="suave">{planeadas.length} series previstas.</p>
+      ) : (
+        <div className="filas-serie">
+          <span className="h">Serie</span><span className="h">Kg</span><span className="h">{encabezadoReps}</span><span className="h">Hecha</span>
+          {Array.from({ length: total }, (_, i) => {
+            const s = series[i];
+            const lado = s?.lado ?? ladoDe(i);
+            const numero = ejercicio.unilateral ? Math.floor(i / 2) + 1 : i + 1;
+            const rotulo = <span className="n">{numero}{etiquetaLado(lado) ? <small>{etiquetaLado(lado)}</small> : null}</span>;
+            if (s) {
+              const e = edicion[s.id];
+              return (
+                <FilaHecha key={s.id} rotulo={rotulo} serie={s} medida={medida}
+                  kg={e?.kg ?? String(s.carga)} reps={e?.reps ?? String(s.repeticiones)}
+                  onCambiar={(kg, reps) => setEdicion({ ...edicion, [s.id]: { kg, reps } })}
+                  onConfirmar={() => void confirmarEdicion(s)}
+                  onQuitar={() => void eliminarSerie(db, s.id)} />
+              );
+            }
+            const sug = sugerido(i);
+            const b = borrador[i] ?? { kg: '', reps: '' };
+            const turno = i === series.length; // las series se registran en orden
+            return (
+              <FilaPendiente key={`p${i}`} rotulo={rotulo} kg={b.kg} reps={b.reps} turno={turno}
+                phKg={sug.kg !== null ? String(sug.kg) : 'kg'} phReps={sug.reps !== null ? String(sug.reps) : medida === 'segundos' ? 'seg' : 'reps'}
+                nombre={`${item.nombre}, serie ${numero}${etiquetaLado(lado) ? ' ' + lado : ''}`}
+                onCambiar={(kg, reps) => setBorrador({ ...borrador, [i]: { kg, reps } })}
+                onMarcar={() => void marcar(i)} />
+            );
+          })}
+        </div>
+      )}
+      {error && <p className="error" role="alert">{error}</p>}
+
+      <div className="acciones">
+        {!bloqueado && <button type="button" className="ghost" onClick={() => setAdicionales(adicionales + (ejercicio.unilateral ? 2 : 1))}>＋ Serie extra</button>}
+        <button type="button" className="ghost" onClick={() => setDetalle(true)}>Zonas y ejecución</button>
+      </div>
+
+      {!bloqueado && (
+        <MolestiasEjercicio sesionId={sesion?.id ?? null} ejercicio={ejercicio} zonas={zonas}
+          asegurarSesion={async () => (await prepararEjercicio(db, fecha, ejercicio.id)).id} />
+      )}
+      {detalle && <EjercicioHoja ejercicio={ejercicio} onCerrar={() => setDetalle(false)} />}
+    </article>
+  );
+}
+
+function FilaHecha({ rotulo, serie, medida, kg, reps, onCambiar, onConfirmar, onQuitar }: {
+  rotulo: React.ReactNode; serie: Serie; medida: string; kg: string; reps: string;
+  onCambiar: (kg: string, reps: string) => void; onConfirmar: () => void; onQuitar: () => void;
+}) {
+  return (
+    <>
+      {rotulo}
+      <input className="campo num" inputMode="decimal" value={kg} aria-label={`Serie ${serie.orden}, kilos`}
+        onChange={(e) => onCambiar(e.target.value, reps)} onBlur={onConfirmar} />
+      <input className="campo num" inputMode="numeric" value={reps} aria-label={`Serie ${serie.orden}, ${medida === 'segundos' ? 'segundos' : 'repeticiones'}`}
+        onChange={(e) => onCambiar(kg, e.target.value.replace(/\D/g, ''))} onBlur={onConfirmar} />
+      <button type="button" className="tick on" aria-pressed="true" aria-label={`Quitar la serie ${serie.orden}`} onClick={onQuitar}>✓</button>
+    </>
+  );
+}
+
+function FilaPendiente({ rotulo, kg, reps, phKg, phReps, turno, nombre, onCambiar, onMarcar }: {
+  rotulo: React.ReactNode; kg: string; reps: string; phKg: string; phReps: string; turno: boolean; nombre: string;
+  onCambiar: (kg: string, reps: string) => void; onMarcar: () => void;
+}) {
+  return (
+    <>
+      {rotulo}
+      <input className="campo num" inputMode="decimal" value={kg} placeholder={phKg} aria-label={`${nombre}, kilos`}
+        onChange={(e) => onCambiar(e.target.value, reps)} />
+      <input className="campo num" inputMode="numeric" value={reps} placeholder={phReps} aria-label={`${nombre}, repeticiones`}
+        onChange={(e) => onCambiar(kg, e.target.value.replace(/\D/g, ''))} />
+      <button type="button" className="tick" aria-pressed="false" disabled={!turno}
+        title={turno ? undefined : 'Registra las series en orden'} aria-label={`Marcar ${nombre} como hecha`} onClick={onMarcar} />
+    </>
+  );
+}
+
+// ---------- Zonas de la semana ----------
+
+function ZonasSemana({ plan, series, ejercicios, zonas }: {
+  plan: PlanDia[]; series: Serie[]; ejercicios: Map<string, Ejercicio>; zonas: Zona[];
+}) {
+  const hecho = cargaPorZona(series, ejercicios);
+  const previsto = planPorZona(plan, ejercicios);
+  const valores: Record<string, number> = {};
+  const planificado: Record<string, number> = {};
+  for (const [z, n] of previsto) { planificado[z] = 1; valores[z] = Math.min(1, (hecho.get(z) ?? 0) / n); }
+  for (const [z] of hecho) if (!(z in valores)) { valores[z] = 1; planificado[z] = 0; }
+  return (
+    <details className="tarjeta">
+      <summary>Zonas cargadas en la semana</summary>
+      <Cuerpo zonas={zonas} valores={valores} planificado={planificado} titulo="Zonas cargadas en la semana" />
+      <p className="suave">Relleno: series hechas frente a las previstas. Contorno punteado: lo previsto en la rutina de la semana.</p>
+      <LeyendaZonas zonas={zonas} hecho={hecho} previsto={previsto} />
+    </details>
+  );
+}

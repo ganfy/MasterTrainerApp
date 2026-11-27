@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { eliminarMolestia, eliminarSesion } from '../db/repo';
-import type { Ejercicio, Molestia, Serie, Sesion, Zona } from '../domain/types';
+import { medidaDe, textoSerie } from '../db/semana';
+import type { Ejercicio, Molestia, Movilidad, Serie, Sesion, Zona } from '../domain/types';
 
 const fmtFecha = (f: string) =>
   new Date(`${f}T00:00:00`).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'short' });
@@ -14,9 +15,10 @@ export function Historial() {
     molestias: await db.molestias.toArray(),
     ejercicios: await db.ejercicios.toArray(),
     zonas: await db.zonas.toArray(),
+    movilidades: await db.movilidades.toArray(),
   }), []);
   if (!datos) return <p className="suave">Cargando…</p>;
-  const { sesiones, series, molestias, ejercicios, zonas } = datos;
+  const { sesiones, series, molestias, ejercicios, zonas, movilidades } = datos;
   const sueltas = molestias.filter((m) => m.sesionId === null).sort((a, b) => b.fecha.localeCompare(a.fecha));
 
   return (
@@ -27,7 +29,7 @@ export function Historial() {
         <TarjetaSesion key={s.id} sesion={s}
           series={series.filter((x) => x.sesionId === s.id)}
           molestias={molestias.filter((m) => m.sesionId === s.id)}
-          ejercicios={ejercicios} zonas={zonas} />
+          ejercicios={ejercicios} zonas={zonas} movilidades={movilidades} />
       ))}
       {sueltas.length > 0 && (
         <article className="tarjeta">
@@ -52,8 +54,8 @@ function descMolestia(m: Molestia, zonas: Zona[]) {
   return m.intensidad === 0 ? `${z}${lado}: sin molestia` : `${z}${lado} ${m.intensidad}/10 · ${m.cualidad} · ${m.momento}`;
 }
 
-function TarjetaSesion({ sesion, series, molestias, ejercicios, zonas }: {
-  sesion: Sesion; series: Serie[]; molestias: Molestia[]; ejercicios: Ejercicio[]; zonas: Zona[];
+function TarjetaSesion({ sesion, series, molestias, ejercicios, zonas, movilidades }: {
+  sesion: Sesion; series: Serie[]; molestias: Molestia[]; ejercicios: Ejercicio[]; zonas: Zona[]; movilidades: Movilidad[];
 }) {
   const [confirmar, setConfirmar] = useState(false);
   const volumen = series.reduce((t, s) => t + s.carga * s.repeticiones, 0);
@@ -62,7 +64,7 @@ function TarjetaSesion({ sesion, series, molestias, ejercicios, zonas }: {
       <header className="tarjeta-cab">
         <h2>{fmtFecha(sesion.fecha)}</h2>
         <span className="suave">
-          {sesion.fin === null ? 'En curso' : `${sesion.duracionMin} min`}
+          {sesion.fin === null ? 'En curso' : sesion.duracionMin !== null ? `${sesion.duracionMin} min` : 'Cerrada'}
           {sesion.rpeGlobal ? ` · RPE ${sesion.rpeGlobal}` : ''} · {series.length} series · {Math.round(volumen).toLocaleString('es')} kg de volumen
         </span>
       </header>
@@ -73,7 +75,7 @@ function TarjetaSesion({ sesion, series, molestias, ejercicios, zonas }: {
         return (
           <div key={id} className="bloque">
             <strong>{e?.nombre ?? id}</strong>
-            <div className="suave">{ss.length ? ss.map((s) => `${s.carga}×${s.repeticiones}${s.lado !== 'ambos' ? ` (${s.lado[0].toUpperCase()})` : ''}`).join(' · ') : 'Sin series'}</div>
+            <div className="suave">{ss.length ? ss.map((s) => `${textoSerie(s, medidaDe(e))}${s.lado !== 'ambos' ? ` (${s.lado[0].toUpperCase()})` : ''}`).join(' · ') : 'Sin series'}</div>
             {mm.length > 0 && (
               <ul className="lista pequeña">{mm.map((m) => <li key={m.id}>{descMolestia(m, zonas)}</li>)}</ul>
             )}
@@ -81,6 +83,12 @@ function TarjetaSesion({ sesion, series, molestias, ejercicios, zonas }: {
           </div>
         );
       })}
+      {(sesion.movilidadIds ?? []).length > 0 && (
+        <div className="bloque">
+          <strong>Movilidad</strong>
+          <div className="suave">{(sesion.movilidadIds ?? []).map((id) => movilidades.find((m) => m.id === id)?.nombre ?? id).join(' · ')}</div>
+        </div>
+      )}
       {!confirmar ? (
         <button type="button" className="peligro-suave" onClick={() => setConfirmar(true)}>Borrar sesión</button>
       ) : (

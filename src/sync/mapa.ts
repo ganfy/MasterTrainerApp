@@ -24,6 +24,7 @@ export const TABLAS_DATOS: ConfigTabla[] = [
   { local: 'molestias', remota: 'molestias', tiempos: ['fecha'] },
   { local: 'resultadosTest', remota: 'resultados_test', tiempos: ['fecha'] },
   { local: 'hipotesis', remota: 'hipotesis', tiempos: ['fecha'] },
+  { local: 'planDias', remota: 'plan_dias', tiempos: [] },
 ];
 
 /** Columnas que solo existen en el servidor. */

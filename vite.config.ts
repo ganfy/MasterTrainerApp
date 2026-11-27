@@ -28,5 +28,5 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,svg,json}'] },
     }),
   ],
-  test: { environment: 'node', include: ['src/**/*.test.ts'] },
+  test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}'] },
 });

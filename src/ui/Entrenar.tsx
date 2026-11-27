@@ -2,13 +2,16 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import {
-  agregarEjercicio, agregarSerie, eliminarMolestia, eliminarSerie, eliminarSesion,
-  finalizarSesion, iniciarSesion, registrarSinMolestia, ultimaSerie,
+  agregarEjercicio, agregarSerie, eliminarSerie, eliminarSesion,
+  finalizarSesion, iniciarSesion, ultimaSerie,
 } from '../db/repo';
+import { medidaDe, textoSerie } from '../db/semana';
 import type { LadoSerie } from '../domain/listas';
-import type { Ejercicio, Molestia, Serie, Sesion, Zona } from '../domain/types';
+import type { Ejercicio, Serie, Sesion, Zona } from '../domain/types';
 import { Chips, Hoja } from './Chips';
+import { EjercicioHoja } from './EjercicioHoja';
 import { MolestiaHoja } from './MolestiaHoja';
+import { MolestiasEjercicio } from './MolestiasEjercicio';
 
 export function Entrenar() {
   const sesion = useLiveQuery(async () => (await db.sesiones.filter((s) => s.fin === null).first()) ?? null, [], undefined);
@@ -20,8 +23,8 @@ export function Entrenar() {
     <section>
       {sesion === null ? (
         <div className="vacio">
-          <h1>Entrenar</h1>
-          <p>Empieza una sesión, agrega los ejercicios que vas a hacer y registra cada serie.</p>
+          <h1>Sesión libre</h1>
+          <p>Para entrenar fuera de la rutina de la semana: empieza una sesión, agrega los ejercicios que vas a hacer y registra cada serie.</p>
           <button type="button" className="principal grande" onClick={() => void iniciarSesion(db)}>Iniciar sesión</button>
           <button type="button" className="secundario" onClick={() => setMolestiaSuelta(true)}>Registrar una molestia fuera de sesión</button>
         </div>
@@ -115,16 +118,14 @@ function TarjetaEjercicio({ sesion, ejercicio, zonas }: { sesion: Sesion; ejerci
   const series = useLiveQuery(
     () => db.series.where('[sesionId+ejercicioId]').equals([sesion.id, ejercicio.id]).sortBy('orden'),
     [sesion.id, ejercicio.id], [] as Serie[]);
-  const molestias = useLiveQuery(
-    () => db.molestias.where('[sesionId+ejercicioId]').equals([sesion.id, ejercicio.id]).toArray(),
-    [sesion.id, ejercicio.id], [] as Molestia[]);
   const previa = useLiveQuery(() => ultimaSerie(db, ejercicio.id, sesion.id), [ejercicio.id, sesion.id]);
 
   const [carga, setCarga] = useState('');
   const [reps, setReps] = useState('');
   const [rpe, setRpe] = useState('');
   const [ladoElegido, setLadoElegido] = useState<LadoSerie | null>(null);
-  const [hojaMolestia, setHojaMolestia] = useState(false);
+  const [detalle, setDetalle] = useState(false);
+  const medida = medidaDe(ejercicio);
   const [error, setError] = useState<string | null>(null);
 
   const ref = series[series.length - 1] ?? previa;
@@ -148,20 +149,18 @@ function TarjetaEjercicio({ sesion, ejercicio, zonas }: { sesion: Sesion; ejerci
   }
 
   const nombreZona = (id: string) => zonas.find((z) => z.id === id)?.nombre ?? id;
-  const conMolestia = molestias.filter((m) => m.intensidad > 0);
-  const sinMolestia = molestias.filter((m) => m.intensidad === 0);
 
   return (
     <article className="tarjeta">
       <header className="tarjeta-cab">
         <h2>{ejercicio.nombre}</h2>
-        {ref && <span className="suave">{series.length ? 'Última serie' : 'Última vez'}: {ref.carga} kg × {ref.repeticiones}</span>}
+        {ref && <span className="suave">{series.length ? 'Última serie' : 'Última vez'}: {textoSerie(ref, medida)}</span>}
       </header>
 
       <ol className="series">
         {series.map((s) => (
           <li key={s.id}>
-            <span>{s.orden}. <strong>{s.carga} kg × {s.repeticiones}</strong>{s.rpe ? ` · RPE ${s.rpe}` : ''}{s.lado !== 'ambos' ? ` · ${s.lado}` : ''}</span>
+            <span>{s.orden}. <strong>{textoSerie(s, medida)}</strong>{s.rpe ? ` · RPE ${s.rpe}` : ''}{s.lado !== 'ambos' ? ` · ${s.lado}` : ''}</span>
             <button type="button" className="icono" aria-label={`Borrar serie ${s.orden}`} onClick={() => void eliminarSerie(db, s.id)}>✕</button>
           </li>
         ))}
@@ -169,7 +168,7 @@ function TarjetaEjercicio({ sesion, ejercicio, zonas }: { sesion: Sesion; ejerci
 
       <div className="entrada">
         <label>kg<input inputMode="decimal" className="campo" value={carga} placeholder={ref ? String(ref.carga) : '0'} onChange={(e) => setCarga(e.target.value)} /></label>
-        <label>reps<input inputMode="numeric" className="campo" value={reps} placeholder={ref ? String(ref.repeticiones) : '0'} onChange={(e) => setReps(e.target.value.replace(/\D/g, ''))} /></label>
+        <label>{medida === 'segundos' ? 'seg' : 'reps'}<input inputMode="numeric" className="campo" value={reps} placeholder={ref ? String(ref.repeticiones) : '0'} onChange={(e) => setReps(e.target.value.replace(/\D/g, ''))} /></label>
         <label>RPE
           <select className="campo" value={rpe} onChange={(e) => setRpe(e.target.value)}>
             <option value="">—</option>
@@ -181,25 +180,13 @@ function TarjetaEjercicio({ sesion, ejercicio, zonas }: { sesion: Sesion; ejerci
         <Chips nombre="Lado de la serie" opciones={['izquierdo', 'derecho'] as const} valor={lado === 'ambos' ? null : lado} onElegir={setLadoElegido} />
       )}
       <button type="button" className="principal" disabled={!puede} onClick={() => void añadir()}>
-        {carga === '' && reps === '' && ref ? `Repetir ${ref.carga} kg × ${ref.repeticiones}` : 'Añadir serie'}
+        {carga === '' && reps === '' && ref ? `Repetir ${textoSerie(ref, medida)}` : 'Añadir serie'}
       </button>
       {error && <p className="error" role="alert">{error}</p>}
 
-      <div className="molestia-zona">
-        {conMolestia.map((m) => (
-          <span key={m.id} className="etiqueta alerta">
-            {nombreZona(m.zonaId)} {m.lado !== 'central' ? m.lado : ''} {m.intensidad}/10 · {m.cualidad}
-            <button type="button" className="icono mini" aria-label="Quitar esta molestia" onClick={() => void eliminarMolestia(db, m.id)}>✕</button>
-          </span>
-        ))}
-        {sinMolestia.length > 0 && (
-          <span className="etiqueta ok">✓ Sin molestia: {sinMolestia.map((m) => nombreZona(m.zonaId)).join(', ')}</span>
-        )}
-        <div className="fila">
-          <button type="button" className="secundario" onClick={() => void registrarSinMolestia(db, sesion.id, ejercicio.id)}>✓ Sin molestia</button>
-          <button type="button" className="secundario" onClick={() => setHojaMolestia(true)}>Registrar molestia</button>
-        </div>
-      </div>
+      <MolestiasEjercicio sesionId={sesion.id} ejercicio={ejercicio} zonas={zonas} asegurarSesion={async () => sesion.id} />
+
+      <button type="button" className="secundario" onClick={() => setDetalle(true)}>Zonas y ejecución</button>
 
       <details className="detalle">
         <summary>Cómo se hace y de dónde sale</summary>
@@ -210,7 +197,7 @@ function TarjetaEjercicio({ sesion, ejercicio, zonas }: { sesion: Sesion; ejerci
         </p>
       </details>
 
-      {hojaMolestia && <MolestiaHoja sesionId={sesion.id} ejercicio={ejercicio} onCerrar={() => setHojaMolestia(false)} />}
+      {detalle && <EjercicioHoja ejercicio={ejercicio} onCerrar={() => setDetalle(false)} />}
     </article>
   );
 }

@@ -1,0 +1,70 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../db/db';
+import { ejecucionDe } from '../domain/ejecucion';
+import type { Ejercicio, Movilidad, Zona } from '../domain/types';
+import { Cuerpo } from './Cuerpo';
+import { EjecucionAnimada } from './Figura';
+import { Hoja } from './Chips';
+
+function ZonasDe({ ids, zonas, titulo }: { ids: string[]; zonas: Zona[]; titulo: string }) {
+  const valores = Object.fromEntries(ids.map((z) => [z, 1]));
+  return (
+    <>
+      <Cuerpo zonas={zonas} valores={valores} titulo={titulo} />
+      <ul className="leyenda-zonas" aria-label="Zonas">
+        {ids.map((id) => <li key={id}>{zonas.find((z) => z.id === id)?.nombre ?? id}</li>)}
+      </ul>
+    </>
+  );
+}
+
+/** Zonas que carga y cómo se ejecuta un ejercicio, con dibujo animado cuando lo hay. */
+export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; onCerrar: () => void }) {
+  const zonas = useLiveQuery(() => db.zonas.toArray(), [], [] as Zona[]);
+  const ej = ejecucionDe(ejercicio);
+  return (
+    <Hoja titulo={ejercicio.nombre} onCerrar={onCerrar}>
+      <h3>Ejecución</h3>
+      {ej ? (
+        <>
+          <EjecucionAnimada key={ejercicio.id} ejecucion={ej} zonas={ejercicio.zonasCargadas} titulo={`Ejecución de ${ejercicio.nombre}`} />
+          {ej.generica && (
+            <p className="suave">Dibujo del patrón «{ejercicio.patron}»: sirve de guía general, no muestra los detalles propios de este ejercicio.</p>
+          )}
+          <p className="suave">Los puntos de color marcan las zonas que carga.</p>
+        </>
+      ) : (
+        <p className="suave">Todavía no hay dibujo para este ejercicio. Abajo ves las zonas que carga y cómo se hace.</p>
+      )}
+      <p>{ejercicio.instrucciones}</p>
+
+      <h3>Zonas que carga</h3>
+      <ZonasDe ids={ejercicio.zonasCargadas} zonas={zonas} titulo={`Zonas que carga ${ejercicio.nombre}`} />
+
+      <p className="suave">
+        {ejercicio.musculosPrimarios.length > 0 && <>Músculos principales: {ejercicio.musculosPrimarios.join(', ')}. </>}
+        {ejercicio.musculosSecundarios.length > 0 && <>Secundarios: {ejercicio.musculosSecundarios.join(', ')}. </>}
+      </p>
+      <p className="suave">
+        Estado del contenido: {ejercicio.estado} · origen: {ejercicio.origen} · fuente: {ejercicio.fuente} · confianza: {ejercicio.confianza}.
+        {ejercicio.generadoPorModelo ? ' Redactado con ayuda de un modelo de lenguaje; pendiente de contrastar con fuentes y revisión profesional.' : ''}
+      </p>
+    </Hoja>
+  );
+}
+
+export function MovilidadHoja({ movilidad, onCerrar }: { movilidad: Movilidad; onCerrar: () => void }) {
+  const zonas = useLiveQuery(() => db.zonas.toArray(), [], [] as Zona[]);
+  return (
+    <Hoja titulo={movilidad.nombre} onCerrar={onCerrar}>
+      <p><strong>{movilidad.duracion}</strong></p>
+      <p>{movilidad.instrucciones}</p>
+      <h3>Zonas que trabaja</h3>
+      <ZonasDe ids={movilidad.zonasQueTrabaja} zonas={zonas} titulo={`Zonas que trabaja ${movilidad.nombre}`} />
+      <p className="suave">
+        Estado del contenido: {movilidad.estado} · origen: {movilidad.origen} · fuente: {movilidad.fuente} · confianza: {movilidad.confianza}.
+        {movilidad.generadoPorModelo ? ' Redactado con ayuda de un modelo de lenguaje; pendiente de contrastar con fuentes y revisión profesional.' : ''}
+      </p>
+    </Hoja>
+  );
+}

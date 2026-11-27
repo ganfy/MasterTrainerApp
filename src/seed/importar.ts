@@ -1,15 +1,16 @@
 import type { MasterTrainerDB } from '../db/db';
 import { validarTrazabilidad } from '../domain/trazabilidad';
-import type { Arista, Ejercicio, Movilidad, Regla, Test, Zona } from '../domain/types';
+import type { Arista, Ejercicio, Movilidad, PlanDia, Regla, Test, Zona } from '../domain/types';
 import zonas from './zonas.json';
 import ejercicios from './ejercicios.json';
 import tests from './tests.json';
 import aristas from './aristas.json';
 import movilidades from './movilidades.json';
 import reglas from './reglas.json';
+import rutina from './rutina.json';
 
 /** Súbela cuando cambie el contenido de la semilla; la app la reimporta al iniciar. */
-export const VERSION_SEMILLA = 2;
+export const VERSION_SEMILLA = 3;
 
 export interface Semilla {
   zonas: Zona[];
@@ -88,8 +89,20 @@ export async function importarSemilla(db: MasterTrainerDB, s: Semilla = semillaI
   );
 }
 
-/** Importa la semilla solo si la versión guardada es anterior. */
+/** Rutina semanal inicial (lunes a domingo). Los ids son fijos para que todos los dispositivos arranquen igual. */
+export const rutinaInicial = rutina.dias as unknown as PlanDia[];
+
+/**
+ * Crea la rutina inicial si todavía no hay ninguna. No se marca para subir: es la misma en todos
+ * los dispositivos, y solo sus cambios (lo que edites) viajan a la nube.
+ */
+export async function asegurarPlan(db: MasterTrainerDB) {
+  if ((await db.planDias.count()) === 0) await db.planDias.bulkPut(rutinaInicial);
+}
+
+/** Importa la semilla solo si la versión guardada es anterior, y deja lista la rutina semanal. */
 export async function asegurarSemilla(db: MasterTrainerDB) {
   const actual = await db.meta.get('versionSemilla');
   if (!actual || (actual.valor as number) < VERSION_SEMILLA) await importarSemilla(db);
+  await asegurarPlan(db);
 }

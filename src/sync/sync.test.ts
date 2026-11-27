@@ -182,7 +182,7 @@ describe('dos dispositivos', () => {
     }]]));
     await traer(a, remoto);
     expect((await a.ejercicios.get('ej-hip-thrust'))!.nombre).toBe('Hip thrust (revisado)');
-    expect(await a.ejercicios.count()).toBe(52); // el resto del catálogo sigue ahí
+    expect(await a.ejercicios.count()).toBe(55); // el resto del catálogo sigue ahí
   });
 
   it('no baja dos veces lo ya bajado (cursor) y se puede reiniciar', async () => {
@@ -212,5 +212,47 @@ describe('respaldos', () => {
     await sincronizar(b, remoto);
     expect(remoto.activas('sesiones')).toHaveLength(1);
     expect(remoto.activas('molestias')).toHaveLength(3);
+  });
+});
+
+describe('rutina semanal y movilidades', () => {
+  it('la rutina editada sube y baja a otro dispositivo, que no la tenía editada', async () => {
+    const { asegurarPlan } = await import('../seed/importar');
+    const { guardarPlanDia, asegurarSesionDelDia, marcarMovilidad } = await import('../db/semana');
+    const a = await nuevaDB(); const b = await nuevaDB();
+    await asegurarPlan(a); await asegurarPlan(b);
+    // La rutina inicial es igual en todos los dispositivos: no hay nada que subir.
+    await sincronizar(a, remoto);
+    expect(remoto.activas('plan_dias')).toHaveLength(0);
+
+    const lunes = (await a.planDias.where('dia').equals(0).first())!;
+    await guardarPlanDia(a, { ...lunes, titulo: 'Pierna pesada', items: lunes.items.slice(0, 3) });
+    const s = await asegurarSesionDelDia(a, '2026-11-25', new Date(2026, 10, 27, 10));
+    await marcarMovilidad(a, s.id, 'mov-gato-camello', true);
+    await sincronizar(a, remoto);
+    expect(remoto.activas('plan_dias')).toHaveLength(1);
+    expect(remoto.activas('plan_dias')[0]).toMatchObject({ titulo: 'Pierna pesada', dia: 0 });
+    expect(remoto.activas('sesiones')[0].movilidad_ids).toEqual(['mov-gato-camello']);
+
+    await sincronizar(b, remoto);
+    const enB = (await b.planDias.get(lunes.id))!;
+    expect(enB.titulo).toBe('Pierna pesada');
+    expect(enB.items).toHaveLength(3);
+    expect(enB.items[0].refId).toBe('ej-hip-thrust'); // el contenido jsonb conserva sus claves
+    expect((await b.sesiones.get(s.id))!.movilidadIds).toEqual(['mov-gato-camello']);
+    expect(await b.planDias.count()).toBe(7);
+  });
+
+  it('exportar e importar conserva la rutina y marca lo editado para subir', async () => {
+    const { asegurarPlan } = await import('../seed/importar');
+    const { guardarPlanDia } = await import('../db/semana');
+    const a = await nuevaDB(); await asegurarPlan(a);
+    const viernes = (await a.planDias.where('dia').equals(4).first())!;
+    await guardarPlanDia(a, { ...viernes, titulo: 'Pierna ligera' });
+    const copia = await exportarTodo(a);
+    const b = await nuevaDB();
+    await importarTodo(b, JSON.parse(JSON.stringify(copia)));
+    expect((await b.planDias.get(viernes.id))!.titulo).toBe('Pierna ligera');
+    expect((await b.cola.toArray()).some((c) => c.tabla === 'planDias')).toBe(true);
   });
 });

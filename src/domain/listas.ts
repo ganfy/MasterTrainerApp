@@ -75,3 +75,9 @@ export type EstadoHipotesis = (typeof ESTADOS_HIPOTESIS)[number];
 // Valor explícito cuando todavía no se ha conseguido la fuente de un contenido borrador.
 export const FUENTE_PENDIENTE = 'por completar';
 export const FUENTE_TERAPIA = 'terapia personal';
+
+export const MEDIDAS = ['repeticiones', 'segundos'] as const;
+export type Medida = (typeof MEDIDAS)[number];
+
+export const TIPOS_ITEM_PLAN = ['ejercicio', 'movilidad'] as const;
+export type TipoItemPlan = (typeof TIPOS_ITEM_PLAN)[number];

@@ -40,7 +40,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-prensa-trineo",
@@ -78,7 +79,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-sentadilla-goblet",
@@ -121,7 +123,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-sentadilla-caja",
@@ -159,7 +162,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-sentadilla-barra",
@@ -201,7 +205,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-zancada-atras",
@@ -241,7 +246,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-zancada-lateral",
@@ -282,7 +288,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-subida-cajon",
@@ -325,7 +332,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-sentadilla-dividida",
@@ -366,7 +374,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-extension-cuadriceps",
@@ -403,7 +412,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-isometrico-pared",
@@ -440,7 +450,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "segundos"
   },
   {
     "id": "ej-prensa-piernas",
@@ -479,7 +490,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-hip-thrust",
@@ -518,7 +530,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-puente-gluteo",
@@ -555,7 +568,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-puente-una-pierna",
@@ -593,7 +607,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-peso-muerto-rumano",
@@ -637,7 +652,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-peso-muerto-unilateral",
@@ -676,7 +692,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-peso-muerto-trap",
@@ -719,7 +736,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-curl-femoral",
@@ -756,7 +774,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-curl-nordico",
@@ -796,7 +815,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-patada-gluteo",
@@ -832,7 +852,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-abduccion-maquina",
@@ -870,7 +891,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-caminata-banda",
@@ -910,7 +932,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-aduccion-maquina",
@@ -945,7 +968,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-clamshell",
@@ -982,7 +1006,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-gemelos-pie",
@@ -1018,7 +1043,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-gemelos-sentada",
@@ -1053,7 +1079,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-tibial",
@@ -1083,7 +1110,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-aterrizaje",
@@ -1120,7 +1148,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-sentadilla-salto",
@@ -1163,7 +1192,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-salto-cajon",
@@ -1205,7 +1235,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-salto-lateral",
@@ -1245,7 +1276,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-comba",
@@ -1286,7 +1318,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-flexiones",
@@ -1327,7 +1360,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-flexiones-inclinadas",
@@ -1366,7 +1400,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-press-banca-mancuernas",
@@ -1406,7 +1441,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-press-pecho-maquina",
@@ -1444,7 +1480,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-press-hombro",
@@ -1484,7 +1521,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-elevaciones-laterales",
@@ -1516,7 +1554,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-triceps-polea",
@@ -1547,7 +1586,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-jalon",
@@ -1586,7 +1626,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-remo-polea",
@@ -1626,7 +1667,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-remo-mancuerna",
@@ -1667,7 +1709,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-dominada-asistida",
@@ -1708,7 +1751,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-aperturas-posteriores",
@@ -1744,7 +1788,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-face-pull",
@@ -1782,7 +1827,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-curl-biceps",
@@ -1814,7 +1860,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-plancha",
@@ -1854,7 +1901,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "segundos"
   },
   {
     "id": "ej-plancha-lateral",
@@ -1893,7 +1941,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "segundos"
   },
   {
     "id": "ej-bird-dog",
@@ -1931,7 +1980,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-dead-bug",
@@ -1967,7 +2017,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-pallof",
@@ -1998,6 +2049,114 @@
     ],
     "unilateral": false,
     "instrucciones": "De lado a la polea, sostén el agarre al pecho y estira los brazos al frente resistiendo que la polea te gire; vuelve y repite.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-equilibrio-unipodal",
+    "nombre": "Equilibrio unipodal",
+    "patron": "core",
+    "musculosPrimarios": [
+      "glúteo medio",
+      "estabilizadores del tobillo"
+    ],
+    "musculosSecundarios": [
+      "abdominales"
+    ],
+    "zonasCargadas": [
+      "z-tobillo",
+      "z-pie",
+      "z-cadera"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": true,
+    "medida": "segundos",
+    "instrucciones": "De pie sobre una pierna, con la rodilla apenas flexionada y la pelvis nivelada, mantén el equilibrio el tiempo indicado y luego cambia de pierna.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-elevacion-piernas",
+    "nombre": "Elevación de piernas o rodillas",
+    "patron": "core",
+    "musculosPrimarios": [
+      "abdominales",
+      "flexores de cadera"
+    ],
+    "musculosSecundarios": [],
+    "zonasCargadas": [
+      "z-lumbar",
+      "z-cadera"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "barra de dominadas o soporte de antebrazos"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-dead-bug"
+    ],
+    "sustitutos": [
+      "ej-dead-bug"
+    ],
+    "unilateral": false,
+    "medida": "repeticiones",
+    "instrucciones": "Colgada o apoyada en antebrazos, sube rodillas o piernas hacia el pecho sin balancearte, curvando ligeramente la pelvis, y baja con control.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "ej-crunch-polea",
+    "nombre": "Crunch en polea",
+    "patron": "core",
+    "musculosPrimarios": [
+      "abdominales"
+    ],
+    "musculosSecundarios": [],
+    "zonasCargadas": [
+      "z-lumbar"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "polea alta",
+      "cuerda"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-dead-bug"
+    ],
+    "sustitutos": [
+      "ej-pallof"
+    ],
+    "unilateral": false,
+    "medida": "repeticiones",
+    "instrucciones": "De rodillas frente a la polea alta, con la cuerda junto a la cabeza, enrolla el tronco llevando las costillas hacia la pelvis sin tirar con los brazos, y vuelve despacio.",
     "fuente": "por completar",
     "origen": "investigación",
     "estado": "borrador",

@@ -11,6 +11,9 @@ export interface Remoto {
   borrarDatosDeLaUsuaria(): Promise<void>;
 }
 
+/** Clave de conflicto del upsert, para las tablas cuya clave primaria no es solo `id`. */
+const CONFLICTO: Record<string, string> = { plan_dias: 'user_id,id' };
+
 function fallo(contexto: string, e: { message: string }): never {
   throw new Error(`${contexto}: ${e.message}`);
 }
@@ -18,7 +21,7 @@ function fallo(contexto: string, e: { message: string }): never {
 export function crearRemoto(client: SupabaseClient): Remoto {
   return {
     async upsert(tabla, filas) {
-      const { error } = await client.from(tabla).upsert(filas, { onConflict: 'id' });
+      const { error } = await client.from(tabla).upsert(filas, { onConflict: CONFLICTO[tabla] ?? 'id' });
       if (error) fallo(`No pude subir ${tabla}`, error);
     },
     async marcarBorradas(tabla, ids) {

@@ -1,0 +1,361 @@
+{
+  "version": 1,
+  "dias": [
+    {
+      "titulo": "Pierna",
+      "items": [
+        {
+          "id": "p0-1",
+          "tipo": "ejercicio",
+          "refId": "ej-hip-thrust",
+          "nombre": "Empuje de cadera con barra",
+          "bloque": "Pierna",
+          "series": 3,
+          "repeticiones": "12-16",
+          "carga": "40 kg por lado"
+        },
+        {
+          "id": "p0-2",
+          "tipo": "ejercicio",
+          "refId": "ej-prensa-trineo",
+          "nombre": "Prensa en trineo",
+          "bloque": "Pierna",
+          "series": 3,
+          "repeticiones": "12-18",
+          "carga": "70 kg por lado"
+        },
+        {
+          "id": "p0-3",
+          "tipo": "ejercicio",
+          "refId": "ej-sentadilla-bulgara",
+          "nombre": "Búlgaras",
+          "bloque": "Pierna",
+          "series": 3,
+          "repeticiones": "12-20",
+          "carga": "7.5 kg por lado"
+        },
+        {
+          "id": "p0-4",
+          "tipo": "ejercicio",
+          "refId": "ej-curl-femoral",
+          "nombre": "Curl femoral",
+          "bloque": "Pierna",
+          "series": 3,
+          "repeticiones": "10-12",
+          "carga": "35 kg"
+        },
+        {
+          "id": "p0-5",
+          "tipo": "ejercicio",
+          "refId": "ej-extension-cuadriceps",
+          "nombre": "Extensión de cuádriceps",
+          "bloque": "Pierna",
+          "series": 3,
+          "repeticiones": "12-15",
+          "carga": ""
+        },
+        {
+          "id": "p0-6",
+          "tipo": "ejercicio",
+          "refId": "ej-abduccion-maquina",
+          "nombre": "Abductores",
+          "bloque": "Pierna",
+          "series": 3,
+          "repeticiones": "12-15",
+          "carga": "40 kg"
+        }
+      ],
+      "dia": 0,
+      "id": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "titulo": "Descanso",
+      "items": [],
+      "dia": 1,
+      "id": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "titulo": "Movilidad + impacto",
+      "items": [
+        {
+          "id": "p2-1",
+          "tipo": "movilidad",
+          "refId": "mov-gato-camello",
+          "nombre": "Gato-camello",
+          "bloque": "Movilidad (~20 min)",
+          "series": 0,
+          "repeticiones": "10",
+          "carga": ""
+        },
+        {
+          "id": "p2-2",
+          "tipo": "movilidad",
+          "refId": "mov-90-90-rotacion",
+          "nombre": "90/90 con rotación",
+          "bloque": "Movilidad (~20 min)",
+          "series": 0,
+          "repeticiones": "8 por lado",
+          "carga": ""
+        },
+        {
+          "id": "p2-3",
+          "tipo": "movilidad",
+          "refId": "mov-flexor-cadera-arrodillada",
+          "nombre": "Flexor de cadera arrodillada",
+          "bloque": "Movilidad (~20 min)",
+          "series": 0,
+          "repeticiones": "45 s por lado",
+          "carga": ""
+        },
+        {
+          "id": "p2-4",
+          "tipo": "movilidad",
+          "refId": "mov-sentadilla-profunda-pausa",
+          "nombre": "Sentadilla profunda con pausa",
+          "bloque": "Movilidad (~20 min)",
+          "series": 0,
+          "repeticiones": "3 × 30 s",
+          "carga": ""
+        },
+        {
+          "id": "p2-5",
+          "tipo": "movilidad",
+          "refId": "mov-tobillo-pared",
+          "nombre": "Tobillo a pared",
+          "bloque": "Movilidad (~20 min)",
+          "series": 0,
+          "repeticiones": "10 por lado",
+          "carga": ""
+        },
+        {
+          "id": "p2-6",
+          "tipo": "movilidad",
+          "refId": "mov-puente-banda-clamshell",
+          "nombre": "Puente de glúteo con banda y almeja",
+          "bloque": "Movilidad (~20 min)",
+          "series": 0,
+          "repeticiones": "2 × 12-15",
+          "carga": ""
+        },
+        {
+          "id": "p2-7",
+          "tipo": "movilidad",
+          "refId": "mov-open-book",
+          "nombre": "Open book torácico",
+          "bloque": "Movilidad (~20 min)",
+          "series": 0,
+          "repeticiones": "8 por lado",
+          "carga": ""
+        },
+        {
+          "id": "p2-8",
+          "tipo": "ejercicio",
+          "refId": "ej-sentadilla-salto",
+          "nombre": "Sentadilla con salto",
+          "bloque": "Impacto",
+          "series": 3,
+          "repeticiones": "8",
+          "carga": ""
+        },
+        {
+          "id": "p2-9",
+          "tipo": "ejercicio",
+          "refId": "ej-zancada-lateral",
+          "nombre": "Zancada lateral",
+          "bloque": "Impacto",
+          "series": 3,
+          "repeticiones": "8 por lado",
+          "carga": ""
+        },
+        {
+          "id": "p2-10",
+          "tipo": "ejercicio",
+          "refId": "ej-peso-muerto-unilateral",
+          "nombre": "Peso muerto unilateral sin apoyar el otro pie",
+          "bloque": "Impacto",
+          "series": 3,
+          "repeticiones": "8 por lado",
+          "carga": ""
+        },
+        {
+          "id": "p2-11",
+          "tipo": "ejercicio",
+          "refId": "ej-equilibrio-unipodal",
+          "nombre": "Equilibrio unipodal",
+          "bloque": "Impacto",
+          "series": 3,
+          "repeticiones": "30 s por lado",
+          "carga": ""
+        }
+      ],
+      "dia": 2,
+      "id": "00000000-0000-4000-8000-000000000003"
+    },
+    {
+      "titulo": "Superior + abs",
+      "items": [
+        {
+          "id": "p3-1",
+          "tipo": "ejercicio",
+          "refId": "ej-jalon",
+          "nombre": "Jalón al pecho",
+          "bloque": "Superior",
+          "series": 3,
+          "repeticiones": "6-10",
+          "carga": "40 kg"
+        },
+        {
+          "id": "p3-2",
+          "tipo": "ejercicio",
+          "refId": "ej-remo-polea",
+          "nombre": "Remo en polea",
+          "bloque": "Superior",
+          "series": 3,
+          "repeticiones": "10-12",
+          "carga": "35 kg"
+        },
+        {
+          "id": "p3-3",
+          "tipo": "ejercicio",
+          "refId": "ej-press-pecho-maquina",
+          "nombre": "Press de pecho",
+          "bloque": "Superior",
+          "series": 3,
+          "repeticiones": "12-15",
+          "carga": "20 kg"
+        },
+        {
+          "id": "p3-4",
+          "tipo": "ejercicio",
+          "refId": "ej-aperturas-posteriores",
+          "nombre": "Aperturas posteriores",
+          "bloque": "Superior",
+          "series": 3,
+          "repeticiones": "15",
+          "carga": "20 kg"
+        },
+        {
+          "id": "p3-5",
+          "tipo": "ejercicio",
+          "refId": "ej-elevaciones-laterales",
+          "nombre": "Elevaciones laterales",
+          "bloque": "Superior",
+          "series": 3,
+          "repeticiones": "12-15",
+          "carga": ""
+        },
+        {
+          "id": "p3-6",
+          "tipo": "ejercicio",
+          "refId": "ej-elevacion-piernas",
+          "nombre": "Elevación de piernas o rodillas",
+          "bloque": "Abs",
+          "series": 3,
+          "repeticiones": "10",
+          "carga": ""
+        },
+        {
+          "id": "p3-7",
+          "tipo": "ejercicio",
+          "refId": "ej-plancha",
+          "nombre": "Plancha",
+          "bloque": "Abs",
+          "series": 3,
+          "repeticiones": "30-45 s",
+          "carga": ""
+        },
+        {
+          "id": "p3-8",
+          "tipo": "ejercicio",
+          "refId": "ej-crunch-polea",
+          "nombre": "Crunch en polea",
+          "bloque": "Abs",
+          "series": 3,
+          "repeticiones": "12",
+          "carga": ""
+        }
+      ],
+      "dia": 3,
+      "id": "00000000-0000-4000-8000-000000000004"
+    },
+    {
+      "titulo": "Pierna",
+      "items": [
+        {
+          "id": "p4-1",
+          "tipo": "ejercicio",
+          "refId": "ej-hip-thrust",
+          "nombre": "Empuje de cadera con barra",
+          "bloque": "Pierna",
+          "series": 3,
+          "repeticiones": "12-16",
+          "carga": "40 kg por lado"
+        },
+        {
+          "id": "p4-2",
+          "tipo": "ejercicio",
+          "refId": "ej-prensa-trineo",
+          "nombre": "Prensa en trineo",
+          "bloque": "Pierna",
+          "series": 3,
+          "repeticiones": "12-18",
+          "carga": "70 kg por lado"
+        },
+        {
+          "id": "p4-3",
+          "tipo": "ejercicio",
+          "refId": "ej-sentadilla-bulgara",
+          "nombre": "Búlgaras",
+          "bloque": "Pierna",
+          "series": 3,
+          "repeticiones": "12-20",
+          "carga": "7.5 kg por lado"
+        },
+        {
+          "id": "p4-4",
+          "tipo": "ejercicio",
+          "refId": "ej-curl-femoral",
+          "nombre": "Curl femoral",
+          "bloque": "Pierna",
+          "series": 3,
+          "repeticiones": "10-12",
+          "carga": "35 kg"
+        },
+        {
+          "id": "p4-5",
+          "tipo": "ejercicio",
+          "refId": "ej-extension-cuadriceps",
+          "nombre": "Extensión de cuádriceps",
+          "bloque": "Pierna",
+          "series": 3,
+          "repeticiones": "12-15",
+          "carga": ""
+        },
+        {
+          "id": "p4-6",
+          "tipo": "ejercicio",
+          "refId": "ej-abduccion-maquina",
+          "nombre": "Abductores",
+          "bloque": "Pierna",
+          "series": 3,
+          "repeticiones": "12-15",
+          "carga": "40 kg"
+        }
+      ],
+      "dia": 4,
+      "id": "00000000-0000-4000-8000-000000000005"
+    },
+    {
+      "titulo": "Descanso o caminata",
+      "items": [],
+      "dia": 5,
+      "id": "00000000-0000-4000-8000-000000000006"
+    },
+    {
+      "titulo": "Descanso o caminata",
+      "items": [],
+      "dia": 6,
+      "id": "00000000-0000-4000-8000-000000000007"
+    }
+  ]
+}

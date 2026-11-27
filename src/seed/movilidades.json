@@ -1,1 +1,124 @@
-[]
+[
+  {
+    "id": "mov-gato-camello",
+    "nombre": "Gato-camello",
+    "zonasQueTrabaja": [
+      "z-lumbar",
+      "z-dorsal"
+    ],
+    "duracion": "10 repeticiones lentas",
+    "instrucciones": "En cuadrupedia, redondea la espalda empujando el suelo y luego déjala caer suavemente hacia abajo, moviendo toda la columna con la respiración.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-90-90-rotacion",
+    "nombre": "90/90 con rotación",
+    "zonasQueTrabaja": [
+      "z-cadera"
+    ],
+    "duracion": "8 por lado",
+    "instrucciones": "Sentada con ambas rodillas dobladas a 90 grados hacia un mismo lado, gira el tronco sobre las piernas y cambia de lado, controlando la rotación de cadera.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-flexor-cadera-arrodillada",
+    "nombre": "Flexor de cadera arrodillada",
+    "zonasQueTrabaja": [
+      "z-cadera"
+    ],
+    "duracion": "45 s por lado",
+    "instrucciones": "En media rodilla, aprieta el glúteo de la pierna de atrás y desplaza la pelvis un poco hacia adelante hasta notar estiramiento en la parte delantera de la cadera.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-sentadilla-profunda-pausa",
+    "nombre": "Sentadilla profunda con pausa",
+    "zonasQueTrabaja": [
+      "z-cadera",
+      "z-rodilla",
+      "z-tobillo"
+    ],
+    "duracion": "3 × 30 s",
+    "instrucciones": "Baja a una sentadilla profunda con los talones apoyados, apoya los codos dentro de las rodillas y mantén la posición respirando, con el pecho abierto.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-tobillo-pared",
+    "nombre": "Tobillo a pared",
+    "zonasQueTrabaja": [
+      "z-tobillo"
+    ],
+    "duracion": "10 por lado",
+    "instrucciones": "Con el pie a pocos centímetros de una pared y el talón apoyado, lleva la rodilla hacia la pared sin levantar el talón; aléjate o acércate para ajustar la dificultad.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-puente-banda-clamshell",
+    "nombre": "Puente de glúteo con banda y almeja",
+    "zonasQueTrabaja": [
+      "z-cadera"
+    ],
+    "duracion": "2 × 12-15",
+    "instrucciones": "Con una banda sobre las rodillas, haz puentes de glúteo empujando las rodillas hacia afuera; luego, de lado, abre y cierra la rodilla de arriba (almeja).",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-open-book",
+    "nombre": "Open book torácico",
+    "zonasQueTrabaja": [
+      "z-dorsal"
+    ],
+    "duracion": "8 por lado",
+    "instrucciones": "Acostada de lado con las rodillas dobladas, abre el brazo de arriba hacia atrás siguiendo la mano con la mirada, rotando la parte alta de la espalda sin mover la pelvis.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  }
+]

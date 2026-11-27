@@ -50,7 +50,7 @@ export async function iniciarSesion(db: MasterTrainerDB = dbGlobal, ahora = new 
   if (existente) return existente;
   const s: Sesion = {
     id: uid(), fecha: fechaLocal(ahora), inicio: ahora.toISOString(),
-    fin: null, duracionMin: null, rpeGlobal: null, ejercicioIds: [],
+    fin: null, duracionMin: null, rpeGlobal: null, ejercicioIds: [], movilidadIds: [],
   };
   await db.transaction('rw', [db.sesiones, db.cola], async () => {
     await db.sesiones.add(s);
@@ -92,9 +92,34 @@ export async function agregarSerie(db: MasterTrainerDB, d: DatosSerie): Promise<
   });
 }
 
+/** Quita una serie y vuelve a numerar las que quedan, para que `orden` no tenga huecos. */
 export async function eliminarSerie(db: MasterTrainerDB, id: string) {
   await db.transaction('rw', [db.series, db.cola], async () => {
+    const s = await db.series.get(id);
     await db.series.delete(id);
+    await marcarSucio(db, 'series', id);
+    if (!s) return;
+    const resto = (await db.series.where('[sesionId+ejercicioId]').equals([s.sesionId, s.ejercicioId]).toArray())
+      .sort((a, b) => a.orden - b.orden);
+    for (let i = 0; i < resto.length; i++) {
+      if (resto[i].orden !== i + 1) {
+        await db.series.update(resto[i].id, { orden: i + 1 });
+        await marcarSucio(db, 'series', resto[i].id);
+      }
+    }
+  });
+}
+
+/** Corrige la carga, las repeticiones (o segundos) o el RPE de una serie ya registrada. */
+export async function actualizarSerie(
+  db: MasterTrainerDB, id: string, cambios: Partial<Pick<Serie, 'carga' | 'repeticiones' | 'rpe'>>,
+) {
+  if (cambios.repeticiones !== undefined && (!Number.isInteger(cambios.repeticiones) || cambios.repeticiones < 1)) throw new Error('Repeticiones inválidas');
+  if (cambios.carga !== undefined && (!Number.isFinite(cambios.carga) || cambios.carga < 0)) throw new Error('Carga inválida');
+  if (cambios.rpe != null && (!Number.isInteger(cambios.rpe) || cambios.rpe < 1 || cambios.rpe > 10)) throw new Error('RPE inválido');
+  await db.transaction('rw', [db.series, db.cola], async () => {
+    if (!(await db.series.get(id))) throw new Error('Serie no encontrada');
+    await db.series.update(id, cambios);
     await marcarSucio(db, 'series', id);
   });
 }
@@ -126,6 +151,35 @@ export async function finalizarSesion(
     await db.sesiones.update(id, { fin: ahora.toISOString(), duracionMin, rpeGlobal });
     await marcarSucio(db, 'sesiones', id);
   });
+}
+
+/**
+ * Cierra el día. Si es de hoy, la duración sale del reloj; si es un día pasado que se
+ * registró después (a mano), no se inventa una duración.
+ */
+export async function cerrarDia(db: MasterTrainerDB, id: string, rpeGlobal: number | null, ahora = new Date()) {
+  const s = await db.sesiones.get(id);
+  if (!s) throw new Error('Sesión no encontrada');
+  if (s.fecha === fechaLocal(ahora)) return finalizarSesion(db, id, rpeGlobal, ahora);
+  if (rpeGlobal !== null && (!Number.isInteger(rpeGlobal) || rpeGlobal < 1 || rpeGlobal > 10)) throw new Error('RPE inválido');
+  await db.transaction('rw', [db.sesiones, db.cola], async () => {
+    await db.sesiones.update(id, { fin: s.inicio, duracionMin: null, rpeGlobal });
+    await marcarSucio(db, 'sesiones', id);
+  });
+}
+
+/** Una sesión que quedó abierta de un día anterior se cierra sin duración, para que no se confunda con la de hoy. */
+export async function cerrarSesionesAbandonadas(db: MasterTrainerDB, ahora = new Date()) {
+  const hoy = fechaLocal(ahora);
+  const viejas = (await db.sesiones.toArray()).filter((s) => s.fin === null && s.fecha < hoy);
+  if (!viejas.length) return 0;
+  await db.transaction('rw', [db.sesiones, db.cola], async () => {
+    for (const s of viejas) {
+      await db.sesiones.update(s.id, { fin: s.inicio, duracionMin: null });
+      await marcarSucio(db, 'sesiones', s.id);
+    }
+  });
+  return viejas.length;
 }
 
 export async function eliminarSesion(db: MasterTrainerDB, id: string) {
@@ -215,7 +269,7 @@ export const PREFIJO_LOCAL = 'local:';
 export const PREFIJO_CURSOR = `${PREFIJO_LOCAL}cursor:`;
 
 /** Tablas con datos de la usuaria que se sincronizan con la nube. */
-export const TABLAS_USUARIO = ['sesiones', 'series', 'molestias', 'resultadosTest', 'hipotesis'] as const;
+export const TABLAS_USUARIO = ['sesiones', 'series', 'molestias', 'resultadosTest', 'hipotesis', 'planDias'] as const;
 
 export const FORMATO_EXPORTACION = 'master-trainer/exportacion';
 export const VERSION_EXPORTACION = 1;

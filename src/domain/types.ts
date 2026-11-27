@@ -1,6 +1,6 @@
 import type {
   AplicaA, Confianza, Cualidad, Estado, EstadoHipotesis, Lado, LadoSerie, Momento,
-  Origen, OrigenDato, Patron, TipoArista, TipoCarga, TipoRegla,
+  Medida, Origen, OrigenDato, Patron, TipoArista, TipoCarga, TipoItemPlan, TipoRegla,
 } from './listas';
 
 export interface Trazabilidad {
@@ -37,6 +37,8 @@ export interface Ejercicio extends Trazabilidad {
   regresion: string[];
   sustitutos: string[];
   unilateral: boolean;
+  /** Cómo se mide una serie: repeticiones o segundos (plancha, isométricos). Ausente en datos antiguos = repeticiones. */
+  medida: Medida;
   instrucciones: string; // redactadas con palabras propias
 }
 
@@ -48,6 +50,8 @@ export interface Sesion {
   duracionMin: number | null;
   rpeGlobal: number | null;
   ejercicioIds: string[]; // ejercicios de la sesión, en orden
+  /** Movilidades marcadas como hechas en esta sesión (no llevan carga ni series). */
+  movilidadIds: string[];
 }
 
 export interface Serie {
@@ -128,6 +132,26 @@ export interface Arista extends Trazabilidad {
   tipo: TipoArista;
   peso: number; // 0 a 1
   origenDato: OrigenDato;
+}
+
+/** Una línea de la rutina de un día: un ejercicio con series o una movilidad que solo se marca. */
+export interface ItemPlan {
+  id: string;
+  tipo: TipoItemPlan;
+  refId: string; // ejercicio o movilidad del catálogo
+  nombre: string; // como ella lo llama
+  bloque: string;
+  series: number; // 0 en las movilidades
+  repeticiones: string; // objetivo en texto: "12-16", "30-45 s", "8 por lado"
+  carga: string; // referencia en texto: "40 kg por lado"
+}
+
+/** Rutina de un día de la semana (0 = lunes … 6 = domingo). */
+export interface PlanDia {
+  id: string;
+  dia: number;
+  titulo: string;
+  items: ItemPlan[];
 }
 
 export interface Meta {
