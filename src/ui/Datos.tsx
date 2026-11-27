@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
-import { borrarTodo, exportarTodo, fechaLocal, importarTodo } from '../db/repo';
+import { exportarTodo, fechaLocal, importarTodo } from '../db/repo';
 import { asegurarSemilla } from '../seed/importar';
+import { borrarTodoConNube, sincronizarAhora, useEstadoSync, vaciarNube } from '../sync/cliente';
+import { Cuenta } from './Cuenta';
 import { TEXTO_DESCARGO } from './Descargo';
 
 export function Datos() {
@@ -11,6 +13,7 @@ export function Datos() {
     series: await db.series.count(),
     molestias: await db.molestias.count(),
   }), []);
+  const { email } = useEstadoSync();
   const entrada = useRef<HTMLInputElement>(null);
   const [archivo, setArchivo] = useState<unknown>(null);
   const [nombreArchivo, setNombreArchivo] = useState('');
@@ -45,26 +48,30 @@ export function Datos() {
     try {
       await importarTodo(db, archivo);
       await asegurarSemilla(db);
+      await vaciarNube(); // con sesión, lo importado reemplaza también lo que había en la nube
       setArchivo(null); setNombreArchivo('');
       if (entrada.current) entrada.current.value = '';
-      setMensaje({ tipo: 'ok', texto: 'Datos importados. Reemplazaron a los que había.' });
+      setMensaje({ tipo: 'ok', texto: email ? 'Datos importados. Reemplazaron a los de este dispositivo y de la nube; se están subiendo.' : 'Datos importados. Reemplazaron a los que había.' });
+      void sincronizarAhora();
     } catch (e) {
       setMensaje({ tipo: 'error', texto: (e as Error).message });
     }
   }
 
   async function borrar() {
-    await borrarTodo(db);
+    await borrarTodoConNube();
     await asegurarSemilla(db);
     setConfirmaBorrar(false);
-    setMensaje({ tipo: 'ok', texto: 'Se borraron todos tus datos de este dispositivo.' });
+    setMensaje({ tipo: 'ok', texto: email ? 'Se borraron tus datos de este dispositivo y de la nube.' : 'Se borraron todos tus datos de este dispositivo.' });
   }
 
   return (
     <section>
       <h1>Mis datos</h1>
-      <p>Todo se guarda solo en este dispositivo, en este navegador. No se envía a ningún servidor. Esto incluye cualquier dato de salud que registres.</p>
+      <p>Lo que registras se guarda primero en este dispositivo, así funciona sin internet. Si inicias sesión, también se sincroniza con tu propia base de datos (Supabase), protegida para que solo tú la veas. Son datos de salud: no se comparten con nadie más.</p>
       {cuentas && <p className="suave">{cuentas.sesiones} sesiones · {cuentas.series} series · {cuentas.molestias} registros de molestia</p>}
+
+      <Cuenta />
 
       <article className="tarjeta">
         <h2>Exportar</h2>
@@ -85,7 +92,10 @@ export function Datos() {
 
       <article className="tarjeta">
         <h2>Borrar todo</h2>
-        <p className="suave">Elimina de forma definitiva sesiones, series y molestias de este dispositivo. Exporta antes si quieres conservar una copia.</p>
+        <p className="suave">
+          Elimina de forma definitiva sesiones, series y molestias de este dispositivo{email ? ' y de la nube' : ''}. Exporta antes si quieres conservar una copia.
+          {email ? ' Tus otros dispositivos conservan su copia local hasta que también borres ahí.' : ''}
+        </p>
         {!confirmaBorrar ? (
           <button type="button" className="peligro-suave" onClick={() => setConfirmaBorrar(true)}>Borrar todos mis datos</button>
         ) : (

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { asegurarSemilla } from '../seed/importar';
+import { arrancarSync } from '../sync/cliente';
 import { Datos } from './Datos';
 import { Descargo } from './Descargo';
 import { Entrenar } from './Entrenar';
@@ -21,7 +22,7 @@ export function App() {
   const descargo = useLiveQuery(async () => (await db.meta.get('descargoAceptado')) ?? null, [], undefined);
 
   useEffect(() => {
-    asegurarSemilla(db).then(() => setListo(true)).catch((e: Error) => setError(e.message));
+    asegurarSemilla(db).then(() => { setListo(true); arrancarSync(); }).catch((e: Error) => setError(e.message));
   }, []);
 
   if (error) return <main className="contenedor"><p className="error" role="alert">No pude preparar los datos: {error}</p></main>;

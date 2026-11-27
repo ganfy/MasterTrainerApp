@@ -13,6 +13,7 @@ Hecho (pasos 1 a 3 del plan de implementación):
 - Registro de sesiones: ejercicios, series (kg, reps, RPE, lado) y RPE global. Repetir la serie anterior cuesta un toque.
 - Registro de molestias con listas cerradas. «Sin molestia» (el 0 explícito) cuesta un toque por ejercicio; el resto, tres pasos.
 - Exportar, importar y borrar todos los datos. Descargo en el primer uso.
+- Base de datos en la nube (Supabase / Postgres) con sincronización: se registra siempre en el dispositivo y se sube cuando hay internet.
 
 Semilla pendiente: movilizaciones (30 a 40), batería de 8 tests y reglas (20 a 30).
 
@@ -26,7 +27,26 @@ Todo el contenido de la semilla está en estado `borrador`, con la fuente `por c
 
 ## Privacidad
 
-Los datos son de salud. Se guardan **solo en el navegador del dispositivo** (IndexedDB); no hay servidor ni cuentas. El repositorio es público: **no subas aquí tus exportaciones ni las notas de tus terapias**. La carpeta `personal/` está en `.gitignore` por eso. La capa personal se importará desde la propia app y se queda en tu dispositivo.
+Los datos son de salud. Se guardan primero en el navegador del dispositivo (IndexedDB) y, si inicias sesión, se sincronizan con tu proyecto de Supabase, donde cada fila solo la puede leer su dueña (seguridad por fila). El rol anónimo no tiene acceso a nada.
+
+El repositorio es público: **no subas aquí tus exportaciones ni las notas de tus terapias**. La carpeta `personal/` está en `.gitignore` por eso. La URL y la clave *publishable* de Supabase que están en `src/sync/config.ts` son públicas por diseño; **nunca** pongas en el repo la clave `service_role` ni la contraseña de la base de datos.
+
+## Base de datos y sincronización
+
+- **Esquema:** `supabase/migrations/001_esquema_inicial.sql` (11 tablas, seguridad por fila y restricciones de trazabilidad en la base). Es lo mismo que está aplicado en el proyecto.
+- **Catálogo** (zonas, ejercicios, tests, aristas): vive en la nube con `user_id` nulo, es de solo lectura para la app y se baja al dispositivo. Lo personal (`aplica_a = 'personal'`) solo es visible para su dueña.
+- **Datos de la usuaria** (sesiones, series, molestias, resultados de tests, hipótesis): se escriben primero en local; una cola de cambios los sube. Cada dispositivo guarda un cursor por tabla y baja solo lo nuevo. Los borrados viajan como marcas (`deleted_at`). Si dos dispositivos editan lo mismo, gana la última subida.
+- **Borrar todo** elimina de forma definitiva los datos de la nube y de este dispositivo; otros dispositivos conservan su copia local hasta que también borres ahí.
+- **Sin conexión** todo funciona igual y se sube después.
+
+### Puesta en marcha (una vez, en el panel de Supabase)
+
+1. **Authentication → Users → Add user → Create new user:** tu correo y una contraseña, marcando «Auto Confirm User».
+2. **Authentication → Sign In / Providers:** desactiva *Allow new users to sign up*, para que nadie más pueda crear cuentas.
+3. **Authentication → URL Configuration:** pon como *Site URL* `https://<usuario>.github.io/MasterTrainerApp/`.
+4. En la app: **Mis datos → Cuenta y sincronización → Iniciar sesión** con ese correo y contraseña.
+
+La app no crea cuentas.
 
 ## Desarrollo
 
@@ -47,7 +67,7 @@ La app se compila con la ruta base `/MasterTrainerApp/`. Para otra ruta: `BASE_P
 
 Es una PWA: en el celular se puede instalar desde el menú del navegador («Añadir a la pantalla de inicio») y funciona sin conexión.
 
-Los datos viven en cada navegador por separado. Para pasarlos del celular a la laptop, usa **Mis datos → Descargar / Importar**.
+Con sesión iniciada, los datos se sincronizan entre dispositivos. Sin sesión, viven en cada navegador por separado; para pasarlos, usa **Mis datos → Descargar / Importar**.
 
 ## Estructura
 
@@ -55,5 +75,7 @@ Los datos viven en cada navegador por separado. Para pasarlos del celular a la l
 src/domain/   tipos, listas cerradas y validación de trazabilidad
 src/db/       esquema Dexie y operaciones (sesiones, series, molestias, exportar/importar)
 src/seed/     contenido versionado (JSON) e importador
+src/sync/     cliente de Supabase, cola de cambios y motor de sincronización
 src/ui/       pantallas (React)
+supabase/     migraciones SQL del proyecto
 ```

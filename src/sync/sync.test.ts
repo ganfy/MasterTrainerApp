@@ -1,0 +1,216 @@
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { MasterTrainerDB } from '../db/db';
+import {
+  agregarEjercicio, agregarSerie, eliminarMolestia, eliminarSerie, eliminarSesion, exportarTodo,
+  finalizarSesion, importarTodo, iniciarSesion, registrarMolestia, registrarSinMolestia,
+} from '../db/repo';
+import { importarSemilla } from '../seed/importar';
+import { aLocal, aRemoto, TABLAS_DATOS } from './mapa';
+import type { Remoto } from './remoto';
+import { empujar, reiniciarCursores, sincronizar, traer } from './sync';
+
+/** Servidor simulado: mismas reglas que Postgres (updated_at lo fija el servidor, borrado lógico). */
+class RemotoFalso implements Remoto {
+  tablas = new Map<string, Map<string, Record<string, unknown>>>();
+  tic = 0;
+  alSubir: (() => Promise<void>) | null = null;
+  llamadas = { upsert: 0, traer: 0 };
+  private t(nombre: string) {
+    if (!this.tablas.has(nombre)) this.tablas.set(nombre, new Map());
+    return this.tablas.get(nombre)!;
+  }
+  private ahora() {
+    this.tic += 1;
+    return `2026-11-27T21:00:00.${String(this.tic).padStart(6, '0')}+00:00`; // formato de Postgres
+  }
+  async upsert(tabla: string, filas: Record<string, unknown>[]) {
+    this.llamadas.upsert += 1;
+    await this.alSubir?.();
+    for (const f of filas) this.t(tabla).set(String(f.id), { ...f, user_id: 'u1', created_at: this.ahora(), updated_at: this.ahora() });
+  }
+  async marcarBorradas(tabla: string, ids: string[]) {
+    for (const id of ids) {
+      const f = this.t(tabla).get(id);
+      if (f) this.t(tabla).set(id, { ...f, deleted_at: this.ahora(), updated_at: this.ahora() });
+    }
+  }
+  async traer(tabla: string, desde: string | null, limite: number) {
+    this.llamadas.traer += 1;
+    return [...this.t(tabla).values()]
+      .filter((f) => !desde || String(f.updated_at) > desde)
+      .sort((a, b) => String(a.updated_at).localeCompare(String(b.updated_at)))
+      .slice(0, limite);
+  }
+  async borrarDatosDeLaUsuaria() {
+    for (const c of TABLAS_DATOS) this.t(c.remota).clear();
+  }
+  activas(tabla: string) { return [...this.t(tabla).values()].filter((f) => !f.deleted_at); }
+}
+
+let n = 0;
+const nuevaDB = async () => { const d = new MasterTrainerDB(`test-sync-${++n}`); await importarSemilla(d); return d; };
+let remoto: RemotoFalso;
+beforeEach(() => { remoto = new RemotoFalso(); });
+
+async function entrenarEnA(a: MasterTrainerDB) {
+  const s = await iniciarSesion(a, new Date('2026-11-27T10:00:00'));
+  await agregarEjercicio(a, s.id, 'ej-sentadilla-bulgara');
+  await agregarSerie(a, { sesionId: s.id, ejercicioId: 'ej-sentadilla-bulgara', lado: 'izquierdo', repeticiones: 10, carga: 22.5, rpe: 8 });
+  await registrarMolestia(a, { zonaId: 'z-rodilla', lado: 'derecho', intensidad: 4, cualidad: 'punzada', momento: 'después', sesionId: s.id, ejercicioId: 'ej-sentadilla-bulgara' });
+  await registrarSinMolestia(a, s.id, 'ej-sentadilla-bulgara');
+  await finalizarSesion(a, s.id, 7, new Date('2026-11-27T10:50:00'));
+  return s;
+}
+
+describe('conversión de filas', () => {
+  it('local → remoto usa snake_case, conserva el contenido jsonb y reactiva el registro', () => {
+    const r = aRemoto({ id: 'x', sesionId: 's', zonaContribuyenteId: 'z', evidencias: [{ aPriori: 1 }], rpe: undefined });
+    expect(r).toEqual({ id: 'x', sesion_id: 's', zona_contribuyente_id: 'z', evidencias: [{ aPriori: 1 }], rpe: null, deleted_at: null });
+  });
+  it('remoto → local quita columnas del servidor y normaliza las horas', () => {
+    const cfg = TABLAS_DATOS[0];
+    const l = aLocal({ id: 'x', duracion_min: 50, inicio: '2026-11-27T15:00:00.123456+00:00', fin: null, user_id: 'u', updated_at: 'x', created_at: 'y', deleted_at: null }, cfg);
+    expect(l).toEqual({ id: 'x', duracionMin: 50, inicio: '2026-11-27T15:00:00.123Z', fin: null });
+  });
+});
+
+describe('subir', () => {
+  it('sube lo registrado y vacía la cola', async () => {
+    const a = await nuevaDB();
+    await entrenarEnA(a);
+    expect(await a.cola.count()).toBeGreaterThan(0);
+    const r = await empujar(a, remoto);
+    expect(r.subidos).toBeGreaterThan(3);
+    expect(remoto.activas('sesiones')).toHaveLength(1);
+    expect(remoto.activas('series')).toHaveLength(1);
+    expect(remoto.activas('molestias')).toHaveLength(3); // 4/10 rodilla + 0 cadera + 0 tobillo
+    expect(await a.cola.count()).toBe(0);
+    const fila = remoto.activas('series')[0];
+    expect(fila).toMatchObject({ ejercicio_id: 'ej-sentadilla-bulgara', carga: 22.5, lado: 'izquierdo' });
+  });
+
+  it('sin cambios nuevos no vuelve a subir nada', async () => {
+    const a = await nuevaDB();
+    await entrenarEnA(a);
+    await empujar(a, remoto);
+    const antes = remoto.llamadas.upsert;
+    expect(await empujar(a, remoto)).toEqual({ subidos: 0, borrados: 0 });
+    expect(remoto.llamadas.upsert).toBe(antes);
+  });
+
+  it('un borrado local se marca como borrado en la nube', async () => {
+    const a = await nuevaDB();
+    const s = await entrenarEnA(a);
+    await empujar(a, remoto);
+    await eliminarSesion(a, s.id);
+    const r = await empujar(a, remoto);
+    expect(r.borrados).toBe(1 + 1 + 3);
+    expect(remoto.activas('sesiones')).toHaveLength(0);
+    expect(remoto.activas('series')).toHaveLength(0);
+    expect(remoto.activas('molestias')).toHaveLength(0);
+  });
+
+  it('un cambio hecho mientras se sube se conserva en la cola', async () => {
+    const a = await nuevaDB();
+    const s = await iniciarSesion(a);
+    await agregarEjercicio(a, s.id, 'ej-hip-thrust');
+    remoto.alSubir = async () => {
+      remoto.alSubir = null;
+      await agregarEjercicio(a, s.id, 'ej-puente-gluteo'); // cambia la sesión durante la subida
+    };
+    await empujar(a, remoto);
+    expect(await a.cola.get(['sesiones', s.id])).toBeDefined();
+    await empujar(a, remoto);
+    expect(remoto.activas('sesiones')[0].ejercicio_ids).toEqual(['ej-hip-thrust', 'ej-puente-gluteo']);
+    expect(await a.cola.count()).toBe(0);
+  });
+});
+
+describe('dos dispositivos', () => {
+  it('lo registrado en uno aparece igual en el otro', async () => {
+    const a = await nuevaDB();
+    const b = await nuevaDB();
+    const s = await entrenarEnA(a);
+    await sincronizar(a, remoto);
+    const r = await sincronizar(b, remoto);
+    expect(r.bajados).toBeGreaterThan(0);
+    expect(await b.sesiones.get(s.id)).toEqual(await a.sesiones.get(s.id));
+    expect(await b.series.toArray()).toEqual(await a.series.toArray());
+    const ma = (await a.molestias.toArray()).sort((x, y) => x.id.localeCompare(y.id));
+    const mb = (await b.molestias.toArray()).sort((x, y) => x.id.localeCompare(y.id));
+    expect(mb).toEqual(ma);
+    expect(await b.cola.count()).toBe(0); // bajar no genera cambios pendientes
+  });
+
+  it('un borrado en un dispositivo se propaga al otro', async () => {
+    const a = await nuevaDB();
+    const b = await nuevaDB();
+    await entrenarEnA(a);
+    await sincronizar(a, remoto);
+    await sincronizar(b, remoto);
+    const serie = (await b.series.toArray())[0];
+    await eliminarSerie(b, serie.id);
+    const m = (await b.molestias.toArray())[0];
+    await eliminarMolestia(b, m.id);
+    await sincronizar(b, remoto);
+    await sincronizar(a, remoto);
+    expect(await a.series.count()).toBe(0);
+    expect(await a.molestias.count()).toBe(2);
+  });
+
+  it('un cambio local sin subir no se pisa con lo que baja de la nube', async () => {
+    const a = await nuevaDB();
+    const b = await nuevaDB();
+    const s = await entrenarEnA(a);
+    await sincronizar(a, remoto);
+    await sincronizar(b, remoto);
+    await agregarEjercicio(a, s.id, 'ej-hip-thrust');
+    await sincronizar(a, remoto); // la nube ya tiene hip thrust
+    await agregarEjercicio(b, s.id, 'ej-prensa-trineo'); // b cambia sin conexión
+    await traer(b, remoto); // solo baja: no debe pisar lo pendiente de b
+    expect((await b.sesiones.get(s.id))!.ejercicioIds).toContain('ej-prensa-trineo');
+    await sincronizar(b, remoto); // b sube su versión (gana la última escritura)
+    expect(remoto.activas('sesiones')[0].ejercicio_ids).toContain('ej-prensa-trineo');
+  });
+
+  it('el catálogo bajado de la nube actualiza el local', async () => {
+    const a = await nuevaDB();
+    remoto.tablas.set('ejercicios', new Map([['ej-hip-thrust', {
+      id: 'ej-hip-thrust', nombre: 'Hip thrust (revisado)', estado: 'borrador', fuente: 'por completar',
+      user_id: null, created_at: 'x', updated_at: '2026-11-27T22:00:00.000001+00:00', deleted_at: null,
+    }]]));
+    await traer(a, remoto);
+    expect((await a.ejercicios.get('ej-hip-thrust'))!.nombre).toBe('Hip thrust (revisado)');
+    expect(await a.ejercicios.count()).toBe(52); // el resto del catálogo sigue ahí
+  });
+
+  it('no baja dos veces lo ya bajado (cursor) y se puede reiniciar', async () => {
+    const a = await nuevaDB();
+    const b = await nuevaDB();
+    await entrenarEnA(a);
+    await sincronizar(a, remoto);
+    expect((await traer(b, remoto))).toBeGreaterThan(0);
+    expect(await traer(b, remoto)).toBe(0);
+    await reiniciarCursores(b);
+    expect(await traer(b, remoto)).toBeGreaterThan(0);
+  });
+});
+
+describe('respaldos', () => {
+  it('exportar no incluye los datos propios del dispositivo y importar sube todo', async () => {
+    const a = await nuevaDB();
+    await entrenarEnA(a);
+    await sincronizar(a, remoto);
+    const exp = await exportarTodo(a);
+    expect((exp.tablas.meta as { clave: string }[]).some((m) => m.clave.startsWith('local:'))).toBe(false);
+
+    const b = await nuevaDB();
+    await importarTodo(b, JSON.parse(JSON.stringify(exp)));
+    expect(await b.cola.count()).toBeGreaterThanOrEqual(5); // sesión, serie y molestias quedan por subir
+    await remoto.borrarDatosDeLaUsuaria();
+    await sincronizar(b, remoto);
+    expect(remoto.activas('sesiones')).toHaveLength(1);
+    expect(remoto.activas('molestias')).toHaveLength(3);
+  });
+});

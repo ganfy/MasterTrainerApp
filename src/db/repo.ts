@@ -3,8 +3,34 @@ import { CUALIDADES, MOMENTOS, LADOS, LADOS_SERIE } from '../domain/listas';
 import type { Cualidad, Lado, LadoSerie, Momento } from '../domain/listas';
 import type { Molestia, Serie, Sesion } from '../domain/types';
 
-export const uid = (): string =>
-  globalThis.crypto?.randomUUID?.() ?? `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+/** UUID v4 (Supabase guarda los ids de datos de la usuaria como uuid). */
+export function uid(): string {
+  const c = globalThis.crypto;
+  if (c?.randomUUID) return c.randomUUID();
+  const b = c.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0'));
+  return `${h.slice(0, 4).join('')}-${h.slice(4, 6).join('')}-${h.slice(6, 8).join('')}-${h.slice(8, 10).join('')}-${h.slice(10).join('')}`;
+}
+
+// ---------- Cola de cambios para la sincronización ----------
+
+let reloj = 0;
+const oyentes = new Set<() => void>();
+
+/** Avisa (por ejemplo, para sincronizar) cuando hay un cambio local nuevo. */
+export function alHaberCambios(cb: () => void): () => void {
+  oyentes.add(cb);
+  return () => oyentes.delete(cb);
+}
+
+/** Marca un registro como pendiente de subir. Debe llamarse dentro de la misma transacción del cambio. */
+export async function marcarSucio(db: MasterTrainerDB, tabla: string, registroId: string) {
+  reloj += 1;
+  await db.cola.put({ tabla, registroId, t: Date.now() * 1000 + (reloj % 1000) });
+  queueMicrotask(() => oyentes.forEach((cb) => cb()));
+}
 
 /** Fecha local en formato YYYY-MM-DD (no UTC: la sesión de las 11 pm cuenta como de ese día). */
 export function fechaLocal(d = new Date()): string {
@@ -26,15 +52,21 @@ export async function iniciarSesion(db: MasterTrainerDB = dbGlobal, ahora = new 
     id: uid(), fecha: fechaLocal(ahora), inicio: ahora.toISOString(),
     fin: null, duracionMin: null, rpeGlobal: null, ejercicioIds: [],
   };
-  await db.sesiones.add(s);
+  await db.transaction('rw', [db.sesiones, db.cola], async () => {
+    await db.sesiones.add(s);
+    await marcarSucio(db, 'sesiones', s.id);
+  });
   return s;
 }
 
 export async function agregarEjercicio(db: MasterTrainerDB, sesionId: string, ejercicioId: string) {
-  const s = await db.sesiones.get(sesionId);
-  if (!s) throw new Error('Sesión no encontrada');
-  if (s.ejercicioIds.includes(ejercicioId)) return;
-  await db.sesiones.update(sesionId, { ejercicioIds: [...s.ejercicioIds, ejercicioId] });
+  await db.transaction('rw', [db.sesiones, db.cola], async () => {
+    const s = await db.sesiones.get(sesionId);
+    if (!s) throw new Error('Sesión no encontrada');
+    if (s.ejercicioIds.includes(ejercicioId)) return;
+    await db.sesiones.update(sesionId, { ejercicioIds: [...s.ejercicioIds, ejercicioId] });
+    await marcarSucio(db, 'sesiones', sesionId);
+  });
 }
 
 export interface DatosSerie {
@@ -51,13 +83,21 @@ export async function agregarSerie(db: MasterTrainerDB, d: DatosSerie): Promise<
   if (!Number.isInteger(d.repeticiones) || d.repeticiones < 1) throw new Error('Repeticiones inválidas');
   if (!Number.isFinite(d.carga) || d.carga < 0) throw new Error('Carga inválida');
   if (d.rpe !== null && (!Number.isInteger(d.rpe) || d.rpe < 1 || d.rpe > 10)) throw new Error('RPE inválido');
-  const previas = await db.series.where('[sesionId+ejercicioId]').equals([d.sesionId, d.ejercicioId]).count();
-  const serie: Serie = { id: uid(), orden: previas + 1, ...d };
-  await db.series.add(serie);
-  return serie;
+  return db.transaction('rw', [db.series, db.cola], async () => {
+    const previas = await db.series.where('[sesionId+ejercicioId]').equals([d.sesionId, d.ejercicioId]).count();
+    const serie: Serie = { id: uid(), orden: previas + 1, ...d };
+    await db.series.add(serie);
+    await marcarSucio(db, 'series', serie.id);
+    return serie;
+  });
 }
 
-export const eliminarSerie = (db: MasterTrainerDB, id: string) => db.series.delete(id);
+export async function eliminarSerie(db: MasterTrainerDB, id: string) {
+  await db.transaction('rw', [db.series, db.cola], async () => {
+    await db.series.delete(id);
+    await marcarSucio(db, 'series', id);
+  });
+}
 
 /** Última serie registrada de un ejercicio en sesiones anteriores (para prellenar). */
 export async function ultimaSerie(
@@ -76,20 +116,26 @@ export async function ultimaSerie(
 export async function finalizarSesion(
   db: MasterTrainerDB, id: string, rpeGlobal: number | null, ahora = new Date(),
 ) {
-  const s = await db.sesiones.get(id);
-  if (!s) throw new Error('Sesión no encontrada');
   if (rpeGlobal !== null && (!Number.isInteger(rpeGlobal) || rpeGlobal < 1 || rpeGlobal > 10)) {
     throw new Error('RPE inválido');
   }
-  const duracionMin = Math.max(0, Math.round((ahora.getTime() - new Date(s.inicio).getTime()) / 60000));
-  await db.sesiones.update(id, { fin: ahora.toISOString(), duracionMin, rpeGlobal });
+  await db.transaction('rw', [db.sesiones, db.cola], async () => {
+    const s = await db.sesiones.get(id);
+    if (!s) throw new Error('Sesión no encontrada');
+    const duracionMin = Math.max(0, Math.round((ahora.getTime() - new Date(s.inicio).getTime()) / 60000));
+    await db.sesiones.update(id, { fin: ahora.toISOString(), duracionMin, rpeGlobal });
+    await marcarSucio(db, 'sesiones', id);
+  });
 }
 
 export async function eliminarSesion(db: MasterTrainerDB, id: string) {
-  await db.transaction('rw', [db.sesiones, db.series, db.molestias], async () => {
+  await db.transaction('rw', [db.sesiones, db.series, db.molestias, db.cola], async () => {
+    for (const k of await db.series.where('sesionId').equals(id).primaryKeys()) await marcarSucio(db, 'series', k);
+    for (const k of await db.molestias.where('sesionId').equals(id).primaryKeys()) await marcarSucio(db, 'molestias', k);
     await db.series.where('sesionId').equals(id).delete();
     await db.molestias.where('sesionId').equals(id).delete();
     await db.sesiones.delete(id);
+    await marcarSucio(db, 'sesiones', id);
   });
 }
 
@@ -118,14 +164,18 @@ export async function registrarMolestia(db: MasterTrainerDB, d: DatosMolestia, a
     cualidad: d.intensidad > 0 ? d.cualidad : null, momento: d.intensidad > 0 ? d.momento : null,
     empeoraCon: [], aliviaCon: [], sesionId: d.sesionId, ejercicioId: d.ejercicioId,
   };
-  await db.transaction('rw', db.molestias, async () => {
+  await db.transaction('rw', [db.molestias, db.cola], async () => {
     // Una molestia real reemplaza al "sin molestia" previo de la misma zona en ese ejercicio y sesión.
     if (m.intensidad > 0 && m.sesionId && m.ejercicioId) {
       const previas = await db.molestias.where('[sesionId+ejercicioId]').equals([m.sesionId, m.ejercicioId]).toArray();
       const ceros = previas.filter((p) => p.zonaId === m.zonaId && p.intensidad === 0).map((p) => p.id);
-      if (ceros.length) await db.molestias.bulkDelete(ceros);
+      if (ceros.length) {
+        await db.molestias.bulkDelete(ceros);
+        for (const id of ceros) await marcarSucio(db, 'molestias', id);
+      }
     }
     await db.molestias.add(m);
+    await marcarSucio(db, 'molestias', m.id);
   });
   return m;
 }
@@ -151,9 +201,21 @@ export async function registrarSinMolestia(
   return nuevas;
 }
 
-export const eliminarMolestia = (db: MasterTrainerDB, id: string) => db.molestias.delete(id);
+export async function eliminarMolestia(db: MasterTrainerDB, id: string) {
+  await db.transaction('rw', [db.molestias, db.cola], async () => {
+    await db.molestias.delete(id);
+    await marcarSucio(db, 'molestias', id);
+  });
+}
 
 // ---------- Exportar, importar y borrar ----------
+
+/** Claves de `meta` que son de este dispositivo (cursores, cuenta): no se exportan ni se importan. */
+export const PREFIJO_LOCAL = 'local:';
+export const PREFIJO_CURSOR = `${PREFIJO_LOCAL}cursor:`;
+
+/** Tablas con datos de la usuaria que se sincronizan con la nube. */
+export const TABLAS_USUARIO = ['sesiones', 'series', 'molestias', 'resultadosTest', 'hipotesis'] as const;
 
 export const FORMATO_EXPORTACION = 'master-trainer/exportacion';
 export const VERSION_EXPORTACION = 1;
@@ -168,6 +230,8 @@ export interface Exportacion {
 export async function exportarTodo(db: MasterTrainerDB = dbGlobal): Promise<Exportacion> {
   const tablas: Record<string, unknown[]> = {};
   for (const t of TABLAS) tablas[t] = await db.table(t).toArray();
+  // Los cursores de sincronización y la cuenta son de este dispositivo: no se exportan.
+  tablas.meta = (tablas.meta as { clave: string }[]).filter((m) => !m.clave.startsWith(PREFIJO_LOCAL));
   return { formato: FORMATO_EXPORTACION, version: VERSION_EXPORTACION, exportadoEn: new Date().toISOString(), tablas };
 }
 
@@ -186,18 +250,27 @@ export async function importarTodo(db: MasterTrainerDB, datos: unknown) {
       throw new Error(`La tabla "${t}" del archivo no es válida.`);
     }
   }
-  await db.transaction('rw', TABLAS.map((t) => db.table(t)), async () => {
+  await db.transaction('rw', [...TABLAS.map((t) => db.table(t)), db.cola], async () => {
+    // Lo propio del dispositivo (la cuenta) se conserva; los cursores se reinician para volver a bajar todo.
+    const delDispositivo = (await db.meta.toArray()).filter((m) => m.clave.startsWith(PREFIJO_LOCAL) && !m.clave.startsWith(PREFIJO_CURSOR));
     for (const t of TABLAS) {
       await db.table(t).clear();
-      const filas = datos.tablas[t] ?? [];
+      const filas = (datos.tablas[t] ?? []).filter((f) => !(t === 'meta' && String((f as { clave?: string }).clave).startsWith(PREFIJO_LOCAL)));
       if (filas.length) await db.table(t).bulkAdd(filas);
+    }
+    if (delDispositivo.length) await db.meta.bulkPut(delDispositivo);
+    // Lo importado manda: se sube todo en la próxima sincronización.
+    await db.cola.clear();
+    for (const t of TABLAS_USUARIO) {
+      for (const id of await db.table(t).toCollection().primaryKeys()) await marcarSucio(db, t, String(id));
     }
   });
 }
 
 /** Borrado completo de todos los datos, incluida la semilla (se reimporta al iniciar). */
 export async function borrarTodo(db: MasterTrainerDB = dbGlobal) {
-  await db.transaction('rw', TABLAS.map((t) => db.table(t)), async () => {
+  await db.transaction('rw', [...TABLAS.map((t) => db.table(t)), db.cola], async () => {
     for (const t of TABLAS) await db.table(t).clear();
+    await db.cola.clear();
   });
 }

@@ -1,4 +1,4 @@
-import Dexie, { type EntityTable } from 'dexie';
+import Dexie, { type EntityTable, type Table } from 'dexie';
 import type {
   Arista, Ejercicio, Hipotesis, Meta, Molestia, Movilidad, Regla, ResultadoTest,
   Serie, Sesion, Test, Zona,
@@ -17,6 +17,8 @@ export class MasterTrainerDB extends Dexie {
   hipotesis!: EntityTable<Hipotesis, 'id'>;
   aristas!: EntityTable<Arista, 'id'>;
   meta!: EntityTable<Meta, 'clave'>;
+  /** Cola de cambios locales pendientes de subir (un registro por tabla e id). */
+  cola!: Table<Sucio, [string, string]>;
 
   constructor(nombre = 'master-trainer') {
     super(nombre);
@@ -34,10 +36,18 @@ export class MasterTrainerDB extends Dexie {
       aristas: 'id, origenId, destinoId, tipo, origenDato, [origenId+tipo], [destinoId+tipo]',
       meta: 'clave',
     });
+    this.version(2).stores({ cola: '[tabla+registroId], tabla' });
   }
 }
 
-/** Tablas que se exportan, importan y borran por completo. */
+export interface Sucio {
+  tabla: string;
+  registroId: string;
+  /** Marca de tiempo creciente: permite saber si el registro cambió mientras se subía. */
+  t: number;
+}
+
+/** Tablas que se exportan, importan y borran por completo (la cola es interna). */
 export const TABLAS = [
   'zonas', 'ejercicios', 'sesiones', 'series', 'molestias', 'tests', 'resultadosTest',
   'movilidades', 'reglas', 'hipotesis', 'aristas', 'meta',

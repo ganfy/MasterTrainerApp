@@ -62,3 +62,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .pestañas { position: fixed; bottom: 0; left: 0; right: 0; background: var(--papel); border-top: 1px solid var(--linea); display: flex; padding-bottom: env(safe-area-inset-bottom); z-index: 10; }
 .pestañas button { flex: 1; border: none; border-radius: 0; background: transparent; min-height: 56px; color: var(--suave); }
 .pestañas button.on { color: var(--verde); font-weight: 700; box-shadow: inset 0 3px 0 var(--verde); }
+
+.formulario { display: grid; gap: .6rem; }
+.formulario label { display: grid; gap: .2rem; font-size: .85rem; color: var(--suave); }
