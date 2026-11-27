@@ -1,0 +1,94 @@
+import type { MasterTrainerDB } from '../db/db';
+import { validarTrazabilidad } from '../domain/trazabilidad';
+import type { Arista, Ejercicio, Movilidad, Regla, Test, Zona } from '../domain/types';
+import zonas from './zonas.json';
+import ejercicios from './ejercicios.json';
+import tests from './tests.json';
+import aristas from './aristas.json';
+import movilidades from './movilidades.json';
+import reglas from './reglas.json';
+
+/** Súbela cuando cambie el contenido de la semilla; la app la reimporta al iniciar. */
+export const VERSION_SEMILLA = 1;
+
+export interface Semilla {
+  zonas: Zona[];
+  ejercicios: Ejercicio[];
+  tests: Test[];
+  movilidades: Movilidad[];
+  reglas: Regla[];
+  aristas: Arista[];
+}
+
+export const semillaIncluida = {
+  zonas, ejercicios, tests, aristas, movilidades, reglas,
+} as unknown as Semilla;
+
+/** Aristas de "carga" derivadas de cada ejercicio, con su misma trazabilidad. */
+export function aristasDeCarga(ejs: Ejercicio[]): Arista[] {
+  return ejs.flatMap((e) =>
+    e.zonasCargadas.map((z) => ({
+      id: `carga:${e.id}:${z}`,
+      origenId: e.id,
+      destinoId: z,
+      tipo: 'carga' as const,
+      peso: 0.8,
+      origenDato: 'conocimiento' as const,
+      fuente: e.fuente,
+      origen: e.origen,
+      estado: e.estado,
+      confianza: e.confianza,
+      aplicaA: e.aplicaA,
+      revisadoPor: e.revisadoPor,
+      fechaRevision: e.fechaRevision,
+    })),
+  );
+}
+
+/** Comprueba la trazabilidad de todo el contenido; devuelve los errores con su id. */
+export function validarSemilla(s: Semilla): string[] {
+  const errores: string[] = [];
+  const revisar = (tipo: string, lista: object[]) => {
+    for (const r of lista) {
+      for (const e of validarTrazabilidad(r as Record<string, unknown>)) {
+        errores.push(`${tipo} ${(r as { id: string }).id}: ${e}`);
+      }
+    }
+  };
+  revisar('ejercicio', s.ejercicios);
+  revisar('test', s.tests);
+  revisar('movilidad', s.movilidades);
+  revisar('regla', s.reglas);
+  revisar('arista', s.aristas);
+  return errores;
+}
+
+/**
+ * Importa la semilla. Solo toca contenido de conocimiento (zonas, ejercicios, tests,
+ * movilidades, reglas y aristas de conocimiento); nunca datos de la usuaria.
+ * Falla sin escribir nada si algún registro no tiene trazabilidad completa.
+ */
+export async function importarSemilla(db: MasterTrainerDB, s: Semilla = semillaIncluida) {
+  const errores = validarSemilla(s);
+  if (errores.length) throw new Error('Semilla inválida:\n' + errores.join('\n'));
+  const todasAristas = [...s.aristas, ...aristasDeCarga(s.ejercicios)];
+  await db.transaction(
+    'rw',
+    [db.zonas, db.ejercicios, db.tests, db.movilidades, db.reglas, db.aristas, db.meta],
+    async () => {
+      await db.zonas.bulkPut(s.zonas);
+      await db.ejercicios.bulkPut(s.ejercicios);
+      await db.tests.bulkPut(s.tests);
+      await db.movilidades.bulkPut(s.movilidades);
+      await db.reglas.bulkPut(s.reglas);
+      await db.aristas.bulkPut(todasAristas);
+      await db.meta.put({ clave: 'versionSemilla', valor: VERSION_SEMILLA });
+    },
+  );
+}
+
+/** Importa la semilla solo si la versión guardada es anterior. */
+export async function asegurarSemilla(db: MasterTrainerDB) {
+  const actual = await db.meta.get('versionSemilla');
+  if (!actual || (actual.valor as number) < VERSION_SEMILLA) await importarSemilla(db);
+}

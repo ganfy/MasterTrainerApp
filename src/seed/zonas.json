@@ -1,0 +1,5 @@
+[
+  { "id": "z-rodilla", "nombre": "Rodilla", "region": "miembro inferior", "padreId": null, "lado": "central" },
+  { "id": "z-cadera", "nombre": "Cadera", "region": "miembro inferior", "padreId": null, "lado": "central" },
+  { "id": "z-tobillo", "nombre": "Tobillo", "region": "miembro inferior", "padreId": null, "lado": "central" }
+]

@@ -1,0 +1,5 @@
+node_modules
+dist
+*.local
+# Datos personales: nunca al repositorio (la capa personal se importa desde la app)
+personal/

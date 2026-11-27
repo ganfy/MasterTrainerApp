@@ -1,0 +1,34 @@
+[
+  {
+    "id": "te-rodilla-pared",
+    "nombre": "Rodilla a la pared",
+    "evaluaId": "z-tobillo",
+    "procedimiento": "De pie frente a una pared, con el pie apoyado, acerca la rodilla a la pared sin levantar el talón. Aleja el pie hasta el punto máximo en que aún toca. Mide la distancia del dedo gordo a la pared.",
+    "unidad": "cm",
+    "criterioReferencia": "Referencia inicial por validar: comparar ambos lados; una diferencia marcada entre lados merece atención.",
+    "conLado": true,
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null
+  },
+  {
+    "id": "te-puente-una-pierna",
+    "nombre": "Puente de glúteo a una pierna",
+    "evaluaId": "z-cadera",
+    "procedimiento": "Acostada boca arriba con una rodilla flexionada y el pie apoyado, eleva la cadera y mantén la pelvis nivelada. Cuenta repeticiones limpias hasta que la técnica se pierda.",
+    "unidad": "repeticiones",
+    "criterioReferencia": "Referencia inicial por validar: comparar ambos lados.",
+    "conLado": true,
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null
+  }
+]

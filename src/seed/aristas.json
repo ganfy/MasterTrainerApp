@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ar-cadera-rodilla",
+    "origenId": "z-cadera",
+    "destinoId": "z-rodilla",
+    "tipo": "contribuye a",
+    "peso": 0.7,
+    "origenDato": "conocimiento",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null
+  },
+  {
+    "id": "ar-tobillo-rodilla",
+    "origenId": "z-tobillo",
+    "destinoId": "z-rodilla",
+    "tipo": "contribuye a",
+    "peso": 0.5,
+    "origenDato": "conocimiento",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null
+  },
+  {
+    "id": "ar-te-rodilla-pared",
+    "origenId": "te-rodilla-pared",
+    "destinoId": "z-tobillo",
+    "tipo": "evalúa",
+    "peso": 0.9,
+    "origenDato": "conocimiento",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null
+  },
+  {
+    "id": "ar-te-puente",
+    "origenId": "te-puente-una-pierna",
+    "destinoId": "z-cadera",
+    "tipo": "evalúa",
+    "peso": 0.8,
+    "origenDato": "conocimiento",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null
+  }
+]
