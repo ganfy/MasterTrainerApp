@@ -5,6 +5,7 @@ import type { Ejercicio, Movilidad, Zona } from '../domain/types';
 import { Cuerpo } from './Cuerpo';
 import { EjecucionAnimada } from './Figura';
 import { Hoja } from './Chips';
+import { MusculosMapa } from './Musculos';
 
 function ZonasDe({ ids, zonas, titulo }: { ids: string[]; zonas: Zona[]; titulo: string }) {
   const valores = Object.fromEntries(ids.map((z) => [z, 1]));
@@ -38,13 +39,12 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
       )}
       <p>{ejercicio.instrucciones}</p>
 
+      <h3>Músculos que trabaja</h3>
+      <MusculosMapa primarios={ejercicio.musculosPrimarios} secundarios={ejercicio.musculosSecundarios} titulo={`Músculos que trabaja ${ejercicio.nombre}`} />
+      <p className="suave">Color pleno: músculos principales. Color suave: secundarios. Es un esquema para orientarte, no anatomía exacta.</p>
+
       <h3>Zonas que carga</h3>
       <ZonasDe ids={ejercicio.zonasCargadas} zonas={zonas} titulo={`Zonas que carga ${ejercicio.nombre}`} />
-
-      <p className="suave">
-        {ejercicio.musculosPrimarios.length > 0 && <>Músculos principales: {ejercicio.musculosPrimarios.join(', ')}. </>}
-        {ejercicio.musculosSecundarios.length > 0 && <>Secundarios: {ejercicio.musculosSecundarios.join(', ')}. </>}
-      </p>
       <p className="suave">
         Estado del contenido: {ejercicio.estado} · origen: {ejercicio.origen} · fuente: {ejercicio.fuente} · confianza: {ejercicio.confianza}.
         {ejercicio.generadoPorModelo ? ' Redactado con ayuda de un modelo de lenguaje; pendiente de contrastar con fuentes y revisión profesional.' : ''}

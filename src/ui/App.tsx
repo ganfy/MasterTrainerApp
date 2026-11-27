@@ -8,20 +8,29 @@ import { Datos } from './Datos';
 import { Descargo } from './Descargo';
 import { Entrenar } from './Entrenar';
 import { Historial } from './Historial';
+import { Menu } from './Menu';
+import { navegar, useRuta, type PestañaEntrenamiento } from './ruta';
 import { Semana } from './Semana';
 
-type Pestaña = 'semana' | 'entrenar' | 'historial' | 'datos';
-const PESTAÑAS: { id: Pestaña; texto: string }[] = [
+const PESTAÑAS: { id: PestañaEntrenamiento; texto: string }[] = [
   { id: 'semana', texto: 'Semana' },
-  { id: 'entrenar', texto: 'Libre' },
+  { id: 'libre', texto: 'Libre' },
   { id: 'historial', texto: 'Historial' },
-  { id: 'datos', texto: 'Mis datos' },
 ];
+
+function BarraZona({ titulo }: { titulo: string }) {
+  return (
+    <header className="barra-zona">
+      <button type="button" className="atras" onClick={() => navegar({ zona: 'menu' })} aria-label="Volver al menú principal">‹ Menú</button>
+      <span className="zona-nombre">{titulo}</span>
+    </header>
+  );
+}
 
 export function App() {
   const [listo, setListo] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pestaña, setPestaña] = useState<Pestaña>('semana');
+  const ruta = useRuta();
   const descargo = useLiveQuery(async () => (await db.meta.get('descargoAceptado')) ?? null, [], undefined);
 
   useEffect(() => {
@@ -33,20 +42,31 @@ export function App() {
 
   return (
     <>
-      <main className="contenedor">
-        {pestaña === 'semana' && <Semana />}
-        {pestaña === 'entrenar' && <Entrenar />}
-        {pestaña === 'historial' && <Historial />}
-        {pestaña === 'datos' && <Datos />}
-      </main>
-      <nav className="pestañas" aria-label="Secciones">
-        {PESTAÑAS.map((p) => (
-          <button key={p.id} type="button" aria-current={pestaña === p.id ? 'page' : undefined}
-            className={pestaña === p.id ? 'on' : ''} onClick={() => setPestaña(p.id)}>
-            {p.texto}
-          </button>
-        ))}
-      </nav>
+      {ruta.zona === 'menu' && <main className="contenedor"><Menu /></main>}
+      {ruta.zona === 'datos' && (
+        <>
+          <BarraZona titulo="Mis datos" />
+          <main className="contenedor"><Datos /></main>
+        </>
+      )}
+      {ruta.zona === 'entrenamiento' && (
+        <>
+          <BarraZona titulo="Entrenamiento" />
+          <main className="contenedor">
+            {ruta.pestaña === 'semana' && <Semana />}
+            {ruta.pestaña === 'libre' && <Entrenar />}
+            {ruta.pestaña === 'historial' && <Historial />}
+          </main>
+          <nav className="pestañas" aria-label="Secciones de entrenamiento">
+            {PESTAÑAS.map((p) => (
+              <button key={p.id} type="button" aria-current={ruta.pestaña === p.id ? 'page' : undefined}
+                className={ruta.pestaña === p.id ? 'on' : ''} onClick={() => navegar({ zona: 'entrenamiento', pestaña: p.id }, true)}>
+                {p.texto}
+              </button>
+            ))}
+          </nav>
+        </>
+      )}
       {descargo === null && <Descargo onAceptar={() => undefined} />}
     </>
   );

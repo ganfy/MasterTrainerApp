@@ -1,0 +1,46 @@
+import { useSyncExternalStore } from 'react';
+
+export const PESTAÑAS_ENTRENAMIENTO = ['semana', 'libre', 'historial'] as const;
+export type PestañaEntrenamiento = (typeof PESTAÑAS_ENTRENAMIENTO)[number];
+
+export type Ruta =
+  | { zona: 'menu' }
+  | { zona: 'entrenamiento'; pestaña: PestañaEntrenamiento }
+  | { zona: 'datos' };
+
+/** Lee la ruta del hash (#/entrenamiento/libre). Lo desconocido lleva al menú. */
+export function parseRuta(hash: string): Ruta {
+  const [zona, pestaña] = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (zona === 'datos') return { zona: 'datos' };
+  if (zona === 'entrenamiento') {
+    const p = PESTAÑAS_ENTRENAMIENTO.find((x) => x === pestaña);
+    return { zona: 'entrenamiento', pestaña: p ?? 'semana' };
+  }
+  return { zona: 'menu' };
+}
+
+export function hashDe(ruta: Ruta): string {
+  switch (ruta.zona) {
+    case 'menu': return '#/';
+    case 'datos': return '#/datos';
+    case 'entrenamiento': return `#/entrenamiento/${ruta.pestaña}`;
+  }
+}
+
+/** Cambia de pantalla. Con `reemplazar` no se añade al historial (cambio de pestaña dentro de una zona). */
+export function navegar(ruta: Ruta, reemplazar = false) {
+  const destino = hashDe(ruta);
+  if (window.location.hash === destino) return;
+  if (reemplazar) window.location.replace(destino);
+  else window.location.hash = destino;
+}
+
+function suscribir(avisar: () => void) {
+  window.addEventListener('hashchange', avisar);
+  return () => window.removeEventListener('hashchange', avisar);
+}
+
+export function useRuta(): Ruta {
+  const hash = useSyncExternalStore(suscribir, () => window.location.hash, () => '');
+  return parseRuta(hash);
+}

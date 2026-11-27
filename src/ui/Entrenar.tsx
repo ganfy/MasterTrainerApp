@@ -11,6 +11,7 @@ import type { Ejercicio, Serie, Sesion, Zona } from '../domain/types';
 import { Chips, Hoja } from './Chips';
 import { EjercicioHoja } from './EjercicioHoja';
 import { MolestiaHoja } from './MolestiaHoja';
+import { BotonGuia, MusculosMini } from './Musculos';
 import { MolestiasEjercicio } from './MolestiasEjercicio';
 
 export function Entrenar() {
@@ -153,8 +154,16 @@ function TarjetaEjercicio({ sesion, ejercicio, zonas }: { sesion: Sesion; ejerci
   return (
     <article className="tarjeta">
       <header className="tarjeta-cab">
-        <h2>{ejercicio.nombre}</h2>
-        {ref && <span className="suave">{series.length ? 'Última serie' : 'Última vez'}: {textoSerie(ref, medida)}</span>}
+        <div className="cab-ej">
+          <MusculosMini primarios={ejercicio.musculosPrimarios} secundarios={ejercicio.musculosSecundarios} />
+          <div className="cab-ej-texto">
+            <div className="nombre-fila">
+              <h2>{ejercicio.nombre}</h2>
+              <BotonGuia nombre={ejercicio.nombre} onClick={() => setDetalle(true)} />
+            </div>
+            {ref && <span className="suave">{series.length ? 'Última serie' : 'Última vez'}: {textoSerie(ref, medida)}</span>}
+          </div>
+        </div>
       </header>
 
       <ol className="series">
@@ -185,8 +194,6 @@ function TarjetaEjercicio({ sesion, ejercicio, zonas }: { sesion: Sesion; ejerci
       {error && <p className="error" role="alert">{error}</p>}
 
       <MolestiasEjercicio sesionId={sesion.id} ejercicio={ejercicio} zonas={zonas} asegurarSesion={async () => sesion.id} />
-
-      <button type="button" className="secundario" onClick={() => setDetalle(true)}>Zonas y ejecución</button>
 
       <details className="detalle">
         <summary>Cómo se hace y de dónde sale</summary>

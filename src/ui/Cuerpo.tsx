@@ -37,7 +37,7 @@ const ESPALDA: ZonaDibujo[] = [
   { id: 'z-pie', formas: par((l) => e(14 * l, 287, 8, 5)) },
 ];
 
-function Silueta() {
+export function Silueta() {
   return (
     <g className="cuerpo-silueta" strokeLinecap="round" strokeLinejoin="round">
       <circle cx={0} cy={22} r={14} />

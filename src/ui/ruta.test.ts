@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+import { hashDe, parseRuta } from './ruta';
+import { ZONAS } from './Menu';
+
+describe('rutas', () => {
+  it('lee el hash y vuelve al menú si no lo entiende', () => {
+    expect(parseRuta('')).toEqual({ zona: 'menu' });
+    expect(parseRuta('#/')).toEqual({ zona: 'menu' });
+    expect(parseRuta('#/prehab')).toEqual({ zona: 'menu' });
+    expect(parseRuta('#/datos')).toEqual({ zona: 'datos' });
+    expect(parseRuta('#/entrenamiento')).toEqual({ zona: 'entrenamiento', pestaña: 'semana' });
+    expect(parseRuta('#/entrenamiento/historial')).toEqual({ zona: 'entrenamiento', pestaña: 'historial' });
+    expect(parseRuta('#/entrenamiento/otra')).toEqual({ zona: 'entrenamiento', pestaña: 'semana' });
+  });
+
+  it('ida y vuelta entre ruta y hash', () => {
+    for (const r of [{ zona: 'menu' }, { zona: 'datos' }, { zona: 'entrenamiento', pestaña: 'libre' }] as const) {
+      expect(parseRuta(hashDe(r))).toEqual(r);
+    }
+  });
+});
+
+describe('menú', () => {
+  it('las zonas activas llevan a una ruta y las demás quedan en construcción', () => {
+    const activas = ZONAS.filter((z) => z.ruta).map((z) => z.id);
+    expect(activas).toEqual(['entrenamiento', 'datos']);
+    expect(ZONAS.filter((z) => !z.ruta).map((z) => z.titulo)).toEqual(['Prehab', 'Análisis de molestias', 'Patrones', 'Hipótesis', 'Tests']);
+    expect(new Set(ZONAS.map((z) => z.id)).size).toBe(ZONAS.length);
+  });
+});

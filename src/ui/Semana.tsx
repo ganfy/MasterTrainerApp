@@ -11,6 +11,7 @@ import { Chips, Hoja } from './Chips';
 import { Cuerpo } from './Cuerpo';
 import { EditorDia } from './EditorDia';
 import { EjercicioHoja, MovilidadHoja } from './EjercicioHoja';
+import { BotonGuia, MusculosMini } from './Musculos';
 import { MolestiasEjercicio } from './MolestiasEjercicio';
 
 const fmtCorto = (f: string) =>
@@ -254,7 +255,7 @@ function ItemMovilidad({ item, movilidad, fecha, sesion, bloqueado }: {
         <strong>{item.nombre}</strong>
         <span className="suave">{item.repeticiones}</span>
       </div>
-      {movilidad && <button type="button" className="ghost" onClick={() => setVer(true)}>Ver</button>}
+      {movilidad && <BotonGuia nombre={item.nombre} onClick={() => setVer(true)} />}
       {ver && movilidad && <MovilidadHoja movilidad={movilidad} onCerrar={() => setVer(false)} />}
     </div>
   );
@@ -324,13 +325,21 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
   return (
     <article className={'tarjeta' + (completo ? ' completa' : '')}>
       <header className="tarjeta-cab">
-        <div className="fila-split">
-          <h3 className="nombre-ej">{item.nombre}</h3>
-          <span className="objetivo">{item.repeticiones.trim() ? `${item.series} × ${item.repeticiones}` : `${item.series} ${item.series === 1 ? 'serie' : 'series'}`}</span>
+        <div className="cab-ej">
+          <MusculosMini primarios={ejercicio.musculosPrimarios} secundarios={ejercicio.musculosSecundarios} />
+          <div className="cab-ej-texto">
+            <div className="fila-split">
+              <div className="nombre-fila">
+                <h3 className="nombre-ej">{item.nombre}</h3>
+                <BotonGuia nombre={item.nombre} onClick={() => setDetalle(true)} />
+              </div>
+              <span className="objetivo">{item.repeticiones.trim() ? `${item.series} × ${item.repeticiones}` : `${item.series} ${item.series === 1 ? 'serie' : 'series'}`}</span>
+            </div>
+            {anteriores ? (
+              <span className="suave">Última vez ({fmtCorto(anteriores.fecha)}): {anteriores.series.map((s) => textoSerie(s, medida)).join(' · ')}</span>
+            ) : item.carga ? <span className="suave">Referencia: {item.carga}</span> : <span className="suave">Primera vez que lo registras</span>}
+          </div>
         </div>
-        {anteriores ? (
-          <span className="suave">Última vez ({fmtCorto(anteriores.fecha)}): {anteriores.series.map((s) => textoSerie(s, medida)).join(' · ')}</span>
-        ) : item.carga ? <span className="suave">Referencia: {item.carga}</span> : <span className="suave">Primera vez que lo registras</span>}
       </header>
 
       {bloqueado ? (
@@ -370,7 +379,6 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
 
       <div className="acciones">
         {!bloqueado && <button type="button" className="ghost" onClick={() => setAdicionales(adicionales + (ejercicio.unilateral ? 2 : 1))}>＋ Serie extra</button>}
-        <button type="button" className="ghost" onClick={() => setDetalle(true)}>Zonas y ejecución</button>
       </div>
 
       {!bloqueado && (

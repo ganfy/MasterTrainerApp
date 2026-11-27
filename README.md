@@ -4,7 +4,7 @@ App de entrenamiento, prehab y fisio basada en reglas. **Sin IA**: cada recomend
 
 > Master Trainer es un apoyo para llevar el entrenamiento. No diagnostica ni trata, y no sustituye la atención médica ni fisioterapéutica.
 
-## Estado (v0.2)
+## Estado (v0.3)
 
 Hecho (pasos 1 a 3 del plan de implementación, más la semana de entrenamiento):
 
@@ -16,7 +16,9 @@ Hecho (pasos 1 a 3 del plan de implementación, más la semana de entrenamiento)
 - Base de datos en la nube (Supabase / Postgres) con sincronización: se registra siempre en el dispositivo y se sube cuando hay internet.
 
 - **Semana** (pantalla de inicio): los 7 días con su rutina precargada, series con un toque (se prellenan con lo planeado o con lo de la última vez), ejercicios unilaterales con una fila por lado, ejercicios medidos en segundos, movilidades con casilla, «Sin molestia» o molestia por ejercicio, RPE al cerrar el día y progreso de la semana. Los días pasados se pueden completar; los futuros son de solo lectura. La rutina se edita desde el propio día. **Libre** sigue sirviendo para entrenar fuera de la rutina.
-- **Zonas y ejecución** de cada ejercicio: figura animada (vistas lateral o frontal, con los puntos de color en las zonas que carga) y mapa corporal (frente y espalda) con las zonas resaltadas. Las figuras se dibujan con matemáticas propias, sin imágenes ni IA. Si un ejercicio no tiene dibujo propio se usa el de su patrón de movimiento y se avisa con la etiqueta «Dibujo genérico»; los de aislamiento sin dibujo no inventan ninguno. El mapa semanal de «Zonas cargadas en la semana» compara lo hecho con lo previsto.
+- **Menú principal** al abrir la app: Entrenamiento y Mis datos están activos; Prehab, Análisis de molestias, Patrones, Hipótesis y Tests aparecen como «En construcción». La navegación usa el hash de la URL (`#/entrenamiento/semana`), así que el botón atrás y recargar funcionan.
+- **Tema oscuro** con la paleta del artefacto «Registro de rutina» (fondo `#141114`, acento rosa, verde para lo hecho) y la fuente Barlow, incluida en la propia app: no se piden fuentes a Google.
+- **Guía «?»** junto al nombre de cada ejercicio y movilidad, con la figura animada (vistas lateral o frontal, con los puntos de color en las zonas que carga), un **mapa de músculos** (frente y espalda; principales en color pleno, secundarios en suave) y el mapa de zonas. Una **miniatura de músculos** acompaña al nombre del ejercicio. Los músculos se dibujan sobre la silueta de forma esquemática; una prueba exige que todo músculo de la semilla tenga región. Las figuras se dibujan con matemáticas propias, sin imágenes ni IA. Si un ejercicio no tiene dibujo propio se usa el de su patrón de movimiento y se avisa con la etiqueta «Dibujo genérico»; los de aislamiento sin dibujo no inventan ninguno. El mapa semanal de «Zonas cargadas en la semana» compara lo hecho con lo previsto.
 
 Semilla pendiente: más movilizaciones (hasta 30 a 40), batería de 8 tests y reglas (20 a 30).
 
@@ -80,6 +82,6 @@ src/domain/   tipos, listas cerradas, validación de trazabilidad y dibujo de fi
 src/db/       esquema Dexie y operaciones (sesiones, series, molestias, semana, exportar/importar)
 src/seed/     contenido versionado (JSON) e importador
 src/sync/     cliente de Supabase, cola de cambios y motor de sincronización
-src/ui/       pantallas (React)
+src/ui/       pantallas (React): menú, semana, libre, historial, datos; mapas de zonas y de músculos; figura animada
 supabase/     migraciones SQL del proyecto
 ```
