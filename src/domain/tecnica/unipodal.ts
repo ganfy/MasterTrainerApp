@@ -57,11 +57,11 @@ export const ZANCADA: GuiaTecnica = {
           zonas: ['z-lumbar'], gravedad: 'riesgo', viola: [1],
         },
         {
-          id: 'paso-corto', titulo: 'Paso corto',
+          id: 'paso-corto', titulo: 'Paso demasiado corto',
           poses: [zan([-28, 92], 88, { a: [-18, 8], d: 1, ta: 0 }), zan([-33, 56], 84, { a: [-18, 14], d: 1, ta: 6 })],
           que: 'El pie de delante queda muy cerca del de atrás: la rodilla se adelanta mucho y el talón se despega.',
           riesgo: 'Con el paso corto la rodilla de delante viaja muy por delante del pie y el talón se levanta: puede aumentar la carga sobre la parte delantera de la rodilla.',
-          correccion: 'Alarga el paso hasta que, abajo, la espinilla quede casi vertical y todo el pie apoyado.',
+          correccion: 'Alarga el paso hasta que todo el pie quede apoyado abajo. Un paso algo corto con el talón apoyado es una variante válida para dar más trabajo al cuádriceps (mira «Largo del paso»); que el talón se despegue, no.',
           zonas: ['z-rotula', 'z-rodilla'], gravedad: 'riesgo', viola: [2, 3],
         },
       ],

@@ -2,26 +2,31 @@ import { ALINEACION_GENERAL, ETIQUETA_ARTICULACION, PROCEDENCIA, type Articulaci
 
 const ORDEN: Articulacion[] = ['pies', 'rodillas', 'caderaColumna', 'brazos', 'recorrido'];
 
-/** Claves de ejecución (✓), compensaciones que conviene evitar (✗) y guía por articulación. */
-export function ClavesPanel({ claves }: { claves: ClavesEjecucion }) {
+/** Claves de ejecución (✓), compensaciones que conviene evitar (✗) y una tarjeta por articulación. */
+export function ClavesPanel({ claves, titulo = true }: { claves: ClavesEjecucion; titulo?: boolean }) {
   return (
     <section className="claves-panel" aria-label="Claves de ejecución">
-      <h3>Claves de ejecución</h3>
-      <ul className="claves-si">{claves.claves.map((t) => <li key={t}>{t}</li>)}</ul>
-      <h4>Evita</h4>
-      <ul className="claves-no">{claves.evitar.map((t) => <li key={t}>{t}</li>)}</ul>
-      <details className="detalle">
-        <summary>Por articulación</summary>
-        <dl className="claves-art">
-          {ORDEN.map((a) => (
-            <div key={a}><dt>{ETIQUETA_ARTICULACION[a]}</dt><dd>{claves.articulaciones[a]}</dd></div>
-          ))}
-        </dl>
-      </details>
+      {titulo && <h3>Claves de ejecución</h3>}
+      <div className="claves-dos">
+        <div>
+          <h4>Haz</h4>
+          <ul className="claves-si">{claves.claves.map((t) => <li key={t}>{t}</li>)}</ul>
+        </div>
+        <div>
+          <h4>Evita</h4>
+          <ul className="claves-no">{claves.evitar.map((t) => <li key={t}>{t}</li>)}</ul>
+        </div>
+      </div>
+      <h4>Articulación por articulación</h4>
+      <dl className="claves-art rejilla">
+        {ORDEN.map((a) => (
+          <div key={a}><dt>{ETIQUETA_ARTICULACION[a]}</dt><dd>{claves.articulaciones[a]}</dd></div>
+        ))}
+      </dl>
       <AlineacionGeneral />
       <p className="suave">
-        Referencias de observación, no una plantilla rígida: no hay un ángulo que valga para todas (por ejemplo, 90°) y el recorrido se
-        adapta a tu movilidad, tus proporciones y tus molestias. Estado: {claves.estado} · fuente: {claves.fuente}. {PROCEDENCIA} Pendiente de revisión profesional.
+        Referencias de observación, no una plantilla rígida: no hay un ángulo que valga para todas y el recorrido se adapta a tu movilidad,
+        tus proporciones y tus molestias. Estado: {claves.estado}. {PROCEDENCIA} Pendiente de revisión profesional.
       </p>
     </section>
   );

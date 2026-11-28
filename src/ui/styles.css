@@ -452,3 +452,82 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .nivel-alivio.parece { color: var(--hecho); border-style: dashed; }
 .nivel-alivio.neutro { color: var(--suave); border-style: dashed; }
 .nivel-alivio.empeora { color: var(--peligro); }
+
+/* ---------- Hoja del ejercicio en pestañas ---------- */
+.hoja-resumen { display: flex; gap: .7rem; align-items: center; }
+.hoja-resumen p { margin: 0; flex: 1; font-size: .9rem; color: var(--suave); }
+.tabs { display: grid; gap: .6rem; }
+.tabs-fila {
+  position: sticky; top: -1rem; z-index: 2; display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none;
+  margin: 0 -1rem; padding: .5rem 1rem; background: var(--fondo); border-bottom: 1px solid var(--linea);
+}
+.tabs-fila::-webkit-scrollbar { display: none; }
+.tab { flex: none; min-height: 40px; padding: .35rem .7rem; font-size: .92rem; border-radius: 999px; background: var(--papel); color: var(--suave); font-weight: 600; }
+.tab.on { background: var(--acento); border-color: var(--acento); color: var(--acento-tinta); }
+.tabs-panel { display: grid; gap: .55rem; align-content: start; }
+.tabs-panel h4 { margin: .5rem 0 0; font-size: .9rem; }
+
+/* Selector de enfoque (colocación o variante). */
+.enfoque { display: grid; gap: .45rem; }
+.enfoque-titulo { margin: .2rem 0 0; font-family: var(--display); font-weight: 600; font-size: .9rem; letter-spacing: .09em; text-transform: uppercase; color: var(--acento); }
+.enfoque-tarjeta { display: grid; gap: .35rem; background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); padding: .65rem .75rem; }
+.enfoque-tarjeta p { margin: 0; }
+.enfoque-efecto { font-size: .93rem; }
+.enfoque-como { font-size: .86rem; color: var(--suave); }
+.enfoque-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -1rem; padding: 0 1rem; }
+.enfoque-chips::-webkit-scrollbar { display: none; }
+.enfoque-chips .chip { flex: none; min-height: 38px; padding: .35rem .8rem; }
+.enfoque-musculos { display: flex; flex-wrap: wrap; gap: .3rem; }
+.m-chip { border-radius: 999px; padding: .1rem .6rem; font-size: .8rem; border: 1px solid var(--acento); }
+.m-chip.principal { background: var(--acento); color: var(--acento-tinta); font-weight: 600; }
+.m-chip.secundario { background: var(--acento-suave); color: var(--acento); border-style: dashed; }
+.enfoque-nota { font-size: .86rem; border-radius: 10px; padding: .3rem .55rem; }
+.enfoque-nota.recomendado { background: var(--hecho-suave); color: var(--hecho); }
+.enfoque-nota.precaucion { background: var(--alerta-fondo); color: var(--alerta); }
+
+/* Leyenda visual de la figura. */
+.leyenda-fig { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem .8rem; font-size: .8rem; color: var(--suave); }
+.leyenda-fig li { display: inline-flex; align-items: center; gap: .35rem; }
+.lf { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 4px; flex: none; font: 700 .6rem var(--cuerpo); font-style: normal; }
+.lf-principal { background: #e03131; }
+.lf-secundario { background: rgba(224, 49, 49, .35); border: 1px dashed #e03131; }
+.lf-zona { border-radius: 50%; border: 1.6px dashed var(--zona, var(--acento)); }
+.lf-guia { height: 0; border-top: 2px dashed #3fbf8a; border-radius: 0; }
+.lf-ajuste { border-radius: 50%; background: var(--ajuste, #f2b45a); color: #1d1405; }
+
+/* Claves en dos columnas y articulaciones en tarjetas. */
+.claves-dos { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.claves-dos h4 { margin: 0 0 .3rem; }
+.claves-art.rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .45rem; }
+.claves-art.rejilla div { background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; padding: .5rem .6rem; }
+
+/* Adaptaciones por condición. */
+.adaptaciones { display: grid; gap: .6rem; }
+.adapta-tarjeta { display: grid; gap: .4rem; background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); padding: .7rem .8rem; }
+.adapta-tarjeta h4 { margin: 0; font-size: 1rem; }
+.adapta-tarjeta p { margin: 0; }
+.adapta-enfoques { display: grid; gap: .3rem; }
+.adapta-enf { text-align: left; font-size: .86rem; min-height: 40px; padding: .4rem .6rem; border-radius: 10px; }
+.adapta-enf.recomendado { background: var(--hecho-suave); color: var(--hecho); border-color: transparent; }
+.adapta-enf.precaucion { background: var(--alerta-fondo); color: var(--alerta); border-color: transparent; }
+.adapta-antes { font-weight: 600; font-size: .85rem; color: var(--suave); }
+
+/* ---------- Vista en primera persona ---------- */
+.pp { display: grid; gap: .45rem; }
+.pp-titulo { margin: 0; font-family: var(--display); font-weight: 600; font-size: .95rem; letter-spacing: .03em; color: var(--suave); }
+.pp-marco { border-radius: 14px; overflow: hidden; }
+.pp-figura { aspect-ratio: 200 / 144; }
+.pp-suelo { fill: #e4e7eb; stroke: none; }
+.pp-plataforma { fill: #c9cfd7; stroke: #7d8796; stroke-width: 2.2; stroke-linejoin: round; }
+.pp-banco { fill: #9aa3ae; stroke: #6c7480; stroke-width: 1.2; }
+.pp-textura { fill: none; stroke: #b3bac4; stroke-width: .55; }
+.pp-suelo + .pp-textura { stroke: #d0d5db; stroke-width: .7; }
+.pp-ref { fill: none; stroke: #8b95a3; stroke-width: .9; stroke-dasharray: 3 2.4; }
+.pp-rotulo { fill: #5f6874; font: 600 6px var(--cuerpo); letter-spacing: .04em; text-transform: uppercase; }
+.pp-rotula { fill: #dfe2e6; stroke: #a3a9b2; stroke-width: .7; }
+.sil-brillo { fill: #fff; fill-opacity: .38; stroke: none; }
+.pp-desvio { fill: none; stroke: #c92a2a; stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 2.4 1.8; }
+.pp-marco { border: 2px solid var(--sem-verde-linea); }
+.pp-marco.ng { border-color: var(--sem-rojo-linea); }
+.pp-marco .figura { border: none; border-radius: 0; }
+.pp-oculto { fill: none; stroke: #4f5864; stroke-width: .9; stroke-dasharray: 2.2 1.6; stroke-opacity: .75; }
