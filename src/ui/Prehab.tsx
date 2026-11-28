@@ -13,6 +13,9 @@ import { MovilidadHoja } from './EjercicioHoja';
 import { BotonGuia } from './Musculos';
 import { navegar, type PestañaPrehab } from './ruta';
 import { leerPatrones } from '../db/patrones';
+import { leerAlivio } from '../db/alivio';
+import { conLoQueTeAlivia } from '../domain/alivio';
+import { MolestiasDeHoy } from './Seguimiento';
 import { AvisoMovilidad, BannerAlertas, nombreDe, useSemaforo } from './Semaforo';
 
 /** Lo que ya se hizo hoy, y cómo marcarlo: cuenta en la sesión del día, igual que la movilidad de la semana. */
@@ -132,15 +135,17 @@ function Sugeridas({ lectura, hechas, onAlternar, onGuia }: {
     () => [...lectura.semaforos.values()].filter((r) => r.estado === 'amarillo' && !r.heredado).map((r) => r.zonaId),
     [lectura.semaforos],
   );
-  const sugeridas = useMemo(
-    () => (propias.length
-      ? sugerirMovilidad({
-        objetivos: propias, movilidades: lectura.movilidades, aristas: lectura.aristas, zonas: lectura.zonas,
-        semaforos: lectura.semaforos, reglas: lectura.reglas, categorias: ['movilidad', 'activación'],
-      })
-      : []),
-    [propias, lectura],
-  );
+  const alivio = useLiveQuery(() => leerAlivio(db).catch(() => null), []);
+  const sugeridas = useMemo(() => {
+    if (!propias.length) return [];
+    const base = sugerirMovilidad({
+      objetivos: propias, movilidades: lectura.movilidades, aristas: lectura.aristas, zonas: lectura.zonas,
+      semaforos: lectura.semaforos, reglas: lectura.reglas, categorias: ['movilidad', 'activación'],
+    });
+    return alivio
+      ? conLoQueTeAlivia({ sugerencias: base, objetivos: propias, resumen: alivio, movilidades: lectura.movilidades, zonas: lectura.zonas, semaforos: lectura.semaforos, max: 3 })
+      : base;
+  }, [propias, lectura, alivio]);
   if (!sugeridas.length) return null;
   return (
     <section className="tarjeta sugerido" aria-label="Sugerido para ti">
@@ -210,6 +215,7 @@ function Rutinas({ lectura, rutinas, hechas, onAlternar, onGuia }: {
         Son pautas generales, no un tratamiento.
       </p>
       <BannerAlertas semaforos={lectura.semaforos} zonas={lectura.zonas} />
+      <MolestiasDeHoy />
       <Sugeridas lectura={lectura} hechas={hechas} onAlternar={onAlternar} onGuia={onGuia} />
       <PorPatrones lectura={lectura} hechas={hechas} onAlternar={onAlternar} onGuia={onGuia} />
 

@@ -89,6 +89,10 @@ export interface Molestia {
   ejercicioId: string | null;
   /** Señales de alarma marcadas al registrar (lista cerrada). Ausente en los registros anteriores a esta versión. */
   senales?: Senal[];
+  /** Seguimiento: el registro anterior de la misma molestia («¿cómo va ahora?»). */
+  previaId?: string | null;
+  /** Seguimiento: lo que hiciste desde el registro anterior (ids de prehab o de ejercicios). Vacío = nada en particular. */
+  trasHacer?: string[] | null;
 }
 
 export interface Test extends Trazabilidad {

@@ -28,8 +28,8 @@ export function Chips<T extends string | number>({ opciones, valor, onElegir, et
 }
 
 /** Botones de elección múltiple (listas cerradas): cada uno se marca o se desmarca. */
-export function ChipsMultiples<T extends string>({ opciones, valores, onCambiar, nombre }: {
-  opciones: readonly T[]; valores: readonly T[]; onCambiar: (v: T[]) => void; nombre: string;
+export function ChipsMultiples<T extends string>({ opciones, valores, onCambiar, nombre, etiqueta }: {
+  opciones: readonly T[]; valores: readonly T[]; onCambiar: (v: T[]) => void; nombre: string; etiqueta?: (v: T) => string;
 }) {
   return (
     <div className="chips" role="group" aria-label={nombre}>
@@ -38,7 +38,7 @@ export function ChipsMultiples<T extends string>({ opciones, valores, onCambiar,
         return (
           <button key={o} type="button" role="checkbox" aria-checked={on} className={'chip' + (on ? ' on' : '')}
             onClick={() => onCambiar(on ? valores.filter((v) => v !== o) : [...valores, o])}>
-            {o}
+            {etiqueta ? etiqueta(o) : o}
           </button>
         );
       })}

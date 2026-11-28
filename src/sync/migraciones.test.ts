@@ -137,6 +137,15 @@ describe('migración 005: está al día con la semilla', () => {
     expect(ejercicios.filter((e) => (e as { unilateral: boolean }).unilateral).length).toBe(42);
     expect(movilidades.length).toBe(59);
     expect(rutinasPrehab.length).toBe(22);
-    expect(reglas.length).toBe(15);
+    expect(reglas.length).toBe(16);
+  });
+});
+
+describe('migración 006: seguimiento de molestias', () => {
+  it('añade las columnas que usa la app, opcionales para no romper clientes anteriores', async () => {
+    const { default: sql006 } = await import('../../supabase/migrations/006_seguimiento_molestias.sql?raw');
+    expect(sql006).toMatch(/add column if not exists previa_id uuid;/);
+    expect(sql006).toMatch(/add column if not exists tras_hacer text\[\] default '\{\}';/);
+    expect(sql006).not.toMatch(/not null/);
   });
 });

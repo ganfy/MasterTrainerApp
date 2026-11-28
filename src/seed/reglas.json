@@ -411,5 +411,30 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true
+  },
+  {
+    "id": "ali-seguimiento-molestia",
+    "tipo": "hipótesis",
+    "condicion": {
+      "ventanaDias": 90,
+      "horasMax": 24
+    },
+    "accion": {
+      "minVeces": 2,
+      "mejoraMin": 1,
+      "proporcionMin": 0.67,
+      "bono": 0.5,
+      "penalizacion": 0.5
+    },
+    "peso": 0.4,
+    "explicacion": "Con los seguimientos («¿cómo va ahora?», como mucho 24 h después del registro anterior), una entrada de prehab o un ejercicio «te ayuda» con una zona si lo hiciste al menos 2 veces antes de un seguimiento, la molestia bajó al menos 1 punto en dos de cada tres y bajó de media al menos 1 punto, y medio punto más que cuando no hiciste nada en particular (si hay con qué comparar). Con una sola vez, «parece ayudar». Si subió la mitad de las veces o más, «parece empeorar». Se avisa cuando se hicieron varias cosas juntas. Lo que te ayuda sube en las sugerencias de prehab para esa zona; lo que parece empeorarla, baja.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
   }
 ]

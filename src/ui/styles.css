@@ -436,3 +436,19 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .fila-alternativa { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: start; }
 .fila-alternativa > span { display: grid; gap: .1rem; }
 .fr-razones { display: block; font-size: .85rem; }
+
+/* ---------- Seguimiento de molestias ---------- */
+.molestias-hoy { border-color: var(--alerta); }
+.fila-molestia-hoy { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: center; }
+.evolucion { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem; list-style: none; margin: .3rem 0 0; padding: 0; }
+.evolucion li { display: grid; justify-items: center; font-size: .7rem; min-width: 2.2rem; }
+.evolucion li strong { font-size: 1rem; }
+.evolucion li.flecha { color: var(--suave); min-width: 0; font-size: .9rem; }
+.evolucion li.baja strong { color: var(--hecho); }
+.evolucion li.sube strong { color: var(--peligro); }
+.fila-alivio { display: grid; grid-template-columns: auto 1fr; gap: .5rem; align-items: start; }
+.nivel-alivio { font-size: .72rem; font-weight: 700; border-radius: 999px; padding: .1rem .5rem; white-space: nowrap; border: 1px solid currentColor; }
+.nivel-alivio.ayuda { color: var(--hecho); background: var(--hecho-suave); }
+.nivel-alivio.parece { color: var(--hecho); border-style: dashed; }
+.nivel-alivio.neutro { color: var(--suave); border-style: dashed; }
+.nivel-alivio.empeora { color: var(--peligro); }

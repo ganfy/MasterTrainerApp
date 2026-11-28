@@ -15,6 +15,9 @@ import { Hoja } from './Chips';
 import { MovilidadHoja } from './EjercicioHoja';
 import { MolestiaHoja } from './MolestiaHoja';
 import { ExplicacionZona, Insignia, leyendaSemaforo, nombreDe, useSemaforo } from './Semaforo';
+import { LoQueTeAlivia, MolestiasDeHoy, SeguimientoHoja } from './Seguimiento';
+import { leerAlivio } from '../db/alivio';
+import { conLoQueTeAlivia, molestiasAbiertas } from '../domain/alivio';
 
 const SIN_PLAN: PlanDia[] = [];
 const DIAS_HISTORIAL = 30;
@@ -53,6 +56,7 @@ export function Molestias() {
         ayuda a decidir cuándo ajustar el entrenamiento o consultar a un profesional.
       </p>
       <button type="button" className="principal grande" onClick={() => setRegistro({})}>Registrar una molestia</button>
+      <MolestiasDeHoy />
 
       {alertas.length === 0 && (
         <article className="tarjeta">
@@ -129,16 +133,23 @@ function ZonaHoja({ zona, resultado, lectura, plan, onRegistrar, onCerrar }: {
 }) {
   const [movilidadId, setMovilidadId] = useState<string | null>(null);
   const [quitando, setQuitando] = useState<string | null>(null);
+  const [seguir, setSeguir] = useState<Molestia | null>(null);
+  const alivio = useLiveQuery(() => leerAlivio(db).catch(() => null), []);
+  const abierta = molestiasAbiertas(lectura.molestias, lectura.ahora).find((m) => m.zonaId === zona.id);
+  const nombreDeId = (id: string) => lectura.movilidades.find((m) => m.id === id)?.nombre ?? lectura.ejercicios.find((e) => e.id === id)?.nombre ?? id;
   const registros = lectura.molestias
     .filter((m) => m.zonaId === zona.id)
     .sort((a, b) => b.fecha.localeCompare(a.fecha));
   const objetivos = resultado.estado === 'amarillo' ? [zona.id] : [];
-  const movilidad = objetivos.length
+  const movilidadBase = objetivos.length
     ? sugerirMovilidad({
       objetivos, movilidades: lectura.movilidades, aristas: lectura.aristas, zonas: lectura.zonas, semaforos: lectura.semaforos, reglas: lectura.reglas,
       categorias: ['movilidad', 'activación'],
     })
     : [];
+  const movilidad = objetivos.length && alivio
+    ? conLoQueTeAlivia({ sugerencias: movilidadBase, objetivos, resumen: alivio, movilidades: lectura.movilidades, zonas: lectura.zonas, semaforos: lectura.semaforos, max: 3 })
+    : movilidadBase;
   const movilidadAbierta = lectura.movilidades.find((m) => m.id === movilidadId);
 
   // Ejercicios de la rutina que cargan esta zona, por día.
@@ -156,6 +167,7 @@ function ZonaHoja({ zona, resultado, lectura, plan, onRegistrar, onCerrar }: {
       <ExplicacionZona resultado={resultado} ahora={lectura.ahora} nombreZona={zona.nombre} />
 
       <div className="fila">
+        {abierta && <button type="button" className="principal" onClick={() => setSeguir(abierta)}>¿Cómo va ahora?</button>}
         <button type="button" className="secundario" onClick={() => onRegistrar()}>Registrar aquí</button>
         <button type="button" className="secundario" onClick={() => onRegistrar('a la mañana siguiente')}>Cómo amaneció hoy</button>
       </div>
@@ -173,6 +185,14 @@ function ZonaHoja({ zona, resultado, lectura, plan, onRegistrar, onCerrar }: {
               </li>
             ))}
           </ul>
+        </>
+      )}
+
+      {alivio && alivio.efectos.some((e) => e.zonaId === zona.id) && (
+        <>
+          <h3>Lo que te alivia aquí</h3>
+          <LoQueTeAlivia resumen={alivio} zonas={lectura.zonas} zonaId={zona.id} movilidades={lectura.movilidades}
+            onMovilidad={(m) => setMovilidadId(m.id)} />
         </>
       )}
 
@@ -194,7 +214,10 @@ function ZonaHoja({ zona, resultado, lectura, plan, onRegistrar, onCerrar }: {
         <ul className="lista historial-molestias">
           {registros.filter((m) => edadDias(m, lectura.ahora) <= DIAS_HISTORIAL).map((m) => (
             <li key={m.id}>
-              <span>{describirRegistro(m, lectura.ahora)}{(m.senales ?? []).length ? ` · señales: ${m.senales!.join(', ')}` : ''}</span>
+              <span>
+                {m.previaId ? '↳ ' : ''}{describirRegistro(m, lectura.ahora)}{(m.senales ?? []).length ? ` · señales: ${m.senales!.join(', ')}` : ''}
+                {m.previaId && <span className="suave"> · {(m.trasHacer ?? []).length ? `tras ${(m.trasHacer ?? []).map(nombreDeId).join(', ')}` : 'sin hacer nada en particular'}</span>}
+              </span>
               {quitando === m.id
                 ? <button type="button" className="peligro-suave" onClick={() => void eliminarMolestia(db, m.id).then(() => setQuitando(null))}>Confirmar: quitar</button>
                 : <button type="button" className="icono mini" aria-label="Quitar este registro" onClick={() => setQuitando(m.id)}>✕</button>}
@@ -205,6 +228,7 @@ function ZonaHoja({ zona, resultado, lectura, plan, onRegistrar, onCerrar }: {
       <p className="suave">Quita solo registros hechos por error: lo que quitas deja de contar para el semáforo.</p>
 
       {movilidadAbierta && <MovilidadHoja movilidad={movilidadAbierta} onCerrar={() => setMovilidadId(null)} />}
+      {seguir && <SeguimientoHoja previa={seguir} onCerrar={() => setSeguir(null)} />}
     </Hoja>
   );
 }

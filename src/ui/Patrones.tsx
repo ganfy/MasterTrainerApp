@@ -12,6 +12,8 @@ import { EjercicioHoja, MovilidadHoja } from './EjercicioHoja';
 import { BotonGuia } from './Musculos';
 import { FilaMovilidad, useHoy } from './Prehab';
 import { navegar } from './ruta';
+import { LoQueTeAlivia } from './Seguimiento';
+import { leerAlivio } from '../db/alivio';
 import { Insignia, nombreDe } from './Semaforo';
 
 const fechaCorta = (iso: string) => new Date(iso).toLocaleDateString('es', { day: 'numeric', month: 'short' });
@@ -105,6 +107,7 @@ function TarjetaPatron({ p, datos, onEjercicio }: { p: Patron; datos: LecturaPat
 export function Patrones() {
   const datos = useLiveQuery(() => leerPatrones(db).then((d) => ({ d, error: null as string | null })).catch((e: Error) => ({ d: null, error: e.message })), []);
   const { hechas, alternar } = useHoy();
+  const alivio = useLiveQuery(() => leerAlivio(db).catch(() => null), []);
   const [ejercicio, setEjercicio] = useState<Ejercicio | null>(null);
   const [movilidad, setMovilidad] = useState<Movilidad | null>(null);
 
@@ -162,6 +165,22 @@ export function Patrones() {
           </ul>
           <p className="suave">Son pautas suaves, no un tratamiento. Si la molestia aumenta, para y regístralo.</p>
         </section>
+      )}
+
+      <h2 className="subtitulo">Lo que te alivia</h2>
+      {alivio && alivio.efectos.length > 0 ? (
+        <>
+          <p className="suave">
+            Sale de tus seguimientos («¿Cómo va ahora?» en Prehab o en Análisis de molestias): cuántas veces bajó la molestia después de cada
+            cosa que hiciste. Muchas molestias bajan solas, por eso se compara con las veces que no hiciste nada.
+          </p>
+          <LoQueTeAlivia resumen={alivio} zonas={lectura.zonas} movilidades={lectura.movilidades} onMovilidad={setMovilidad} />
+        </>
+      ) : (
+        <p className="suave">
+          Aún no hay seguimientos. Cuando registres una molestia, vuelve a registrar cómo va después del prehab (o de descansar) con «¿Cómo va ahora?»:
+          con unas pocas veces se verá qué te alivia y subirá en tus sugerencias.
+        </p>
       )}
 
       {resumen.zonasSinPatron.length > 0 && (

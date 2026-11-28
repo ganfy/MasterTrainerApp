@@ -259,6 +259,43 @@ export async function registrarMolestia(db: MasterTrainerDB, d: DatosMolestia, a
   return m;
 }
 
+export interface DatosSeguimiento {
+  /** La intensidad ahora (0 = ya no hay molestia). */
+  intensidad: number;
+  /** Si cambió el tipo de sensación; por defecto, el del registro anterior. */
+  cualidad?: Cualidad | null;
+  /** Lo que hiciste desde el registro anterior (ids de prehab o de ejercicios). Vacío: nada en particular. */
+  trasHacer: string[];
+}
+
+/**
+ * «¿Cómo va ahora?»: un registro nuevo que continúa a otro (misma zona y lado). Guarda lo hecho entre ambos y, según
+ * haya bajado o subido, lo copia también en «alivia con» o «empeora con». Con molestia, el momento es «después».
+ */
+export async function registrarSeguimiento(db: MasterTrainerDB, previaId: string, d: DatosSeguimiento, ahora = new Date()): Promise<Molestia> {
+  const previa = await db.molestias.get(previaId);
+  if (!previa) throw new Error('No encuentro el registro anterior');
+  if (!Number.isInteger(d.intensidad) || d.intensidad < 0 || d.intensidad > 10) throw new Error('Intensidad inválida');
+  const hecho = [...new Set(d.trasHacer)];
+  for (const id of hecho) {
+    if (!(await db.movilidades.get(id)) && !(await db.ejercicios.get(id))) throw new Error(`No conozco «${id}»`);
+  }
+  const cualidad = d.intensidad > 0 ? (d.cualidad ?? previa.cualidad ?? 'tensión') : null;
+  if (cualidad && !CUALIDADES.includes(cualidad)) throw new Error('Cualidad inválida');
+  const m: Molestia = {
+    id: uid(), fecha: ahora.toISOString(), zonaId: previa.zonaId, lado: previa.lado, intensidad: d.intensidad,
+    cualidad, momento: d.intensidad > 0 ? 'después' : null,
+    aliviaCon: d.intensidad < previa.intensidad ? hecho : [],
+    empeoraCon: d.intensidad > previa.intensidad ? hecho : [],
+    sesionId: null, ejercicioId: null, senales: [], previaId: previa.id, trasHacer: hecho,
+  };
+  await db.transaction('rw', [db.molestias, db.cola], async () => {
+    await db.molestias.add(m);
+    await marcarSucio(db, 'molestias', m.id);
+  });
+  return m;
+}
+
 /**
  * Un toque: registra 0 ("sin molestia") en cada zona que carga el ejercicio y todavía
  * no tiene registro en esta sesión. Es evidencia negativa; distinto de "sin registro".
