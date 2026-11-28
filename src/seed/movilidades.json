@@ -2,6 +2,7 @@
   {
     "id": "mov-gato-camello",
     "nombre": "Gato-camello",
+    "categoria": "movilidad",
     "zonasQueTrabaja": [
       "z-lumbar",
       "z-dorsal"
@@ -20,6 +21,7 @@
   {
     "id": "mov-90-90-rotacion",
     "nombre": "90/90 con rotación",
+    "categoria": "movilidad",
     "zonasQueTrabaja": [
       "z-cadera"
     ],
@@ -37,6 +39,7 @@
   {
     "id": "mov-flexor-cadera-arrodillada",
     "nombre": "Flexor de cadera arrodillada",
+    "categoria": "movilidad",
     "zonasQueTrabaja": [
       "z-cadera"
     ],
@@ -54,6 +57,7 @@
   {
     "id": "mov-sentadilla-profunda-pausa",
     "nombre": "Sentadilla profunda con pausa",
+    "categoria": "movilidad",
     "zonasQueTrabaja": [
       "z-cadera",
       "z-rodilla",
@@ -73,6 +77,7 @@
   {
     "id": "mov-tobillo-pared",
     "nombre": "Tobillo a pared",
+    "categoria": "movilidad",
     "zonasQueTrabaja": [
       "z-tobillo"
     ],
@@ -90,6 +95,7 @@
   {
     "id": "mov-puente-banda-clamshell",
     "nombre": "Puente de glúteo con banda y almeja",
+    "categoria": "activación",
     "zonasQueTrabaja": [
       "z-cadera"
     ],
@@ -107,11 +113,984 @@
   {
     "id": "mov-open-book",
     "nombre": "Open book torácico",
+    "categoria": "movilidad",
     "zonasQueTrabaja": [
       "z-dorsal"
     ],
     "duracion": "8 por lado",
     "instrucciones": "Acostada de lado con las rodillas dobladas, abre el brazo de arriba hacia atrás siguiendo la mano con la mirada, rotando la parte alta de la espalda sin mover la pelvis.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-cardio-suave",
+    "nombre": "Cardio suave",
+    "categoria": "calentamiento",
+    "zonasQueTrabaja": [],
+    "duracion": "5 min",
+    "instrucciones": "Camina rápido, pedalea o rema suave hasta notar calor y una respiración algo más rápida, pero que todavía te deje hablar. Sube el ritmo poco a poco en los últimos minutos.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-circulos-brazos",
+    "nombre": "Círculos de brazos",
+    "categoria": "calentamiento",
+    "zonasQueTrabaja": [
+      "z-hombro",
+      "z-escapula"
+    ],
+    "duracion": "10 hacia adelante y 10 hacia atrás",
+    "instrucciones": "De pie, con los brazos extendidos a los lados, haz círculos pequeños y agrándalos poco a poco, sin encoger los hombros hacia las orejas.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-balanceo-piernas",
+    "nombre": "Balanceo de piernas",
+    "categoria": "calentamiento",
+    "zonasQueTrabaja": [
+      "z-cadera",
+      "z-isquiotibial",
+      "z-ingle"
+    ],
+    "duracion": "10 por lado y dirección",
+    "instrucciones": "Apoyada en una pared o en un rack, balancea una pierna hacia adelante y atrás con control; luego de lado a lado, cruzando delante del cuerpo. Aumenta el rango poco a poco, sin forzar ni arquear la espalda.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-sentadilla-aire",
+    "nombre": "Sentadilla al aire",
+    "categoria": "calentamiento",
+    "zonasQueTrabaja": [
+      "z-cadera",
+      "z-rodilla",
+      "z-tobillo"
+    ],
+    "duracion": "2 × 10",
+    "instrucciones": "Con los pies al ancho de los hombros, baja hasta donde mantengas la espalda neutra y los talones apoyados, con las rodillas siguiendo la dirección de los pies, y sube empujando el suelo.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-zancada-caminando",
+    "nombre": "Zancada caminando",
+    "categoria": "calentamiento",
+    "zonasQueTrabaja": [
+      "z-cadera",
+      "z-rodilla",
+      "z-ingle"
+    ],
+    "duracion": "8 por pierna",
+    "instrucciones": "Da un paso largo hacia adelante y baja hasta que la rodilla de atrás se acerque al suelo, con el tronco erguido y la rodilla de adelante alineada con el pie; empuja con la pierna de adelante para dar el siguiente paso.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-gusano",
+    "nombre": "Gusano",
+    "categoria": "calentamiento",
+    "zonasQueTrabaja": [
+      "z-isquiotibial",
+      "z-hombro",
+      "z-lumbar"
+    ],
+    "duracion": "6 repeticiones",
+    "instrucciones": "De pie, inclina el tronco y apoya las manos; camina con ellas hasta quedar en plancha alta, lleva los pies hacia las manos con las piernas casi estiradas y vuelve a ponerte de pie.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-rotacion-tronco-pie",
+    "nombre": "Rotación de tronco de pie",
+    "categoria": "calentamiento",
+    "zonasQueTrabaja": [
+      "z-dorsal",
+      "z-lumbar"
+    ],
+    "duracion": "10 por lado",
+    "instrucciones": "De pie, con los pies firmes y los brazos cruzados sobre el pecho, gira el tronco a un lado y al otro con suavidad, siguiendo el giro con la mirada y con la cadera casi quieta.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-marcha-rodillas-altas",
+    "nombre": "Marcha con rodillas altas",
+    "categoria": "calentamiento",
+    "zonasQueTrabaja": [
+      "z-cadera"
+    ],
+    "duracion": "2 × 20 pasos",
+    "instrucciones": "Camina elevando cada rodilla hacia el pecho de forma alternada, con el tronco erguido y los brazos en oposición, ganando ritmo poco a poco.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-saltitos-suaves",
+    "nombre": "Saltitos suaves",
+    "categoria": "calentamiento",
+    "zonasQueTrabaja": [
+      "z-tobillo",
+      "z-pie",
+      "z-rodilla"
+    ],
+    "duracion": "3 × 20 s",
+    "instrucciones": "Rebota en el sitio sobre la parte delantera del pie, con las rodillas blandas y un contacto silencioso con el suelo. Sirve para entrar en calor antes del impacto; si algo molesta, detente.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-circulos-tobillo",
+    "nombre": "Círculos de tobillo",
+    "categoria": "calentamiento",
+    "zonasQueTrabaja": [
+      "z-tobillo"
+    ],
+    "duracion": "10 en cada sentido por pie",
+    "instrucciones": "Sentada, con el pie en el aire, dibuja círculos amplios con el tobillo moviendo solo el pie y no la pierna.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-circulos-muneca",
+    "nombre": "Círculos de muñeca",
+    "categoria": "calentamiento",
+    "zonasQueTrabaja": [
+      "z-muneca"
+    ],
+    "duracion": "10 en cada sentido",
+    "instrucciones": "Con los dedos entrelazados o los puños sueltos, dibuja círculos amplios con las muñecas, despacio.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-giros-antebrazo",
+    "nombre": "Giros de antebrazo",
+    "categoria": "calentamiento",
+    "zonasQueTrabaja": [
+      "z-codo",
+      "z-muneca"
+    ],
+    "duracion": "10 por brazo",
+    "instrucciones": "Con el codo pegado al costado y doblado a 90 grados, gira la palma hacia arriba y hacia abajo despacio, sin mover el hombro.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-cuadrupedia-balanceo",
+    "nombre": "Balanceo en cuadrupedia",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-cadera",
+      "z-lumbar"
+    ],
+    "duracion": "10 repeticiones",
+    "instrucciones": "En cuadrupedia, lleva la cadera hacia atrás, hacia los talones, manteniendo la espalda larga, y vuelve al inicio. Ve solo hasta donde se sienta cómodo.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-postura-nino",
+    "nombre": "Postura del niño con brazos largos",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-dorsal",
+      "z-hombro",
+      "z-lumbar"
+    ],
+    "duracion": "3 × 30 s",
+    "instrucciones": "Siéntate sobre los talones, estira los brazos al frente apoyando las manos y deja caer el pecho hacia el suelo respirando hacia las costillas. Si te molestan las rodillas, pon un cojín entre los muslos y las pantorrillas.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-isquios-banda",
+    "nombre": "Isquiotibiales acostada con banda",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-isquiotibial"
+    ],
+    "duracion": "2 × 30 s por pierna",
+    "instrucciones": "Acostada boca arriba, pasa una banda por la planta de un pie y sube la pierna con la rodilla casi estirada hasta notar un estiramiento suave por detrás del muslo; la otra pierna queda apoyada. No busques dolor.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-gemelos-pared",
+    "nombre": "Gemelos en la pared",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-tobillo",
+      "z-aquiles"
+    ],
+    "duracion": "2 × 30 s por pierna",
+    "instrucciones": "Con las manos en la pared, la pierna de atrás estirada y el talón apoyado, inclínate hacia adelante hasta notar el estiramiento en la pantorrilla. Con la rodilla de atrás algo doblada se trabaja más abajo, cerca del talón.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-mariposa",
+    "nombre": "Mariposa",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-ingle",
+      "z-cadera"
+    ],
+    "duracion": "3 × 30 s",
+    "instrucciones": "Sentada con las plantas de los pies juntas y las rodillas abiertas, con el tronco erguido; deja que las rodillas bajen con su propio peso, sin empujarlas.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-rana",
+    "nombre": "Rana",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-ingle",
+      "z-cadera"
+    ],
+    "duracion": "8 balanceos",
+    "instrucciones": "En cuadrupedia, separa las rodillas hasta un ancho cómodo con los pies hacia afuera y lleva la cadera hacia atrás despacio; vuelve y repite sin forzar el rango.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-cuadriceps-de-pie",
+    "nombre": "Cuádriceps de pie",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-rodilla",
+      "z-rotula",
+      "z-cadera"
+    ],
+    "duracion": "2 × 30 s por pierna",
+    "instrucciones": "De pie, con una mano apoyada, agarra el empeine de un pie y acerca el talón al glúteo, con las rodillas juntas y la pelvis neutra. Si la rodilla molesta al doblarla, reduce el rango.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-pecho-marco",
+    "nombre": "Pecho en el marco de la puerta",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-hombro",
+      "z-escapula"
+    ],
+    "duracion": "2 × 30 s por lado",
+    "instrucciones": "Apoya el antebrazo en el marco de una puerta con el codo a la altura del hombro y da un paso adelante hasta notar el estiramiento en el pecho. Si molesta en la parte delantera del hombro, baja el codo.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-deslizamientos-pared",
+    "nombre": "Deslizamientos en la pared",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-hombro",
+      "z-escapula"
+    ],
+    "duracion": "10 repeticiones",
+    "instrucciones": "De espaldas a la pared, con la cabeza, las costillas, los codos y las muñecas apoyados, desliza los brazos hacia arriba y hacia abajo sin despegar nada de la pared. Es normal no llegar lejos al principio.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-cuello-lateral",
+    "nombre": "Inclinación lateral de cuello",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-cervical"
+    ],
+    "duracion": "2 × 20 s por lado",
+    "instrucciones": "Sentada o de pie, con los hombros relajados, inclina la oreja hacia el hombro hasta notar un estiramiento suave, sin tirar con la mano. Si aparece hormigueo que baja por el brazo, detente y regístralo.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-flexores-muneca",
+    "nombre": "Estiramiento de flexores de muñeca",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-muneca",
+      "z-codo"
+    ],
+    "duracion": "2 × 30 s por brazo",
+    "instrucciones": "Con el brazo estirado al frente y la palma hacia arriba, lleva los dedos hacia abajo con la otra mano hasta notar el estiramiento en el antebrazo.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-extensores-muneca",
+    "nombre": "Estiramiento de extensores de muñeca",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-muneca",
+      "z-codo"
+    ],
+    "duracion": "2 × 30 s por brazo",
+    "instrucciones": "Con el brazo estirado al frente y la palma hacia abajo, lleva el dorso de la mano hacia ti con la otra mano hasta notar el estiramiento en la parte de arriba del antebrazo.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-rodillas-pecho",
+    "nombre": "Rodillas al pecho",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-lumbar",
+      "z-cadera"
+    ],
+    "duracion": "3 × 20 s",
+    "instrucciones": "Acostada boca arriba, abraza las rodillas hacia el pecho con suavidad, respirando lento y relajando la espalda sobre el suelo.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-rotacion-lumbar-supina",
+    "nombre": "Rotación lumbar acostada",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-lumbar",
+      "z-dorsal"
+    ],
+    "duracion": "8 por lado",
+    "instrucciones": "Acostada boca arriba con las rodillas dobladas y los brazos en cruz, deja caer las rodillas hacia un lado sin despegar los hombros del suelo y vuelve al centro.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-figura-4",
+    "nombre": "Figura 4",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-cadera"
+    ],
+    "duracion": "2 × 30 s por lado",
+    "instrucciones": "Acostada boca arriba, cruza un tobillo sobre la rodilla contraria y tira del muslo de abajo hacia el pecho hasta notar el estiramiento en el glúteo. Mantén la espalda y la cabeza relajadas.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-pie-pelota",
+    "nombre": "Liberación plantar con pelota",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-pie"
+    ],
+    "duracion": "1 min por pie",
+    "instrucciones": "De pie o sentada, rueda una pelota pequeña bajo la planta del pie con presión suave y constante, evitando cualquier punto que moleste de forma aguda.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-toracica-rodillo",
+    "nombre": "Extensión torácica sobre rodillo",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-dorsal"
+    ],
+    "duracion": "8 repeticiones",
+    "instrucciones": "Con un rodillo bajo la parte media de la espalda y las manos detrás de la cabeza, sosteniendo el cuello, extiende suavemente la espalda sobre el rodillo y avanza un poco cada pocas repeticiones; evita la zona lumbar.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-dorsal-rack",
+    "nombre": "Dorsal con apoyo en un rack",
+    "categoria": "movilidad",
+    "zonasQueTrabaja": [
+      "z-dorsal",
+      "z-hombro"
+    ],
+    "duracion": "2 × 30 s",
+    "instrucciones": "Agarra un rack o una barra fija a la altura de la cadera, lleva la cadera hacia atrás con los brazos estirados y la espalda plana, y deja caer el pecho notando el estiramiento en el costado de la espalda.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-puente-gluteo-pausa",
+    "nombre": "Puente de glúteo con pausa",
+    "categoria": "activación",
+    "zonasQueTrabaja": [
+      "z-cadera"
+    ],
+    "duracion": "2 × 12",
+    "instrucciones": "Acostada con las rodillas dobladas, empuja con los talones y sube la pelvis apretando los glúteos; haz una pausa de 2 segundos arriba sin arquear la zona lumbar y baja con control.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-caminata-lateral-banda",
+    "nombre": "Caminata lateral con banda",
+    "categoria": "activación",
+    "zonasQueTrabaja": [
+      "z-cadera"
+    ],
+    "duracion": "2 × 10 pasos por lado",
+    "instrucciones": "Con una banda sobre las rodillas o los tobillos y en semisentadilla, da pasos laterales sin que las rodillas se vayan hacia adentro ni se levante la pelvis.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-bird-dog",
+    "nombre": "Bird dog",
+    "categoria": "activación",
+    "zonasQueTrabaja": [
+      "z-lumbar"
+    ],
+    "duracion": "2 × 8 por lado",
+    "instrucciones": "En cuadrupedia, estira un brazo y la pierna contraria sin rotar la pelvis ni arquear la espalda, haz una pausa de 2 segundos y vuelve. Imagina una taza en equilibrio sobre la zona lumbar.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-dead-bug-suave",
+    "nombre": "Dead bug suave",
+    "categoria": "activación",
+    "zonasQueTrabaja": [
+      "z-lumbar"
+    ],
+    "duracion": "2 × 8 por lado",
+    "instrucciones": "Acostada con las caderas y las rodillas a 90 grados, baja un talón hacia el suelo mientras la zona lumbar sigue pegada al suelo; vuelve y cambia de lado.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-respiracion-diafragmatica",
+    "nombre": "Respiración diafragmática",
+    "categoria": "activación",
+    "zonasQueTrabaja": [
+      "z-lumbar",
+      "z-dorsal"
+    ],
+    "duracion": "8 respiraciones",
+    "instrucciones": "Acostada con las rodillas dobladas y una mano en el abdomen, inhala por la nariz expandiendo costillas y abdomen, y exhala lento por la boca llevando las costillas hacia la pelvis.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-serrato-pared",
+    "nombre": "Empuje de serrato en la pared",
+    "categoria": "activación",
+    "zonasQueTrabaja": [
+      "z-escapula",
+      "z-hombro"
+    ],
+    "duracion": "2 × 10",
+    "instrucciones": "De frente a la pared con los brazos estirados a la altura del pecho, empuja la pared para separar las escápulas, redondeando un poco la parte alta de la espalda, y vuelve sin hundir el pecho.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-retraccion-escapular-banda",
+    "nombre": "Retracción escapular con banda",
+    "categoria": "activación",
+    "zonasQueTrabaja": [
+      "z-escapula",
+      "z-hombro"
+    ],
+    "duracion": "2 × 12",
+    "instrucciones": "Sujeta una banda anclada a la altura del pecho y lleva las manos hacia la cara separando los codos y juntando los omóplatos, sin encoger los hombros; vuelve despacio.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-rotacion-externa-banda",
+    "nombre": "Rotación externa con banda",
+    "categoria": "activación",
+    "zonasQueTrabaja": [
+      "z-hombro"
+    ],
+    "duracion": "2 × 12 por lado",
+    "instrucciones": "Con el codo pegado al costado y doblado a 90 grados (puedes poner una toalla enrollada entre el codo y el costado), gira el antebrazo hacia afuera con una banda y vuelve despacio.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-tibial-pared",
+    "nombre": "Tibial anterior en la pared",
+    "categoria": "activación",
+    "zonasQueTrabaja": [
+      "z-tobillo"
+    ],
+    "duracion": "2 × 15",
+    "instrucciones": "Con la espalda apoyada en una pared y los pies adelantados, sube las puntas de los pies manteniendo los talones en el suelo y baja despacio.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-pie-corto",
+    "nombre": "Pie corto",
+    "categoria": "activación",
+    "zonasQueTrabaja": [
+      "z-pie"
+    ],
+    "duracion": "2 × 10 de 5 s por pie",
+    "instrucciones": "Con el pie apoyado y los dedos relajados, acerca la base del dedo gordo hacia el talón haciendo subir el arco, sin encoger los dedos, y mantén 5 segundos.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-retraccion-cervical",
+    "nombre": "Retracción cervical",
+    "categoria": "activación",
+    "zonasQueTrabaja": [
+      "z-cervical"
+    ],
+    "duracion": "10 repeticiones de 5 s",
+    "instrucciones": "Con la mirada al frente, lleva la cabeza hacia atrás en línea recta, como haciendo doble mentón, sin inclinarla; mantén 5 segundos y suelta. Si aparece hormigueo, detente y regístralo.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-elevacion-talones",
+    "nombre": "Elevación de talones",
+    "categoria": "activación",
+    "zonasQueTrabaja": [
+      "z-tobillo",
+      "z-aquiles"
+    ],
+    "duracion": "2 × 15",
+    "instrucciones": "De pie, con una mano apoyada, sube de puntillas en 2 segundos y baja en 2 segundos, con el peso sobre la base del dedo gordo.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-isometrico-cuadriceps",
+    "nombre": "Extensión isométrica de rodilla",
+    "categoria": "rehabilitación",
+    "zonasQueTrabaja": [
+      "z-rodilla",
+      "z-rotula"
+    ],
+    "duracion": "5 × 30 s",
+    "instrucciones": "Sentada con la rodilla doblada a unos 60 grados, empuja la pierna hacia adelante contra una banda anclada detrás de ti, sin que se mueva, con un esfuerzo moderado. Detente si la molestia aumenta.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-elevacion-talones-excentrica",
+    "nombre": "Elevación de talones excéntrica",
+    "categoria": "rehabilitación",
+    "zonasQueTrabaja": [
+      "z-aquiles",
+      "z-tobillo"
+    ],
+    "duracion": "3 × 12",
+    "instrucciones": "De pie en el borde de un escalón, sube de puntillas con las dos piernas y baja despacio (unos 3 segundos) con una sola; cambia de pierna. Empieza sin carga y avanza solo si la molestia no empeora.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-isometrico-isquios",
+    "nombre": "Isométrico de isquiotibiales",
+    "categoria": "rehabilitación",
+    "zonasQueTrabaja": [
+      "z-isquiotibial"
+    ],
+    "duracion": "4 × 20 s por pierna",
+    "instrucciones": "Acostada boca arriba con una pierna doblada y el talón apoyado, empuja el talón contra el suelo como para arrastrarlo hacia ti, sin moverlo, con un esfuerzo moderado. Detente si la molestia aumenta.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-aduccion-isometrica",
+    "nombre": "Aducción isométrica con balón",
+    "categoria": "rehabilitación",
+    "zonasQueTrabaja": [
+      "z-ingle"
+    ],
+    "duracion": "2 × 10 de 5 s",
+    "instrucciones": "Acostada con las rodillas dobladas, aprieta un balón o un cojín entre las rodillas durante 5 segundos con un esfuerzo moderado y suelta. Detente si la molestia aumenta.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-excentrico-extensores-muneca",
+    "nombre": "Excéntrico de extensores de muñeca",
+    "categoria": "rehabilitación",
+    "zonasQueTrabaja": [
+      "z-muneca",
+      "z-codo"
+    ],
+    "duracion": "3 × 12 por brazo",
+    "instrucciones": "Con el antebrazo apoyado en una mesa y la palma hacia abajo, sujeta una pesa ligera; ayúdate con la otra mano para subir la muñeca y bájala solo con la fuerza del brazo en unos 3 segundos.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-excentrico-flexores-muneca",
+    "nombre": "Excéntrico de flexores de muñeca",
+    "categoria": "rehabilitación",
+    "zonasQueTrabaja": [
+      "z-muneca",
+      "z-codo"
+    ],
+    "duracion": "3 × 12 por brazo",
+    "instrucciones": "Con el antebrazo apoyado en una mesa y la palma hacia arriba, sujeta una pesa ligera; ayúdate con la otra mano para subir la muñeca y bájala solo con la fuerza del brazo en unos 3 segundos.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-isometrico-hombro-pared",
+    "nombre": "Isométricos de hombro en la pared",
+    "categoria": "rehabilitación",
+    "zonasQueTrabaja": [
+      "z-hombro"
+    ],
+    "duracion": "3 × 20 s por dirección",
+    "instrucciones": "Junto a una pared o a un marco de puerta, con el codo doblado a 90 grados y pegado al costado, empuja el dorso de la mano hacia afuera contra la pared y luego la palma hacia adentro contra el marco, sin que el brazo se mueva y con un esfuerzo moderado.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-isometrico-gluteo-medio",
+    "nombre": "Isométrico de glúteo medio de lado",
+    "categoria": "rehabilitación",
+    "zonasQueTrabaja": [
+      "z-cadera"
+    ],
+    "duracion": "3 × 20 s por lado",
+    "instrucciones": "Acostada de lado con las piernas estiradas, sube la pierna de arriba unos 20-30 cm sin rotar la pelvis ni girar la punta del pie hacia arriba, y mantén.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-remo-isometrico-banda",
+    "nombre": "Isométrico de remo con banda",
+    "categoria": "rehabilitación",
+    "zonasQueTrabaja": [
+      "z-escapula",
+      "z-dorsal"
+    ],
+    "duracion": "3 × 20 s",
+    "instrucciones": "Sujeta una banda anclada frente a ti, con los codos doblados y pegados al costado; tira hasta juntar los omóplatos y mantén 20 segundos sin encoger los hombros, con un esfuerzo moderado.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-plancha-rodillas",
+    "nombre": "Plancha sobre antebrazos y rodillas",
+    "categoria": "rehabilitación",
+    "zonasQueTrabaja": [
+      "z-lumbar",
+      "z-hombro"
+    ],
+    "duracion": "3 × 20 s",
+    "instrucciones": "Apoya antebrazos y rodillas, con el cuerpo en una línea desde las rodillas hasta la cabeza, el abdomen firme y sin hundir la zona lumbar; respira y mantén.",
     "fuente": "por completar",
     "origen": "investigación",
     "estado": "borrador",

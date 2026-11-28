@@ -31,6 +31,11 @@ const PATRONES_SIN_SENAL: string[] = ['aislamiento'];
 /** Lo que baja la nota de un ejercicio contraindicado en una zona con molestia reciente. */
 export const PENALIZACION_MOLESTIA = 0.25;
 
+/** Con el semáforo: lo que baja la nota de un ejercicio que carga una zona en amarillo (más si el catálogo lo contraindica allí) o en rojo. */
+export const PENALIZACION_AMARILLO = 0.15;
+export const PENALIZACION_AMARILLO_CONTRAINDICADO = 0.25;
+export const PENALIZACION_ROJO = 0.5;
+
 export type Etiqueta = 'muy parecido' | 'parecido' | 'algo parecido';
 const CORTES: Array<[number, Etiqueta]> = [[0.72, 'muy parecido'], [0.5, 'parecido'], [0.3, 'algo parecido']];
 
@@ -45,6 +50,8 @@ export interface Candidato {
   avisos: string[];
   /** ¿Comparte algún músculo principal con el ejercicio que se reemplaza? */
   mismoGrupo: boolean;
+  /** Carga una zona en rojo del semáforo: no se recomienda (va al final y no se ofrece entre los primeros). */
+  bloqueado: boolean;
 }
 
 export interface OpcionesSimilitud {
@@ -52,6 +59,8 @@ export interface OpcionesSimilitud {
   excluir?: Iterable<string>;
   /** Zonas con molestia reciente: id de zona → días desde el último registro. */
   molestias?: Map<string, number>;
+  /** Zonas en alerta del semáforo (estado efectivo de cada zona; ver semaforo.ts): id de zona → color. */
+  alertas?: ReadonlyMap<string, 'rojo' | 'amarillo'>;
   /** Para dar nombre a las zonas en los avisos y reconocer zonas hijas (rótula dentro de rodilla). */
   zonas?: Zona[];
 }
@@ -74,6 +83,7 @@ export const GRUPO_DE_MUSCULO: Record<string, string> = {
   'estabilizadores del tobillo': 'pantorrillas y tobillo',
   'pectoral mayor': 'pecho',
   'dorsal ancho': 'espalda',
+  'redondo mayor': 'espalda',
   'romboides': 'espalda',
   'trapecio medio': 'espalda',
   'trapecio inferior': 'espalda',
@@ -86,6 +96,7 @@ export const GRUPO_DE_MUSCULO: Record<string, string> = {
   'bíceps': 'bíceps',
   'braquial': 'bíceps',
   'tríceps': 'tríceps',
+  'antebrazo': 'antebrazos',
   'abdominales': 'core',
   'oblicuos': 'core',
   'erectores espinales': 'core',
@@ -231,14 +242,37 @@ export function comparar(base: Ejercicio, otro: Ejercicio, opc: OpcionesSimilitu
     PESOS.zonas * jaccard(base.zonasCargadas, otro.zonasCargadas);
   if (!mismoGrupo && !alternativa && v === null) puntaje = Math.min(puntaje, TOPE_SIN_GRUPO);
 
+  const porId = new Map((opc.zonas ?? []).map((z) => [z.id, z]));
+  // Dentro de la frase el nombre de la zona va en minúscula ("en rodilla"); ninguna zona lleva nombre propio.
+  const nombre = (id: string) => {
+    const n = porId.get(id)?.nombre ?? id;
+    return n.charAt(0).toLowerCase() + n.slice(1);
+  };
+
+  // Semáforo: lo que carga una zona en rojo no se recomienda; en amarillo, baja y se avisa.
+  let bloqueado = false;
+  if (opc.alertas?.size) {
+    let penalizacion = 0;
+    for (const zona of otro.zonasCargadas) {
+      const color = opc.alertas.get(zona);
+      if (!color) continue;
+      if (color === 'rojo') {
+        bloqueado = true;
+        penalizacion = Math.max(penalizacion, PENALIZACION_ROJO);
+        avisos.push(`Carga ${nombre(zona)}, que está en rojo: no se recomienda.`);
+      } else {
+        const contra = otro.contraindicadoEn.some((c) => zonasRelacionadas(c, zona, porId));
+        penalizacion = Math.max(penalizacion, contra ? PENALIZACION_AMARILLO_CONTRAINDICADO : PENALIZACION_AMARILLO);
+        avisos.push(contra
+          ? `Carga ${nombre(zona)}, que está en amarillo, y el catálogo lo contraindica en esa zona.`
+          : `Carga ${nombre(zona)}, que está en amarillo: úsalo con menos carga o elige una versión más suave.`);
+      }
+    }
+    puntaje -= penalizacion;
+  }
+
   // Contraindicación del catálogo frente a una molestia reciente.
   if (opc.molestias?.size) {
-    const porId = new Map((opc.zonas ?? []).map((z) => [z.id, z]));
-    // Dentro de la frase el nombre de la zona va en minúscula ("en rodilla"); ninguna zona lleva nombre propio.
-    const nombre = (id: string) => {
-      const n = porId.get(id)?.nombre ?? id;
-      return n.charAt(0).toLowerCase() + n.slice(1);
-    };
     let aviso = false;
     for (const contra of otro.contraindicadoEn) {
       for (const [zona, dias] of opc.molestias) {
@@ -251,7 +285,7 @@ export function comparar(base: Ejercicio, otro: Ejercicio, opc: OpcionesSimilitu
   }
 
   puntaje = Math.max(0, Math.min(1, puntaje));
-  return { ejercicio: otro, puntaje, etiqueta: etiquetaDe(puntaje), razones, avisos, mismoGrupo };
+  return { ejercicio: otro, puntaje, etiqueta: etiquetaDe(puntaje), razones, avisos, mismoGrupo, bloqueado };
 }
 
 /**
@@ -263,10 +297,10 @@ export function ordenarPorSimilitud(base: Ejercicio, catalogo: Ejercicio[], opc:
   return catalogo
     .filter((e) => !fuera.has(e.id))
     .map((e) => comparar(base, e, opc))
-    .sort((a, b) => b.puntaje - a.puntaje || a.ejercicio.nombre.localeCompare(b.ejercicio.nombre, 'es'));
+    .sort((a, b) => Number(a.bloqueado) - Number(b.bloqueado) || b.puntaje - a.puntaje || a.ejercicio.nombre.localeCompare(b.ejercicio.nombre, 'es'));
 }
 
 /** Los primeros que se ofrecen al abrir la lista: los del mismo grupo muscular o los que el catálogo enlaza, no más de `max`. */
 export function masSimilares(candidatos: Candidato[], max = 6): Candidato[] {
-  return candidatos.filter((c) => c.mismoGrupo || c.etiqueta !== null).slice(0, max);
+  return candidatos.filter((c) => !c.bloqueado && (c.mismoGrupo || c.etiqueta !== null)).slice(0, max);
 }

@@ -1,28 +1,32 @@
 import type { MasterTrainerDB } from '../db/db';
+import { validarPrehab } from '../domain/prehab';
+import { validarReglasSemaforo } from '../domain/semaforo';
 import { validarTrazabilidad } from '../domain/trazabilidad';
-import type { Arista, Ejercicio, Movilidad, PlanDia, Regla, Test, Zona } from '../domain/types';
+import type { Arista, Ejercicio, Movilidad, PlanDia, Regla, RutinaPrehab, Test, Zona } from '../domain/types';
 import zonas from './zonas.json';
 import ejercicios from './ejercicios.json';
 import tests from './tests.json';
 import aristas from './aristas.json';
 import movilidades from './movilidades.json';
+import rutinasPrehab from './rutinasPrehab.json';
 import reglas from './reglas.json';
 import rutina from './rutina.json';
 
 /** Súbela cuando cambie el contenido de la semilla; la app la reimporta al iniciar. */
-export const VERSION_SEMILLA = 3;
+export const VERSION_SEMILLA = 5;
 
 export interface Semilla {
   zonas: Zona[];
   ejercicios: Ejercicio[];
   tests: Test[];
   movilidades: Movilidad[];
+  rutinasPrehab: RutinaPrehab[];
   reglas: Regla[];
   aristas: Arista[];
 }
 
 export const semillaIncluida = {
-  zonas, ejercicios, tests, aristas, movilidades, reglas,
+  zonas, ejercicios, tests, aristas, movilidades, rutinasPrehab, reglas,
 } as unknown as Semilla;
 
 /** Aristas de "carga" derivadas de cada ejercicio, con su misma trazabilidad. */
@@ -62,12 +66,16 @@ export function validarSemilla(s: Semilla): string[] {
   revisar('movilidad', s.movilidades);
   revisar('regla', s.reglas);
   revisar('arista', s.aristas);
+  // Las reglas del semáforo, además, tienen que estar bien formadas y cubrir todas las señales de alarma.
+  errores.push(...validarReglasSemaforo(s.reglas));
+  // El prehab: categorías y grupos de listas cerradas, zonas que existen y rutinas con entradas del catálogo.
+  errores.push(...validarPrehab(s.movilidades, s.rutinasPrehab, s.zonas.map((z) => z.id)));
   return errores;
 }
 
 /**
  * Importa la semilla. Solo toca contenido de conocimiento (zonas, ejercicios, tests,
- * movilidades, reglas y aristas de conocimiento); nunca datos de la usuaria.
+ * movilidades, rutinas de prehab, reglas y aristas de conocimiento); nunca datos de la usuaria.
  * Falla sin escribir nada si algún registro no tiene trazabilidad completa.
  */
 export async function importarSemilla(db: MasterTrainerDB, s: Semilla = semillaIncluida) {
@@ -76,12 +84,13 @@ export async function importarSemilla(db: MasterTrainerDB, s: Semilla = semillaI
   const todasAristas = [...s.aristas, ...aristasDeCarga(s.ejercicios)];
   await db.transaction(
     'rw',
-    [db.zonas, db.ejercicios, db.tests, db.movilidades, db.reglas, db.aristas, db.meta],
+    [db.zonas, db.ejercicios, db.tests, db.movilidades, db.rutinasPrehab, db.reglas, db.aristas, db.meta],
     async () => {
       await db.zonas.bulkPut(s.zonas);
       await db.ejercicios.bulkPut(s.ejercicios);
       await db.tests.bulkPut(s.tests);
       await db.movilidades.bulkPut(s.movilidades);
+      await db.rutinasPrehab.bulkPut(s.rutinasPrehab);
       await db.reglas.bulkPut(s.reglas);
       await db.aristas.bulkPut(todasAristas);
       await db.meta.put({ clave: 'versionSemilla', valor: VERSION_SEMILLA });

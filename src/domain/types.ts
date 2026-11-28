@@ -1,6 +1,6 @@
 import type {
-  AplicaA, Confianza, Cualidad, Estado, EstadoHipotesis, Lado, LadoSerie, Momento,
-  Medida, Origen, OrigenDato, Patron, TipoArista, TipoCarga, TipoItemPlan, TipoRegla,
+  AplicaA, CategoriaPrehab, Confianza, Cualidad, Estado, EstadoHipotesis, GrupoPrehab, Lado, LadoSerie, Momento,
+  Medida, MomentoPrehab, Origen, OrigenDato, Patron, Senal, TipoArista, TipoCarga, TipoItemPlan, TipoRegla,
 } from './listas';
 
 export interface Trazabilidad {
@@ -87,6 +87,8 @@ export interface Molestia {
   aliviaCon: string[];
   sesionId: string | null;
   ejercicioId: string | null;
+  /** Señales de alarma marcadas al registrar (lista cerrada). Ausente en los registros anteriores a esta versión. */
+  senales?: Senal[];
 }
 
 export interface Test extends Trazabilidad {
@@ -108,12 +110,35 @@ export interface ResultadoTest {
   pasa: boolean;
 }
 
+/**
+ * Entrada del catálogo de prehab: calentamiento, movilidad, activación o rehabilitación.
+ * `categoria` falta en filas de versiones anteriores: se lee como «movilidad» (ver `categoriaDe`).
+ */
 export interface Movilidad extends Trazabilidad {
   id: string;
   nombre: string;
+  categoria: CategoriaPrehab;
   zonasQueTrabaja: string[];
   duracion: string;
   instrucciones: string;
+}
+
+/** Un tramo de una rutina de prehab: todas sus entradas son de la misma categoría. */
+export interface BloquePrehab {
+  categoria: CategoriaPrehab;
+  movilidadIds: string[];
+}
+
+/** Rutina de prehab para un grupo muscular: bloques en el orden calentamiento, movilidad, activación y rehabilitación. */
+export interface RutinaPrehab extends Trazabilidad {
+  id: string;
+  nombre: string;
+  grupo: GrupoPrehab;
+  cuando: MomentoPrehab;
+  /** Duración aproximada, en minutos. */
+  duracionMin: number;
+  objetivo: string;
+  bloques: BloquePrehab[];
 }
 
 export interface Regla extends Trazabilidad {

@@ -5,7 +5,7 @@ import {
   agregarEjercicio, agregarSerie, eliminarMolestia, eliminarSerie, eliminarSesion, exportarTodo,
   finalizarSesion, importarTodo, iniciarSesion, registrarMolestia, registrarSinMolestia,
 } from '../db/repo';
-import { importarSemilla } from '../seed/importar';
+import { importarSemilla, semillaIncluida } from '../seed/importar';
 import { aLocal, aRemoto, TABLAS_DATOS } from './mapa';
 import type { Remoto } from './remoto';
 import { empujar, reiniciarCursores, sincronizar, traer } from './sync';
@@ -182,7 +182,7 @@ describe('dos dispositivos', () => {
     }]]));
     await traer(a, remoto);
     expect((await a.ejercicios.get('ej-hip-thrust'))!.nombre).toBe('Hip thrust (revisado)');
-    expect(await a.ejercicios.count()).toBe(55); // el resto del catálogo sigue ahí
+    expect(await a.ejercicios.count()).toBe(semillaIncluida.ejercicios.length); // el resto del catálogo sigue ahí
   });
 
   it('no baja dos veces lo ya bajado (cursor) y se puede reiniciar', async () => {

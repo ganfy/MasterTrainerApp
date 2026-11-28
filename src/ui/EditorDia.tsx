@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { db } from '../db/db';
 import { DIAS, diaEnPlural, guardarPlanDia, lineaConEjercicio, nuevoItem } from '../db/semana';
 import { rutinaInicial } from '../seed/importar';
+import { ETIQUETA_CATEGORIA, categoriaDe } from '../domain/prehab';
 import type { Ejercicio, ItemPlan, Movilidad, PlanDia } from '../domain/types';
 import { Hoja } from './Chips';
 import { ReemplazarHoja } from './Reemplazar';
@@ -69,7 +70,7 @@ export function EditorDia({ dia, ejercicios, movilidades, onCerrar }: {
   const cambiando = lineaCambiando && baseCambiando ? { linea: lineaCambiando, base: baseCambiando } : null;
 
   const opciones: Opcion[] = selector?.tipo === 'movilidad'
-    ? movilidades.map((m) => ({ id: m.id, nombre: m.nombre, sub: m.duracion }))
+    ? movilidades.map((m) => ({ id: m.id, nombre: m.nombre, sub: `${ETIQUETA_CATEGORIA[categoriaDe(m)]} · ${m.duracion}` }))
     : ejercicios.map((e) => ({ id: e.id, nombre: e.nombre, sub: e.patron }));
 
   function elegir(o: Opcion) {

@@ -1,11 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { ejecucionDe } from '../domain/ejecucion';
+import { AYUDA_CATEGORIA, ETIQUETA_CATEGORIA, categoriaDe } from '../domain/prehab';
+import { guiasDe } from '../domain/tecnica';
 import type { Ejercicio, Movilidad, Zona } from '../domain/types';
+import { TecnicaGuia } from './Alineacion';
 import { Cuerpo } from './Cuerpo';
 import { EjecucionAnimada } from './Figura';
 import { Hoja } from './Chips';
 import { MusculosMapa, MusculosMini } from './Musculos';
+import { AvisoMovilidad, useSemaforo } from './Semaforo';
 
 function ZonasDe({ ids, zonas, titulo }: { ids: string[]; zonas: Zona[]; titulo: string }) {
   const valores = Object.fromEntries(ids.map((z) => [z, 1]));
@@ -23,6 +27,7 @@ function ZonasDe({ ids, zonas, titulo }: { ids: string[]; zonas: Zona[]; titulo:
 export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; onCerrar: () => void }) {
   const zonas = useLiveQuery(() => db.zonas.toArray(), [], [] as Zona[]);
   const ej = ejecucionDe(ejercicio);
+  const guias = guiasDe(ejercicio.id);
   return (
     <Hoja titulo={ejercicio.nombre} onCerrar={onCerrar}>
       <h3>Ejecución</h3>
@@ -46,6 +51,8 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
       )}
       <p>{ejercicio.instrucciones}</p>
 
+      {guias.map((g) => <TecnicaGuia key={g.id} guia={g} zonas={zonas} />)}
+
       <h3>Músculos que trabaja</h3>
       <MusculosMapa primarios={ejercicio.musculosPrimarios} secundarios={ejercicio.musculosSecundarios} titulo={`Músculos que trabaja ${ejercicio.nombre}`} />
       <p className="suave">
@@ -65,12 +72,26 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
 
 export function MovilidadHoja({ movilidad, onCerrar }: { movilidad: Movilidad; onCerrar: () => void }) {
   const zonas = useLiveQuery(() => db.zonas.toArray(), [], [] as Zona[]);
+  const { lectura } = useSemaforo();
+  const categoria = categoriaDe(movilidad);
   return (
     <Hoja titulo={movilidad.nombre} onCerrar={onCerrar}>
-      <p><strong>{movilidad.duracion}</strong></p>
+      <p><span className="insignia categoria">{ETIQUETA_CATEGORIA[categoria]}</span> <strong>{movilidad.duracion}</strong></p>
+      <p className="suave">{AYUDA_CATEGORIA[categoria]}</p>
+      {lectura && <AvisoMovilidad movilidad={movilidad} categoria={categoria} semaforos={lectura.semaforos} zonas={lectura.zonas} />}
       <p>{movilidad.instrucciones}</p>
-      <h3>Zonas que trabaja</h3>
-      <ZonasDe ids={movilidad.zonasQueTrabaja} zonas={zonas} titulo={`Zonas que trabaja ${movilidad.nombre}`} />
+      {categoria === 'rehabilitación' && (
+        <p className="aviso">
+          Si la molestia aumenta mientras la haces, para y regístralo en «Análisis de molestias». Esto no es un tratamiento ni un diagnóstico:
+          si la molestia persiste, consulta a un profesional.
+        </p>
+      )}
+      {movilidad.zonasQueTrabaja.length > 0 && (
+        <>
+          <h3>Zonas que trabaja</h3>
+          <ZonasDe ids={movilidad.zonasQueTrabaja} zonas={zonas} titulo={`Zonas que trabaja ${movilidad.nombre}`} />
+        </>
+      )}
       <p className="suave">
         Estado del contenido: {movilidad.estado} · origen: {movilidad.origen} · fuente: {movilidad.fuente} · confianza: {movilidad.confianza}.
         {movilidad.generadoPorModelo ? ' Redactado con ayuda de un modelo de lenguaje; pendiente de contrastar con fuentes y revisión profesional.' : ''}

@@ -1,1 +1,342 @@
-[]
+[
+  {
+    "id": "sem-rojo-hormigueo",
+    "tipo": "semáforo",
+    "condicion": {
+      "senal": "hormigueo o entumecimiento que se irradia",
+      "ventanaDias": 14
+    },
+    "accion": {
+      "color": "rojo",
+      "medidas": [
+        "no recomendar ejercicios de la zona",
+        "consultar a un profesional"
+      ]
+    },
+    "peso": 1,
+    "explicacion": "Marcaste hormigueo o entumecimiento que se irradia desde esta zona. Es una señal de alarma: por precaución no se recomiendan ejercicios que la carguen hasta que la valore un profesional. Es un valor inicial pendiente de validación profesional.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "sem-rojo-reposo",
+    "tipo": "semáforo",
+    "condicion": {
+      "senal": "dolor nocturno o en reposo que aumenta",
+      "ventanaDias": 14
+    },
+    "accion": {
+      "color": "rojo",
+      "medidas": [
+        "no recomendar ejercicios de la zona",
+        "consultar a un profesional"
+      ]
+    },
+    "peso": 1,
+    "explicacion": "Marcaste dolor nocturno o en reposo que aumenta. Es una señal de alarma: por precaución no se recomiendan ejercicios que carguen esta zona hasta que la valore un profesional. Es un valor inicial pendiente de validación profesional.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "sem-rojo-golpe",
+    "tipo": "semáforo",
+    "condicion": {
+      "senal": "golpe o lesión reciente",
+      "ventanaDias": 14
+    },
+    "accion": {
+      "color": "rojo",
+      "medidas": [
+        "no recomendar ejercicios de la zona",
+        "consultar a un profesional"
+      ]
+    },
+    "peso": 1,
+    "explicacion": "Marcaste un golpe o lesión reciente en esta zona. Por precaución no se recomiendan ejercicios que la carguen hasta que la valore un profesional. Es un valor inicial pendiente de validación profesional.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "sem-rojo-intensidad",
+    "tipo": "semáforo",
+    "condicion": {
+      "intensidadMin": 7,
+      "ventanaDias": 7
+    },
+    "accion": {
+      "color": "rojo",
+      "medidas": [
+        "no recomendar ejercicios de la zona",
+        "consultar a un profesional"
+      ]
+    },
+    "peso": 1,
+    "explicacion": "Una molestia de 7/10 o más es intensa: por precaución no se recomiendan ejercicios que carguen esta zona y se sugiere consultar a un profesional. Es un valor inicial pendiente de validación profesional.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "sem-rojo-empeora",
+    "tipo": "semáforo",
+    "condicion": {
+      "tendencia": "empeora",
+      "registros": 3,
+      "intensidadMin": 3,
+      "ventanaDias": 14
+    },
+    "accion": {
+      "color": "rojo",
+      "medidas": [
+        "no recomendar ejercicios de la zona",
+        "consultar a un profesional"
+      ]
+    },
+    "peso": 1,
+    "explicacion": "La molestia subió en tres días seguidos con registro y ya llega a 3/10 o más. Una tendencia al alza merece valoración profesional antes de seguir cargando la zona. Es un valor inicial pendiente de validación profesional.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "sem-amarillo-intensidad",
+    "tipo": "semáforo",
+    "condicion": {
+      "intensidadMin": 4,
+      "intensidadMax": 6,
+      "momentoEn": [
+        "durante el ejercicio",
+        "después"
+      ],
+      "ventanaDias": 7
+    },
+    "accion": {
+      "color": "amarillo",
+      "medidas": [
+        "regresar o sustituir el ejercicio",
+        "reducir carga o volumen",
+        "priorizar movilidad"
+      ]
+    },
+    "peso": 0.7,
+    "explicacion": "Molestia de 4 a 6/10 durante o después del ejercicio: conviene ajustar el entrenamiento de esta zona (regresar o sustituir el ejercicio, reducir carga o volumen y priorizar movilidad). Es un valor inicial pendiente de validación profesional.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "sem-amarillo-no-asienta",
+    "tipo": "semáforo",
+    "condicion": {
+      "intensidadMin": 3,
+      "momentoEn": [
+        "a la mañana siguiente"
+      ],
+      "ventanaDias": 7
+    },
+    "accion": {
+      "color": "amarillo",
+      "medidas": [
+        "regresar o sustituir el ejercicio",
+        "reducir carga o volumen",
+        "priorizar movilidad"
+      ]
+    },
+    "peso": 0.7,
+    "explicacion": "La molestia sigue presente a la mañana siguiente (3/10 o más): no se asienta, así que conviene ajustar el entrenamiento de esta zona. Es un valor inicial pendiente de validación profesional.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "sem-amarillo-hormigueo",
+    "tipo": "semáforo",
+    "condicion": {
+      "cualidad": "hormigueo o entumecimiento",
+      "intensidadMin": 1,
+      "ventanaDias": 7
+    },
+    "accion": {
+      "color": "amarillo",
+      "medidas": [
+        "regresar o sustituir el ejercicio",
+        "reducir carga o volumen",
+        "priorizar movilidad"
+      ]
+    },
+    "peso": 0.7,
+    "explicacion": "El hormigueo o entumecimiento, aunque no se irradie, se trata con precaución: ajusta el entrenamiento de esta zona y vigila si se extiende o aumenta. Es un valor inicial pendiente de validación profesional.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "sem-verde-asienta",
+    "tipo": "semáforo",
+    "condicion": {
+      "intensidadMax": 3,
+      "ventanaDias": 7
+    },
+    "accion": {
+      "color": "verde",
+      "medidas": [
+        "continuar y registrar"
+      ]
+    },
+    "peso": 0.3,
+    "explicacion": "Molestia de 0 a 3/10, o sin molestia: se puede continuar. Sigue registrando, sobre todo a la mañana siguiente, para comprobar que se asienta. Es un valor inicial pendiente de validación profesional.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "sem-hereda-contenida",
+    "tipo": "semáforo",
+    "condicion": {
+      "relacion": "zona contenida",
+      "colorMin": "rojo"
+    },
+    "accion": {
+      "color": "amarillo",
+      "medidas": [
+        "reducir carga o volumen",
+        "priorizar movilidad"
+      ]
+    },
+    "peso": 0.7,
+    "explicacion": "Hay una señal roja en una zona que forma parte de esta. Por precaución, esta zona se trata en amarillo hasta que la otra mejore.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "sem-hereda-contenedora",
+    "tipo": "semáforo",
+    "condicion": {
+      "relacion": "zona contenedora",
+      "colorMin": "amarillo"
+    },
+    "accion": {
+      "color": "igual",
+      "medidas": []
+    },
+    "peso": 0.7,
+    "explicacion": "Esta zona forma parte de otra que está en alerta: hereda su color porque lo que carga una también lo carga la otra.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "sus-amarillo-candidatos",
+    "tipo": "sustitución",
+    "condicion": {
+      "color": "amarillo"
+    },
+    "accion": {
+      "candidatos": [
+        "sustitutos",
+        "regresiones"
+      ],
+      "filtro": "no carga la zona o tiene historial limpio en ella",
+      "orden": [
+        "parecido de movimiento",
+        "historial sin molestia"
+      ],
+      "maximo": 3,
+      "historialLimpio": {
+        "minExposiciones": 5,
+        "intensidadMax": 3
+      }
+    },
+    "peso": 0.7,
+    "explicacion": "Ante una molestia amarilla tras un ejercicio: se reúnen sus sustitutos y regresiones, se quitan los que cargan la zona (salvo con historial limpio), se ordenan por parecido de movimiento y se proponen los primeros tres.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "mov-zona-contribuyentes",
+    "tipo": "movilidad",
+    "condicion": {
+      "color": "amarillo"
+    },
+    "accion": {
+      "fuente": "zona con molestia y zonas contribuyentes de peso alto",
+      "maximoPorSesion": 3,
+      "pesoMinimo": 0.6
+    },
+    "peso": 0.6,
+    "explicacion": "Se eligen movilizaciones que trabajan la zona con molestia o las zonas que contribuyen a ella con peso alto (0,6 o más), con un máximo de tres por sesión.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  }
+]

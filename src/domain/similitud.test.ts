@@ -83,15 +83,21 @@ describe('ordenar por similitud', () => {
 
   it('empuje de cadera: primero los de glúteo mayor y bisagra de cadera', () => {
     const r = ordenarPorSimilitud(ej('hip-thrust'), catalogo);
-    expect(new Set(ids(r).slice(0, 5))).toEqual(new Set([
-      'puente-una-pierna', 'peso-muerto-rumano', 'peso-muerto-unilateral', 'puente-gluteo', 'patada-gluteo',
-    ]));
+    const primeros = r.slice(0, 5);
+    // Todos trabajan el glúteo mayor como músculo principal o son bisagras de cadera, y los dos más cercanos están entre ellos.
+    for (const c of primeros) {
+      expect(c.ejercicio.musculosPrimarios.includes('glúteo mayor') || c.ejercicio.patron === 'bisagra de cadera', c.ejercicio.id).toBe(true);
+    }
+    expect(ids(primeros)).toContain('puente-una-pierna');
+    expect(ids(primeros)).toContain('hip-thrust-unilateral');
     expect(r[0].etiqueta).toBe('muy parecido');
   });
 
   it('jalón: los de espalda van antes que los de otro grupo', () => {
     const r = ordenarPorSimilitud(ej('jalon'), catalogo);
-    expect(ids(r).slice(0, 3)).toEqual(['dominada-asistida', 'remo-polea', 'remo-mancuerna']);
+    expect(ids(r).slice(0, 3)).toEqual(['dominada-asistida', 'jalon-neutro', 'pullover-polea']);
+    // los remos (otra tracción, mismo grupo) van antes que cualquier ejercicio de pecho
+    expect(ids(r).indexOf('remo-polea')).toBeLessThan(ids(r).indexOf('press-pecho-maquina'));
     expect(ids(r).indexOf('press-pecho-maquina')).toBeGreaterThan(ids(r).indexOf('face-pull'));
   });
 
@@ -141,7 +147,10 @@ describe('ordenar por similitud', () => {
 
   it('el comienzo de la lista no incluye otros grupos solo por compartir un músculo secundario', () => {
     const r = masSimilares(ordenarPorSimilitud(ej('curl-femoral'), catalogo));
-    expect(ids(r)).toEqual(['curl-nordico', 'peso-muerto-rumano', 'peso-muerto-unilateral']);
+    expect(ids(r)[0]).toBe('curl-nordico');
+    expect(r.length).toBeGreaterThanOrEqual(3);
+    // Todos tienen los isquiotibiales como músculo principal: ninguno entra por compartir un secundario (los gemelos del curl).
+    for (const c of r) expect(c.ejercicio.musculosPrimarios, c.ejercicio.id).toContain('isquiotibiales');
   });
 });
 

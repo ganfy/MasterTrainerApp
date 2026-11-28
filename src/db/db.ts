@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import type {
   Arista, Ejercicio, Hipotesis, Meta, Molestia, Movilidad, PlanDia, Regla, ResultadoTest,
-  Serie, Sesion, Test, Zona,
+  RutinaPrehab, Serie, Sesion, Test, Zona,
 } from '../domain/types';
 
 export class MasterTrainerDB extends Dexie {
@@ -13,6 +13,7 @@ export class MasterTrainerDB extends Dexie {
   tests!: EntityTable<Test, 'id'>;
   resultadosTest!: EntityTable<ResultadoTest, 'id'>;
   movilidades!: EntityTable<Movilidad, 'id'>;
+  rutinasPrehab!: EntityTable<RutinaPrehab, 'id'>;
   reglas!: EntityTable<Regla, 'id'>;
   hipotesis!: EntityTable<Hipotesis, 'id'>;
   planDias!: EntityTable<PlanDia, 'id'>;
@@ -45,6 +46,11 @@ export class MasterTrainerDB extends Dexie {
     this.version(4).stores({}).upgrade(async (tx) => {
       await tx.table('sesiones').toCollection().modify((s: { sustituciones?: Record<string, unknown> }) => { s.sustituciones ??= {}; });
     });
+    // Rutinas de prehab por grupo (catálogo, solo lectura). Las molestias ganan `senales` y las movilidades `categoria`
+    // sin cambiar índices: lo que falta se lee con su valor por defecto (sin señales; categoría «movilidad»).
+    this.version(5).stores({ rutinasPrehab: 'id, grupo' }).upgrade(async (tx) => {
+      await tx.table('molestias').toCollection().modify((m: { senales?: string[] }) => { m.senales ??= []; });
+    });
   }
 }
 
@@ -58,7 +64,7 @@ export interface Sucio {
 /** Tablas que se exportan, importan y borran por completo (la cola es interna). */
 export const TABLAS = [
   'zonas', 'ejercicios', 'sesiones', 'series', 'molestias', 'tests', 'resultadosTest',
-  'movilidades', 'reglas', 'hipotesis', 'aristas', 'planDias', 'meta',
+  'movilidades', 'rutinasPrehab', 'reglas', 'hipotesis', 'aristas', 'planDias', 'meta',
 ] as const;
 export type NombreTabla = (typeof TABLAS)[number];
 

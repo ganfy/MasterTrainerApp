@@ -15,6 +15,9 @@ import { EjercicioHoja, MovilidadHoja } from './EjercicioHoja';
 import { BotonGuia, MusculosMini } from './Musculos';
 import { MolestiasEjercicio } from './MolestiasEjercicio';
 import { ReemplazarHoja, type Alcance } from './Reemplazar';
+import { AvisoEjercicio, AvisoMovilidad, BannerAlertas, useSemaforo } from './Semaforo';
+import { categoriaDe } from '../domain/prehab';
+import type { ResultadoZona } from '../domain/semaforo';
 
 const fmtCorto = (f: string) =>
   new Date(`${f}T00:00:00`).toLocaleDateString('es', { day: 'numeric', month: 'short' });
@@ -39,6 +42,8 @@ export function Semana() {
       sesiones, series,
     };
   }, [fechas]);
+  // El semáforo se calcula una vez y se reparte: la franja de alertas y el aviso de cada ejercicio leen lo mismo.
+  const { lectura: semaforo, error: errorSemaforo } = useSemaforo();
 
   const calc = useMemo(() => {
     if (!datos) return null;
@@ -96,12 +101,20 @@ export function Semana() {
         {totalPlan > 0 ? `Semana: ${totalHecho} de ${totalPlan} series y movilidades hechas` : 'Semana sin rutina prevista'}
       </p>
 
+      {errorSemaforo && (
+        <p className="aviso-rojo" role="alert">
+          No pude evaluar el semáforo de seguridad ({errorSemaforo}). Hasta que se arregle, no hay avisos por zona: ante una señal de alarma, consulta a un profesional.
+        </p>
+      )}
+      {semaforo && <BannerAlertas semaforos={semaforo.semaforos} zonas={datos.zonas} />}
+
       {planDia && (
         <DiaVista
           key={fecha}
           fecha={fecha} diaIdx={dia} plan={planDia} hoy={hoy}
           sesion={sesion} series={series}
           ejercicios={calc.ejercicios} movilidades={calc.movilidades} zonas={datos.zonas}
+          semaforos={semaforo?.semaforos ?? null}
           onEditar={() => setEditando(true)}
         />
       )}
@@ -117,9 +130,10 @@ export function Semana() {
 
 // ---------- Un día ----------
 
-function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movilidades, zonas, onEditar }: {
+function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movilidades, zonas, semaforos, onEditar }: {
   fecha: string; diaIdx: number; plan: PlanDia; hoy: string; sesion: Sesion | undefined; series: Serie[];
-  ejercicios: Map<string, Ejercicio>; movilidades: Map<string, Movilidad>; zonas: Zona[]; onEditar: () => void;
+  ejercicios: Map<string, Ejercicio>; movilidades: Map<string, Movilidad>; zonas: Zona[];
+  semaforos: ReadonlyMap<string, ResultadoZona> | null; onEditar: () => void;
 }) {
   const [cerrando, setCerrando] = useState(false);
   const futuro = fecha > hoy;
@@ -167,7 +181,7 @@ function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movili
               return (
                 <div key={it.id}>
                   {encabezado}
-                  <ItemMovilidad item={it} movilidad={m} fecha={fecha} sesion={sesion} bloqueado={futuro} />
+                  <ItemMovilidad item={it} movilidad={m} fecha={fecha} sesion={sesion} bloqueado={futuro} semaforos={semaforos} zonas={zonas} />
                 </div>
               );
             }
@@ -178,7 +192,7 @@ function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movili
                 {e ? (
                   <ItemEjercicio key={`${fecha}-${it.id}-${e.id}`} item={it} ejercicio={e} fecha={fecha} sesion={sesion}
                     series={series.filter((s) => s.ejercicioId === e.id).sort((a, b) => a.orden - b.orden)}
-                    zonas={zonas} bloqueado={futuro}
+                    zonas={zonas} bloqueado={futuro} semaforos={semaforos}
                     original={it.sustituidoDe ? ejercicios.get(it.sustituidoDe.refId) : undefined}
                     excluirIds={delDia.items.filter((x) => x.tipo === 'ejercicio' && x.id !== it.id).map((x) => x.refId)}
                     planId={plan.id} dia={diaIdx} esHoy={fecha === hoy} />
@@ -245,8 +259,9 @@ function CerrarDiaHoja({ fecha, sesion, onCerrar }: { fecha: string; sesion: Ses
 
 // ---------- Movilidad (solo se marca) ----------
 
-function ItemMovilidad({ item, movilidad, fecha, sesion, bloqueado }: {
+function ItemMovilidad({ item, movilidad, fecha, sesion, bloqueado, semaforos, zonas }: {
   item: ItemPlan; movilidad: Movilidad | undefined; fecha: string; sesion: Sesion | undefined; bloqueado: boolean;
+  semaforos: ReadonlyMap<string, ResultadoZona> | null; zonas: Zona[];
 }) {
   const [ver, setVer] = useState(false);
   const hecha = !!sesion?.movilidadIds?.includes(item.refId);
@@ -261,6 +276,7 @@ function ItemMovilidad({ item, movilidad, fecha, sesion, bloqueado }: {
       <div className="item-texto">
         <strong>{item.nombre}</strong>
         <span className="suave">{item.repeticiones}</span>
+        {movilidad && semaforos && <AvisoMovilidad movilidad={movilidad} categoria={categoriaDe(movilidad)} semaforos={semaforos} zonas={zonas} modo="linea" />}
       </div>
       {movilidad && <BotonGuia nombre={item.nombre} onClick={() => setVer(true)} />}
       {ver && movilidad && <MovilidadHoja movilidad={movilidad} onCerrar={() => setVer(false)} />}
@@ -272,8 +288,9 @@ function ItemMovilidad({ item, movilidad, fecha, sesion, bloqueado }: {
 
 interface Borrador { kg: string; reps: string }
 
-function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloqueado, original, excluirIds, planId, dia, esHoy }: {
+function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloqueado, semaforos, original, excluirIds, planId, dia, esHoy }: {
   item: ItemEfectivo; ejercicio: Ejercicio; fecha: string; sesion: Sesion | undefined; series: Serie[]; zonas: Zona[]; bloqueado: boolean;
+  semaforos: ReadonlyMap<string, ResultadoZona> | null;
   /** El ejercicio de la rutina, cuando hoy se hace otro en su lugar. */
   original: Ejercicio | undefined; excluirIds: string[]; planId: string; dia: number; esHoy: boolean;
 }) {
@@ -367,6 +384,11 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
           </div>
         </div>
       </header>
+
+      {semaforos && (
+        <AvisoEjercicio ejercicio={ejercicio} semaforos={semaforos} zonas={zonas}
+          onAlternativas={!bloqueado && series.length === 0 ? () => setReemplazando(true) : undefined} />
+      )}
 
       {bloqueado ? (
         <p className="suave">{planeadas.length} series previstas.</p>

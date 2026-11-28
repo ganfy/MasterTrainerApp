@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Agarre, Ejecucion, Prop } from '../domain/ejecucion';
 import {
-  RADIOS, calcular, enTronco, extremosDe, mezclar, puntoDeAncla, puntos, sobreSegmento, todosLosPuntos,
+  RADIOS, calcular, enTronco, extremosDe, mezclar, pie, puntoDeAncla, puntos, sobreSegmento, todosLosPuntos,
   type Esqueleto, type Vec,
 } from '../domain/figura';
 
@@ -33,10 +33,10 @@ function marcasDeZonas(e: Esqueleto, zonas: string[]): Marca[] {
 
 const y = (h: number) => -h;
 const n1 = (n: number) => Math.round(n * 10) / 10;
-const pt = (v: Vec) => `${n1(v[0])},${n1(-v[1])}`;
+export const pt = (v: Vec) => `${n1(v[0])},${n1(-v[1])}`;
 
 /** Cápsula afilada entre dos puntos del mundo, con radio `ra` en `a` y `rb` en `b`. */
-function capsula(a: Vec, b: Vec, ra: number, rb = ra): string {
+export function capsula(a: Vec, b: Vec, ra: number, rb = ra): string {
   const ax = a[0], ay = -a[1], bx = b[0], by = -b[1];
   const dx = bx - ax, dy = by - ay;
   const l = Math.hypot(dx, dy) || 1e-6;
@@ -46,22 +46,8 @@ function capsula(a: Vec, b: Vec, ra: number, rb = ra): string {
     + `L${q(ax - nx * ra, ay - ny * ra)}A${ra},${ra} 0 0 0 ${q(ax + nx * ra, ay + ny * ra)}Z`;
 }
 
-function pie(e: Esqueleto, i: number): { talon: Vec; punta: Vec } {
-  const tob = e.piernas[i].extremo;
-  const rod = e.piernas[i].articulacion;
-  if (e.vista === 'frontal') {
-    const lado = i === 0 ? 1 : -1;
-    return { talon: [tob[0], tob[1] - 0], punta: [tob[0] + 11 * lado, tob[1] - 7] };
-  }
-  const apoyado = tob[1] <= 9;
-  if (apoyado) return { talon: [tob[0] - 4, tob[1] - 8], punta: [tob[0] + 13, tob[1] - 8] };
-  // En el aire el pie queda perpendicular a la pierna.
-  const ang = Math.atan2(tob[1] - rod[1], tob[0] - rod[0]) + Math.PI / 2;
-  return { talon: [tob[0], tob[1]], punta: [tob[0] + 13 * Math.cos(ang), tob[1] + 13 * Math.sin(ang)] };
-}
-
 /** Banco, respaldos y soportes fijos. */
-function Escenario({ props }: { props: Prop[] }) {
+export function Escenario({ props }: { props: Prop[] }) {
   return (
     <g className="fig-props" strokeLinecap="round">
       {props.map((p, i) => {
@@ -89,7 +75,7 @@ const ladosDe = (p: { i?: 0 | 1 | 'ambos' }, e: Esqueleto): Array<0 | 1> =>
 const manos = (e: Esqueleto) => puntos(e, 'mano').slice(0, e.vista === 'frontal' ? 2 : 1);
 
 /** Palancas de la máquina: van detrás del cuerpo. */
-function Palancas({ props, e }: { props: Prop[]; e: Esqueleto }) {
+export function Palancas({ props, e }: { props: Prop[]; e: Esqueleto }) {
   return (
     <g className="fig-palancas" strokeLinecap="round">
       {props.map((p, i) => {
@@ -121,7 +107,7 @@ function Palancas({ props, e }: { props: Prop[]; e: Esqueleto }) {
 }
 
 /** Lo que se agarra o se apoya sobre el cuerpo: discos, cables, rodillos y asas. Va encima del muñeco. */
-function Accesorios({ props, e }: { props: Prop[]; e: Esqueleto }) {
+export function Accesorios({ props, e }: { props: Prop[]; e: Esqueleto }) {
   return (
     <g className="fig-accesorios">
       {props.map((p, i) => {
@@ -170,7 +156,19 @@ function Accesorios({ props, e }: { props: Prop[]; e: Esqueleto }) {
   );
 }
 
-function Muneco({ e, zonas }: { e: Esqueleto; zonas: string[] }) {
+/** Tronco con la columna curvada (espalda redondeada o arqueada): un trazo grueso sobre el arco, con borde. */
+function TroncoCurvo({ e }: { e: Esqueleto }) {
+  const [a, c, b] = e.columna;
+  const d = `M${pt(a)}Q${pt(c)} ${pt(b)}`;
+  return (
+    <g>
+      <path d={d} className="fig-tronco-borde" strokeWidth={19.2} />
+      <path d={d} className="fig-tronco" strokeWidth={16.6} />
+    </g>
+  );
+}
+
+export function Muneco({ e, zonas }: { e: Esqueleto; zonas: string[] }) {
   const orden = e.vista === 'lateral' ? [1, 0] : [0, 1]; // lateral: primero el miembro lejano
   const frontal = e.vista === 'frontal';
   const marcas = marcasDeZonas(e, zonas);
@@ -213,7 +211,7 @@ function Muneco({ e, zonas }: { e: Esqueleto; zonas: string[] }) {
           <path d={poligono} className="fig-torso-borde" strokeWidth={11.4} />
           <path d={poligono} className="fig-torso" strokeWidth={10} />
         </>
-      ) : M(capsula(e.cadera[0], e.hombro[0], ...RADIOS.tronco), false, 'tronco')}
+      ) : e.curva ? <TroncoCurvo e={e} /> : M(capsula(e.cadera[0], e.hombro[0], ...RADIOS.tronco), false, 'tronco')}
       {M(capsula(hombroMedio, e.cuello, 3.4, 2.8), false, 'cuello')}
       <ellipse cx={cx} cy={cy} rx={9.6} ry={7.6} transform={`rotate(${n1(angCabeza)} ${n1(cx)} ${n1(cy)})`} className="fig-miembro" />
       {!frontal && <circle cx={n1(nariz[0])} cy={n1(nariz[1])} r={1.9} className="fig-miembro" />}

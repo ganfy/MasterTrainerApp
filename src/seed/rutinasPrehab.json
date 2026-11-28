@@ -1,0 +1,803 @@
+[
+  {
+    "id": "rut-calentamiento-general",
+    "nombre": "Calentamiento general",
+    "grupo": "cuerpo completo",
+    "cuando": "antes de entrenar",
+    "duracionMin": 8,
+    "objetivo": "Subir la temperatura y preparar todo el cuerpo antes de cualquier sesión.",
+    "bloques": [
+      {
+        "categoria": "calentamiento",
+        "movilidadIds": [
+          "mov-cardio-suave",
+          "mov-circulos-brazos",
+          "mov-balanceo-piernas",
+          "mov-sentadilla-aire",
+          "mov-gusano",
+          "mov-rotacion-tronco-pie"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-calentamiento-impacto",
+    "nombre": "Calentamiento para día de impacto",
+    "grupo": "cuerpo completo",
+    "cuando": "antes de entrenar",
+    "duracionMin": 10,
+    "objetivo": "Preparar tobillos, rodillas y caderas antes de saltos y trabajo de impacto.",
+    "bloques": [
+      {
+        "categoria": "calentamiento",
+        "movilidadIds": [
+          "mov-cardio-suave",
+          "mov-circulos-tobillo",
+          "mov-marcha-rodillas-altas",
+          "mov-zancada-caminando",
+          "mov-saltitos-suaves"
+        ]
+      },
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-tobillo-pared"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-tibial-pared",
+          "mov-elevacion-talones"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-gluteos-calentamiento",
+    "nombre": "Glúteos: calentamiento",
+    "grupo": "glúteos",
+    "cuando": "antes de entrenar",
+    "duracionMin": 8,
+    "objetivo": "Soltar la cadera y despertar los glúteos antes de pierna o de empuje de cadera.",
+    "bloques": [
+      {
+        "categoria": "calentamiento",
+        "movilidadIds": [
+          "mov-balanceo-piernas"
+        ]
+      },
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-90-90-rotacion",
+          "mov-flexor-cadera-arrodillada"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-puente-gluteo-pausa",
+          "mov-puente-banda-clamshell",
+          "mov-caminata-lateral-banda"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-gluteos-rehab",
+    "nombre": "Glúteos: rehabilitación y prevención",
+    "grupo": "glúteos",
+    "cuando": "después de entrenar o en un día libre",
+    "duracionMin": 10,
+    "objetivo": "Aflojar la cadera y reforzar con suavidad el glúteo medio tras entrenar o en un día libre.",
+    "bloques": [
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-figura-4",
+          "mov-90-90-rotacion",
+          "mov-flexor-cadera-arrodillada"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-puente-gluteo-pausa"
+        ]
+      },
+      {
+        "categoria": "rehabilitación",
+        "movilidadIds": [
+          "mov-isometrico-gluteo-medio"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-cuadriceps-calentamiento",
+    "nombre": "Cuádriceps y rodilla: calentamiento",
+    "grupo": "cuádriceps",
+    "cuando": "antes de entrenar",
+    "duracionMin": 8,
+    "objetivo": "Preparar rodillas, caderas y tobillos antes de sentadillas, prensa o zancadas.",
+    "bloques": [
+      {
+        "categoria": "calentamiento",
+        "movilidadIds": [
+          "mov-sentadilla-aire",
+          "mov-zancada-caminando"
+        ]
+      },
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-cuadriceps-de-pie",
+          "mov-tobillo-pared"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-cuadriceps-rehab",
+    "nombre": "Cuádriceps y rodilla: rehabilitación y prevención",
+    "grupo": "cuádriceps",
+    "cuando": "después de entrenar o en un día libre",
+    "duracionMin": 10,
+    "objetivo": "Mantener la movilidad de rodilla y tobillo y cargar con suavidad el cuádriceps.",
+    "bloques": [
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-cuadriceps-de-pie",
+          "mov-sentadilla-profunda-pausa",
+          "mov-tobillo-pared"
+        ]
+      },
+      {
+        "categoria": "rehabilitación",
+        "movilidadIds": [
+          "mov-isometrico-cuadriceps"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-isquios-calentamiento",
+    "nombre": "Isquiotibiales: calentamiento",
+    "grupo": "isquiotibiales",
+    "cuando": "antes de entrenar",
+    "duracionMin": 8,
+    "objetivo": "Soltar la parte de atrás del muslo y activar el glúteo antes de bisagras y curl femoral.",
+    "bloques": [
+      {
+        "categoria": "calentamiento",
+        "movilidadIds": [
+          "mov-balanceo-piernas",
+          "mov-gusano"
+        ]
+      },
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-isquios-banda"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-puente-gluteo-pausa"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-isquios-rehab",
+    "nombre": "Isquiotibiales: rehabilitación y prevención",
+    "grupo": "isquiotibiales",
+    "cuando": "después de entrenar o en un día libre",
+    "duracionMin": 10,
+    "objetivo": "Mantener la flexibilidad de los isquiotibiales y cargarlos con suavidad en isométrico.",
+    "bloques": [
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-isquios-banda",
+          "mov-rodillas-pecho"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-puente-gluteo-pausa"
+        ]
+      },
+      {
+        "categoria": "rehabilitación",
+        "movilidadIds": [
+          "mov-isometrico-isquios"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-aductores-calentamiento",
+    "nombre": "Aductores e ingle: calentamiento",
+    "grupo": "aductores",
+    "cuando": "antes de entrenar",
+    "duracionMin": 8,
+    "objetivo": "Abrir la cadera y despertar la cara interna del muslo antes de zancadas laterales o trabajo de piernas.",
+    "bloques": [
+      {
+        "categoria": "calentamiento",
+        "movilidadIds": [
+          "mov-balanceo-piernas"
+        ]
+      },
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-mariposa",
+          "mov-rana"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-caminata-lateral-banda"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-aductores-rehab",
+    "nombre": "Aductores e ingle: rehabilitación y prevención",
+    "grupo": "aductores",
+    "cuando": "después de entrenar o en un día libre",
+    "duracionMin": 8,
+    "objetivo": "Mantener la movilidad de la ingle y cargar con suavidad los aductores en isométrico.",
+    "bloques": [
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-mariposa",
+          "mov-rana"
+        ]
+      },
+      {
+        "categoria": "rehabilitación",
+        "movilidadIds": [
+          "mov-aduccion-isometrica"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-tobillo-calentamiento",
+    "nombre": "Pantorrillas y tobillo: calentamiento",
+    "grupo": "pantorrillas y tobillo",
+    "cuando": "antes de entrenar",
+    "duracionMin": 8,
+    "objetivo": "Entrar en calor y activar el pie y la pantorrilla antes de pierna o impacto.",
+    "bloques": [
+      {
+        "categoria": "calentamiento",
+        "movilidadIds": [
+          "mov-circulos-tobillo"
+        ]
+      },
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-tobillo-pared",
+          "mov-gemelos-pared"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-elevacion-talones",
+          "mov-tibial-pared",
+          "mov-pie-corto"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-tobillo-rehab",
+    "nombre": "Pantorrillas y tobillo: rehabilitación y prevención",
+    "grupo": "pantorrillas y tobillo",
+    "cuando": "después de entrenar o en un día libre",
+    "duracionMin": 10,
+    "objetivo": "Cuidar el pie, la pantorrilla y el tendón de Aquiles con movilidad y carga progresiva.",
+    "bloques": [
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-gemelos-pared",
+          "mov-pie-pelota"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-tibial-pared",
+          "mov-pie-corto"
+        ]
+      },
+      {
+        "categoria": "rehabilitación",
+        "movilidadIds": [
+          "mov-elevacion-talones-excentrica"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-pecho-calentamiento",
+    "nombre": "Pecho: calentamiento",
+    "grupo": "pecho",
+    "cuando": "antes de entrenar",
+    "duracionMin": 7,
+    "objetivo": "Abrir el pecho y activar los estabilizadores de la escápula antes de empujes y aperturas.",
+    "bloques": [
+      {
+        "categoria": "calentamiento",
+        "movilidadIds": [
+          "mov-circulos-brazos"
+        ]
+      },
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-pecho-marco",
+          "mov-deslizamientos-pared"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-serrato-pared",
+          "mov-retraccion-escapular-banda"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-pecho-rehab",
+    "nombre": "Pecho: rehabilitación y prevención",
+    "grupo": "pecho",
+    "cuando": "después de entrenar o en un día libre",
+    "duracionMin": 8,
+    "objetivo": "Mantener el pecho y la espalda alta móviles y cargar con suavidad el hombro.",
+    "bloques": [
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-pecho-marco",
+          "mov-toracica-rodillo"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-serrato-pared"
+        ]
+      },
+      {
+        "categoria": "rehabilitación",
+        "movilidadIds": [
+          "mov-isometrico-hombro-pared"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-espalda-calentamiento",
+    "nombre": "Espalda: calentamiento",
+    "grupo": "espalda",
+    "cuando": "antes de entrenar",
+    "duracionMin": 8,
+    "objetivo": "Movilizar la columna y activar la escápula antes de jalones y remos.",
+    "bloques": [
+      {
+        "categoria": "calentamiento",
+        "movilidadIds": [
+          "mov-rotacion-tronco-pie"
+        ]
+      },
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-gato-camello",
+          "mov-open-book",
+          "mov-dorsal-rack"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-retraccion-escapular-banda"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-espalda-rehab",
+    "nombre": "Espalda: rehabilitación y prevención",
+    "grupo": "espalda",
+    "cuando": "después de entrenar o en un día libre",
+    "duracionMin": 10,
+    "objetivo": "Soltar la espalda alta y reforzar con suavidad los músculos entre las escápulas.",
+    "bloques": [
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-postura-nino",
+          "mov-open-book",
+          "mov-toracica-rodillo"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-respiracion-diafragmatica"
+        ]
+      },
+      {
+        "categoria": "rehabilitación",
+        "movilidadIds": [
+          "mov-remo-isometrico-banda"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-hombros-calentamiento",
+    "nombre": "Hombros y cuello: calentamiento",
+    "grupo": "hombros",
+    "cuando": "antes de entrenar",
+    "duracionMin": 8,
+    "objetivo": "Preparar el hombro, la escápula y el cuello antes de presses, elevaciones y jalones.",
+    "bloques": [
+      {
+        "categoria": "calentamiento",
+        "movilidadIds": [
+          "mov-circulos-brazos"
+        ]
+      },
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-deslizamientos-pared",
+          "mov-cuello-lateral"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-rotacion-externa-banda",
+          "mov-serrato-pared",
+          "mov-retraccion-escapular-banda"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-hombros-rehab",
+    "nombre": "Hombros y cuello: rehabilitación y prevención",
+    "grupo": "hombros",
+    "cuando": "después de entrenar o en un día libre",
+    "duracionMin": 10,
+    "objetivo": "Mantener hombro, pecho y cuello móviles y cargar con suavidad el hombro en isométrico.",
+    "bloques": [
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-pecho-marco",
+          "mov-cuello-lateral",
+          "mov-dorsal-rack"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-retraccion-cervical",
+          "mov-serrato-pared"
+        ]
+      },
+      {
+        "categoria": "rehabilitación",
+        "movilidadIds": [
+          "mov-isometrico-hombro-pared"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-brazos-calentamiento",
+    "nombre": "Brazos: calentamiento",
+    "grupo": "brazos",
+    "cuando": "antes de entrenar",
+    "duracionMin": 6,
+    "objetivo": "Preparar hombros, codos y muñecas antes de bíceps, tríceps y agarres.",
+    "bloques": [
+      {
+        "categoria": "calentamiento",
+        "movilidadIds": [
+          "mov-circulos-brazos",
+          "mov-giros-antebrazo",
+          "mov-circulos-muneca"
+        ]
+      },
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-flexores-muneca",
+          "mov-extensores-muneca"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-brazos-rehab",
+    "nombre": "Brazos: rehabilitación y prevención",
+    "grupo": "brazos",
+    "cuando": "después de entrenar o en un día libre",
+    "duracionMin": 8,
+    "objetivo": "Cuidar codos y muñecas con estiramientos suaves y carga excéntrica progresiva.",
+    "bloques": [
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-flexores-muneca",
+          "mov-extensores-muneca"
+        ]
+      },
+      {
+        "categoria": "rehabilitación",
+        "movilidadIds": [
+          "mov-excentrico-extensores-muneca",
+          "mov-excentrico-flexores-muneca"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-core-calentamiento",
+    "nombre": "Core y zona lumbar: calentamiento",
+    "grupo": "core",
+    "cuando": "antes de entrenar",
+    "duracionMin": 7,
+    "objetivo": "Activar el abdomen profundo y soltar la columna antes de trabajo de core o de peso muerto.",
+    "bloques": [
+      {
+        "categoria": "calentamiento",
+        "movilidadIds": [
+          "mov-rotacion-tronco-pie"
+        ]
+      },
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-gato-camello"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-respiracion-diafragmatica",
+          "mov-bird-dog",
+          "mov-dead-bug-suave"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "rut-core-rehab",
+    "nombre": "Core y zona lumbar: rehabilitación y prevención",
+    "grupo": "core",
+    "cuando": "después de entrenar o en un día libre",
+    "duracionMin": 10,
+    "objetivo": "Soltar la zona lumbar y reforzar con suavidad el core en un día libre o tras entrenar.",
+    "bloques": [
+      {
+        "categoria": "movilidad",
+        "movilidadIds": [
+          "mov-rodillas-pecho",
+          "mov-rotacion-lumbar-supina",
+          "mov-cuadrupedia-balanceo"
+        ]
+      },
+      {
+        "categoria": "activación",
+        "movilidadIds": [
+          "mov-respiracion-diafragmatica",
+          "mov-bird-dog"
+        ]
+      },
+      {
+        "categoria": "rehabilitación",
+        "movilidadIds": [
+          "mov-plancha-rodillas"
+        ]
+      }
+    ],
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  }
+]

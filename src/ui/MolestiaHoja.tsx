@@ -2,41 +2,53 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { registrarMolestia } from '../db/repo';
-import { CUALIDADES, INTENSIDADES, MOMENTOS } from '../domain/listas';
-import type { Cualidad, Lado, Momento } from '../domain/listas';
+import { CUALIDADES, INTENSIDADES, MOMENTOS, SENALES_ALARMA } from '../domain/listas';
+import type { Cualidad, Lado, Momento, Senal } from '../domain/listas';
 import type { Ejercicio } from '../domain/types';
-import { Chips, Hoja } from './Chips';
+import { Chips, ChipsMultiples, Hoja } from './Chips';
+import { ExplicacionZona, nombreDe, useSemaforo } from './Semaforo';
 
 const ETIQUETA_LADO: Record<Lado, string> = { izquierdo: 'Izquierdo', derecho: 'Derecho', central: 'Ambos / central' };
 
 interface Props {
   sesionId: string | null;
   ejercicio: Ejercicio | null;
+  /** Zona ya elegida (al registrar desde el análisis de una zona). */
+  zonaInicial?: string;
+  /** Momento ya elegido (por ejemplo, «a la mañana siguiente» al revisar cómo amaneciste). */
+  momentoInicial?: Momento;
   onCerrar: () => void;
 }
 
-/** Registro en tres pasos: dónde, cuánto, de qué tipo. Un 0 se guarda al instante. */
-export function MolestiaHoja({ sesionId, ejercicio, onCerrar }: Props) {
+/**
+ * Registro en tres pasos (dónde, cuánto, de qué tipo) y, al guardar, el resultado del semáforo para esa zona.
+ * Un 0 se guarda al instante: es evidencia de que no hubo molestia.
+ */
+export function MolestiaHoja({ sesionId, ejercicio, zonaInicial, momentoInicial, onCerrar }: Props) {
   const zonas = useLiveQuery(() => db.zonas.toArray(), [], []);
-  const [paso, setPaso] = useState<1 | 2 | 3>(1);
-  const [zonaId, setZonaId] = useState<string | null>(null);
+  const [paso, setPaso] = useState<1 | 2 | 3 | 4>(1);
+  const [zonaId, setZonaId] = useState<string | null>(zonaInicial ?? null);
   const [lado, setLado] = useState<Lado | null>(null);
   const [intensidad, setIntensidad] = useState<number | null>(null);
   const [cualidad, setCualidad] = useState<Cualidad | null>(null);
-  const [momento, setMomento] = useState<Momento | null>(null);
+  const [momento, setMomento] = useState<Momento | null>(momentoInicial ?? null);
+  const [senales, setSenales] = useState<Senal[]>([]);
+  const [guardadaId, setGuardadaId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { lectura, error: errorSemaforo } = useSemaforo();
 
   const cargadas = ejercicio?.zonasCargadas ?? [];
   const ordenadas = [...zonas].sort((a, b) => Number(cargadas.includes(b.id)) - Number(cargadas.includes(a.id)) || a.nombre.localeCompare(b.nombre, 'es'));
 
   async function guardar(i: number) {
     try {
-      await registrarMolestia(db, {
+      const m = await registrarMolestia(db, {
         zonaId: zonaId!, lado: lado!, intensidad: i,
         cualidad: i > 0 ? cualidad : null, momento: i > 0 ? momento : null,
-        sesionId, ejercicioId: ejercicio?.id ?? null,
+        sesionId, ejercicioId: ejercicio?.id ?? null, senales: i > 0 ? senales : [],
       });
-      onCerrar();
+      if (i === 0) onCerrar();
+      else { setGuardadaId(m.id); setPaso(4); }
     } catch (e) {
       setError((e as Error).message);
     }
@@ -48,9 +60,11 @@ export function MolestiaHoja({ sesionId, ejercicio, onCerrar }: Props) {
     else setPaso(3);
   }
 
+  const resultado = guardadaId && lectura?.molestias.some((m) => m.id === guardadaId) ? lectura.semaforos.get(zonaId!) : undefined;
+
   return (
-    <Hoja titulo={`Molestia · paso ${paso} de 3`} onCerrar={onCerrar}>
-      {ejercicio && <p className="suave">Durante: {ejercicio.nombre}</p>}
+    <Hoja titulo={paso === 4 ? 'Resultado del semáforo' : `Molestia · paso ${paso} de 3`} onCerrar={onCerrar}>
+      {ejercicio && paso !== 4 && <p className="suave">Durante: {ejercicio.nombre}</p>}
 
       {paso === 1 && (
         <>
@@ -79,16 +93,26 @@ export function MolestiaHoja({ sesionId, ejercicio, onCerrar }: Props) {
           <Chips nombre="Cualidad" opciones={CUALIDADES} valor={cualidad} onElegir={setCualidad} />
           <h3>¿Cuándo aparece?</h3>
           <Chips nombre="Momento" opciones={MOMENTOS} valor={momento} onElegir={setMomento} />
+          <h3>¿Alguna señal de alarma? (si no hay, déjalo vacío)</h3>
+          <ChipsMultiples nombre="Señales de alarma" opciones={SENALES_ALARMA} valores={senales} onCambiar={setSenales} />
           <div className="aviso" role="note">
-            <strong>Intensidad {intensidad}/10.</strong> El semáforo de seguridad todavía no está activo en esta versión.
-            {(intensidad ?? 0) >= 7
-              ? ' Con una molestia así de fuerte, evita cargar esa zona y consulta a un profesional.'
-              : ' Si hay hormigueo que irradia, dolor en reposo o por la noche, o un golpe reciente, consulta a un profesional.'}
+            <strong>Intensidad {intensidad}/10.</strong> Al guardar verás el resultado del semáforo para esta zona y por qué sale así.
+            Las señales de alarma cambian el resultado: marca las que apliquen.
           </div>
           <div className="fila">
             <button type="button" className="secundario" onClick={() => setPaso(2)}>Atrás</button>
             <button type="button" className="principal" disabled={!cualidad || !momento} onClick={() => void guardar(intensidad!)}>Guardar</button>
           </div>
+        </>
+      )}
+
+      {paso === 4 && (
+        <>
+          <p className="suave">Guardado: {nombreDe(zonas, zonaId!)} {lado !== 'central' ? lado : ''} · {intensidad}/10.</p>
+          {errorSemaforo && <p className="error" role="alert">No pude evaluar el semáforo: {errorSemaforo}. Ante cualquier señal de alarma, consulta a un profesional.</p>}
+          {!errorSemaforo && !resultado && <p className="suave">Calculando…</p>}
+          {resultado && lectura && <ExplicacionZona resultado={resultado} ahora={lectura.ahora} nombreZona={nombreDe(zonas, zonaId!)} />}
+          <button type="button" className="principal" onClick={onCerrar}>Entendido</button>
         </>
       )}
       {error && <p className="error" role="alert">{error}</p>}

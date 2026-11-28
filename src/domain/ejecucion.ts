@@ -382,6 +382,18 @@ PROPIAS['ej-sentadilla-caja'] = SENTADILLA;
 PROPIAS['ej-peso-muerto-rumano'] = BISAGRA;
 PROPIAS['ej-dominada-asistida'] = JALON;
 PROPIAS['ej-remo-mancuerna'] = REMO;
+// Hip thrust a una pierna: el mismo recorrido que el de dos pies, con la otra pierna recogida (rodilla a 90°, muslo casi vertical).
+{
+  const HT = PROPIAS['ej-hip-thrust'];
+  const LIBRE = { t: 75, s: -15 };
+  PROPIAS['ej-hip-thrust-unilateral'] = {
+    ...HT,
+    fases: ['Espalda alta en el banco, un pie apoyado y la otra pierna recogida', 'Empuja con el talón de apoyo hasta alinear tronco y muslo, sin girar la pelvis'],
+    poses: [{ ...HT.poses[0], P2: LIBRE }, { ...HT.poses[1], P2: LIBRE }],
+    ajustes: HT.ajustes?.map((a, i) => (i === 2 ? { ...a, texto: 'Pie de apoyo plano; arriba, la espinilla queda vertical y la pelvis nivelada, sin girar hacia el lado libre.' } : a)),
+    agarre: HT.agarre,
+  };
+}
 
 // ---------- Patrones (cuando no hay dibujo propio) ----------
 
@@ -409,12 +421,31 @@ function comoPatron(e: Ejecucion): Ejecucion {
 }
 
 /**
+ * Ejercicios cuyo patrón se dibuja en otra postura: el dibujo general es una barra, un banco o un salto de pie y
+ * ellos son tumbados, a cuatro apoyos, en plancha o caminando. Enseñar ese dibujo sería enseñar otro movimiento,
+ * así que no tienen ninguno: la guía muestra el texto, los músculos y las zonas. Se quitan de aquí cuando tengan dibujo propio.
+ */
+export const SIN_DIBUJO = new Set([
+  // core: el patrón es la plancha frontal
+  'ej-bird-dog', 'ej-dead-bug', 'ej-plancha-lateral', 'ej-pallof', 'ej-hollow-hold', 'ej-plancha-copenhague',
+  'ej-paseo-granjero', 'ej-paseo-maleta', 'ej-lenador-polea',
+  // bisagra de cadera: el patrón es de pie con la barra
+  'ej-puente-gluteo', 'ej-puente-una-pierna', 'ej-hiperextension',
+  // empuje: el patrón es un press sobre un banco o por encima de la cabeza; estos van con las manos en el suelo
+  'ej-flexiones', 'ej-flexiones-inclinadas', 'ej-flexiones-rodillas', 'ej-flexiones-pica',
+  // tracción horizontal: el patrón es un remo sentada o inclinada; este va con el cuerpo en horizontal bajo una barra
+  // y las aperturas posteriores son con los brazos abiertos en un banco inclinado o en una máquina
+  'ej-remo-invertido', 'ej-aperturas-posteriores-unilateral',
+]);
+
+/**
  * Dibujo de la ejecución de un ejercicio. Si no hay uno propio se usa el del patrón de movimiento
- * y se marca como genérico; los ejercicios de aislamiento sin dibujo devuelven null.
+ * y se marca como genérico; los ejercicios de aislamiento sin dibujo, y los de `SIN_DIBUJO`, devuelven null.
  */
 export function ejecucionDe(e: { id: string; patron: string }): Ejecucion | null {
   const propia = PROPIAS[e.id];
   if (propia) return DIRECTAS.has(e.id) || !REUTILIZADAS.has(e.id) ? propia : comoPatron(propia);
+  if (SIN_DIBUJO.has(e.id)) return null;
   const patron = POR_PATRON[e.patron];
   return patron ? comoPatron(patron) : null;
 }

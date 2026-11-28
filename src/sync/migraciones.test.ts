@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import sql001 from '../../supabase/migrations/001_esquema_inicial.sql?raw';
+import sql002 from '../../supabase/migrations/002_rutina_semanal.sql?raw';
+import sql003 from '../../supabase/migrations/003_reemplazos_por_dia.sql?raw';
+import sql004 from '../../supabase/migrations/004_semaforo_y_prehab.sql?raw';
+import sql005 from '../../supabase/migrations/005_semilla_catalogo_v3.sql?raw';
+import ejercicios from '../seed/ejercicios.json';
+import movilidades from '../seed/movilidades.json';
+import rutinasPrehab from '../seed/rutinasPrehab.json';
+import reglas from '../seed/reglas.json';
+import aristas from '../seed/aristas.json';
+import tests from '../seed/tests.json';
+import {
+  ACCIONES_SEMAFORO, APLICA_A, CATEGORIAS_PREHAB, CONFIANZAS, CUALIDADES, ESTADOS, ESTADOS_HIPOTESIS, GRUPOS_PREHAB,
+  LADOS, LADOS_SERIE, MEDIDAS, MOMENTOS, MOMENTOS_PREHAB, ORIGEN_DATO, ORIGENES, PATRONES, SENALES_ALARMA,
+  TIPOS_ARISTA, TIPOS_CARGA, TIPOS_REGLA,
+} from '../domain/listas';
+
+// Las listas cerradas viven en dos sitios: src/domain/listas.ts (la app) y los CHECK de las migraciones (la nube).
+// Si se desalinean, la nube rechaza filas que la app considera válidas y la sincronización se atasca sin avisar.
+// Estas pruebas fallan en cuanto cambia una sola de las dos.
+
+const SQL = [sql001, sql002, sql003, sql004].join('\n');
+
+const textos = (trozo: string) => [...trozo.matchAll(/'((?:[^']|'')*)'/g)].map((m) => m[1].replace(/''/g, "'"));
+const orden = (xs: readonly string[]) => [...xs].sort();
+
+/** Todas las listas «columna in ('a','b',…)» del SQL, con sus valores ordenados. */
+function listasIn(sql: string, columna: string): string[][] {
+  return [...sql.matchAll(new RegExp(`\\b${columna}\\s+in\\s*\\(([^)]*)\\)`, 'g'))].map((m) => orden(textos(m[1])));
+}
+
+function esperaLista(columna: string, esperada: readonly string[], sql: string = SQL) {
+  const encontradas = listasIn(sql, columna);
+  expect(encontradas, `no hay un CHECK de «${columna}» con ${JSON.stringify(orden(esperada))}`).toContainEqual(orden(esperada));
+}
+
+describe('migraciones: los CHECK coinciden con las listas cerradas de la app', () => {
+  it('ejercicios: patrón, tipo de carga y unidad de medida', () => {
+    esperaLista('patron', PATRONES);
+    esperaLista('tipo_carga', TIPOS_CARGA);
+    esperaLista('medida', MEDIDAS);
+  });
+
+  it('molestias: lado, cualidad, momento y señales de alarma', () => {
+    esperaLista('lado', LADOS);
+    esperaLista('lado', LADOS_SERIE);
+    esperaLista('cualidad', CUALIDADES);
+    esperaLista('momento', MOMENTOS);
+    const senales = [...sql004.matchAll(/senales\s*<@\s*array\[([^\]]*)\]/g)].map((m) => orden(textos(m[1])));
+    expect(senales).toEqual([orden(SENALES_ALARMA)]);
+  });
+
+  it('prehab: categoría de cada entrada, grupo y momento de cada rutina', () => {
+    esperaLista('categoria', CATEGORIAS_PREHAB, sql004);
+    esperaLista('grupo', GRUPOS_PREHAB, sql004);
+    esperaLista('cuando', MOMENTOS_PREHAB, sql004);
+  });
+
+  it('trazabilidad y reglas del semáforo', () => {
+    esperaLista('origen', ORIGENES);
+    esperaLista('estado', ESTADOS);
+    esperaLista('estado', ESTADOS_HIPOTESIS);
+    esperaLista('confianza', CONFIANZAS);
+    esperaLista('aplica_a', APLICA_A);
+    esperaLista('tipo', TIPOS_REGLA);
+    esperaLista('tipo', TIPOS_ARISTA);
+    esperaLista('origen_dato', ORIGEN_DATO);
+  });
+
+  it('las acciones del semáforo de las reglas son de la lista cerrada', () => {
+    for (const r of reglas) {
+      const medidas = ((r.accion as { medidas?: string[] }).medidas ?? []);
+      for (const m of medidas) expect(ACCIONES_SEMAFORO as readonly string[], `${r.id}: «${m}»`).toContain(m);
+    }
+  });
+});
+
+describe('migraciones: seguridad', () => {
+  it('toda tabla creada tiene la seguridad por filas (RLS) activada', () => {
+    const creadas = [...SQL.matchAll(/create table (?:if not exists )?public\.(\w+)/g)].map((m) => m[1]);
+    expect(creadas.length).toBeGreaterThanOrEqual(13);
+    for (const t of creadas) {
+      expect(SQL, `${t} sin RLS`).toMatch(new RegExp(`alter table public\\.${t} enable row level security`));
+    }
+  });
+
+  it('la tabla de rutinas de prehab tiene trazabilidad, índices y las cuatro políticas por usuaria', () => {
+    expect(sql004).toMatch(/constraint rutinas_prehab_trazabilidad check/);
+    expect(sql004).toMatch(/create trigger rutinas_prehab_actualizado/);
+    for (const p of ['leer', 'crear', 'editar', 'borrar']) expect(sql004).toContain(`policy rutinas_prehab_${p} on public.rutinas_prehab`);
+    expect(sql004).toMatch(/revoke all on table public\.rutinas_prehab from anon/);
+  });
+
+  it('las columnas nuevas son aditivas: tienen valor por defecto para no romper a los clientes anteriores', () => {
+    expect(sql004).toMatch(/add column if not exists senales text\[\] not null default '\{\}'/);
+    expect(sql004).toMatch(/add column if not exists categoria text not null default 'movilidad'/);
+  });
+});
+
+// La migración 005 la genera tools/semilla_sql.py a partir de src/seed/*.json. Si se edita la semilla y no se
+// regenera, la nube se queda con otro catálogo que la app: «python3 tools/semilla_sql.py completo».
+describe('migración 005: está al día con la semilla', () => {
+  type Fila = { id: string };
+  // Para cada tabla: sus filas y los textos de cada fila que deben aparecer tal cual en la migración.
+  const tablas: [string, readonly Fila[], (f: never) => string[]][] = [
+    ['ejercicios', ejercicios, (f: { nombre: string; instrucciones: string }) => [f.nombre, f.instrucciones]],
+    ['movilidades', movilidades, (f: { nombre: string; instrucciones: string }) => [f.nombre, f.instrucciones]],
+    ['rutinas_prehab', rutinasPrehab, (f: { nombre: string; objetivo: string }) => [f.nombre, f.objetivo]],
+    ['reglas', reglas, (f: { explicacion: string }) => [f.explicacion]],
+    ['aristas', aristas, (f: { origenId: string; destinoId: string }) => [f.origenId, f.destinoId]],
+    ['tests', tests, (f: { nombre: string; procedimiento: string }) => [f.nombre, f.procedimiento]],
+  ];
+
+  function bloque(tabla: string): string {
+    const m = sql005.match(new RegExp(`insert into public\\.${tabla} \\([^)]*\\) values\\n([\\s\\S]*?)\\non conflict`));
+    if (!m) throw new Error(`la migración 005 no tiene el insert de ${tabla}`);
+    return m[1];
+  }
+
+  for (const [tabla, semilla, textosFila] of tablas) {
+    it(`${tabla}: mismas filas y mismos textos que la semilla`, () => {
+      const sql = bloque(tabla);
+      const ids = [...sql.matchAll(/^\('([^']+)'/gm)].map((m) => m[1]);
+      expect(orden(ids)).toEqual(orden(semilla.map((f) => f.id)));
+      for (const fila of semilla) {
+        for (const parte of textosFila(fila as never)) {
+          const escapado = parte.replace(/'/g, "''");
+          expect(sql, `${tabla} ${fila.id}: falta «${parte.slice(0, 40)}…»`).toContain(escapado);
+        }
+      }
+    });
+  }
+
+  it('las cantidades que dicen la documentación y la app son las de la nube', () => {
+    expect(ejercicios.length).toBe(103);
+    expect(ejercicios.filter((e) => (e as { unilateral: boolean }).unilateral).length).toBe(42);
+    expect(movilidades.length).toBe(59);
+    expect(rutinasPrehab.length).toBe(22);
+    expect(reglas.length).toBe(13);
+  });
+});

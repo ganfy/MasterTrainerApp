@@ -9,10 +9,10 @@ let n = 0;
 const nuevaDB = () => new MasterTrainerDB(`test-seed-${++n}`);
 
 describe('semilla mínima', () => {
-  it('tiene de 40 a 60 ejercicios, unas 15 zonas y 2 tests', () => {
+  it('tiene de 80 a 120 ejercicios, unas 15 zonas y 2 tests', () => {
     const n = semillaIncluida.ejercicios.length;
-    expect(n).toBeGreaterThanOrEqual(40);
-    expect(n).toBeLessThanOrEqual(60);
+    expect(n).toBeGreaterThanOrEqual(80);
+    expect(n).toBeLessThanOrEqual(120);
     expect(semillaIncluida.zonas).toHaveLength(15);
     expect(semillaIncluida.tests).toHaveLength(2);
   });
@@ -63,6 +63,17 @@ describe('semilla mínima', () => {
     }
   });
 
+  it('incluye el catálogo de prehab y sus rutinas, y la validación los revisa', () => {
+    expect(semillaIncluida.movilidades.length).toBeGreaterThanOrEqual(50);
+    expect(semillaIncluida.rutinasPrehab.length).toBeGreaterThanOrEqual(22);
+    const rota = structuredClone(semillaIncluida);
+    rota.rutinasPrehab[0].bloques[0].movilidadIds.push('mov-no-existe');
+    expect(validarSemilla(rota).join('\n')).toMatch(/mov-no-existe no está en el catálogo/);
+    const sinCategoria = structuredClone(semillaIncluida);
+    (sinCategoria.movilidades[0] as { categoria: string }).categoria = 'estiramiento';
+    expect(validarSemilla(sinCategoria).join('\n')).toMatch(/categoría inválida/);
+  });
+
   it('todo el contenido generado por un modelo sigue en borrador', () => {
     for (const r of [...semillaIncluida.ejercicios, ...semillaIncluida.tests, ...semillaIncluida.aristas]) {
       expect(r.generadoPorModelo, r.id).toBe(true);
@@ -78,6 +89,9 @@ describe('semilla mínima', () => {
     expect(await db.ejercicios.count()).toBe(semillaIncluida.ejercicios.length);
     expect(await db.zonas.count()).toBe(15);
     expect(await db.tests.count()).toBe(2);
+    expect(await db.movilidades.count()).toBe(semillaIncluida.movilidades.length);
+    expect(await db.rutinasPrehab.count()).toBe(semillaIncluida.rutinasPrehab.length);
+    expect(await db.reglas.count()).toBe(semillaIncluida.reglas.length);
     expect(await db.aristas.where('tipo').equals('carga').count()).toBeGreaterThan(5);
     // cada arista importada lleva fuente, origen y estado
     for (const a of await db.aristas.toArray()) expect(validarTrazabilidad(a as never)).toEqual([]);

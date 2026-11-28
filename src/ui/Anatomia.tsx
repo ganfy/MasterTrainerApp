@@ -55,13 +55,26 @@ export function FiguraAnatomica({ vista, resaltados = {}, viva = false }: {
   );
 }
 
-/** Zonas resaltadas sobre la figura: relleno según la intensidad y contorno punteado para lo previsto. */
-export function CapaZonas({ vista, valores, planificado, nombres }: {
+/**
+ * Zonas resaltadas sobre la figura: relleno según la intensidad y contorno punteado para lo previsto.
+ * Con `estados` (semáforo) se dibuja cada zona con su color y su trazo propios: rojo sólido y grueso, amarillo a rayas, verde punteado.
+ */
+export function CapaZonas({ vista, valores, planificado, nombres, estados }: {
   vista: Vista; valores: Record<string, number>; planificado: Record<string, number>; nombres: Map<string, string>;
+  estados?: Record<string, string>;
 }) {
   return (
     <g>
       {ZONAS_DIBUJO[vista].map((z) => {
+        if (estados) {
+          const e = estados[z.id];
+          if (e !== 'rojo' && e !== 'amarillo' && e !== 'verde') return null;
+          const comun = { className: `cuerpo-zona sem ${e}` };
+          const t = <title>{`${nombres.get(z.id) ?? z.id}: ${e}`}</title>;
+          return z.formas.map((f, i) => (f.tipo === 'c'
+            ? <circle key={`${z.id}-${i}`} cx={f.x} cy={f.y} r={f.r} {...comun}>{t}</circle>
+            : <ellipse key={`${z.id}-${i}`} cx={f.x} cy={f.y} rx={f.rx} ry={f.ry} {...comun}>{t}</ellipse>));
+        }
         const v = valores[z.id] ?? 0;
         const p = planificado[z.id] ?? 0;
         if (v <= 0 && p <= 0) return null;

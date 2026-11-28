@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ejercicios from '../seed/ejercicios.json';
 import rutina from '../seed/rutina.json';
-import { IDS_CON_DIBUJO_PROPIO, ejecucionDe } from './ejecucion';
+import { IDS_CON_DIBUJO_PROPIO, SIN_DIBUJO, ejecucionDe } from './ejecucion';
 import { calcular, extremosDe, mezclar, puntoDeAncla, sobreSegmento, todosLosPuntos } from './figura';
 
 const porId = new Map(ejercicios.map((e) => [e.id, e]));
@@ -25,6 +25,20 @@ describe('ilustraciones de ejecución', () => {
     expect(ejecucionDe(porId.get('ej-curl-biceps')!)).toBeNull();
     expect(ejecucionDe(porId.get('ej-dominada-asistida')!)?.generica).toBe(true);
     expect(ejecucionDe(porId.get('ej-sentadilla-goblet')!)?.generica).toBeFalsy();
+  });
+
+  it('los ejercicios cuyo patrón se dibuja en otra postura no enseñan un dibujo equivocado', () => {
+    expect(SIN_DIBUJO.size).toBeGreaterThan(10);
+    for (const id of SIN_DIBUJO) {
+      expect(porId.has(id), `${id} no está en el catálogo`).toBe(true);
+      expect(IDS_CON_DIBUJO_PROPIO, `${id} tiene dibujo propio y figura también en SIN_DIBUJO`).not.toContain(id);
+      expect(ejecucionDe(porId.get(id)!), id).toBeNull();
+    }
+    // Lo que no está en la lista y no es aislamiento sigue teniendo al menos el dibujo del patrón.
+    for (const e of ejercicios) {
+      if (SIN_DIBUJO.has(e.id) || e.patron === 'aislamiento' || IDS_CON_DIBUJO_PROPIO.includes(e.id)) continue;
+      expect(ejecucionDe(e), e.id).not.toBeNull();
+    }
   });
 
   it('todas las poses dan puntos válidos, sin nada bajo el suelo, y los objetivos fijados se alcanzan', () => {
@@ -134,5 +148,23 @@ describe('ilustraciones de ejecución', () => {
     expect(ejecucionDe(porId.get('ej-jalon')!)!.props?.some((p) => p.t === 'rodillo')).toBe(true);
     // Y la prensa de piernas hereda las indicaciones del trineo, porque se coloca igual.
     expect(ejecucionDe(porId.get('ej-prensa-piernas')!)!.ajustes?.length).toBeGreaterThanOrEqual(2);
+  });
+  it('los unilaterales no heredan el dibujo de otro movimiento: o tienen el suyo o ninguno', () => {
+    for (const id of ['ej-paseo-maleta', 'ej-aperturas-posteriores-unilateral']) {
+      expect(SIN_DIBUJO.has(id), id).toBe(true);
+      expect(ejecucionDe(porId.get(id)!), id).toBeNull();
+    }
+    // El hip thrust a una pierna es el de dos pies con la otra pierna recogida, y no es un dibujo genérico.
+    const uni = ejecucionDe(porId.get('ej-hip-thrust-unilateral')!)!;
+    expect(uni.generica).toBeFalsy();
+    expect(uni.poses.every((p) => p.P2 !== undefined)).toBe(true);
+    expect(uni.ajustes?.length).toBeGreaterThanOrEqual(2);
+    const bi = ejecucionDe(porId.get('ej-hip-thrust')!)!;
+    expect(bi.poses.every((p) => p.P2 === undefined)).toBe(true);
+    // La pierna libre queda sobre la cadera, no dentro del suelo ni del banco.
+    for (const k of [0, 0.5, 1]) {
+      const esq = calcular(mezclar(uni.poses[0], uni.poses[1], k), uni.vista);
+      for (const [, y] of todosLosPuntos(esq)) expect(y).toBeGreaterThan(-4);
+    }
   });
 });

@@ -15,8 +15,8 @@ interface Zona {
 
 export const ZONAS: Zona[] = [
   { id: 'entrenamiento', titulo: 'Entrenamiento', texto: 'Tu semana de rutina, sesión libre e historial.', ruta: { zona: 'entrenamiento', pestaña: 'semana' } },
-  { id: 'prehab', titulo: 'Prehab', texto: 'Rutinas de prevención y movilidad según tus zonas.' },
-  { id: 'molestias', titulo: 'Análisis de molestias', texto: 'Semáforo de seguridad y seguimiento de lo que registras.' },
+  { id: 'prehab', titulo: 'Prehab', texto: 'Calentamiento, movilidad, activación y rehabilitación suave, con rutinas por grupo muscular.', ruta: { zona: 'prehab', pestaña: 'rutinas' } },
+  { id: 'molestias', titulo: 'Análisis de molestias', texto: 'Semáforo de seguridad y seguimiento de lo que registras.', ruta: { zona: 'molestias' } },
   { id: 'patrones', titulo: 'Patrones', texto: 'Qué ejercicios y cargas coinciden con tus molestias.' },
   { id: 'hipotesis', titulo: 'Hipótesis', texto: 'Ideas que la app propone y tú confirmas o descartas.' },
   { id: 'tests', titulo: 'Tests', texto: 'Pruebas de fuerza y movilidad para seguir tu progreso.' },

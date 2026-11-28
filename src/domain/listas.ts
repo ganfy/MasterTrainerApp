@@ -14,6 +14,46 @@ export type Cualidad = (typeof CUALIDADES)[number];
 export const MOMENTOS = ['durante el ejercicio', 'después', 'a la mañana siguiente'] as const;
 export type Momento = (typeof MOMENTOS)[number];
 
+/**
+ * Señales de alarma que se pueden marcar al registrar una molestia. Lista cerrada: la lista inicial
+ * es de ejemplo y debe validarla un profesional antes de darla por buena.
+ */
+export const SENALES_ALARMA = [
+  'hormigueo o entumecimiento que se irradia',
+  'dolor nocturno o en reposo que aumenta',
+  'golpe o lesión reciente',
+] as const;
+export type Senal = (typeof SENALES_ALARMA)[number];
+
+// Semáforo de seguridad
+export const COLORES_SEMAFORO = ['rojo', 'amarillo', 'verde'] as const;
+export type ColorSemaforo = (typeof COLORES_SEMAFORO)[number];
+
+/** Lo que el semáforo pide hacer; cada regla elige de esta lista. */
+export const ACCIONES_SEMAFORO = [
+  'no recomendar ejercicios de la zona',
+  'consultar a un profesional',
+  'regresar o sustituir el ejercicio',
+  'reducir carga o volumen',
+  'priorizar movilidad',
+  'continuar y registrar',
+] as const;
+export type AccionSemaforo = (typeof ACCIONES_SEMAFORO)[number];
+
+// Prehab: categorías, grupos y momento de cada rutina (listas cerradas).
+export const CATEGORIAS_PREHAB = ['calentamiento', 'movilidad', 'activación', 'rehabilitación'] as const;
+export type CategoriaPrehab = (typeof CATEGORIAS_PREHAB)[number];
+
+/** Los grupos son los del catálogo de ejercicios (bíceps, tríceps y antebrazos van juntos en «brazos»). */
+export const GRUPOS_PREHAB = [
+  'cuerpo completo', 'glúteos', 'cuádriceps', 'isquiotibiales', 'aductores', 'pantorrillas y tobillo',
+  'pecho', 'espalda', 'hombros', 'brazos', 'core',
+] as const;
+export type GrupoPrehab = (typeof GRUPOS_PREHAB)[number];
+
+export const MOMENTOS_PREHAB = ['antes de entrenar', 'después de entrenar o en un día libre'] as const;
+export type MomentoPrehab = (typeof MOMENTOS_PREHAB)[number];
+
 export const LADOS = ['izquierdo', 'derecho', 'central'] as const;
 export type Lado = (typeof LADOS)[number];
 

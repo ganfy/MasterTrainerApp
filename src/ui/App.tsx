@@ -9,13 +9,20 @@ import { Descargo } from './Descargo';
 import { Entrenar } from './Entrenar';
 import { Historial } from './Historial';
 import { Menu } from './Menu';
-import { navegar, useRuta, type PestañaEntrenamiento } from './ruta';
+import { Molestias } from './Molestias';
+import { Prehab } from './Prehab';
+import { navegar, useRuta, type PestañaEntrenamiento, type PestañaPrehab } from './ruta';
 import { Semana } from './Semana';
 
 const PESTAÑAS: { id: PestañaEntrenamiento; texto: string }[] = [
   { id: 'semana', texto: 'Semana' },
   { id: 'libre', texto: 'Libre' },
   { id: 'historial', texto: 'Historial' },
+];
+
+const PESTAÑAS_DE_PREHAB: { id: PestañaPrehab; texto: string }[] = [
+  { id: 'rutinas', texto: 'Rutinas' },
+  { id: 'catalogo', texto: 'Catálogo' },
 ];
 
 function BarraZona({ titulo }: { titulo: string }) {
@@ -47,6 +54,26 @@ export function App() {
         <>
           <BarraZona titulo="Mis datos" />
           <main className="contenedor"><Datos /></main>
+        </>
+      )}
+      {ruta.zona === 'prehab' && (
+        <>
+          <BarraZona titulo="Prehab" />
+          <main className="contenedor"><Prehab pestaña={ruta.pestaña} /></main>
+          <nav className="pestañas" aria-label="Secciones de prehab">
+            {PESTAÑAS_DE_PREHAB.map((p) => (
+              <button key={p.id} type="button" aria-current={ruta.pestaña === p.id ? 'page' : undefined}
+                className={ruta.pestaña === p.id ? 'on' : ''} onClick={() => navegar({ zona: 'prehab', pestaña: p.id }, true)}>
+                {p.texto}
+              </button>
+            ))}
+          </nav>
+        </>
+      )}
+      {ruta.zona === 'molestias' && (
+        <>
+          <BarraZona titulo="Análisis de molestias" />
+          <main className="contenedor"><Molestias /></main>
         </>
       )}
       {ruta.zona === 'entrenamiento' && (

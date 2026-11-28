@@ -207,6 +207,8 @@ select.campo { color-scheme: dark; }
 .fig-miembro.lejano { fill: #2b252d; stroke: #5b5160; }
 .fig-torso-borde { fill: var(--an-contorno); stroke: var(--an-contorno); stroke-linejoin: round; }
 .fig-torso { fill: var(--an-cuerpo); stroke: var(--an-cuerpo); stroke-linejoin: round; }
+.fig-tronco-borde { fill: none; stroke: var(--an-contorno); stroke-linecap: round; }
+.fig-tronco { fill: none; stroke: var(--an-cuerpo); stroke-linecap: round; }
 .fig-cojin { stroke: var(--maquina-claro); }
 .fig-estructura, .fig-placa { stroke: var(--maquina); }
 .fig-palanca { stroke: var(--maquina); stroke-width: 2.4; }
@@ -244,3 +246,114 @@ select.campo { color-scheme: dark; }
 .parecido.muy { background: var(--hecho-suave); color: var(--hecho); border-color: transparent; }
 .parecido.medio { background: var(--acento-suave); color: var(--acento); border-color: transparent; }
 .reemplazo-tag { font-size: .85rem; color: var(--acento); font-weight: 600; }
+
+/* ---------- Semáforo: el color nunca va solo (forma + texto) ---------- */
+:root {
+  --sem-rojo: #ff6b6b; --sem-rojo-fondo: #3b1a1d; --sem-rojo-linea: #7a2e33;
+  --sem-amarillo: #ffd43b; --sem-amarillo-fondo: #3a3010; --sem-amarillo-linea: #7a661c;
+  --sem-verde: #51cf8f; --sem-verde-fondo: #1b3326; --sem-verde-linea: #2f6b4a;
+}
+.insignia { display: inline-flex; align-items: center; gap: .3rem; font-size: .8rem; font-weight: 700; line-height: 1.2; border-radius: 999px; padding: .12rem .65rem; border: 1px solid var(--linea); white-space: normal; }
+.insignia.rojo { background: var(--sem-rojo-fondo); color: var(--sem-rojo); border-color: var(--sem-rojo-linea); }
+.insignia.amarillo { background: var(--sem-amarillo-fondo); color: var(--sem-amarillo); border-color: var(--sem-amarillo-linea); }
+.insignia.verde { background: var(--sem-verde-fondo); color: var(--sem-verde); border-color: var(--sem-verde-linea); }
+.insignia.sin { background: transparent; color: var(--suave); border-style: dashed; }
+.leyenda-semaforo { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+
+.aviso-rojo { background: var(--sem-rojo-fondo); color: var(--sem-rojo); border: 1px solid var(--sem-rojo-linea); border-radius: 12px; padding: .7rem .8rem; margin: .8rem 0; font-size: .92rem; }
+.banner-semaforo { border: 1px solid var(--linea); border-left-width: 6px; border-radius: var(--radio); padding: .7rem .8rem; margin: .8rem 0; display: grid; gap: .4rem; background: var(--papel); }
+.banner-semaforo p { margin: 0; font-size: .9rem; }
+.banner-semaforo.rojo { border-color: var(--sem-rojo-linea); border-left-color: var(--sem-rojo); background: var(--sem-rojo-fondo); }
+.banner-semaforo.amarillo { border-color: var(--sem-amarillo-linea); border-left-color: var(--sem-amarillo); background: var(--sem-amarillo-fondo); }
+.zonas-alerta { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.aviso-ejercicio { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; border-radius: 12px; padding: .55rem .7rem; font-size: .88rem; border: 1px solid var(--linea); }
+.aviso-ejercicio.rojo { background: var(--sem-rojo-fondo); border-color: var(--sem-rojo-linea); }
+.aviso-ejercicio.amarillo { background: var(--sem-amarillo-fondo); border-color: var(--sem-amarillo-linea); }
+.aviso-ejercicio button { min-height: 40px; }
+
+.explicacion-zona h3 { margin-top: .9rem; }
+.estado-grande { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; font-size: 1rem; margin: .2rem 0 .6rem; }
+.estado-grande .insignia { font-size: .95rem; padding: .2rem .85rem; }
+.reglas-aplicadas { list-style: none; margin: .3rem 0; padding: 0; display: grid; gap: .6rem; }
+.regla-aplicada { border: 1px solid var(--linea); border-radius: 12px; padding: .6rem .7rem; background: var(--fondo); }
+.regla-aplicada p { margin: .2rem 0; }
+.regla-aplicada code { font-size: .8rem; color: var(--suave); }
+.molestias h2 { margin: 1.2rem 0 .3rem; }
+.lista-zonas { list-style: none; margin: .3rem 0; padding: 0; display: grid; gap: .45rem; }
+.fila-zona { width: 100%; display: grid; gap: .2rem; text-align: left; padding: .6rem .75rem; border-left-width: 6px; }
+.fila-zona.rojo { border-left-color: var(--sem-rojo); }
+.fila-zona.amarillo { border-left-color: var(--sem-amarillo); }
+.fila-zona.verde { border-left-color: var(--sem-verde); }
+.fila-zona.sin-registro { border-left-style: dashed; }
+.fz-cab { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.historial-molestias li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; border-bottom: 1px solid var(--linea); padding: .3rem 0; font-size: .9rem; }
+.detalle { margin: .3rem 0; }
+
+/* Mapa del cuerpo por semáforo: relleno, trazo y grosor distintos por estado */
+.cuerpo-zona.sem { pointer-events: auto; }
+.cuerpo-zona.sem.rojo { fill: rgba(255, 107, 107, .55); stroke: var(--sem-rojo); stroke-width: 3.2; }
+.cuerpo-zona.sem.amarillo { fill: rgba(255, 212, 59, .45); stroke: var(--sem-amarillo); stroke-width: 2.6; stroke-dasharray: 7 4; }
+.cuerpo-zona.sem.verde { fill: rgba(81, 207, 143, .38); stroke: var(--sem-verde); stroke-width: 2; stroke-dasharray: 1.5 4; stroke-linecap: round; }
+
+/* Ejercicio que no se recomienda ahora (carga una zona en rojo) */
+.fila-reemplazo.bloqueado { border-color: var(--sem-rojo-linea); opacity: .8; }
+.fila-reemplazo.bloqueado:disabled { opacity: .8; }
+.fila-reemplazo.bloqueado .fr-aviso { color: var(--sem-rojo); }
+
+/* ---------- Prehab ---------- */
+.prehab h1 { margin: .2rem 0 .4rem; }
+.subtitulo { font-size: 1.05rem; margin: 1rem 0 .4rem; }
+.lista-prehab { list-style: none; margin: .2rem 0; padding: 0; display: grid; }
+.lista-prehab.tarjeta { gap: 0; padding: .3rem .8rem; }
+.fila-prehab { display: flex; align-items: flex-start; gap: .7rem; padding: .6rem 0; border-top: 1px solid var(--linea); }
+.fila-prehab:first-child { border-top: 0; }
+.fila-prehab .item-texto { flex: 1; display: grid; gap: .25rem; min-width: 0; }
+.fila-prehab.hecha strong { color: var(--suave); }
+.fila-prehab.bloqueada .tick { opacity: .5; }
+.bloque-prehab { margin: .6rem 0 0; font-size: .95rem; }
+.ayuda-bloque { margin: .1rem 0 0; font-size: .85rem; }
+.tarjeta.sugerido { border-color: var(--sem-amarillo-linea); }
+.insignia.categoria { background: transparent; color: var(--suave); }
+.vacio { display: grid; gap: .5rem; justify-items: start; }
+.aviso-linea { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .5rem; font-size: .82rem; color: var(--suave); }
+
+/* ---------- Guías de técnica: la alineación se mide en vivo (✓ verde / ✗ rojo, nunca solo color) ---------- */
+.tecnica { display: grid; gap: .55rem; margin-top: .8rem; }
+.tecnica h3 { margin: .2rem 0 0; }
+.claves { margin: 0; padding-left: 1.1rem; display: grid; gap: .25rem; font-size: .92rem; }
+.al-marco { border-radius: 12px; border: 2px solid var(--sem-verde-linea); overflow: hidden; background: var(--papel); }
+.al-marco.ng { border-color: var(--sem-rojo-linea); }
+.al-figura { border: none; border-radius: 0; background: transparent; }
+.al-marca.ok { color: var(--sem-verde); }
+.al-marca.ng { color: var(--sem-rojo); }
+.al-marca .rayo { stroke: currentColor; stroke-width: .9; stroke-dasharray: 2.4 2; opacity: .75; fill: none; }
+.al-marca .traza { stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; fill: none; }
+.al-marca .arco { stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; fill: none; }
+.al-marca .anillo { stroke: currentColor; stroke-width: 1.4; fill: none; }
+.al-insignia.ok { fill: var(--sem-verde); stroke: #0d1f15; stroke-width: .9; }
+.al-insignia.ng { fill: var(--sem-rojo); stroke: #2a0d10; stroke-width: .9; }
+.al-marcas text { fill: #10131a; font: 700 7.2px var(--cuerpo); pointer-events: none; }
+.al-fantasma path, .al-fantasma line { fill: none; stroke: var(--sem-verde); stroke-width: 1.9; stroke-dasharray: 3.4 3; stroke-linecap: round; opacity: .8; }
+.al-fantasma .punto { fill: var(--sem-verde); stroke: none; opacity: .85; }
+.al-fantasma ellipse, .al-fantasma circle { fill: none; stroke: var(--sem-verde); stroke-width: 1.5; stroke-dasharray: 3.4 3; opacity: .8; }
+.al-fijo { fill: var(--alerta); stroke: var(--ajuste-tinta); stroke-width: .8; }
+.al-banco { fill: var(--maquina-claro); opacity: .3; }
+.al-plataforma { fill: #262029; stroke: var(--maquina-claro); stroke-width: 1.3; }
+.al-hueso { fill: none; stroke: var(--an-contorno); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.al-dedo { fill: var(--ajuste); }
+.al-leyenda { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+.al-fila { display: grid; grid-template-columns: auto 1fr auto; gap: .5rem; align-items: start; font-size: .86rem; border: 1px solid var(--linea); border-radius: 10px; padding: .4rem .55rem; background: var(--papel); }
+.al-fila.ng { border-color: var(--sem-rojo-linea); background: var(--sem-rojo-fondo); }
+.al-fila.inactiva { opacity: .55; }
+.al-num { display: inline-grid; place-items: center; width: 1.55rem; height: 1.55rem; font-weight: 700; font-size: .8rem; color: #10131a; }
+.al-num.ok { background: var(--sem-verde); border-radius: 50%; }
+.al-num.ng { background: var(--sem-rojo); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+.al-texto { min-width: 0; }
+.al-valor { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+.al-fila.ok .al-valor { color: var(--sem-verde); }
+.al-fila.ng .al-valor { color: var(--sem-rojo); }
+.al-que { margin: 0; }
+.al-error { display: grid; gap: .3rem; border: 1px solid var(--linea); border-left-width: 6px; border-radius: 12px; padding: .6rem .75rem; background: var(--papel); }
+.al-error.riesgo { border-color: var(--sem-rojo-linea); border-left-color: var(--sem-rojo); background: var(--sem-rojo-fondo); }
+.al-error p { margin: 0; }
+.al-etiqueta { display: flex; flex-wrap: wrap; gap: .4rem; }

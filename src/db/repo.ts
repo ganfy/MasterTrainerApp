@@ -1,6 +1,6 @@
 import { TABLAS, db as dbGlobal, type MasterTrainerDB } from './db';
-import { CUALIDADES, MOMENTOS, LADOS, LADOS_SERIE } from '../domain/listas';
-import type { Cualidad, Lado, LadoSerie, Momento } from '../domain/listas';
+import { CUALIDADES, MOMENTOS, LADOS, LADOS_SERIE, SENALES_ALARMA } from '../domain/listas';
+import type { Cualidad, Lado, LadoSerie, Momento, Senal } from '../domain/listas';
 import type { Molestia, Serie, Sesion } from '../domain/types';
 
 /** UUID v4 (Supabase guarda los ids de datos de la usuaria como uuid). */
@@ -224,6 +224,8 @@ export interface DatosMolestia {
   momento: Momento | null;
   sesionId: string | null;
   ejercicioId: string | null;
+  /** Señales de alarma marcadas (solo valen con molestia: un 0 no las lleva). */
+  senales?: Senal[];
 }
 
 export async function registrarMolestia(db: MasterTrainerDB, d: DatosMolestia, ahora = new Date()): Promise<Molestia> {
@@ -234,10 +236,12 @@ export async function registrarMolestia(db: MasterTrainerDB, d: DatosMolestia, a
     if (!d.cualidad || !CUALIDADES.includes(d.cualidad)) throw new Error('Falta la cualidad de la molestia');
     if (!d.momento || !MOMENTOS.includes(d.momento)) throw new Error('Falta el momento de la molestia');
   }
+  for (const s of d.senales ?? []) if (!SENALES_ALARMA.includes(s)) throw new Error('Señal de alarma inválida');
   const m: Molestia = {
     id: uid(), fecha: ahora.toISOString(), zonaId: d.zonaId, lado: d.lado, intensidad: d.intensidad,
     cualidad: d.intensidad > 0 ? d.cualidad : null, momento: d.intensidad > 0 ? d.momento : null,
     empeoraCon: [], aliviaCon: [], sesionId: d.sesionId, ejercicioId: d.ejercicioId,
+    senales: d.intensidad > 0 ? [...new Set(d.senales ?? [])] : [],
   };
   await db.transaction('rw', [db.molestias, db.cola], async () => {
     // Una molestia real reemplaza al "sin molestia" previo de la misma zona en ese ejercicio y sesión.
@@ -333,7 +337,7 @@ export async function importarTodo(db: MasterTrainerDB, datos: unknown) {
       const filas = (datos.tablas[t] ?? [])
         .filter((f) => !(t === 'meta' && String((f as { clave?: string }).clave).startsWith(PREFIJO_LOCAL)))
         // Los archivos de versiones anteriores no traen los campos que se añadieron después.
-        .map((f) => (t === 'sesiones' ? { movilidadIds: [], sustituciones: {}, ...(f as object) } : f));
+        .map((f) => (t === 'sesiones' ? { movilidadIds: [], sustituciones: {}, ...(f as object) } : t === 'molestias' ? { senales: [], ...(f as object) } : f));
       if (filas.length) await db.table(t).bulkAdd(filas);
     }
     if (delDispositivo.length) await db.meta.bulkPut(delDispositivo);

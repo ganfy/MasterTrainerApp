@@ -13,6 +13,7 @@ export const TABLAS_CATALOGO: ConfigTabla[] = [
   { local: 'ejercicios', remota: 'ejercicios', tiempos: [] },
   { local: 'tests', remota: 'tests', tiempos: [] },
   { local: 'movilidades', remota: 'movilidades', tiempos: [] },
+  { local: 'rutinasPrehab', remota: 'rutinas_prehab', tiempos: [] },
   { local: 'reglas', remota: 'reglas', tiempos: [] },
   { local: 'aristas', remota: 'aristas', tiempos: [] },
 ];

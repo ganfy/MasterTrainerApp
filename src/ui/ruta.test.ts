@@ -6,15 +6,19 @@ describe('rutas', () => {
   it('lee el hash y vuelve al menú si no lo entiende', () => {
     expect(parseRuta('')).toEqual({ zona: 'menu' });
     expect(parseRuta('#/')).toEqual({ zona: 'menu' });
-    expect(parseRuta('#/prehab')).toEqual({ zona: 'menu' });
+    expect(parseRuta('#/patrones')).toEqual({ zona: 'menu' });
     expect(parseRuta('#/datos')).toEqual({ zona: 'datos' });
+    expect(parseRuta('#/molestias')).toEqual({ zona: 'molestias' });
     expect(parseRuta('#/entrenamiento')).toEqual({ zona: 'entrenamiento', pestaña: 'semana' });
     expect(parseRuta('#/entrenamiento/historial')).toEqual({ zona: 'entrenamiento', pestaña: 'historial' });
     expect(parseRuta('#/entrenamiento/otra')).toEqual({ zona: 'entrenamiento', pestaña: 'semana' });
+    expect(parseRuta('#/prehab')).toEqual({ zona: 'prehab', pestaña: 'rutinas' });
+    expect(parseRuta('#/prehab/catalogo')).toEqual({ zona: 'prehab', pestaña: 'catalogo' });
+    expect(parseRuta('#/prehab/otra')).toEqual({ zona: 'prehab', pestaña: 'rutinas' });
   });
 
   it('ida y vuelta entre ruta y hash', () => {
-    for (const r of [{ zona: 'menu' }, { zona: 'datos' }, { zona: 'entrenamiento', pestaña: 'libre' }] as const) {
+    for (const r of [{ zona: 'menu' }, { zona: 'datos' }, { zona: 'molestias' }, { zona: 'entrenamiento', pestaña: 'libre' }, { zona: 'prehab', pestaña: 'rutinas' }, { zona: 'prehab', pestaña: 'catalogo' }] as const) {
       expect(parseRuta(hashDe(r))).toEqual(r);
     }
   });
@@ -23,8 +27,8 @@ describe('rutas', () => {
 describe('menú', () => {
   it('las zonas activas llevan a una ruta y las demás quedan en construcción', () => {
     const activas = ZONAS.filter((z) => z.ruta).map((z) => z.id);
-    expect(activas).toEqual(['entrenamiento', 'datos']);
-    expect(ZONAS.filter((z) => !z.ruta).map((z) => z.titulo)).toEqual(['Prehab', 'Análisis de molestias', 'Patrones', 'Hipótesis', 'Tests']);
+    expect(activas).toEqual(['entrenamiento', 'prehab', 'molestias', 'datos']);
+    expect(ZONAS.filter((z) => !z.ruta).map((z) => z.titulo)).toEqual(['Patrones', 'Hipótesis', 'Tests']);
     expect(new Set(ZONAS.map((z) => z.id)).size).toBe(ZONAS.length);
   });
 });

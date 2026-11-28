@@ -14,6 +14,13 @@ export interface Pierna {
   s?: number; // rodilla→tobillo
   /** Escorzo del muslo (0–1): con el muslo apuntando hacia quien mira, se ve más corto. Solo con ángulos. */
   z?: number;
+  /**
+   * Rodilla fijada (con `a`): en vista frontal los huesos se ven acortados por la perspectiva, así que la rodilla se da
+   * tal como se proyecta y no se calcula. Los largos dejan de cumplirse a propósito.
+   */
+  rodilla?: Vec;
+  /** Altura del talón sobre el suelo (cm): el pie pivota sobre la punta. Solo con `a`. */
+  ta?: number;
 }
 
 /** Brazo: mano fija (el codo se calcula) o ángulos hombro→codo y codo→muñeca. */
@@ -24,6 +31,8 @@ export interface Brazo {
   f?: number;
   /** Escorzo del brazo (0–1), como el del muslo. Solo con ángulos. */
   z?: number;
+  /** Codo fijado (con `m`), tal como se proyecta; los largos dejan de cumplirse a propósito. */
+  codo?: Vec;
 }
 
 export interface Pose {
@@ -35,6 +44,11 @@ export interface Pose {
   T: number;
   /** Inclinación extra de la cabeza. */
   c?: number;
+  /**
+   * Curvatura del tronco en vista lateral, en grados: 0 = columna neutra, positivo = espalda redondeada (flexión),
+   * negativo = espalda arqueada (extensión). La cadera y el hombro quedan donde dicen `T` y `h`/`s`.
+   */
+  R?: number;
   /** Pierna cercana (vista lateral) o derecha de la figura (frontal). */
   P1: Pierna;
   P2?: Pierna;
@@ -76,9 +90,16 @@ export interface Esqueleto {
   brazos: MiembroCalculado[]; // codo y mano
   /** Fondo de lo que se dibuja detrás (miembro lejano en vista lateral). */
   lejano: boolean[];
+  /** Curvatura del tronco (grados): 0 = neutra, + redondeada, − arqueada. Solo en vista lateral. */
+  curva: number;
+  /** Columna como curva cuadrática: cadera, punto de control y hombro. Con curva 0 el punto de control es el medio. */
+  columna: [Vec, Vec, Vec];
+  /** Altura del talón (cm) de cada pierna, cuando el pie pivota sobre la punta. */
+  taloneAltura: number[];
 }
 
 function calcPierna(cadera: Vec, p: Pierna): MiembroCalculado {
+  if (p.a && p.rodilla) return { articulacion: p.rodilla, extremo: p.a };
   if (p.a) {
     const { medio, fin } = dosHuesos(cadera, p.a, LARGO.muslo, LARGO.pierna, p.d ?? 1);
     return { articulacion: medio, extremo: fin };
@@ -88,6 +109,7 @@ function calcPierna(cadera: Vec, p: Pierna): MiembroCalculado {
 }
 
 function calcBrazo(hombro: Vec, b: Brazo): MiembroCalculado {
+  if (b.m && b.codo) return { articulacion: b.codo, extremo: b.m };
   if (b.m) {
     const { medio, fin } = dosHuesos(hombro, b.m, LARGO.brazo, LARGO.antebrazo, b.e ?? -1);
     return { articulacion: medio, extremo: fin };
@@ -116,6 +138,7 @@ export function calcular(pose: Pose, vista: Vista): Esqueleto {
   const cabeza = suma(cuello, esc(dir(pose.T + (pose.c ?? 0)), LARGO.cabeza));
   const p2 = pose.P2 ?? pose.P1;
   const b2 = pose.B2 ?? pose.B1;
+  const curva = frontal ? 0 : pose.R ?? 0;
   return {
     vista,
     cadera: caderas,
@@ -125,7 +148,55 @@ export function calcular(pose: Pose, vista: Vista): Esqueleto {
     piernas: [calcPierna(caderas[0], pose.P1), calcPierna(caderas[1], p2)],
     brazos: [calcBrazo(hombros[0], pose.B1), calcBrazo(hombros[1], b2)],
     lejano: frontal ? [false, false] : [false, true],
+    curva,
+    columna: columnaDe(cadera, hombro, curva),
+    taloneAltura: [pose.P1.ta ?? 0, p2.ta ?? 0],
   };
+}
+
+/**
+ * La columna como arco: el punto de control de la curva cuadrática se aleja de la cuerda cadera→hombro hacia atrás
+ * (flexión) o hacia delante (extensión) lo justo para que la flecha del arco sea la de un arco de `curva` grados.
+ */
+function columnaDe(cadera: Vec, hombro: Vec, curva: number): [Vec, Vec, Vec] {
+  const cx = hombro[0] - cadera[0];
+  const cy = hombro[1] - cadera[1];
+  const l = Math.hypot(cx, cy) || 1;
+  const flecha = (l / 2) * Math.tan((Math.abs(curva) * Math.PI) / 720);
+  // «Hacia atrás» es la izquierda de la dirección cadera→hombro cuando se mira hacia la derecha.
+  const lado = Math.sign(curva);
+  const nx = -cy / l;
+  const ny = cx / l;
+  const medio: Vec = [(cadera[0] + hombro[0]) / 2, (cadera[1] + hombro[1]) / 2];
+  return [cadera, [medio[0] + nx * 2 * flecha * lado, medio[1] + ny * 2 * flecha * lado], hombro];
+}
+
+/** Punto de la columna (0 = cadera, 1 = hombro): sigue la curvatura, a diferencia de `enTronco`. */
+export function enColumna(e: Esqueleto, k: number): Vec {
+  const [a, c, b] = e.columna;
+  const u = 1 - k;
+  return [u * u * a[0] + 2 * u * k * c[0] + k * k * b[0], u * u * a[1] + 2 * u * k * c[1] + k * k * b[1]];
+}
+
+/** Talón y punta de cada pie, en el mundo. En vista frontal solo importa dónde apoya cada uno. */
+export function pie(e: Esqueleto, i: number): { talon: Vec; punta: Vec } {
+  const tob = e.piernas[i].extremo;
+  const rod = e.piernas[i].articulacion;
+  if (e.vista === 'frontal') {
+    const lado = i === 0 ? 1 : -1;
+    return { talon: [tob[0], tob[1] - 0], punta: [tob[0] + 11 * lado, tob[1] - 7] };
+  }
+  const ta = e.taloneAltura[i] ?? 0;
+  if (ta > 0) {
+    // El pie pivota sobre la punta: el talón sube y la punta sigue en el suelo.
+    const talon: Vec = [tob[0] - 4, ta];
+    return { talon, punta: [talon[0] + Math.sqrt(Math.max(17 * 17 - ta * ta, 1)), 0] };
+  }
+  const apoyado = tob[1] <= 9;
+  if (apoyado) return { talon: [tob[0] - 4, tob[1] - 8], punta: [tob[0] + 13, tob[1] - 8] };
+  // En el aire el pie queda perpendicular a la pierna.
+  const ang = Math.atan2(tob[1] - rod[1], tob[0] - rod[0]) + Math.PI / 2;
+  return { talon: [tob[0], tob[1]], punta: [tob[0] + 13 * Math.cos(ang), tob[1] + 13 * Math.sin(ang)] };
 }
 
 // ---------- Interpolación ----------
@@ -147,8 +218,8 @@ function mezclarValor<T>(a: T, b: T, k: number): T {
   return a;
 }
 
-/** Pose intermedia entre dos poses (k de 0 a 1, con suavizado en los extremos). */
-export function mezclar(p0: Pose, p1: Pose, k: number): Pose {
+/** Pose intermedia entre dos poses (k de 0 a 1, con suavizado en los extremos). Vale para cualquier pose de números. */
+export function mezclar<T>(p0: T, p1: T, k: number): T {
   return mezclarValor(p0, p1, suave(Math.min(1, Math.max(0, k))));
 }
 
