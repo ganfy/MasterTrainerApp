@@ -377,7 +377,11 @@ function PanelEstado({ estado, zonas }: { estado: EstadoTecnica<unknown>; zonas:
 }
 
 /** Guía de técnica de un ejercicio: puntos clave y, por vista, la alineación correcta y sus errores comunes, medidos. */
-export function TecnicaGuia({ guia, zonas }: { guia: GuiaTecnica; zonas: Zona[] }) {
+export function TecnicaGuia({ guia, zonas, compacta = false }: {
+  guia: GuiaTecnica; zonas: Zona[];
+  /** Dentro de una pestaña: sin título ni lista de claves (ya están en «Claves»). */
+  compacta?: boolean;
+}) {
   const [vistaId, setVistaId] = useState(guia.vistas[0].id);
   const [estadoId, setEstadoId] = useState('correcto');
   const vista = guia.vistas.find((v) => v.id === vistaId) ?? guia.vistas[0];
@@ -392,11 +396,15 @@ export function TecnicaGuia({ guia, zonas }: { guia: GuiaTecnica; zonas: Zona[] 
 
   return (
     <section className="tecnica" aria-label={`Técnica y alineación: ${guia.nombre}`}>
-      <h3>Técnica y alineación</h3>
-      <p className="suave guia-nombre">Guía: {guia.nombre}</p>
-      <ul className="claves">
-        {guia.claves.map((c) => <li key={c}>{c}</li>)}
-      </ul>
+      {!compacta && (
+        <>
+          <h3>Técnica y alineación</h3>
+          <p className="suave guia-nombre">Guía: {guia.nombre}</p>
+          <ul className="claves">
+            {guia.claves.map((c) => <li key={c}>{c}</li>)}
+          </ul>
+        </>
+      )}
 
       {guia.vistas.length > 1 && (
         <Chips nombre="Vista" opciones={guia.vistas.map((v) => v.id)} valor={vista.id} onElegir={elegirVista}
@@ -425,10 +433,8 @@ export function TecnicaGuia({ guia, zonas }: { guia: GuiaTecnica; zonas: Zona[] 
       <Leyenda vista={vista} lecturas={lecturas} />
       <PanelEstado estado={estado as EstadoTecnica<unknown>} zonas={zonas} />
       <p className="suave">
-        Los valores de referencia son orientativos, de entrenamiento: no son umbrales clínicos ni un diagnóstico, y cada cuerpo es distinto.
-        Si una posición te duele, no la fuerces: ajusta el ejercicio y, si persiste, consulta a un profesional.
-        Contenido en estado «{guia.estado}», origen: {guia.origen}, fuente: {guia.fuente}, confianza: {guia.confianza}
-        {guia.generadoPorModelo ? '; redactado con ayuda de un modelo de lenguaje y pendiente de contrastar con fuentes y revisión profesional.' : '.'}
+        Referencias orientativas de entrenamiento: no son umbrales clínicos y cada cuerpo es distinto. Si una posición duele, no la fuerces.
+        {compacta ? '' : ` Estado «${guia.estado}», fuente: ${guia.fuente}, confianza: ${guia.confianza}${guia.generadoPorModelo ? '; redactado con ayuda de un modelo de lenguaje, pendiente de revisión profesional.' : '.'}`}
       </p>
     </section>
   );

@@ -1,11 +1,21 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import { useMemo } from 'react';
 import { db } from '../db/db';
 import { clavesDeEjercicio, clavesDeMovilidad } from '../domain/claves';
-import { ejecucionDe } from '../domain/ejecucion';
+import { ejecucionDe, type Agarre, type Ejecucion } from '../domain/ejecucion';
 import { ejecucionDeMovilidad } from '../domain/ejecucionPrehab';
 import { AYUDA_CATEGORIA, ETIQUETA_CATEGORIA, categoriaDe } from '../domain/prehab';
 import { guiasDe } from '../domain/tecnica';
 import type { Ejercicio, Movilidad, Zona } from '../domain/types';
+import type { CondicionId } from '../domain/adaptaciones';
+import { baseDe, ejecucionConEnfoque, escenaDe, grupoEnfoquesDe } from '../domain/enfoques';
+import { VISTAS } from '../domain/vistas3d';
+import { Adaptaciones } from './Adaptaciones';
+import { SelectorEnfoque } from './Enfoques';
+import { PasosEjecucion } from './Instrucciones';
+import { Pestanas, type Pestana } from './Pestanas';
+import { PrimeraPersona } from './PrimeraPersona';
+import { usePreferencia } from './preferencias';
 import { TecnicaGuia } from './Alineacion';
 import { ClavesPanel } from './Claves';
 import { AnimacionBiblioteca, PasosBiblioteca } from './Biblioteca';
@@ -28,57 +38,140 @@ function ZonasDe({ ids, zonas, titulo }: { ids: string[]; zonas: Zona[]; titulo:
   );
 }
 
-/** Zonas que carga y cómo se ejecuta un ejercicio, con dibujo animado cuando lo hay. */
+/** Leyenda visual de la figura: qué significa cada color y cada marca. */
+export function LeyendaFigura({ ajustes = false }: { ajustes?: boolean }) {
+  return (
+    <ul className="leyenda-fig" aria-label="Leyenda del dibujo">
+      <li><i className="lf lf-principal" aria-hidden="true" />Trabaja más</li>
+      <li><i className="lf lf-secundario" aria-hidden="true" />Ayuda</li>
+      <li><i className="lf lf-zona" aria-hidden="true" />Zona que carga</li>
+      <li><i className="lf lf-guia" aria-hidden="true" />Alineación</li>
+      {ajustes && <li><i className="lf lf-ajuste" aria-hidden="true">1</i>Colocación</li>}
+    </ul>
+  );
+}
+
+/** Las indicaciones que hablan de cómo agarrar pasan a decir el agarre elegido, y el esquema lo dibuja. */
+const HABLA_DE_AGARRE = /agarre|prono|supino|neutro|palmas?\b|nudillos/i;
+function conAgarre(e: Ejecucion, nombre: string, agarre: Agarre): Ejecucion {
+  const ajustes = e.ajustes?.map((a) => (HABLA_DE_AGARRE.test(a.texto) ? { ...a, texto: `Las manos, con agarre ${nombre.charAt(0).toLowerCase()}${nombre.slice(1)}: mira el paso «Agarra».` } : a));
+  // Se conserva con qué se agarra en este ejercicio (asas de la máquina, barra…); cambian la orientación y el ancho.
+  return { ...e, ajustes, agarre: e.agarre ? { ...agarre, con: e.agarre.con } : e.agarre };
+}
+
+/** Ejercicios cuyo dibujo lateral cambia con la colocación. */
+const CAMBIA_POSTURA = new Set(['ej-sentadilla-bulgara', 'ej-hip-thrust', 'ej-peso-muerto-rumano']);
+
+const PESTANAS = ['como', 'vista', 'claves', 'errores', 'adapta', 'musculos'] as const;
+type PestanaId = (typeof PESTANAS)[number];
+const esPestana = (v: unknown): v is PestanaId => typeof v === 'string' && (PESTANAS as readonly string[]).includes(v);
+const esLista = (v: unknown): v is CondicionId[] => Array.isArray(v) && v.every((x) => typeof x === 'string');
+const esTexto = (v: unknown): v is string => typeof v === 'string';
+
+/** Guía del ejercicio en pestañas: cómo se hace, tu vista, claves, errores, adaptaciones y músculos. */
 export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; onCerrar: () => void }) {
   const zonas = useLiveQuery(() => db.zonas.toArray(), [], [] as Zona[]);
-  const ej = ejecucionDe(ejercicio);
+  const grupo = grupoEnfoquesDe(ejercicio.id);
+  const base0 = grupo ? baseDe(grupo, ejercicio.id) : '';
+  // La elección se recuerda por ejercicio: el jalón neutro y el prono no comparten agarre.
+  const [enfoqueGuardado, setEnfoque] = usePreferencia<string>(`mt.enfoque.${grupo?.id ?? 'ninguno'}.${ejercicio.id}`, base0, esTexto);
+  const [pestana, setPestana] = usePreferencia<PestanaId>('mt.pestana-ejercicio', 'como', esPestana);
+  const [condiciones, setCondiciones] = usePreferencia<CondicionId[]>('mt.condiciones', [], esLista);
+  const enfoque = grupo?.enfoques.find((e) => e.id === enfoqueGuardado) ?? grupo?.enfoques.find((e) => e.id === base0);
+  const primarios = enfoque?.primarios ?? ejercicio.musculosPrimarios;
+  const secundarios = enfoque?.secundarios ?? ejercicio.musculosSecundarios;
+  const musculos = useMemo(() => resaltadosDe(primarios, secundarios), [primarios, secundarios]);
+
+  const base = ejecucionDe(ejercicio);
+  const conPostura = base && enfoque ? ejecucionConEnfoque(ejercicio.id, base, enfoque.id) : base;
+  // El esquema del agarre sigue al agarre elegido.
+  const ej = conPostura && enfoque?.agarre ? conAgarre(conPostura, enfoque.nombre, enfoque.agarre) : conPostura;
   const guias = guiasDe(ejercicio.id);
   const claves = clavesDeEjercicio(ejercicio.id);
   const biblio = bibliotecaDe(ejercicio.id);
-  return (
-    <Hoja titulo={ejercicio.nombre} onCerrar={onCerrar}>
-      <h3>Ejecución</h3>
-      {biblio && <AnimacionBiblioteca e={biblio} nombre={ejercicio.nombre} />}
-      {ej ? (
+  const escena = escenaDe(grupo, ejercicio.id);
+  const clavesTecnica = guias.flatMap((g) => g.claves);
+
+  const pestanas: Pestana[] = [
+    {
+      id: 'como', titulo: 'Cómo',
+      contenido: (
         <>
-          {biblio && <h4 className="subtitulo-fig">Alineación y músculos</h4>}
-          <EjecucionAnimada
-            key={ejercicio.id} ejecucion={ej} zonas={ejercicio.zonasCargadas} titulo={`Ejecución de ${ejercicio.nombre}`}
-            musculos={resaltadosDe(ejercicio.musculosPrimarios, ejercicio.musculosSecundarios)}
-            mapa={<MusculosMini primarios={ejercicio.musculosPrimarios} secundarios={ejercicio.musculosSecundarios} alto={92} decorativo />}
-          />
-          {ej.generica && (
-            <p className="suave">Dibujo del patrón «{ejercicio.patron}»: sirve de guía general, no muestra los detalles propios de este ejercicio.</p>
+          {biblio && <AnimacionBiblioteca e={biblio} nombre={ejercicio.nombre} />}
+          {ej ? (
+            <>
+              <EjecucionAnimada
+                key={`${ejercicio.id}-${enfoque?.id ?? ''}`} ejecucion={ej} zonas={ejercicio.zonasCargadas} titulo={`Ejecución de ${ejercicio.nombre}`}
+                musculos={musculos}
+                mapa={<MusculosMini primarios={primarios} secundarios={secundarios} alto={92} decorativo />}
+                conColocacion={false}
+              />
+              <LeyendaFigura ajustes={!!ej.ajustes?.length} />
+              {ej.generica && <p className="suave">Dibujo del patrón «{ejercicio.patron}»: guía general, sin los detalles de este ejercicio.</p>}
+              {grupo && !CAMBIA_POSTURA.has(ejercicio.id) && (
+                <p className="suave">El dibujo lateral muestra la {escena && VISTAS[escena].tipo === 'agarre' ? 'postura estándar; el agarre y los codos de tu elección se ven en «Agarre»' : 'colocación estándar'}; los músculos marcados siguen la que elijas.</p>
+              )}
+            </>
+          ) : (
+            <p className="suave">Todavía no hay dibujo para este ejercicio.</p>
           )}
+          {ej && <PasosEjecucion ejecucion={ej} />}
+          {biblio && <PasosBiblioteca e={biblio} />}
+        </>
+      ),
+    },
+  ];
+  if (escena && enfoque) {
+    pestanas.push({
+      id: 'vista', titulo: VISTAS[escena].tipo === 'primera' ? 'Tu vista' : 'Agarre',
+      contenido: <PrimeraPersona escena={escena} enfoque={enfoque.id} ejercicioId={ejercicio.id} musculos={musculos} nombre={ejercicio.nombre} agarre={ej?.agarre ?? enfoque.agarre} />,
+    });
+  }
+  if (claves || clavesTecnica.length) {
+    pestanas.push({
+      id: 'claves', titulo: 'Claves',
+      contenido: claves ? <ClavesPanel claves={claves} titulo={false} /> : <ul className="claves-si">{clavesTecnica.map((c) => <li key={c}>{c}</li>)}</ul>,
+    });
+  }
+  if (guias.length) {
+    pestanas.push({
+      id: 'errores', titulo: 'Errores',
+      contenido: <>{guias.map((g) => <TecnicaGuia key={g.id} guia={g} zonas={zonas} compacta />)}</>,
+    });
+  }
+  pestanas.push(
+    {
+      id: 'adapta', titulo: 'Adapta',
+      contenido: <Adaptaciones ejercicio={ejercicio} grupo={grupo} condiciones={condiciones} onCambiar={setCondiciones} onEnfoque={setEnfoque} />,
+    },
+    {
+      id: 'musculos', titulo: 'Músculos',
+      contenido: (
+        <>
+          <MusculosMapa primarios={primarios} secundarios={secundarios} titulo={`Músculos que trabaja ${ejercicio.nombre}${enfoque ? ` (${enfoque.nombre.toLowerCase()})` : ''}`} />
           <p className="suave">
-            En rojo, los músculos que trabajan (más intenso en la fase de esfuerzo; los secundarios, más suaves y con borde punteado).
-            Los anillos rosados marcan las zonas que carga y las líneas verdes, las referencias de alineación.
-            {ej.ajustes?.length ? ' Las marcas numeradas (ámbar) indican dónde colocar rodillos, almohadillas y manos.' : ''}
-            {' '}Es un dibujo esquemático y orientativo: los ángulos que muestra no son un objetivo fijo.
+            Color pleno: principales; suave y punteado: secundarios{enfoque ? `, según «${enfoque.nombre}»` : ''}. Ilustración orientativa basada en un atlas
+            muscular, no anatomía exacta.
+          </p>
+          <h4>Zonas que carga</h4>
+          <ZonasDe ids={ejercicio.zonasCargadas} zonas={zonas} titulo={`Zonas que carga ${ejercicio.nombre}`} />
+          <p className="suave">
+            Estado del contenido: {ejercicio.estado} · origen: {ejercicio.origen} · fuente: {ejercicio.fuente} · confianza: {ejercicio.confianza}.
+            {ejercicio.generadoPorModelo ? ' Redactado con ayuda de un modelo de lenguaje; pendiente de contrastar con fuentes y revisión profesional.' : ''}
           </p>
         </>
-      ) : (
-        <p className="suave">Todavía no hay dibujo para este ejercicio. Abajo ves las zonas que carga y cómo se hace.</p>
-      )}
-      <p>{ejercicio.instrucciones}</p>
-      {claves && <ClavesPanel claves={claves} />}
-      {biblio && <PasosBiblioteca e={biblio} />}
+      ),
+    },
+  );
 
-      {guias.map((g) => <TecnicaGuia key={g.id} guia={g} zonas={zonas} />)}
-
-      <h3>Músculos que trabaja</h3>
-      <MusculosMapa primarios={ejercicio.musculosPrimarios} secundarios={ejercicio.musculosSecundarios} titulo={`Músculos que trabaja ${ejercicio.nombre}`} />
-      <p className="suave">
-        Color pleno: músculos principales. Color suave y borde punteado: secundarios. Ilustración basada en un atlas muscular de referencia,
-        no en un escaneo ni en una fuente clínica: tiene imprecisiones y algunas regiones son aproximadas. Sirve para orientarte, no es anatomía exacta.
-      </p>
-
-      <h3>Zonas que carga</h3>
-      <ZonasDe ids={ejercicio.zonasCargadas} zonas={zonas} titulo={`Zonas que carga ${ejercicio.nombre}`} />
-      <p className="suave">
-        Estado del contenido: {ejercicio.estado} · origen: {ejercicio.origen} · fuente: {ejercicio.fuente} · confianza: {ejercicio.confianza}.
-        {ejercicio.generadoPorModelo ? ' Redactado con ayuda de un modelo de lenguaje; pendiente de contrastar con fuentes y revisión profesional.' : ''}
-      </p>
+  return (
+    <Hoja titulo={ejercicio.nombre} onCerrar={onCerrar}>
+      <div className="hoja-resumen">
+        <MusculosMini primarios={primarios} secundarios={secundarios} alto={64} decorativo />
+        <p>{ejercicio.instrucciones}</p>
+      </div>
+      {grupo && enfoque && <SelectorEnfoque grupo={grupo} valor={enfoque.id} onElegir={setEnfoque} condiciones={condiciones} />}
+      <Pestanas nombre={`Guía de ${ejercicio.nombre}`} pestanas={pestanas} activa={pestana} onCambiar={(id) => setPestana(id as PestanaId)} />
     </Hoja>
   );
 }

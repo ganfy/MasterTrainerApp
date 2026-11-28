@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import type { Agarre, Ejecucion, Guia, Prop, VistaControl } from '../domain/ejecucion';
+import type { Ejecucion, Guia, Prop, VistaControl } from '../domain/ejecucion';
+import { EsquemaAgarre } from './AgarreEsquema';
 import { puntosDeEsqueleto, type Puntos } from '../domain/alineacion';
 import { silueta, type NivelMusculo } from '../domain/silueta';
 import { curvaVaiven } from './vaiven';
@@ -380,53 +381,8 @@ function Claves({ claves }: { claves?: string[] }) {
 /** La vista de control con el formato de una ejecución, para reutilizar el dibujo. */
 export const comoEscena = (c: VistaControl): Escena => ({ vista: c.vista, poses: c.poses, props: c.props, guias: c.guias });
 
-// ---------- Esquema del agarre ----------
-
-const MITAD = { estrecho: 16, hombros: 28, ancho: 46 } as const;
-const ORIENTACION = {
-  prono: 'Prono: nudillos arriba',
-  supino: 'Supino: nudillos abajo, palmas hacia ti',
-  neutro: 'Neutro: palmas enfrentadas',
-} as const;
-const ANCHO_TEXTO = { estrecho: 'agarre estrecho', hombros: 'al ancho de los hombros', ancho: 'más ancho que los hombros' } as const;
-const CON_TEXTO = { barra: 'barra', asas: 'asas', cuerda: 'cuerda', mancuernas: 'mancuernas', triangulo: 'triángulo' } as const;
-
-/** Vista de frente de las manos sobre lo que se agarra: cuánto se separan y hacia dónde miran los nudillos. */
-export function EsquemaAgarre({ g }: { g: Agarre }) {
-  const cx = 100;
-  const yb = 30;
-  const m = MITAD[g.ancho];
-  const xs = [cx - m, cx + m];
-  const neutro = g.orientacion === 'neutro';
-  const nudillos = (x: number, afuera: 1 | -1): Array<[number, number]> => {
-    if (g.orientacion === 'prono') return [-4, 0, 4].map((dx) => [x + dx, yb - 4.5]);
-    if (g.orientacion === 'supino') return [-4, 0, 4].map((dx) => [x + dx, yb + 4.5]);
-    return [-4, 0, 4].map((dy) => [x + afuera * 3.4, yb + dy]);
-  };
-  const etiqueta = `Agarre ${ORIENTACION[g.orientacion].toLowerCase()}, ${ANCHO_TEXTO[g.ancho]}, con ${CON_TEXTO[g.con]}`;
-  return (
-    <figure className="agarre">
-      <svg viewBox="0 0 200 84" role="img" aria-label={etiqueta}>
-        {!neutro && <line className="objeto" x1={14} y1={yb} x2={186} y2={yb} strokeWidth={6} strokeLinecap="round" />}
-        {neutro && xs.map((x) => <rect key={x} className="objeto" x={x - 3} y={yb - 15} width={6} height={30} rx={3} />)}
-        <line className="ref" x1={cx - 28} y1={yb + 14} x2={cx - 28} y2={60} />
-        <line className="ref" x1={cx + 28} y1={yb + 14} x2={cx + 28} y2={60} />
-        <line className="ref" x1={cx - 28} y1={60} x2={cx + 28} y2={60} strokeDasharray="none" />
-        <text x={cx} y={75} textAnchor="middle">ancho de los hombros</text>
-        {xs.map((x, k) => (
-          <g key={x}>
-            <rect className="mano" x={neutro ? x - 7 : x - 9} y={neutro ? yb - 9 : yb - 7} width={neutro ? 14 : 18} height={neutro ? 18 : 14} rx={5} />
-            {nudillos(x, k === 0 ? -1 : 1).map(([px, py], j) => <circle key={j} className="nudillo" cx={px} cy={py} r={1.3} />)}
-          </g>
-        ))}
-      </svg>
-      <figcaption>
-        <strong>{ORIENTACION[g.orientacion]}</strong> · {ANCHO_TEXTO[g.ancho]} · {CON_TEXTO[g.con]}
-        <br />{g.texto}
-      </figcaption>
-    </figure>
-  );
-}
+// El esquema del agarre vive en AgarreEsquema.tsx.
+export { EsquemaAgarre } from './AgarreEsquema';
 
 /** Lista numerada de colocación (la misma numeración que las insignias del dibujo) y esquema del agarre. */
 export function Colocacion({ ejecucion }: { ejecucion: Ejecucion }) {
@@ -450,8 +406,10 @@ export function Colocacion({ ejecucion }: { ejecucion: Ejecucion }) {
 /** Curva suave de 0 a 1: el esfuerzo del músculo crece hacia la posición final del movimiento. */
 const suavizar = (k: number) => k * k * (3 - 2 * k);
 
-export function EjecucionAnimada({ ejecucion, zonas, titulo, mapa, musculos }: {
+export function EjecucionAnimada({ ejecucion, zonas, titulo, mapa, musculos, conColocacion = true }: {
   ejecucion: Ejecucion; zonas: string[]; titulo: string;
+  /** Lista de colocación y agarre debajo del dibujo (la hoja del ejercicio la muestra en sus pasos). */
+  conColocacion?: boolean;
   /** Mapa de músculos que se intensifica con la fase del movimiento (la variable `--esfuerzo` baja hasta él). */
   mapa?: ReactNode;
   /** Músculos que se marcan sobre el cuerpo; si no se dan, los de la propia ejecución. */
@@ -508,7 +466,7 @@ export function EjecucionAnimada({ ejecucion, zonas, titulo, mapa, musculos }: {
             onChange={(ev) => { setReproduce(false); setK(Number(ev.target.value)); }} />
         </div>
       )}
-      <Colocacion ejecucion={ejecucion} />
+      {conColocacion && <Colocacion ejecucion={ejecucion} />}
     </div>
   );
 }
