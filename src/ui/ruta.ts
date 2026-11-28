@@ -11,6 +11,7 @@ export type Ruta =
   | { zona: 'entrenamiento'; pestaña: PestañaEntrenamiento }
   | { zona: 'prehab'; pestaña: PestañaPrehab }
   | { zona: 'molestias' }
+  | { zona: 'patrones' }
   | { zona: 'datos' };
 
 /** Lee la ruta del hash (#/entrenamiento/libre). Lo desconocido lleva al menú. */
@@ -18,6 +19,7 @@ export function parseRuta(hash: string): Ruta {
   const [zona, pestaña] = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (zona === 'datos') return { zona: 'datos' };
   if (zona === 'molestias') return { zona: 'molestias' };
+  if (zona === 'patrones') return { zona: 'patrones' };
   if (zona === 'entrenamiento') {
     const p = PESTAÑAS_ENTRENAMIENTO.find((x) => x === pestaña);
     return { zona: 'entrenamiento', pestaña: p ?? 'semana' };
@@ -34,6 +36,7 @@ export function hashDe(ruta: Ruta): string {
     case 'menu': return '#/';
     case 'datos': return '#/datos';
     case 'molestias': return '#/molestias';
+    case 'patrones': return '#/patrones';
     case 'entrenamiento': return `#/entrenamiento/${ruta.pestaña}`;
     case 'prehab': return `#/prehab/${ruta.pestaña}`;
   }

@@ -338,5 +338,46 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true
+  },
+  {
+    "id": "pat-ejercicio-molestia",
+    "tipo": "hipótesis",
+    "condicion": {
+      "ventanaDias": 56,
+      "horasTras": 48,
+      "minExposiciones": 4
+    },
+    "accion": {
+      "posibleContribuyente": {
+        "minCoincidencias": 3,
+        "tasaMin": 0.5,
+        "diferenciaMin": 0.3
+      },
+      "aVigilar": {
+        "minCoincidencias": 2,
+        "tasaMin": 0.34,
+        "diferenciaMin": 0.15
+      },
+      "minSesionesComparacion": 3,
+      "solapeAcompanante": 0.8,
+      "subidaCarga": 1.25,
+      "prehab": {
+        "maximo": 3,
+        "categorias": [
+          "activación",
+          "movilidad"
+        ]
+      }
+    },
+    "peso": 0.5,
+    "explicacion": "Un ejercicio pasa a «posible contribuyente» de la molestia de una zona si, en las últimas 8 semanas, lo hiciste al menos 4 veces, al menos 3 fueron seguidas de molestia en esa zona en las 48 h siguientes (la mitad o más) y eso ocurre al menos 30 puntos más a menudo que tras las sesiones sin él. Con menos coincidencias queda «a vigilar». No es una causa: es una coincidencia en tus registros. Se avisa si otro ejercicio aparece casi siempre en las mismas sesiones (no se pueden separar) y se proponen hasta tres entradas de prehab de activación o movilidad para la zona.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
   }
 ]

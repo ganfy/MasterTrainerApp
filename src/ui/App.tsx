@@ -10,6 +10,7 @@ import { Entrenar } from './Entrenar';
 import { Historial } from './Historial';
 import { Menu } from './Menu';
 import { Molestias } from './Molestias';
+import { Patrones } from './Patrones';
 import { Prehab } from './Prehab';
 import { navegar, useRuta, type PestañaEntrenamiento, type PestañaPrehab } from './ruta';
 import { Semana } from './Semana';
@@ -74,6 +75,12 @@ export function App() {
         <>
           <BarraZona titulo="Análisis de molestias" />
           <main className="contenedor"><Molestias /></main>
+        </>
+      )}
+      {ruta.zona === 'patrones' && (
+        <>
+          <BarraZona titulo="Patrones" />
+          <main className="contenedor"><Patrones /></main>
         </>
       )}
       {ruta.zona === 'entrenamiento' && (

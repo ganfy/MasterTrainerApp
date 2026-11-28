@@ -412,3 +412,23 @@ select.campo { color-scheme: dark; }
 .biblio-sin { margin: 0; text-align: center; }
 .biblio-pasos { margin: .3rem 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
 .subtitulo-fig { margin: .6rem 0 .1rem; font-size: .95rem; color: var(--suave); }
+
+/* ---------- Patrones ---------- */
+button.enlace { background: none; border: none; padding: 0; color: var(--acento); font: inherit; font-size: .88rem; cursor: pointer; min-height: 0; }
+.patron { display: grid; gap: .5rem; }
+.patron-titulo { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+.patron-titulo strong { font-size: 1.05rem; }
+.nivel-patron { font-size: .78rem; font-weight: 700; border-radius: 999px; padding: .1rem .55rem; }
+.nivel-patron.posible { background: var(--alerta-fondo, #3a2a12); color: var(--alerta, #ffb547); border: 1px solid currentColor; }
+.nivel-patron.vigilar { background: transparent; color: var(--suave); border: 1px dashed currentColor; }
+.patron-expl { margin: 0; padding-left: 1.1rem; display: grid; gap: .25rem; font-size: .92rem; }
+.linea-tiempo { display: flex; flex-wrap: wrap; gap: .3rem; list-style: none; margin: 0; padding: 0; }
+.linea-tiempo li { display: grid; justify-items: center; gap: .1rem; font-size: .68rem; color: var(--suave); min-width: 2.1rem; }
+.punto-exp { width: 1.05rem; height: 1.05rem; border-radius: 50%; display: inline-grid; place-items: center; font-size: .62rem; font-weight: 700; }
+.punto-exp.molestia { background: var(--peligro); color: #1a0d10; }
+.punto-exp.sin-molestia { background: var(--hecho); color: #0d1f15; }
+.punto-exp.sin-registro { border: 1.5px dashed var(--suave); }
+.punto-exp.pendiente { border: 1.5px solid var(--suave); opacity: .6; }
+.leyenda-tiempo { display: flex; flex-wrap: wrap; gap: .25rem .8rem; font-size: .75rem; color: var(--suave); list-style: none; margin: 0; padding: 0; }
+.leyenda-tiempo li { display: inline-flex; align-items: center; gap: .3rem; }
+.leyenda-tiempo .punto-exp { width: .8rem; height: .8rem; }

@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { db } from '../db/db';
 import { fechaLocal } from '../db/repo';
-import { asegurarSesionDelDia, marcarMovilidad, sesionDelDia } from '../db/semana';
+import { DIAS, asegurarSesionDelDia, diaDeSemana, marcarMovilidad, sesionDelDia } from '../db/semana';
 import type { LecturaSemaforo } from '../db/semaforo';
 import { CATEGORIAS_PREHAB, GRUPOS_PREHAB, MOMENTOS_PREHAB, type CategoriaPrehab, type GrupoPrehab } from '../domain/listas';
 import { AYUDA_CATEGORIA, ETIQUETA_CATEGORIA, categoriaDe, filtrarCatalogo, vistaDeRutina } from '../domain/prehab';
@@ -11,11 +11,12 @@ import type { Movilidad, RutinaPrehab } from '../domain/types';
 import { Chips } from './Chips';
 import { MovilidadHoja } from './EjercicioHoja';
 import { BotonGuia } from './Musculos';
-import type { PestañaPrehab } from './ruta';
+import { navegar, type PestañaPrehab } from './ruta';
+import { leerPatrones } from '../db/patrones';
 import { AvisoMovilidad, BannerAlertas, nombreDe, useSemaforo } from './Semaforo';
 
 /** Lo que ya se hizo hoy, y cómo marcarlo: cuenta en la sesión del día, igual que la movilidad de la semana. */
-function useHoy() {
+export function useHoy() {
   const fecha = fechaLocal();
   const sesion = useLiveQuery(() => sesionDelDia(db, fecha), [fecha]);
   const hechas = useMemo(() => new Set(sesion?.movilidadIds ?? []), [sesion]);
@@ -40,7 +41,7 @@ interface FilaProps {
   aviso?: 'linea' | 'insignia';
 }
 
-function FilaMovilidad({ m, estado, lectura, hecha, onAlternar, onGuia, mostrarCategoria, nota, aviso = 'linea' }: FilaProps) {
+export function FilaMovilidad({ m, estado, lectura, hecha, onAlternar, onGuia, mostrarCategoria, nota, aviso = 'linea' }: FilaProps) {
   const bloqueada = estado.nivel === 'rojo';
   const categoria = categoriaDe(m);
   const detalle = [mostrarCategoria ? ETIQUETA_CATEGORIA[categoria] : null, m.duracion].filter(Boolean).join(' · ');
@@ -161,6 +162,38 @@ function Sugeridas({ lectura, hechas, onAlternar, onGuia }: {
   );
 }
 
+/** Prehab propuesto por los patrones entre ejercicios y molestias (ver la zona «Patrones»). */
+function PorPatrones({ lectura, hechas, onAlternar, onGuia }: {
+  lectura: LecturaSemaforo; hechas: ReadonlySet<string>; onAlternar: (id: string) => void; onGuia: (m: Movilidad) => void;
+}) {
+  const datos = useLiveQuery(() => leerPatrones(db).catch(() => null), []);
+  if (!datos?.prehab.length) return null;
+  const hoy = DIAS[diaDeSemana(fechaLocal())];
+  const planHoy = datos.plan.find((d) => d.dia === diaDeSemana(fechaLocal()));
+  return (
+    <section className="tarjeta sugerido" aria-label="Por tus patrones">
+      <header className="tarjeta-cab">
+        <div className="fila-split">
+          <strong>Por tus patrones</strong>
+          <button type="button" className="enlace" onClick={() => navegar({ zona: 'patrones' })}>Ver patrones ›</button>
+        </div>
+        <span className="suave">Antes de los ejercicios que coinciden con tus molestias. Máximo {datos.resumen.parametros.prehab.maximo} por patrón.</span>
+      </header>
+      <ul className="lista-prehab">
+        {datos.prehab.map((x) => {
+          const tocaHoy = planHoy ? x.dias.includes(planHoy.dia) : false;
+          return (
+            <FilaMovilidad key={x.movilidad.id} m={x.movilidad} estado={estadoDeMovilidad(x.movilidad, lectura.semaforos)} lectura={lectura}
+              hecha={hechas.has(x.movilidad.id)} onAlternar={() => onAlternar(x.movilidad.id)} onGuia={() => onGuia(x.movilidad)}
+              mostrarCategoria aviso="insignia"
+              nota={`${tocaHoy ? `Hoy (${hoy.toLowerCase()}) toca` : 'Antes de'} ${x.antesDe.join(', ')}. ${x.razones[0] ?? ''}`} />
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function Rutinas({ lectura, rutinas, hechas, onAlternar, onGuia }: {
   lectura: LecturaSemaforo; rutinas: RutinaPrehab[]; hechas: ReadonlySet<string>; onAlternar: (id: string) => void; onGuia: (m: Movilidad) => void;
 }) {
@@ -178,6 +211,7 @@ function Rutinas({ lectura, rutinas, hechas, onAlternar, onGuia }: {
       </p>
       <BannerAlertas semaforos={lectura.semaforos} zonas={lectura.zonas} />
       <Sugeridas lectura={lectura} hechas={hechas} onAlternar={onAlternar} onGuia={onGuia} />
+      <PorPatrones lectura={lectura} hechas={hechas} onAlternar={onAlternar} onGuia={onGuia} />
 
       <h2 className="subtitulo">Rutinas por grupo</h2>
       <Chips nombre="Grupo muscular" opciones={GRUPOS_PREHAB} valor={grupo} onElegir={setGrupo}
