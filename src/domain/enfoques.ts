@@ -356,7 +356,7 @@ export const GRUPOS_ENFOQUE: GrupoEnfoques[] = [
       {
         id: 'supino', nombre: 'Supino estrecho', corto: 'Supino', como: ['Palmas hacia ti, manos al ancho de los hombros o algo menos.', 'Codos hacia delante y abajo.'],
         efecto: 'Dorsal con mucho más bíceps; el codo baja por delante.', primarios: ['dorsal ancho', 'bíceps'], secundarios: ['braquial', 'romboides'],
-        agarre: { orientacion: 'supino', ancho: 'estrecho', con: 'barra', texto: 'Palmas hacia ti, al ancho de los hombros.' },
+        agarre: { orientacion: 'supino', ancho: 'hombros', con: 'barra', texto: 'Palmas hacia ti, al ancho de los hombros.' },
         condiciones: { hombro: { tipo: 'recomendado', texto: 'Suele ser cómodo para el hombro.' } },
       },
       {

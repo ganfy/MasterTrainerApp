@@ -12,6 +12,7 @@ import { baseDe, ejecucionConEnfoque, escenaDe, grupoEnfoquesDe } from '../domai
 import { VISTAS } from '../domain/vistas3d';
 import { Adaptaciones } from './Adaptaciones';
 import { SelectorEnfoque } from './Enfoques';
+import { PasosEjecucion } from './Instrucciones';
 import { Pestanas, type Pestana } from './Pestanas';
 import { PrimeraPersona } from './PrimeraPersona';
 import { usePreferencia } from './preferencias';
@@ -53,7 +54,7 @@ export function LeyendaFigura({ ajustes = false }: { ajustes?: boolean }) {
 /** Las indicaciones que hablan de cómo agarrar pasan a decir el agarre elegido, y el esquema lo dibuja. */
 const HABLA_DE_AGARRE = /agarre|prono|supino|neutro|palmas?\b|nudillos/i;
 function conAgarre(e: Ejecucion, nombre: string, agarre: Agarre): Ejecucion {
-  const ajustes = e.ajustes?.map((a) => (HABLA_DE_AGARRE.test(a.texto) ? { ...a, texto: `${nombre}: ${agarre.texto}` } : a));
+  const ajustes = e.ajustes?.map((a) => (HABLA_DE_AGARRE.test(a.texto) ? { ...a, texto: `Las manos, con agarre ${nombre.charAt(0).toLowerCase()}${nombre.slice(1)}: mira el paso «Agarra».` } : a));
   // Se conserva con qué se agarra en este ejercicio (asas de la máquina, barra…); cambian la orientación y el ancho.
   return { ...e, ajustes, agarre: e.agarre ? { ...agarre, con: e.agarre.con } : e.agarre };
 }
@@ -103,6 +104,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
                 key={`${ejercicio.id}-${enfoque?.id ?? ''}`} ejecucion={ej} zonas={ejercicio.zonasCargadas} titulo={`Ejecución de ${ejercicio.nombre}`}
                 musculos={musculos}
                 mapa={<MusculosMini primarios={primarios} secundarios={secundarios} alto={92} decorativo />}
+                conColocacion={false}
               />
               <LeyendaFigura ajustes={!!ej.ajustes?.length} />
               {ej.generica && <p className="suave">Dibujo del patrón «{ejercicio.patron}»: guía general, sin los detalles de este ejercicio.</p>}
@@ -113,6 +115,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
           ) : (
             <p className="suave">Todavía no hay dibujo para este ejercicio.</p>
           )}
+          {ej && <PasosEjecucion ejecucion={ej} />}
           {biblio && <PasosBiblioteca e={biblio} />}
         </>
       ),
