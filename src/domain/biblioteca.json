@@ -1,0 +1,1956 @@
+{
+ "origen": "https://github.com/hasaneyldrm/exercises-dataset",
+ "commit": "7455efae41b330c265e7cd4b78dfa848e7ce5ebd",
+ "licenciaDatos": "MIT",
+ "atribucionMedios": "© Gym visual — https://gymvisual.com/",
+ "entradas": {
+  "ej-abduccion-maquina": {
+   "id": "0597",
+   "nombre": "lever seated hip abduction",
+   "gif": "videos/0597-CHpahtl.gif",
+   "imagen": "images/0597-CHpahtl.jpg",
+   "objetivo": "abductors",
+   "secundarios": [
+    "glutes",
+    "hamstrings"
+   ],
+   "equipo": "leverage machine",
+   "pasos": [
+    "Ajusta la altura del asiento de modo que tus rodillas formen un ángulo de 90 grados.",
+    "Siéntate en la máquina con la espalda apoyada en el respaldo y los pies sobre los apoyapiés.",
+    "Coloca las manos en las asas laterales para mayor estabilidad.",
+    "Activa los abductores y empuja lentamente las piernas hacia afuera, alejándolas de la línea media del cuerpo.",
+    "Haz una pausa al final del movimiento y luego junta lentamente las piernas de nuevo hasta la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-abduccion-tumbada": {
+   "id": "0710",
+   "nombre": "side hip abduction",
+   "gif": "videos/0710-7WaDzyL.gif",
+   "imagen": "images/0710-7WaDzyL.jpg",
+   "objetivo": "abductors",
+   "secundarios": [
+    "glutes",
+    "quadriceps"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros y las manos en las caderas.",
+    "Traslada el peso a una pierna y levanta la pierna opuesta hacia el lado, manteniéndola recta.",
+    "Haz una pausa por un momento en la posición alta, luego baja lentamente la pierna de nuevo a la posición inicial.",
+    "Repite del otro lado.",
+    "Continúa alternando lados durante el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-aduccion-maquina": {
+   "id": "0598",
+   "nombre": "lever seated hip adduction",
+   "gif": "videos/0598-oHsrypV.gif",
+   "imagen": "images/0598-oHsrypV.jpg",
+   "objetivo": "adductors",
+   "secundarios": [
+    "hamstrings",
+    "glutes"
+   ],
+   "equipo": "leverage machine",
+   "pasos": [
+    "Ajusta la altura del asiento y colócate en la máquina con la espalda apoyada en el respaldo.",
+    "Coloca los pies sobre los apoyapiés y agarra las asas para mayor estabilidad.",
+    "Activa los aductores y junta lentamente las piernas, apretando la parte interna de los muslos.",
+    "Haz una pausa breve en el punto máximo de contracción, luego vuelve lentamente a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-aduccion-polea": {
+   "id": "0168",
+   "nombre": "cable hip adduction",
+   "gif": "videos/0168-hBGWILP.gif",
+   "imagen": "images/0168-hBGWILP.jpg",
+   "objetivo": "adductors",
+   "secundarios": [
+    "glutes",
+    "quadriceps"
+   ],
+   "equipo": "cable",
+   "pasos": [
+    "Sujeta el manguito de tobillo a tu tobillo y ponte de pie frente a la máquina de cable.",
+    "Colócate lo suficientemente alejado de la máquina para que haya tensión en el cable.",
+    "Coloca las manos sobre la máquina para apoyarte.",
+    "Manteniendo la pierna recta, mueve lentamente la pierna por delante del cuerpo hacia la línea media.",
+    "Haz una pausa por un momento al final del movimiento, luego regresa lentamente a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-aperturas-pecho-maquina": {
+   "id": "0596",
+   "nombre": "lever seated fly",
+   "gif": "videos/0596-v3xmPAR.gif",
+   "imagen": "images/0596-v3xmPAR.jpg",
+   "objetivo": "pectorals",
+   "secundarios": [
+    "deltoids",
+    "trapezius"
+   ],
+   "equipo": "leverage machine",
+   "pasos": [
+    "Ajusta la altura del asiento y colócate en la máquina con la espalda apoyada en la almohadilla.",
+    "Agarra las asas con un agarre pronado y mantén los codos ligeramente flexionados.",
+    "Exhala y empuja las asas hacia adelante, juntándolas frente a tu pecho.",
+    "Haz una pausa por un momento, contrayendo los músculos del pecho.",
+    "Inhala y vuelve lentamente a la posición inicial, permitiendo que los músculos del pecho se estiren.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-aterrizaje-unipodal": {
+   "id": "1374",
+   "nombre": "box jump down with one leg stabilization",
+   "gif": "videos/1374-iPm26QU.gif",
+   "imagen": "images/1374-iPm26QU.jpg",
+   "objetivo": "calves",
+   "secundarios": [
+    "quadriceps",
+    "hamstrings",
+    "glutes"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Ponte de pie frente a una caja o plataforma con los pies separados a la altura de los hombros.",
+    "Flexiona las rodillas y salta sobre la caja, aterrizando suavemente con un pie sobre la caja y el otro pie colgando del borde.",
+    "Estabilízate sobre la caja con el pie que está sobre ella, mientras mantienes el otro pie fuera del suelo.",
+    "Mantén esta posición durante unos segundos, activando los músculos de la pantorrilla para conservar el equilibrio.",
+    "Baja lentamente con el pie que está sobre la caja, volviendo a la posición inicial.",
+    "Repite el ejercicio con la otra pierna."
+   ],
+   "nota": null
+  },
+  "ej-crunch-polea": {
+   "id": "0175",
+   "nombre": "cable kneeling crunch",
+   "gif": "videos/0175-WW95auq.gif",
+   "imagen": "images/0175-WW95auq.jpg",
+   "objetivo": "abs",
+   "secundarios": [
+    "obliques"
+   ],
+   "equipo": "cable",
+   "pasos": [
+    "Sujeta una agarradera de cuerda a una polea alta y ponte de rodillas de espaldas a la máquina.",
+    "Sujeta la agarradera de cuerda con ambas manos y colócala detrás de la cabeza, manteniendo los codos hacia afuera a los lados.",
+    "Manteniendo las caderas inmóviles, flexiona la cintura y encoge el torso hacia los muslos.",
+    "Haz una pausa por un momento en la parte inferior, luego regresa lentamente a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-curl-biceps": {
+   "id": "0294",
+   "nombre": "dumbbell biceps curl",
+   "gif": "videos/0294-NbVPDMW.gif",
+   "imagen": "images/0294-NbVPDMW.jpg",
+   "objetivo": "biceps",
+   "secundarios": [
+    "forearms"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Ponte de pie con una mancuerna en cada mano, con las palmas hacia adelante y los brazos completamente extendidos.",
+    "Manteniendo los brazos superiores fijos, exhala y levanta el peso mientras contraes los bíceps.",
+    "Continúa levantando las pesas hasta que los bíceps estén completamente contraídos y las mancuernas estén a la altura de los hombros.",
+    "Mantén la posición contraída durante una breve pausa mientras aprietas los bíceps.",
+    "Inhala y comienza a bajar lentamente las mancuernas de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-curl-concentrado": {
+   "id": "0297",
+   "nombre": "dumbbell concentration curl",
+   "gif": "videos/0297-gvsWLQw.gif",
+   "imagen": "images/0297-gvsWLQw.jpg",
+   "objetivo": "biceps",
+   "secundarios": [
+    "forearms"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Siéntate en un banco con las piernas separadas y una mancuerna en una mano, apoyando el codo en la parte interna del muslo.",
+    "Extiende completamente el brazo y sujeta la mancuerna con un agarre supino.",
+    "Manteniendo el brazo superior quieto, exhala y flexiona el peso hacia el hombro mientras contraes el bíceps.",
+    "Continúa levantando la mancuerna hasta que el bíceps esté completamente contraído y la mancuerna esté a la altura del hombro.",
+    "Mantén la posición contraída durante una breve pausa mientras aprietas los bíceps.",
+    "Inhala y baja lentamente la mancuerna de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado, luego cambia de brazo."
+   ],
+   "nota": null
+  },
+  "ej-curl-femoral": {
+   "id": "0586",
+   "nombre": "lever lying leg curl",
+   "gif": "videos/0586-17lJ1kr.gif",
+   "imagen": "images/0586-17lJ1kr.jpg",
+   "objetivo": "hamstrings",
+   "secundarios": [
+    "calves"
+   ],
+   "equipo": "leverage machine",
+   "pasos": [
+    "Ajusta la máquina a tu cuerpo y selecciona el peso deseado.",
+    "Túmbate boca abajo en la máquina con las piernas rectas y los talones contra la palanca acolchada.",
+    "Sujeta las asas o los lados de la máquina para mayor estabilidad.",
+    "Manteniendo la parte superior del cuerpo inmóvil, exhala y flexiona las piernas hacia arriba tanto como sea posible sin levantar las caderas de la almohadilla.",
+    "Mantén la posición contraída durante una pausa breve mientras aprietas los isquiotibiales.",
+    "Inhala y baja lentamente la palanca de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-curl-femoral-unilateral": {
+   "id": "3195",
+   "nombre": "lever lying two-one leg curl",
+   "gif": "videos/3195-UXpKJoq.gif",
+   "imagen": "images/3195-UXpKJoq.jpg",
+   "objetivo": "hamstrings",
+   "secundarios": [
+    "glutes"
+   ],
+   "equipo": "leverage machine",
+   "pasos": [
+    "Ajusta la máquina a tu cuerpo y siéntate en ella con la espalda apoyada en el respaldo.",
+    "Coloca las piernas sobre la almohadilla de la palanca, justo encima de los tobillos.",
+    "Sujeta las asas a los lados de la máquina para mayor apoyo.",
+    "Manteniendo la parte superior del cuerpo inmóvil, exhala y flexiona las piernas hacia los glúteos.",
+    "Haz una pausa breve en lo alto, luego inhala y baja lentamente las piernas de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-curl-martillo": {
+   "id": "0313",
+   "nombre": "dumbbell hammer curl",
+   "gif": "videos/0313-slDvUAU.gif",
+   "imagen": "images/0313-slDvUAU.jpg",
+   "objetivo": "biceps",
+   "secundarios": [
+    "forearms"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Ponte de pie con una mancuerna en cada mano, con las palmas mirando hacia el torso.",
+    "Mantén los codos cerca del torso y gira las palmas de las manos hasta que queden mirando hacia adelante.",
+    "Esta será tu posición inicial.",
+    "Ahora, manteniendo los brazos superiores quietos, exhala y flexiona los brazos contrayendo los bíceps.",
+    "Continúa levantando las pesas hasta que los bíceps estén completamente contraídos y las mancuernas estén a la altura de los hombros.",
+    "Mantén la posición contraída durante una breve pausa mientras aprietas los bíceps.",
+    "Luego, inhala y comienza a bajar lentamente las mancuernas de vuelta a la posición inicial.",
+    "Repite el número de repeticiones recomendado."
+   ],
+   "nota": null
+  },
+  "ej-curl-nordico": {
+   "id": "0496",
+   "nombre": "inverse leg curl (bench support)",
+   "gif": "videos/0496-ms7tjSG.gif",
+   "imagen": "images/0496-ms7tjSG.jpg",
+   "objetivo": "hamstrings",
+   "secundarios": [
+    "glutes",
+    "calves"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Túmbate boca abajo en un banco con las caderas en el borde y las piernas extendidas rectas detrás de ti.",
+    "Sujétate del banco para mayor apoyo.",
+    "Manteniendo la parte superior del cuerpo quieta, dobla las rodillas y curva las piernas hacia los glúteos.",
+    "Haz una pausa breve en la parte superior, luego extiende lentamente las piernas de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-dead-bug": {
+   "id": "0276",
+   "nombre": "dead bug",
+   "gif": "videos/0276-iny3m5y.gif",
+   "imagen": "images/0276-iny3m5y.jpg",
+   "objetivo": "abs",
+   "secundarios": [
+    "hip flexors",
+    "lower back"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Túmbate boca arriba con los brazos extendidos hacia el techo.",
+    "Flexiona las rodillas y levanta las piernas del suelo, formando un ángulo de 90 grados en las caderas y las rodillas.",
+    "Activa el core y la zona lumbar para presionar la zona lumbar contra el suelo.",
+    "Baja lentamente el brazo derecho y la pierna izquierda hacia el suelo, manteniéndolos rectos y justo por encima del suelo.",
+    "Haz una pausa breve y luego vuelve a la posición inicial.",
+    "Repite el movimiento con el brazo izquierdo y la pierna derecha.",
+    "Continúa alternando lados durante el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-dominada-asistida": {
+   "id": "0017",
+   "nombre": "assisted pull-up",
+   "gif": "videos/0017-kiJ4Z2K.gif",
+   "imagen": "images/0017-kiJ4Z2K.jpg",
+   "objetivo": "lats",
+   "secundarios": [
+    "biceps",
+    "forearms"
+   ],
+   "equipo": "leverage machine",
+   "pasos": [
+    "Ajusta la máquina a los valores de peso y altura deseados.",
+    "Agarra las agarraderas con un agarre prono, un poco más separadas que el ancho de los hombros.",
+    "Cuélgate con los brazos completamente extendidos y los pies sin tocar el suelo.",
+    "Activa los músculos de la espalda y lleva el cuerpo hacia arriba hacia las agarraderas, manteniendo los codos cerca del cuerpo.",
+    "Continúa subiendo hasta que la barbilla quede por encima de las agarraderas.",
+    "Haz una pausa por un momento en la parte superior, luego baja lentamente el cuerpo de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-elevacion-lateral-polea": {
+   "id": "0192",
+   "nombre": "cable one arm lateral raise",
+   "gif": "videos/0192-wEulIzp.gif",
+   "imagen": "images/0192-wEulIzp.jpg",
+   "objetivo": "delts",
+   "secundarios": [
+    "traps",
+    "triceps"
+   ],
+   "equipo": "cable",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros, frente a la máquina de cable.",
+    "Sujeta la agarradera del cable con una mano, con la palma hacia abajo, y colócate lo suficientemente alejado de la máquina para que haya tensión en el cable.",
+    "Mantén el brazo recto y levántalo lentamente hacia el lado hasta que quede paralelo al suelo.",
+    "Haz una pausa breve en la parte más alta, luego baja lentamente el brazo de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado, luego cambia de lado."
+   ],
+   "nota": null
+  },
+  "ej-elevacion-piernas": {
+   "id": "0472",
+   "nombre": "hanging leg raise",
+   "gif": "videos/0472-I3tsCnC.gif",
+   "imagen": "images/0472-I3tsCnC.jpg",
+   "objetivo": "abs",
+   "secundarios": [
+    "hip flexors"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Cuélgate de una barra de dominadas con los brazos completamente extendidos y las palmas mirando hacia afuera.",
+    "Activa el core y levanta las piernas frente a ti, manteniéndolas rectas.",
+    "Continúa levantando hasta que las piernas estén paralelas al suelo o tan alto como puedas llegar cómodamente.",
+    "Haz una pausa por un momento en la parte superior, luego baja lentamente las piernas de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-elevaciones-laterales": {
+   "id": "0334",
+   "nombre": "dumbbell lateral raise",
+   "gif": "videos/0334-DsgkuIt.gif",
+   "imagen": "images/0334-DsgkuIt.jpg",
+   "objetivo": "delts",
+   "secundarios": [
+    "traps"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros y sostén una mancuerna en cada mano, con las palmas hacia el cuerpo.",
+    "Mantén la espalda recta y activa el core.",
+    "Levanta los brazos hacia los lados hasta que queden paralelos al suelo, manteniendo una ligera flexión en los codos.",
+    "Haz una pausa por un momento en la parte superior, luego baja lentamente los brazos de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-extension-cuadriceps": {
+   "id": "0585",
+   "nombre": "lever leg extension",
+   "gif": "videos/0585-my33uHU.gif",
+   "imagen": "images/0585-my33uHU.jpg",
+   "objetivo": "quads",
+   "secundarios": [
+    "hamstrings"
+   ],
+   "equipo": "leverage machine",
+   "pasos": [
+    "Ajusta la altura del asiento y el respaldo de la máquina a tu cuerpo.",
+    "Siéntate en la máquina con la espalda apoyada en el respaldo y los pies sobre la almohadilla para los pies.",
+    "Sujeta las asas o las barras laterales para mayor estabilidad.",
+    "Extiende las piernas hacia adelante enderezando las rodillas, levantando el peso.",
+    "Haz una pausa breve en lo alto, luego baja lentamente el peso de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-extension-cuadriceps-unilateral": {
+   "id": "0585",
+   "nombre": "lever leg extension",
+   "gif": "videos/0585-my33uHU.gif",
+   "imagen": "images/0585-my33uHU.jpg",
+   "objetivo": "quads",
+   "secundarios": [
+    "hamstrings"
+   ],
+   "equipo": "leverage machine",
+   "pasos": [
+    "Ajusta la altura del asiento y el respaldo de la máquina a tu cuerpo.",
+    "Siéntate en la máquina con la espalda apoyada en el respaldo y los pies sobre la almohadilla para los pies.",
+    "Sujeta las asas o las barras laterales para mayor estabilidad.",
+    "Extiende las piernas hacia adelante enderezando las rodillas, levantando el peso.",
+    "Haz una pausa breve en lo alto, luego baja lentamente el peso de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": "En la imagen, con las dos piernas."
+  },
+  "ej-extension-muneca": {
+   "id": "0358",
+   "nombre": "dumbbell one arm reverse wrist curl",
+   "gif": "videos/0358-BwSNDGt.gif",
+   "imagen": "images/0358-BwSNDGt.jpg",
+   "objetivo": "forearms",
+   "secundarios": [
+    "wrist extensors"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Siéntate en un banco o silla con los pies apoyados en el suelo.",
+    "Sostén una mancuerna en una mano con agarre prono, con la palma hacia abajo.",
+    "Apoya el antebrazo sobre el muslo, con la muñeca colgando fuera del borde.",
+    "Baja lentamente la mancuerna hacia el suelo flexionando la muñeca.",
+    "Haz una pausa por un momento en la parte inferior, luego flexiona lentamente la muñeca de vuelta hacia el cuerpo.",
+    "Repite el número de repeticiones deseado, luego cambia al otro brazo."
+   ],
+   "nota": null
+  },
+  "ej-face-pull": {
+   "id": "0203",
+   "nombre": "cable rear delt row (with rope)",
+   "gif": "videos/0203-wqNPGCg.gif",
+   "imagen": "images/0203-wqNPGCg.jpg",
+   "objetivo": "delts",
+   "secundarios": [
+    "trapezius",
+    "rhomboids",
+    "biceps"
+   ],
+   "equipo": "cable",
+   "pasos": [
+    "Sujeta una agarradera de cuerda a una máquina de cable con polea baja.",
+    "Ponte de pie frente a la máquina con los pies separados a la altura de los hombros.",
+    "Sujeta la agarradera de cuerda con un agarre prono, con las palmas una frente a la otra.",
+    "Flexiona ligeramente las rodillas e inclínate hacia adelante desde las caderas, manteniendo la espalda recta.",
+    "Mantén los codos ligeramente flexionados y jala la cuerda hacia el pecho, apretando los omóplatos entre sí.",
+    "Haz una pausa por un momento en la parte más alta del movimiento y luego libera lentamente la tensión, regresando a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-flexiones": {
+   "id": "0662",
+   "nombre": "push-up",
+   "gif": "videos/0662-I4hDWkc.gif",
+   "imagen": "images/0662-I4hDWkc.jpg",
+   "objetivo": "pectorals",
+   "secundarios": [
+    "triceps",
+    "deltoids",
+    "core"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Comienza en una posición de plancha alta con las manos un poco más separadas que la anchura de los hombros y los pies juntos.",
+    "Activa el core y baja el cuerpo hacia el suelo flexionando los codos, manteniendo el cuerpo en línea recta.",
+    "Haz una pausa cuando el pecho esté justo por encima del suelo y luego empújate de vuelta a la posición inicial estirando los brazos.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-flexiones-inclinadas": {
+   "id": "0493",
+   "nombre": "incline push-up",
+   "gif": "videos/0493-B1EVP9F.gif",
+   "imagen": "images/0493-B1EVP9F.jpg",
+   "objetivo": "pectorals",
+   "secundarios": [
+    "triceps",
+    "shoulders"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Coloca las manos sobre una superficie elevada, como un banco o un escalón, ligeramente más separadas que la altura de los hombros.",
+    "Extiende las piernas detrás de ti, apoyándote en la punta de los pies, formando una línea recta desde la cabeza hasta los talones.",
+    "Baja el pecho hacia la superficie elevada doblando los codos, manteniendo el cuerpo en línea recta.",
+    "Haz una pausa breve en la parte baja, luego empújate de nuevo hacia arriba a la posición inicial estirando los brazos.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-flexiones-rodillas": {
+   "id": "3211",
+   "nombre": "kneeling push-up (male)",
+   "gif": "videos/3211-ZOuKWir.gif",
+   "imagen": "images/3211-ZOuKWir.jpg",
+   "objetivo": "pectorals",
+   "secundarios": [
+    "triceps",
+    "shoulders"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Comienza arrodillado en el suelo con las manos separadas a la altura de los hombros, los dedos apuntando hacia adelante.",
+    "Extiende las piernas hacia atrás, apoyándote en la punta de los pies, de modo que tu cuerpo forme una línea recta desde la cabeza hasta los talones.",
+    "Activa el core y baja el cuerpo hacia el suelo flexionando los codos, manteniéndolos cerca de los costados.",
+    "Continúa bajando hasta que el pecho esté justo encima del suelo, luego empuja hacia arriba a la posición inicial enderezando los brazos.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-gemelos-pie": {
+   "id": "1373",
+   "nombre": "bodyweight standing calf raise",
+   "gif": "videos/1373-bJYHBIN.gif",
+   "imagen": "images/1373-bJYHBIN.jpg",
+   "objetivo": "calves",
+   "secundarios": [
+    "ankles",
+    "feet"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros, con las puntas de los pies apuntando hacia adelante.",
+    "Coloca las manos sobre una pared o superficie estable para mantener el equilibrio.",
+    "Levanta lentamente los talones del suelo, llevando el peso del cuerpo hacia las puntas de los pies.",
+    "Haz una pausa breve en la parte alta y luego baja lentamente los talones de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-gemelos-sentada": {
+   "id": "0594",
+   "nombre": "lever seated calf raise",
+   "gif": "videos/0594-bOOdeyc.gif",
+   "imagen": "images/0594-bOOdeyc.jpg",
+   "objetivo": "calves",
+   "secundarios": [
+    "soleus",
+    "ankle stabilizers"
+   ],
+   "equipo": "leverage machine",
+   "pasos": [
+    "Ajusta la altura del asiento de modo que las rodillas queden ligeramente flexionadas y los pies queden planos sobre la placa para los pies.",
+    "Coloca los dedos de los pies sobre la placa para los pies, con los talones colgando fuera del borde.",
+    "Sujeta las asas o los lados del asiento para mayor estabilidad.",
+    "Empuja con la parte delantera de los pies para elevar los talones tan alto como sea posible.",
+    "Haz una pausa breve en la parte alta y luego baja lentamente los talones de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-gemelos-unilateral": {
+   "id": "0409",
+   "nombre": "dumbbell single leg calf raise",
+   "gif": "videos/0409-1kB3Wmk.gif",
+   "imagen": "images/0409-1kB3Wmk.jpg",
+   "objetivo": "calves",
+   "secundarios": [
+    "ankles"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Ponte de pie en el borde de un escalón o plataforma, con los talones colgando y la punta de los pies sobre el escalón.",
+    "Sujeta una mancuerna con una mano y coloca la otra mano sobre una pared o barandilla para apoyarte.",
+    "Eleva el talón lo más alto posible, levantando el cuerpo sobre la punta de los pies.",
+    "Haz una pausa por un momento en la parte superior, luego baja lentamente el talón por debajo del nivel del escalón.",
+    "Repite el número de repeticiones deseado, luego cambia a la otra pierna."
+   ],
+   "nota": null
+  },
+  "ej-hiperextension": {
+   "id": "0488",
+   "nombre": "hyperextension (on bench)",
+   "gif": "videos/0488-zkgRrbK.gif",
+   "imagen": "images/0488-zkgRrbK.jpg",
+   "objetivo": "spine",
+   "secundarios": [
+    "glutes",
+    "hamstrings"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Ajusta el banco de hiperextensiones para que las caderas queden apoyadas cómodamente en la almohadilla y los pies queden asegurados.",
+    "Cruza los brazos sobre el pecho o coloca las manos detrás de la cabeza.",
+    "Baja lentamente la parte superior del cuerpo hacia el suelo manteniendo la espalda recta.",
+    "Haz una pausa breve en la parte baja, luego eleva la parte superior del cuerpo hasta que quede alineada con las piernas.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-jalon": {
+   "id": "0150",
+   "nombre": "cable bar lateral pulldown",
+   "gif": "videos/0150-eYnzaCm.gif",
+   "imagen": "images/0150-eYnzaCm.jpg",
+   "objetivo": "lats",
+   "secundarios": [
+    "biceps",
+    "rhomboids",
+    "rear deltoids"
+   ],
+   "equipo": "cable",
+   "pasos": [
+    "Ajusta la polea del cable a una posición alta y coloca una barra recta.",
+    "Siéntate frente a la máquina de cable con los pies planos en el suelo y las rodillas ligeramente flexionadas.",
+    "Sujeta la barra con agarre prono, un poco más separado que el ancho de los hombros.",
+    "Inclínate ligeramente hacia atrás y mantén el pecho elevado, conservando un ligero arco en la zona lumbar.",
+    "Tira de la barra hacia el pecho, guiando el movimiento con los codos y juntando los omóplatos.",
+    "Haz una pausa breve en la parte más baja del movimiento, luego vuelve lentamente la barra a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-jalon-neutro": {
+   "id": "2616",
+   "nombre": "cable lateral pulldown with v-bar",
+   "gif": "videos/2616-4c9BhzB.gif",
+   "imagen": "images/2616-4c9BhzB.jpg",
+   "objetivo": "lats",
+   "secundarios": [
+    "biceps",
+    "forearms"
+   ],
+   "equipo": "cable",
+   "pasos": [
+    "Siéntate en la máquina de jalón de cable y agarra el accesorio en V con un agarre prono.",
+    "Ajusta la almohadilla de rodillas para que tus muslos queden asegurados debajo de ella.",
+    "Mantén la espalda recta e inclínate ligeramente hacia atrás.",
+    "Jala el accesorio en V hacia la parte superior del pecho manteniendo los codos cerca del cuerpo.",
+    "Aprieta los músculos de la espalda en la parte baja del movimiento.",
+    "Regresa lentamente el accesorio en V a la posición inicial y repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-jalon-unilateral": {
+   "id": "3563",
+   "nombre": "cable one arm pulldown",
+   "gif": "videos/3563-U5INZY6.gif",
+   "imagen": "images/3563-U5INZY6.jpg",
+   "objetivo": "lats",
+   "secundarios": [
+    "biceps",
+    "forearms"
+   ],
+   "equipo": "cable",
+   "pasos": [
+    "Sujeta una agarradera individual a una máquina de cable con polea alta.",
+    "Ponte de pie frente a la máquina con los pies separados a la altura de los hombros.",
+    "Sujeta la agarradera con un agarre prono y extiende el brazo por completo.",
+    "Mantén la espalda recta y el core activado.",
+    "Jala la agarradera hacia abajo en dirección al costado, manteniendo el codo cerca del cuerpo.",
+    "Haz una pausa por un momento en la parte baja del movimiento, apretando el dorsal.",
+    "Suelta lentamente la agarradera de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado.",
+    "Cambia de lado y repite el ejercicio con el otro brazo."
+   ],
+   "nota": null
+  },
+  "ej-pallof": {
+   "id": "0979",
+   "nombre": "band horizontal pallof press",
+   "gif": "videos/0979-9pa4H5m.gif",
+   "imagen": "images/0979-9pa4H5m.jpg",
+   "objetivo": "abs",
+   "secundarios": [
+    "obliques",
+    "glutes"
+   ],
+   "equipo": "band",
+   "pasos": [
+    "Sujeta la banda a un punto de anclaje resistente a la altura de la cintura.",
+    "Ponte de pie perpendicular al punto de anclaje con los pies separados a la altura de los hombros.",
+    "Agarra la agarradera de la banda con ambas manos y aléjate del punto de anclaje para generar tensión en la banda.",
+    "Lleva las manos hacia el pecho, manteniendo los codos flexionados y cerca del cuerpo.",
+    "Activa el core y mantén una postura estable.",
+    "Extiende los brazos rectos frente a ti, empujando la banda alejándola del cuerpo.",
+    "Mantén la posición extendida durante unos segundos, enfocándote en mantener la tensión en el core.",
+    "Lleva lentamente las manos de vuelta al pecho, resistiendo el tirón de la banda.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-paseo-granjero": {
+   "id": "2133",
+   "nombre": "farmers walk",
+   "gif": "videos/2133-qPEzJjA.gif",
+   "imagen": "images/2133-qPEzJjA.jpg",
+   "objetivo": "quads",
+   "secundarios": [
+    "calves",
+    "forearms",
+    "core"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Ponte de pie con una mancuerna en cada mano, palmas hacia los costados.",
+    "Mantén la espalda recta y los hombros hacia atrás.",
+    "Da pasos pequeños y controlados hacia adelante, manteniendo una postura erguida.",
+    "Continúa caminando durante la distancia o el tiempo deseado.",
+    "Para terminar, deja de caminar y baja con cuidado las mancuernas a los costados."
+   ],
+   "nota": null
+  },
+  "ej-patada-gluteo": {
+   "id": "0228",
+   "nombre": "cable standing hip extension",
+   "gif": "videos/0228-Kpajagk.gif",
+   "imagen": "images/0228-Kpajagk.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "hamstrings",
+    "quadriceps"
+   ],
+   "equipo": "cable",
+   "pasos": [
+    "Sujeta un cable a una polea baja y ponte de pie de espaldas a la máquina.",
+    "Coloca el cable alrededor de tu tobillo y ponte de pie con los pies separados a la altura de los hombros.",
+    "Mantén el core activado y la espalda recta durante todo el ejercicio.",
+    "Extiende lentamente la pierna hacia atrás, apretando los glúteos en la parte alta del movimiento.",
+    "Haz una pausa breve y luego vuelve a la posición inicial.",
+    "Repite el número de repeticiones deseado.",
+    "Cambia de lado y repite con la otra pierna."
+   ],
+   "nota": null
+  },
+  "ej-peso-muerto-rumano": {
+   "id": "1459",
+   "nombre": "dumbbell romanian deadlift",
+   "gif": "videos/1459-rR0LJzx.gif",
+   "imagen": "images/1459-rR0LJzx.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "hamstrings",
+    "lower back"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros, sujetando una mancuerna en cada mano con un agarre prono.",
+    "Manteniendo la espalda recta y el core activado, inclínate desde las caderas y baja las mancuernas hacia el suelo, permitiendo que las rodillas se flexionen ligeramente.",
+    "Baja las mancuernas hasta sentir un estiramiento en los isquiotibiales, luego empuja con los talones y activa los glúteos para volver a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-peso-muerto-trap": {
+   "id": "0811",
+   "nombre": "trap bar deadlift",
+   "gif": "videos/0811-jQGwmxN.gif",
+   "imagen": "images/0811-jQGwmxN.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "hamstrings",
+    "quadriceps",
+    "lower back"
+   ],
+   "equipo": "trap bar",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros y la barra hexagonal en el suelo frente a ti.",
+    "Flexiona las caderas y las rodillas para bajar y agarra las asas de la barra hexagonal con un agarre prono.",
+    "Mantén la espalda recta y el pecho elevado mientras comienzas a levantar la barra hexagonal del suelo extendiendo las caderas y las rodillas.",
+    "Al levantar, concéntrate en empujar con los talones y contraer los glúteos en la parte superior del movimiento.",
+    "Baja la barra hexagonal de nuevo al suelo flexionando las caderas y las rodillas, manteniendo la espalda recta durante todo el movimiento.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-peso-muerto-unilateral": {
+   "id": "1757",
+   "nombre": "dumbbell single leg deadlift",
+   "gif": "videos/1757-gKozT8X.gif",
+   "imagen": "images/1757-gKozT8X.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "hamstrings",
+    "lower back"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de las caderas, sujetando una mancuerna con la mano derecha.",
+    "Traslada tu peso a la pierna izquierda y levanta el pie derecho ligeramente del suelo.",
+    "Manteniendo la espalda recta, inclínate hacia adelante desde las caderas y baja la mancuerna hacia el suelo.",
+    "Al mismo tiempo, extiende la pierna derecha recta hacia atrás, manteniendo una ligera flexión en la rodilla izquierda.",
+    "Baja la mancuerna hasta que tu torso y tu pierna derecha queden paralelos al suelo.",
+    "Haz una pausa por un momento, luego activa los glúteos y los isquiotibiales para volver a la posición inicial.",
+    "Repite el número de repeticiones deseado, luego cambia de lado."
+   ],
+   "nota": null
+  },
+  "ej-plancha-copenhague": {
+   "id": "1775",
+   "nombre": "side plank hip adduction",
+   "gif": "videos/1775-VO2qeJg.gif",
+   "imagen": "images/1775-VO2qeJg.jpg",
+   "objetivo": "adductors",
+   "secundarios": [
+    "obliques",
+    "glutes"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Comienza tumbado de lado con las piernas extendidas y apiladas una sobre la otra.",
+    "Apóyate sobre el antebrazo, manteniendo el codo directamente debajo del hombro.",
+    "Activa el core y levanta las caderas del suelo, formando una línea recta desde la cabeza hasta los pies.",
+    "Manteniendo la posición de plancha lateral, levanta la pierna de arriba hacia el techo, manteniéndola recta.",
+    "Baja lentamente la pierna de nuevo a la posición inicial.",
+    "Repite el número de repeticiones deseado, luego cambia de lado."
+   ],
+   "nota": null
+  },
+  "ej-plancha-lateral": {
+   "id": "0705",
+   "nombre": "side bridge v. 2",
+   "gif": "videos/0705-RKjH6Lt.gif",
+   "imagen": "images/0705-RKjH6Lt.jpg",
+   "objetivo": "abs",
+   "secundarios": [
+    "obliques",
+    "glutes"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Túmbate de lado con las piernas extendidas y una sobre la otra.",
+    "Coloca el antebrazo en el suelo justo debajo del hombro, con el codo flexionado en un ángulo de 90 grados.",
+    "Activa el core y levanta las caderas del suelo, formando una línea recta desde la cabeza hasta los pies.",
+    "Mantén esta posición durante el tiempo deseado.",
+    "Baja las caderas de vuelta a la posición inicial.",
+    "Repite del otro lado."
+   ],
+   "nota": null
+  },
+  "ej-prensa-piernas": {
+   "id": "0739",
+   "nombre": "sled 45в° leg press",
+   "gif": "videos/0739-10Z2DXU.gif",
+   "imagen": "images/0739-10Z2DXU.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "quadriceps",
+    "hamstrings",
+    "calves"
+   ],
+   "equipo": "sled machine",
+   "pasos": [
+    "Ajusta el asiento y la placa de la máquina de trineo a una posición cómoda.",
+    "Siéntate en la máquina de trineo con la espalda contra el respaldo y los pies separados a la altura de los hombros sobre la placa.",
+    "Sujeta las asas a los lados del asiento para mayor estabilidad.",
+    "Empuja la placa alejándola de tu cuerpo extendiendo las piernas, manteniendo los talones sobre la placa.",
+    "Continúa empujando hasta que las piernas estén casi completamente extendidas, pero sin bloquear las rodillas.",
+    "Haz una pausa por un momento en la parte alta del movimiento, luego baja lentamente la placa de vuelta hacia tu cuerpo doblando las rodillas.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-prensa-trineo": {
+   "id": "1463",
+   "nombre": "sled 45° leg press (side pov)",
+   "gif": "videos/1463-2Qh2J1e.gif",
+   "imagen": "images/1463-2Qh2J1e.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "quadriceps",
+    "hamstrings",
+    "calves"
+   ],
+   "equipo": "sled machine",
+   "pasos": [
+    "Ajusta el asiento de la máquina de trineo de modo que las rodillas queden en un ángulo de 90 grados cuando los pies estén sobre la placa.",
+    "Siéntate en la máquina de trineo con la espalda plana contra el respaldo y los pies separados a la altura de los hombros sobre la placa.",
+    "Sujeta las asas a los lados del asiento para mayor estabilidad.",
+    "Empuja contra la placa para extender las piernas, estirándolas por completo.",
+    "Haz una pausa por un momento en la posición alta, luego dobla lentamente las rodillas para bajar la placa de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-prensa-unilateral": {
+   "id": "1425",
+   "nombre": "sled 45 degrees one leg press",
+   "gif": "videos/1425-WWD6FzI.gif",
+   "imagen": "images/1425-WWD6FzI.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "quadriceps",
+    "hamstrings",
+    "calves"
+   ],
+   "equipo": "sled machine",
+   "pasos": [
+    "Ajusta la máquina de trineo a un ángulo de 45 grados.",
+    "Siéntate en la máquina de trineo con la espalda contra el respaldo y los pies sobre la placa.",
+    "Coloca un pie sobre la placa y extiende la pierna, empujando el trineo alejándolo de ti.",
+    "Dobla lentamente la rodilla y baja el trineo de vuelta a la posición inicial.",
+    "Repite con la otra pierna.",
+    "Continúa alternando las piernas durante el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-press-banca-mancuernas": {
+   "id": "0289",
+   "nombre": "dumbbell bench press",
+   "gif": "videos/0289-SpYC0Kp.gif",
+   "imagen": "images/0289-SpYC0Kp.jpg",
+   "objetivo": "pectorals",
+   "secundarios": [
+    "triceps",
+    "shoulders"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Túmbate sobre un banco con los pies apoyados en el suelo y la espalda presionada contra el banco.",
+    "Sujeta una mancuerna en cada mano, con las palmas hacia adelante y los brazos extendidos por encima del pecho.",
+    "Baja lentamente las mancuernas hacia los lados del pecho, manteniendo los codos en un ángulo de 90 grados.",
+    "Haz una pausa breve, luego empuja las mancuernas de vuelta hacia arriba hasta la posición inicial, extendiendo completamente los brazos.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-press-hombro": {
+   "id": "0405",
+   "nombre": "dumbbell seated shoulder press",
+   "gif": "videos/0405-znQUdHY.gif",
+   "imagen": "images/0405-znQUdHY.jpg",
+   "objetivo": "delts",
+   "secundarios": [
+    "triceps",
+    "upper back"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Siéntate en un banco con una mancuerna en cada mano, apoyadas en los muslos.",
+    "Sube las mancuernas hasta la altura de los hombros, con las palmas hacia adelante.",
+    "Presiona las mancuernas hacia arriba hasta que los brazos queden completamente extendidos por encima de la cabeza.",
+    "Haz una pausa por un momento en la parte superior, luego baja lentamente las mancuernas de vuelta a la altura de los hombros.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-press-hombro-maquina": {
+   "id": "0603",
+   "nombre": "lever shoulder press",
+   "gif": "videos/0603-67n3r98.gif",
+   "imagen": "images/0603-67n3r98.jpg",
+   "objetivo": "delts",
+   "secundarios": [
+    "triceps",
+    "chest"
+   ],
+   "equipo": "leverage machine",
+   "pasos": [
+    "Ajusta la altura del asiento y colócate en la máquina con la espalda apoyada en el respaldo.",
+    "Agarra las asas con un agarre prono y coloca las manos a la altura de los hombros.",
+    "Empuja las asas hacia arriba hasta que los brazos queden completamente extendidos, pero sin bloquear los codos.",
+    "Haz una pausa breve en lo alto, luego baja lentamente las asas de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-press-hombro-unilateral": {
+   "id": "0361",
+   "nombre": "dumbbell one arm shoulder press",
+   "gif": "videos/0361-84RyJf8.gif",
+   "imagen": "images/0361-84RyJf8.jpg",
+   "objetivo": "delts",
+   "secundarios": [
+    "triceps",
+    "upper back"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros y sostén una mancuerna en una mano a la altura del hombro, con la palma hacia adelante.",
+    "Empuja la mancuerna hacia arriba hasta que el brazo quede completamente extendido por encima de la cabeza.",
+    "Haz una pausa breve en la parte más alta, luego baja lentamente la mancuerna de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado, luego cambia al otro brazo."
+   ],
+   "nota": null
+  },
+  "ej-press-inclinado-mancuernas": {
+   "id": "0314",
+   "nombre": "dumbbell incline bench press",
+   "gif": "videos/0314-ns0SIbU.gif",
+   "imagen": "images/0314-ns0SIbU.jpg",
+   "objetivo": "pectorals",
+   "secundarios": [
+    "shoulders",
+    "triceps"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Coloca un banco inclinado a un ángulo de 45 grados.",
+    "Siéntate en el banco con los pies apoyados en el suelo y la espalda firmemente apoyada contra el banco.",
+    "Sostén una mancuerna en cada mano, con las palmas hacia adelante, y levántalas hasta la altura de los hombros.",
+    "Baja lentamente las mancuernas hacia los lados del pecho, manteniendo los codos en un ángulo de 90 grados.",
+    "Empuja las mancuernas de nuevo hacia arriba hasta la posición inicial, extendiendo completamente los brazos.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-press-pecho-maquina": {
+   "id": "0577",
+   "nombre": "lever chest press",
+   "gif": "videos/0577-T0yTjgW.gif",
+   "imagen": "images/0577-T0yTjgW.jpg",
+   "objetivo": "pectorals",
+   "secundarios": [
+    "triceps",
+    "shoulders"
+   ],
+   "equipo": "leverage machine",
+   "pasos": [
+    "Ajusta la altura del asiento y colócate en la máquina con la espalda totalmente apoyada en la almohadilla.",
+    "Sujeta las asas con un agarre prono y coloca los codos en un ángulo de 90 grados.",
+    "Empuja las asas hacia adelante hasta que los brazos queden completamente extendidos, exhalando durante el movimiento.",
+    "Haz una pausa breve al final del movimiento, luego vuelve lentamente a la posición inicial, inhalando mientras lo haces.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-puente-gluteo": {
+   "id": "1409",
+   "nombre": "barbell glute bridge",
+   "gif": "videos/1409-qKBpF7I.gif",
+   "imagen": "images/1409-qKBpF7I.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "hamstrings",
+    "lower back"
+   ],
+   "equipo": "barbell",
+   "pasos": [
+    "Empieza tumbado boca arriba en el suelo con las rodillas flexionadas y los pies planos sobre el suelo.",
+    "Coloca una barra sobre las caderas, sujetándola con firmeza con ambas manos.",
+    "Activa los glúteos y el core, luego levanta las caderas del suelo hasta que el cuerpo forme una línea recta desde las rodillas hasta los hombros.",
+    "Haz una pausa breve en la parte alta, apretando los glúteos.",
+    "Baja lentamente las caderas de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": "En la imagen, con barra; sin ella es igual."
+  },
+  "ej-puente-una-pierna": {
+   "id": "3645",
+   "nombre": "single leg bridge with outstretched leg",
+   "gif": "videos/3645-rmEukuS.gif",
+   "imagen": "images/3645-rmEukuS.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "hamstrings",
+    "quadriceps"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Túmbate sobre tu espalda con las rodillas flexionadas y los pies apoyados en el suelo.",
+    "Extiende una pierna recta hacia delante.",
+    "Activa los glúteos y levanta las caderas del suelo, formando una línea recta desde las rodillas hasta los hombros.",
+    "Mantén la posición alta por un momento, luego baja lentamente las caderas de nuevo a la posición inicial.",
+    "Repite el número de repeticiones deseado, luego cambia de pierna."
+   ],
+   "nota": null
+  },
+  "ej-pullover-polea": {
+   "id": "0199",
+   "nombre": "cable pushdown (straight arm) v. 2",
+   "gif": "videos/0199-PskORrA.gif",
+   "imagen": "images/0199-PskORrA.jpg",
+   "objetivo": "lats",
+   "secundarios": [
+    "triceps",
+    "shoulders"
+   ],
+   "equipo": "cable",
+   "pasos": [
+    "Sujeta una barra recta a una máquina de cable con polea alta.",
+    "Ponte de pie frente a la máquina con los pies separados a la altura de los hombros y una ligera flexión en las rodillas.",
+    "Sujeta la barra con un agarre prono, manteniendo los brazos rectos y las palmas hacia abajo.",
+    "Activa el core y mantén la espalda recta mientras exhalas y empujas la barra hacia abajo en dirección a los muslos.",
+    "Haz una pausa por un momento en la parte baja y luego regresa lentamente la barra a la posición inicial mientras inhalas.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-remo-invertido": {
+   "id": "0499",
+   "nombre": "inverted row",
+   "gif": "videos/0499-bZGHsAZ.gif",
+   "imagen": "images/0499-bZGHsAZ.jpg",
+   "objetivo": "upper back",
+   "secundarios": [
+    "biceps",
+    "forearms"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Coloca una barra a la altura de la cintura o usa un entrenador de suspensión.",
+    "Ponte de pie frente a la barra o al entrenador de suspensión, con los pies separados a la altura de los hombros.",
+    "Agarra la barra o las asas con agarre prono, ligeramente más ancho que la altura de los hombros.",
+    "Inclínate hacia atrás, manteniendo el cuerpo recto y los talones en el suelo.",
+    "Tira del pecho hacia la barra o las asas, apretando los omóplatos entre sí.",
+    "Haz una pausa breve en la parte más alta, luego baja lentamente de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-remo-mancuerna": {
+   "id": "0292",
+   "nombre": "dumbbell one arm bent-over row",
+   "gif": "videos/0292-C0MA9bC.gif",
+   "imagen": "images/0292-C0MA9bC.jpg",
+   "objetivo": "upper back",
+   "secundarios": [
+    "biceps",
+    "forearms"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros, sosteniendo una mancuerna en una mano con la palma hacia el cuerpo.",
+    "Flexiona ligeramente las rodillas e inclínate hacia adelante desde las caderas, manteniendo la espalda recta y el core activado.",
+    "Deja que la mancuerna cuelgue recta hacia el suelo, con el brazo completamente extendido.",
+    "Tira de la mancuerna hacia el pecho, manteniendo el codo cerca del cuerpo y juntando los omóplatos.",
+    "Haz una pausa breve en la parte más alta, luego baja lentamente la mancuerna de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado, luego cambia de lado."
+   ],
+   "nota": null
+  },
+  "ej-remo-pecho-apoyado": {
+   "id": "0588",
+   "nombre": "lever narrow grip seated row",
+   "gif": "videos/0588-IGjKj1v.gif",
+   "imagen": "images/0588-IGjKj1v.jpg",
+   "objetivo": "upper back",
+   "secundarios": [
+    "biceps",
+    "forearms"
+   ],
+   "equipo": "leverage machine",
+   "pasos": [
+    "Ajusta la altura del asiento y los apoyapiés para asegurar una postura correcta.",
+    "Siéntate en la máquina con los pies planos sobre los apoyapiés y las rodillas ligeramente flexionadas.",
+    "Sujeta las asas con un agarre estrecho, con las palmas una frente a la otra.",
+    "Mantén la espalda recta e inclínate ligeramente hacia adelante.",
+    "Tira de las asas hacia el torso, juntando los omóplatos.",
+    "Haz una pausa breve en la parte alta del movimiento.",
+    "Suelta lentamente las asas y vuelve a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-remo-polea": {
+   "id": "0861",
+   "nombre": "cable seated row",
+   "gif": "videos/0861-fUBheHs.gif",
+   "imagen": "images/0861-fUBheHs.jpg",
+   "objetivo": "upper back",
+   "secundarios": [
+    "biceps",
+    "forearms"
+   ],
+   "equipo": "cable",
+   "pasos": [
+    "Siéntate en la máquina de remo con cable con los pies planos sobre los apoyapiés y las rodillas ligeramente flexionadas.",
+    "Sujeta las agarraderas con un agarre prono, manteniendo la espalda recta y los hombros relajados.",
+    "Jala las agarraderas hacia el cuerpo, apretando los omóplatos entre sí.",
+    "Haz una pausa por un momento en el punto máximo del movimiento, luego suelta lentamente las agarraderas de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-rotacion-externa-banda": {
+   "id": "0235",
+   "nombre": "cable standing shoulder external rotation",
+   "gif": "videos/0235-FWdVhcW.gif",
+   "imagen": "images/0235-FWdVhcW.jpg",
+   "objetivo": "delts",
+   "secundarios": [
+    "rotator cuff",
+    "trapezius"
+   ],
+   "equipo": "cable",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros y las rodillas ligeramente flexionadas.",
+    "Sujeta el mango del cable con el brazo extendido frente a ti, paralelo al suelo.",
+    "Mantén el codo ligeramente flexionado y los omóplatos retraídos hacia atrás.",
+    "Rota lentamente el brazo hacia afuera, alejándolo de tu cuerpo, manteniendo el codo en la misma posición.",
+    "Haz una pausa por un momento al final del movimiento, luego regresa lentamente a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": "En la imagen, con polea en vez de banda."
+  },
+  "ej-salto-lateral": {
+   "id": "3361",
+   "nombre": "skater hops",
+   "gif": "videos/3361-zfNHMN9.gif",
+   "imagen": "images/3361-zfNHMN9.jpg",
+   "objetivo": "cardiovascular system",
+   "secundarios": [
+    "quadriceps",
+    "hamstrings",
+    "glutes",
+    "calves"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros.",
+    "Dobla ligeramente las rodillas y salta hacia la derecha, aterrizando sobre el pie derecho.",
+    "Al aterrizar, balancea la pierna izquierda detrás de la pierna derecha y toca el suelo con los dedos del pie izquierdo.",
+    "Salta inmediatamente hacia la izquierda, aterrizando sobre el pie izquierdo.",
+    "Al aterrizar, balancea la pierna derecha detrás de la pierna izquierda y toca el suelo con los dedos del pie derecho.",
+    "Continúa alternando los lados, saltando y tocando el suelo con cada pierna.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-sentadilla-barra": {
+   "id": "1462",
+   "nombre": "barbell full squat (side pov)",
+   "gif": "videos/1462-iYzB0Cz.gif",
+   "imagen": "images/1462-iYzB0Cz.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "quadriceps",
+    "hamstrings",
+    "calves",
+    "core"
+   ],
+   "equipo": "barbell",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros, con los dedos de los pies ligeramente hacia afuera.",
+    "Sujeta la barra sobre la parte superior de la espalda, apoyándola en los trapecios o los deltoides posteriores.",
+    "Activa el core y mantén el pecho elevado mientras comienzas a bajar el cuerpo.",
+    "Flexiona las rodillas y las caderas, empujando las caderas hacia atrás y hacia abajo como si te sentaras en una silla.",
+    "Baja el cuerpo hasta que los muslos queden paralelos al suelo o un poco por debajo.",
+    "Mantén las rodillas alineadas con los dedos de los pies y el peso sobre los talones.",
+    "Empuja con los talones para volver a ponerte de pie, extendiendo las caderas y las rodillas.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-sentadilla-bulgara": {
+   "id": "0410",
+   "nombre": "dumbbell single leg split squat",
+   "gif": "videos/0410-qx4fgX7.gif",
+   "imagen": "images/0410-qx4fgX7.jpg",
+   "objetivo": "quads",
+   "secundarios": [
+    "glutes",
+    "hamstrings",
+    "calves"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros, sujetando una mancuerna en cada mano.",
+    "Da un paso hacia adelante con un pie y coloca los pies de modo que el pie delantero quede plano en el suelo y el pie trasero quede elevado sobre un banco o escalón.",
+    "Baja el cuerpo flexionando la rodilla y la cadera delanteras, manteniendo la rodilla trasera ligeramente flexionada y el talón trasero levantado del suelo.",
+    "Continúa bajando hasta que el muslo delantero quede paralelo al suelo, luego empuja con el talón delantero para volver a la posición inicial.",
+    "Repite el número de repeticiones deseado y luego cambia de pierna y repite."
+   ],
+   "nota": null
+  },
+  "ej-sentadilla-caja": {
+   "id": "0291",
+   "nombre": "dumbbell bench squat",
+   "gif": "videos/0291-mnzcrIB.gif",
+   "imagen": "images/0291-mnzcrIB.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "quadriceps",
+    "hamstrings",
+    "calves"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Coloca una mancuerna en el suelo frente a un banco.",
+    "Ponte de pie de espaldas al banco con los pies separados a la altura de los hombros.",
+    "Flexiona las rodillas y las caderas para bajar hacia el banco, manteniendo el pecho elevado y la espalda recta.",
+    "Una vez que los glúteos toquen el banco, empuja con los talones para volver a ponerte de pie en la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": "En la imagen, con mancuernas."
+  },
+  "ej-sentadilla-dividida": {
+   "id": "2810",
+   "nombre": "barbell split squat v. 2",
+   "gif": "videos/2810-HBYyX94.gif",
+   "imagen": "images/2810-HBYyX94.jpg",
+   "objetivo": "quads",
+   "secundarios": [
+    "glutes",
+    "hamstrings",
+    "calves"
+   ],
+   "equipo": "barbell",
+   "pasos": [
+    "Empieza de pie con los pies separados a la altura de los hombros, sujetando una barra sobre la parte superior de la espalda.",
+    "Da un paso grande hacia adelante con el pie derecho, manteniendo el torso erguido.",
+    "Baja el cuerpo flexionando las rodillas y las caderas hasta que el muslo derecho quede paralelo al suelo.",
+    "Haz una pausa breve, luego empuja con el talón derecho para volver a la posición inicial.",
+    "Repite con la pierna izquierda adelante el número de repeticiones deseado."
+   ],
+   "nota": "En la imagen, con barra."
+  },
+  "ej-sentadilla-goblet": {
+   "id": "1760",
+   "nombre": "dumbbell goblet squat",
+   "gif": "videos/1760-yn8yg1r.gif",
+   "imagen": "images/1760-yn8yg1r.jpg",
+   "objetivo": "quads",
+   "secundarios": [
+    "glutes",
+    "hamstrings",
+    "calves"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros, sosteniendo una mancuerna verticalmente contra el pecho con ambas manos.",
+    "Manteniendo el pecho erguido y el core activado, baja el cuerpo a una posición de sentadilla empujando las caderas hacia atrás y flexionando las rodillas.",
+    "Continúa bajando hasta que los muslos queden paralelos al suelo, o tan abajo como puedas hacerlo cómodamente.",
+    "Haz una pausa por un momento en la parte inferior, luego empuja con los talones para regresar a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-sentadilla-salto": {
+   "id": "0514",
+   "nombre": "jump squat",
+   "gif": "videos/0514-LIlE5Tn.gif",
+   "imagen": "images/0514-LIlE5Tn.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "quadriceps",
+    "hamstrings",
+    "calves"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros.",
+    "Baja el cuerpo hacia una posición de sentadilla flexionando las rodillas y empujando las caderas hacia atrás.",
+    "Salta de forma explosiva desde el suelo, extendiendo las caderas, las rodillas y los tobillos.",
+    "Mientras estás en el aire, lleva rápidamente los brazos hacia adelante para mantener el equilibrio.",
+    "Aterriza suavemente sobre la punta de los pies y pasa de inmediato a la siguiente repetición.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-sentadilla-smith": {
+   "id": "0770",
+   "nombre": "smith squat",
+   "gif": "videos/0770-jFtipLl.gif",
+   "imagen": "images/0770-jFtipLl.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "quadriceps",
+    "hamstrings",
+    "calves"
+   ],
+   "equipo": "smith machine",
+   "pasos": [
+    "Configura la máquina Smith con la barra a una altura adecuada para tu sentadilla.",
+    "Ponte de pie con los pies separados a la altura de los hombros, con los dedos de los pies ligeramente hacia afuera.",
+    "Colócate debajo de la barra, apoyándola en la parte alta de los trapecios y los hombros.",
+    "Agarra la barra con un agarre amplio, un poco más ancho que la separación de los hombros.",
+    "Activa el core y suelta la barra del soporte, dando un paso atrás para alejarte del soporte.",
+    "Manteniendo el pecho elevado y la espalda recta, inicia la sentadilla doblando las caderas y las rodillas.",
+    "Baja el cuerpo hasta que los muslos queden paralelos al suelo o un poco por debajo.",
+    "Haz una pausa por un momento en la posición baja, luego empuja con los talones para volver a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-sentadilla-una-pierna-caja": {
+   "id": "0411",
+   "nombre": "dumbbell single leg squat",
+   "gif": "videos/0411-H6ybluc.gif",
+   "imagen": "images/0411-H6ybluc.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "quadriceps",
+    "hamstrings",
+    "calves"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros, sujetando una mancuerna en cada mano.",
+    "Extiende una pierna hacia adelante y mantenla levantada del suelo durante todo el ejercicio.",
+    "Flexiona la pierna de apoyo y baja el cuerpo como si te sentaras en una silla.",
+    "Mantén el pecho arriba y la espalda recta.",
+    "Haz una pausa por un momento en la posición más baja, luego empuja con el talón para volver a la posición inicial.",
+    "Repite el número de repeticiones deseado, luego cambia de pierna."
+   ],
+   "nota": "En la imagen, sin caja: sentadilla a una pierna libre."
+  },
+  "ej-subida-cajon": {
+   "id": "0431",
+   "nombre": "dumbbell step-up",
+   "gif": "videos/0431-aXtJhlg.gif",
+   "imagen": "images/0431-aXtJhlg.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "quadriceps",
+    "hamstrings",
+    "calves"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Ponte de pie frente a un banco o escalón con una mancuerna en cada mano, con las palmas hacia tu cuerpo.",
+    "Coloca el pie derecho sobre el banco o escalón, asegurándote de que todo el pie esté en contacto con la superficie.",
+    "Empuja con el talón derecho y sube el cuerpo sobre el banco o escalón, enderezando la pierna derecha.",
+    "Sube el pie izquierdo hasta el banco o escalón, quedando completamente erguido.",
+    "Baja con el pie izquierdo, seguido del pie derecho, volviendo a la posición inicial.",
+    "Repite el número de repeticiones deseado, luego cambia de pierna."
+   ],
+   "nota": null
+  },
+  "ej-swing-kettlebell": {
+   "id": "0549",
+   "nombre": "kettlebell swing",
+   "gif": "videos/0549-UHJlbu3.gif",
+   "imagen": "images/0549-UHJlbu3.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "hamstrings",
+    "core"
+   ],
+   "equipo": "kettlebell",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros, con los dedos de los pies ligeramente hacia afuera.",
+    "Sujeta la pesa rusa con ambas manos frente al cuerpo, con los brazos extendidos.",
+    "Flexiona ligeramente las rodillas e inclínate desde las caderas, empujando los glúteos hacia atrás.",
+    "Lleva la pesa rusa hacia atrás entre las piernas, manteniendo los brazos rectos y la espalda plana.",
+    "Lleva las caderas hacia adelante y haz que la pesa rusa suba hasta la altura del hombro, usando el impulso generado por las caderas.",
+    "Deja que la pesa rusa se balancee de vuelta hacia abajo entre las piernas y repite el movimiento el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-triceps-polea": {
+   "id": "0200",
+   "nombre": "cable pushdown (with rope attachment)",
+   "gif": "videos/0200-dU605di.gif",
+   "imagen": "images/0200-dU605di.jpg",
+   "objetivo": "triceps",
+   "secundarios": [
+    "forearms"
+   ],
+   "equipo": "cable",
+   "pasos": [
+    "Sujeta un accesorio de cuerda a una polea alta en una máquina de cable.",
+    "Ponte de pie frente a la máquina con los pies separados a la altura de los hombros y una ligera flexión en las rodillas.",
+    "Sujeta la cuerda con un agarre prono, con las palmas una frente a la otra.",
+    "Mantén los codos cerca de los costados y los brazos superiores quietos durante todo el ejercicio.",
+    "Exhala y empuja la cuerda hacia abajo extendiendo los codos hasta que los brazos queden completamente extendidos.",
+    "Haz una pausa por un momento, luego inhala y regresa lentamente a la posición inicial permitiendo que los codos se flexionen.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-triceps-polea-unilateral": {
+   "id": "1723",
+   "nombre": "cable one arm tricep pushdown",
+   "gif": "videos/1723-qRZ5S1N.gif",
+   "imagen": "images/1723-qRZ5S1N.jpg",
+   "objetivo": "triceps",
+   "secundarios": [
+    "forearms"
+   ],
+   "equipo": "cable",
+   "pasos": [
+    "Ponte de pie frente a una máquina de cable con un accesorio de barra recta a la altura del pecho.",
+    "Sujeta la barra con un agarre prono y retrocede un paso para crear tensión en el cable.",
+    "Coloca los pies separados a la altura de los hombros y flexiona ligeramente las rodillas.",
+    "Mantén la espalda recta y el core activado durante todo el ejercicio.",
+    "Comienza con el brazo completamente extendido y perpendicular al suelo.",
+    "Manteniendo la parte superior del brazo inmóvil, exhala y empuja la barra hacia abajo hasta que el brazo quede completamente extendido.",
+    "Haz una pausa por un momento, luego inhala y regresa lentamente a la posición inicial.",
+    "Repite el número de repeticiones deseado, luego cambia de brazo."
+   ],
+   "nota": null
+  },
+  "ej-zancada-atras": {
+   "id": "0381",
+   "nombre": "dumbbell rear lunge",
+   "gif": "videos/0381-SSsBDwB.gif",
+   "imagen": "images/0381-SSsBDwB.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "quadriceps",
+    "hamstrings",
+    "calves"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros, sujetando una mancuerna en cada mano.",
+    "Da un paso hacia atrás con el pie derecho, bajando el cuerpo a una posición de zancada.",
+    "Flexiona la rodilla izquierda y baja el cuerpo hasta que el muslo izquierdo quede paralelo al suelo.",
+    "Haz una pausa por un momento, luego empuja con el talón izquierdo para volver a la posición inicial.",
+    "Repite del otro lado, dando un paso hacia atrás con el pie izquierdo."
+   ],
+   "nota": null
+  },
+  "ej-zancada-caminando": {
+   "id": "1460",
+   "nombre": "walking lunge",
+   "gif": "videos/1460-IZVHb27.gif",
+   "imagen": "images/1460-IZVHb27.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "quadriceps",
+    "hamstrings",
+    "calves"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros.",
+    "Da un paso adelante con la pierna derecha, bajando el cuerpo a una posición de zancada.",
+    "Mantén el torso erguido y la rodilla delantera alineada con el tobillo.",
+    "Empújate con el pie derecho y lleva el pie izquierdo hacia adelante, entrando en una posición de zancada con la pierna izquierda.",
+    "Continúa alternando las piernas y avanzando, manteniendo un ritmo controlado y constante.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "ej-zancada-lateral": {
+   "id": "1410",
+   "nombre": "barbell lateral lunge",
+   "gif": "videos/1410-py1HSzx.gif",
+   "imagen": "images/1410-py1HSzx.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "quadriceps",
+    "hamstrings",
+    "calves"
+   ],
+   "equipo": "barbell",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros, sujetando una barra sobre la parte superior de la espalda.",
+    "Da un paso grande hacia el lado con el pie derecho, manteniendo el pie izquierdo fijo en el suelo.",
+    "Flexiona la rodilla derecha y baja el cuerpo hacia una posición de zancada, manteniendo la pierna izquierda recta.",
+    "Empuja con el pie derecho y vuelve a la posición inicial.",
+    "Repite hacia el otro lado, dando el paso con el pie izquierdo."
+   ],
+   "nota": "En la imagen, con barra."
+  },
+  "mov-circulos-muneca": {
+   "id": "1428",
+   "nombre": "wrist circles",
+   "gif": "videos/1428-2zNKRUB.gif",
+   "imagen": "images/1428-2zNKRUB.jpg",
+   "objetivo": "forearms",
+   "secundarios": [
+    "hands",
+    "wrists"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Extiende los brazos rectos frente a ti.",
+    "Cierra ambas manos en un puño.",
+    "Gira las muñecas en un movimiento circular, manteniendo los brazos quietos.",
+    "Continúa los círculos de muñeca el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "mov-circulos-tobillo": {
+   "id": "1368",
+   "nombre": "ankle circles",
+   "gif": "videos/1368-uL9CsKm.gif",
+   "imagen": "images/1368-uL9CsKm.jpg",
+   "objetivo": "calves",
+   "secundarios": [
+    "ankle stabilizers"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Siéntate en el suelo con las piernas extendidas frente a ti.",
+    "Levanta una pierna del suelo y rota el tobillo con un movimiento circular.",
+    "Realiza el número de círculos deseado en una dirección, luego cambia a la dirección contraria.",
+    "Repite con la otra pierna."
+   ],
+   "nota": null
+  },
+  "mov-cuello-lateral": {
+   "id": "1403",
+   "nombre": "neck side stretch",
+   "gif": "videos/1403-x2chWLO.gif",
+   "imagen": "images/1403-x2chWLO.jpg",
+   "objetivo": "levator scapulae",
+   "secundarios": [
+    "trapezius",
+    "sternocleidomastoid"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Ponte de pie o siéntate erguido con los hombros relajados.",
+    "Inclina la cabeza hacia un lado, llevando la oreja hacia el hombro.",
+    "Mantén el estiramiento durante 15-30 segundos.",
+    "Repite del otro lado.",
+    "Realiza de 2 a 4 series por cada lado."
+   ],
+   "nota": null
+  },
+  "mov-dead-bug-suave": {
+   "id": "0276",
+   "nombre": "dead bug",
+   "gif": "videos/0276-iny3m5y.gif",
+   "imagen": "images/0276-iny3m5y.jpg",
+   "objetivo": "abs",
+   "secundarios": [
+    "hip flexors",
+    "lower back"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Túmbate boca arriba con los brazos extendidos hacia el techo.",
+    "Flexiona las rodillas y levanta las piernas del suelo, formando un ángulo de 90 grados en las caderas y las rodillas.",
+    "Activa el core y la zona lumbar para presionar la zona lumbar contra el suelo.",
+    "Baja lentamente el brazo derecho y la pierna izquierda hacia el suelo, manteniéndolos rectos y justo por encima del suelo.",
+    "Haz una pausa breve y luego vuelve a la posición inicial.",
+    "Repite el movimiento con el brazo izquierdo y la pierna derecha.",
+    "Continúa alternando lados durante el número de repeticiones deseado."
+   ],
+   "nota": "En la imagen, versión completa con brazos y piernas."
+  },
+  "mov-elevacion-talones": {
+   "id": "1373",
+   "nombre": "bodyweight standing calf raise",
+   "gif": "videos/1373-bJYHBIN.gif",
+   "imagen": "images/1373-bJYHBIN.jpg",
+   "objetivo": "calves",
+   "secundarios": [
+    "ankles",
+    "feet"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros, con las puntas de los pies apuntando hacia adelante.",
+    "Coloca las manos sobre una pared o superficie estable para mantener el equilibrio.",
+    "Levanta lentamente los talones del suelo, llevando el peso del cuerpo hacia las puntas de los pies.",
+    "Haz una pausa breve en la parte alta y luego baja lentamente los talones de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "mov-elevacion-talones-excentrica": {
+   "id": "0409",
+   "nombre": "dumbbell single leg calf raise",
+   "gif": "videos/0409-1kB3Wmk.gif",
+   "imagen": "images/0409-1kB3Wmk.jpg",
+   "objetivo": "calves",
+   "secundarios": [
+    "ankles"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Ponte de pie en el borde de un escalón o plataforma, con los talones colgando y la punta de los pies sobre el escalón.",
+    "Sujeta una mancuerna con una mano y coloca la otra mano sobre una pared o barandilla para apoyarte.",
+    "Eleva el talón lo más alto posible, levantando el cuerpo sobre la punta de los pies.",
+    "Haz una pausa por un momento en la parte superior, luego baja lentamente el talón por debajo del nivel del escalón.",
+    "Repite el número de repeticiones deseado, luego cambia a la otra pierna."
+   ],
+   "nota": null
+  },
+  "mov-excentrico-extensores-muneca": {
+   "id": "0358",
+   "nombre": "dumbbell one arm reverse wrist curl",
+   "gif": "videos/0358-BwSNDGt.gif",
+   "imagen": "images/0358-BwSNDGt.jpg",
+   "objetivo": "forearms",
+   "secundarios": [
+    "wrist extensors"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Siéntate en un banco o silla con los pies apoyados en el suelo.",
+    "Sostén una mancuerna en una mano con agarre prono, con la palma hacia abajo.",
+    "Apoya el antebrazo sobre el muslo, con la muñeca colgando fuera del borde.",
+    "Baja lentamente la mancuerna hacia el suelo flexionando la muñeca.",
+    "Haz una pausa por un momento en la parte inferior, luego flexiona lentamente la muñeca de vuelta hacia el cuerpo.",
+    "Repite el número de repeticiones deseado, luego cambia al otro brazo."
+   ],
+   "nota": null
+  },
+  "mov-excentrico-flexores-muneca": {
+   "id": "0364",
+   "nombre": "dumbbell one arm wrist curl",
+   "gif": "videos/0364-q8aHNoF.gif",
+   "imagen": "images/0364-q8aHNoF.jpg",
+   "objetivo": "forearms",
+   "secundarios": [
+    "biceps",
+    "brachialis"
+   ],
+   "equipo": "dumbbell",
+   "pasos": [
+    "Siéntate en un banco o silla con los pies apoyados en el suelo.",
+    "Sostén una mancuerna en una mano con agarre supino, apoyando el antebrazo sobre el muslo.",
+    "Permite que la muñeca se extienda, dejando que la mancuerna ruede hacia los dedos.",
+    "Flexiona lentamente la muñeca hacia arriba, acercando la mancuerna hacia el antebrazo.",
+    "Repite el número de repeticiones deseado, luego cambia a la otra mano."
+   ],
+   "nota": null
+  },
+  "mov-figura-4": {
+   "id": "2567",
+   "nombre": "seated piriformis stretch",
+   "gif": "videos/2567-QY39eBr.gif",
+   "imagen": "images/2567-QY39eBr.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "hamstrings"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Siéntate en el suelo con las piernas extendidas frente a ti.",
+    "Dobla la rodilla derecha y coloca el pie derecho en la parte exterior de la rodilla izquierda.",
+    "Coloca el codo izquierdo en la parte exterior de la rodilla derecha y gira suavemente el torso hacia la derecha.",
+    "Mantén el estiramiento durante 20-30 segundos, luego cambia de lado y repite."
+   ],
+   "nota": "En la imagen, sentada; acostada el estiramiento es el mismo."
+  },
+  "mov-flexores-muneca": {
+   "id": "0721",
+   "nombre": "side wrist pull stretch",
+   "gif": "videos/0721-UtmIqcI.gif",
+   "imagen": "images/0721-UtmIqcI.jpg",
+   "objetivo": "forearms",
+   "secundarios": [
+    "wrists",
+    "hands"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros y los brazos extendidos frente a ti.",
+    "Extiende el brazo derecho hacia el lado, paralelo al suelo, con la palma hacia abajo.",
+    "Con la mano izquierda, sujeta la mano derecha y tira de ella suavemente hacia tu cuerpo, sintiendo un estiramiento en el antebrazo derecho.",
+    "Mantén el estiramiento durante 15-30 segundos, luego suelta.",
+    "Repite del otro lado."
+   ],
+   "nota": null
+  },
+  "mov-gemelos-pared": {
+   "id": "1377",
+   "nombre": "calf stretch with hands against wall",
+   "gif": "videos/1377-m0tCHqc.gif",
+   "imagen": "images/1377-m0tCHqc.jpg",
+   "objetivo": "calves",
+   "secundarios": [
+    "hamstrings"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Ponte de pie frente a una pared con los pies separados a la altura de las caderas.",
+    "Coloca las manos contra la pared a la altura de los hombros.",
+    "Da un paso atrás con el pie derecho, manteniendo el talón en el suelo y la pierna recta.",
+    "Flexiona la rodilla izquierda e inclínate hacia adelante, manteniendo la pierna de atrás recta y el talón en el suelo.",
+    "Mantén el estiramiento durante 20-30 segundos.",
+    "Cambia de pierna y repite el estiramiento."
+   ],
+   "nota": null
+  },
+  "mov-gusano": {
+   "id": "1471",
+   "nombre": "inchworm",
+   "gif": "videos/1471-ZgsNQ6d.gif",
+   "imagen": "images/1471-ZgsNQ6d.jpg",
+   "objetivo": "abs",
+   "secundarios": [
+    "shoulders",
+    "hamstrings"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Comienza de pie con los pies separados a la altura de las caderas.",
+    "Inclínate hacia adelante desde la cintura y coloca las manos en el suelo frente a ti.",
+    "Camina con las manos hacia adelante hasta quedar en posición de plancha alta, con el cuerpo en línea recta de la cabeza a los pies.",
+    "Haz una pausa breve, luego camina con las manos de vuelta hacia los pies, manteniendo las piernas lo más rectas posible.",
+    "Cuando las manos lleguen a los pies, ponte de pie de nuevo en la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "mov-isquios-banda": {
+   "id": "1576",
+   "nombre": "leg up hamstring stretch",
+   "gif": "videos/1576-sU5BrfP.gif",
+   "imagen": "images/1576-sU5BrfP.jpg",
+   "objetivo": "hamstrings",
+   "secundarios": [
+    "glutes"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Túmbate boca arriba con las piernas extendidas.",
+    "Flexiona una rodilla y llévala hacia el pecho, sujetándote del muslo o la espinilla.",
+    "Endereza la pierna tanto como sea posible mientras la mantienes elevada.",
+    "Mantén el estiramiento durante 20-30 segundos.",
+    "Repite con la otra pierna."
+   ],
+   "nota": "En la imagen, sin banda."
+  },
+  "mov-mariposa": {
+   "id": "1494",
+   "nombre": "butterfly yoga pose",
+   "gif": "videos/1494-bWlZvXh.gif",
+   "imagen": "images/1494-bWlZvXh.jpg",
+   "objetivo": "adductors",
+   "secundarios": [
+    "hamstrings",
+    "groin"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Siéntate en el suelo con las piernas extendidas frente a ti.",
+    "Flexiona las rodillas y junta las plantas de los pies, dejando que las rodillas caigan hacia los lados.",
+    "Sujétate los tobillos o los pies con las manos.",
+    "Siéntate erguido y alarga la columna.",
+    "Presiona suavemente las rodillas hacia el suelo, sintiendo un estiramiento en la parte interna de los muslos.",
+    "Mantén esta posición durante unas cuantas respiraciones.",
+    "Para liberar, lleva lentamente las rodillas hacia arriba de nuevo y extiende las piernas."
+   ],
+   "nota": null
+  },
+  "mov-puente-gluteo-pausa": {
+   "id": "1409",
+   "nombre": "barbell glute bridge",
+   "gif": "videos/1409-qKBpF7I.gif",
+   "imagen": "images/1409-qKBpF7I.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "hamstrings",
+    "lower back"
+   ],
+   "equipo": "barbell",
+   "pasos": [
+    "Empieza tumbado boca arriba en el suelo con las rodillas flexionadas y los pies planos sobre el suelo.",
+    "Coloca una barra sobre las caderas, sujetándola con firmeza con ambas manos.",
+    "Activa los glúteos y el core, luego levanta las caderas del suelo hasta que el cuerpo forme una línea recta desde las rodillas hasta los hombros.",
+    "Haz una pausa breve en la parte alta, apretando los glúteos.",
+    "Baja lentamente las caderas de vuelta a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": "En la imagen, con barra; sin ella es igual."
+  },
+  "mov-rana": {
+   "id": "2571",
+   "nombre": "rocking frog stretch",
+   "gif": "videos/2571-2Dk4xQV.gif",
+   "imagen": "images/2571-2Dk4xQV.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "hamstrings",
+    "quadriceps"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Comienza arrodillándote en el suelo con las rodillas separadas a la altura de las caderas.",
+    "Coloca las manos en el suelo frente a ti para mayor apoyo.",
+    "Inclínate lentamente hacia adelante, desplazando el peso hacia las manos y extendiendo las piernas detrás de ti.",
+    "Mantén la espalda recta y activa los glúteos mientras empujas las caderas hacia atrás y hacia arriba en dirección al techo.",
+    "Mantén esta posición durante unos segundos, sintiendo un estiramiento en los glúteos.",
+    "Vuelve lentamente a la posición inicial flexionando las rodillas y bajando las caderas de nuevo.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "mov-rotacion-externa-banda": {
+   "id": "0235",
+   "nombre": "cable standing shoulder external rotation",
+   "gif": "videos/0235-FWdVhcW.gif",
+   "imagen": "images/0235-FWdVhcW.jpg",
+   "objetivo": "delts",
+   "secundarios": [
+    "rotator cuff",
+    "trapezius"
+   ],
+   "equipo": "cable",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros y las rodillas ligeramente flexionadas.",
+    "Sujeta el mango del cable con el brazo extendido frente a ti, paralelo al suelo.",
+    "Mantén el codo ligeramente flexionado y los omóplatos retraídos hacia atrás.",
+    "Rota lentamente el brazo hacia afuera, alejándolo de tu cuerpo, manteniendo el codo en la misma posición.",
+    "Haz una pausa por un momento al final del movimiento, luego regresa lentamente a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": "En la imagen, con polea en vez de banda."
+  },
+  "mov-rotacion-lumbar-supina": {
+   "id": "3639",
+   "nombre": "bent knee lying twist (male)",
+   "gif": "videos/3639-6sYyrRX.gif",
+   "imagen": "images/3639-6sYyrRX.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "obliques",
+    "hip flexors"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Túmbate sobre tu espalda con las rodillas flexionadas y los pies apoyados en el suelo.",
+    "Extiende los brazos hacia los lados, perpendiculares al cuerpo.",
+    "Manteniendo las rodillas juntas, bájalas lentamente hacia un lado, intentando tocar el suelo con las rodillas.",
+    "Haz una pausa breve, luego activa el core y levanta lentamente las rodillas de vuelta a la posición inicial.",
+    "Repite el movimiento hacia el otro lado.",
+    "Continúa alternando lados durante el número de repeticiones deseado."
+   ],
+   "nota": null
+  },
+  "mov-serrato-pared": {
+   "id": "3011",
+   "nombre": "incline scapula push up",
+   "gif": "videos/3011-GdMa1ET.gif",
+   "imagen": "images/3011-GdMa1ET.jpg",
+   "objetivo": "serratus anterior",
+   "secundarios": [
+    "triceps",
+    "shoulders"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Coloca un banco inclinado a un ángulo de 45 grados.",
+    "Coloca las manos en el banco, ligeramente más separadas que la altura de los hombros.",
+    "Coloca los pies en el suelo, separados a la altura de las caderas.",
+    "Baja el pecho hacia el banco, manteniendo los codos pegados al cuerpo.",
+    "Mientras bajas, retrae los omóplatos, apretándolos entre sí.",
+    "Empuja con las palmas para extender los brazos y regresar a la posición inicial.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": "En la imagen, apoyada en un banco en vez de en la pared."
+  },
+  "mov-zancada-caminando": {
+   "id": "1460",
+   "nombre": "walking lunge",
+   "gif": "videos/1460-IZVHb27.gif",
+   "imagen": "images/1460-IZVHb27.jpg",
+   "objetivo": "glutes",
+   "secundarios": [
+    "quadriceps",
+    "hamstrings",
+    "calves"
+   ],
+   "equipo": "body weight",
+   "pasos": [
+    "Ponte de pie con los pies separados a la altura de los hombros.",
+    "Da un paso adelante con la pierna derecha, bajando el cuerpo a una posición de zancada.",
+    "Mantén el torso erguido y la rodilla delantera alineada con el tobillo.",
+    "Empújate con el pie derecho y lleva el pie izquierdo hacia adelante, entrando en una posición de zancada con la pierna izquierda.",
+    "Continúa alternando las piernas y avanzando, manteniendo un ritmo controlado y constante.",
+    "Repite el número de repeticiones deseado."
+   ],
+   "nota": null
+  }
+ }
+}

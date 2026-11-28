@@ -25,7 +25,15 @@ export default defineConfig({
           { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,json,woff2,webp}'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,json,woff2,webp}'],
+        // Animaciones de la biblioteca externa: se guardan al verlas, para tenerlas sin conexión.
+        runtimeCaching: [{
+          urlPattern: /^https:\/\/raw\.githubusercontent\.com\/hasaneyldrm\/exercises-dataset\//,
+          handler: 'CacheFirst',
+          options: { cacheName: 'biblioteca-ejercicios', expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 180 }, cacheableResponse: { statuses: [0, 200] } },
+        }],
+      },
     }),
   ],
   test: { environment: 'node', include: ['src/**/*.test.{ts,tsx}'] },

@@ -8,6 +8,8 @@ import { guiasDe } from '../domain/tecnica';
 import type { Ejercicio, Movilidad, Zona } from '../domain/types';
 import { TecnicaGuia } from './Alineacion';
 import { ClavesPanel } from './Claves';
+import { AnimacionBiblioteca, PasosBiblioteca } from './Biblioteca';
+import { bibliotecaDe } from '../domain/biblioteca';
 import { Cuerpo } from './Cuerpo';
 import { EjecucionAnimada, resaltadosDe } from './Figura';
 import { Hoja } from './Chips';
@@ -32,11 +34,14 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
   const ej = ejecucionDe(ejercicio);
   const guias = guiasDe(ejercicio.id);
   const claves = clavesDeEjercicio(ejercicio.id);
+  const biblio = bibliotecaDe(ejercicio.id);
   return (
     <Hoja titulo={ejercicio.nombre} onCerrar={onCerrar}>
       <h3>Ejecución</h3>
+      {biblio && <AnimacionBiblioteca e={biblio} nombre={ejercicio.nombre} />}
       {ej ? (
         <>
+          {biblio && <h4 className="subtitulo-fig">Alineación y músculos</h4>}
           <EjecucionAnimada
             key={ejercicio.id} ejecucion={ej} zonas={ejercicio.zonasCargadas} titulo={`Ejecución de ${ejercicio.nombre}`}
             musculos={resaltadosDe(ejercicio.musculosPrimarios, ejercicio.musculosSecundarios)}
@@ -57,6 +62,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
       )}
       <p>{ejercicio.instrucciones}</p>
       {claves && <ClavesPanel claves={claves} />}
+      {biblio && <PasosBiblioteca e={biblio} />}
 
       {guias.map((g) => <TecnicaGuia key={g.id} guia={g} zonas={zonas} />)}
 
@@ -83,14 +89,17 @@ export function MovilidadHoja({ movilidad, onCerrar }: { movilidad: Movilidad; o
   const categoria = categoriaDe(movilidad);
   const ej = ejecucionDeMovilidad(movilidad.id);
   const claves = clavesDeMovilidad(movilidad.id);
+  const biblio = bibliotecaDe(movilidad.id);
   return (
     <Hoja titulo={movilidad.nombre} onCerrar={onCerrar}>
       <p><span className="insignia categoria">{ETIQUETA_CATEGORIA[categoria]}</span> <strong>{movilidad.duracion}</strong></p>
       <p className="suave">{AYUDA_CATEGORIA[categoria]}</p>
       {lectura && <AvisoMovilidad movilidad={movilidad} categoria={categoria} semaforos={lectura.semaforos} zonas={lectura.zonas} />}
+      {(ej || biblio) && <h3>Cómo se hace</h3>}
+      {biblio && <AnimacionBiblioteca e={biblio} nombre={movilidad.nombre} />}
       {ej ? (
         <>
-          <h3>Cómo se hace</h3>
+          {biblio && <h4 className="subtitulo-fig">Alineación y músculos</h4>}
           <EjecucionAnimada key={movilidad.id} ejecucion={ej} zonas={movilidad.zonasQueTrabaja} titulo={`Cómo se hace ${movilidad.nombre}`} />
           <p className="suave">
             {ej.generica ? 'Dibujo del movimiento general: los detalles pueden variar. ' : ''}
@@ -99,10 +108,11 @@ export function MovilidadHoja({ movilidad, onCerrar }: { movilidad: Movilidad; o
           </p>
         </>
       ) : (
-        <p className="suave">Todavía no hay dibujo para esta entrada.</p>
+        !biblio && <p className="suave">Todavía no hay dibujo para esta entrada.</p>
       )}
       <p>{movilidad.instrucciones}</p>
       {claves && <ClavesPanel claves={claves} />}
+      {biblio && <PasosBiblioteca e={biblio} />}
       {categoria === 'rehabilitación' && (
         <p className="aviso">
           Si la molestia aumenta mientras la haces, para y regístralo en «Análisis de molestias». Esto no es un tratamiento ni un diagnóstico:
