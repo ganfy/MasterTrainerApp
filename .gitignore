@@ -3,3 +3,5 @@ dist
 *.local
 # Datos personales: nunca al repositorio (la capa personal se importa desde la app)
 personal/
+__pycache__/
+*.pyc

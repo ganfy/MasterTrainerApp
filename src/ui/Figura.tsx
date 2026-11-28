@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Agarre, Ejecucion, Prop } from '../domain/ejecucion';
 import {
   RADIOS, calcular, enTronco, extremosDe, mezclar, puntoDeAncla, puntos, sobreSegmento, todosLosPuntos,
@@ -378,7 +378,14 @@ export function Colocacion({ ejecucion }: { ejecucion: Ejecucion }) {
 }
 
 /** Animación del movimiento: ida y vuelta entre la posición inicial y la final. */
-export function EjecucionAnimada({ ejecucion, zonas, titulo }: { ejecucion: Ejecucion; zonas: string[]; titulo: string }) {
+/** Curva suave de 0 a 1: el esfuerzo del músculo crece hacia la posición final del movimiento. */
+const suavizar = (k: number) => k * k * (3 - 2 * k);
+
+export function EjecucionAnimada({ ejecucion, zonas, titulo, mapa }: {
+  ejecucion: Ejecucion; zonas: string[]; titulo: string;
+  /** Mapa de músculos que se intensifica con la fase del movimiento (la variable `--esfuerzo` baja hasta él). */
+  mapa?: ReactNode;
+}) {
   const reducido = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const [reproduce, setReproduce] = useState(!reducido && !ejecucion.estatico);
   const [k, setK] = useState(0);
@@ -404,10 +411,15 @@ export function EjecucionAnimada({ ejecucion, zonas, titulo }: { ejecucion: Ejec
   }, [reproduce, ejecucion]);
 
   const fase = ejecucion.estatico ? ejecucion.fases[0] : k < 0.5 ? ejecucion.fases[0] : ejecucion.fases[1];
+  // En los ejercicios isométricos el músculo trabaja todo el tiempo.
+  const esfuerzo = ejecucion.estatico ? 1 : suavizar(k);
   return (
-    <div className="ejecucion">
+    <div className="ejecucion" style={{ '--esfuerzo': esfuerzo.toFixed(3) } as CSSProperties}>
       <Figura ejecucion={ejecucion} k={ejecucion.estatico ? 0 : k} zonas={zonas} titulo={titulo} />
-      <p className="fase" aria-live="off">{fase}</p>
+      <div className="fase-fila">
+        {mapa && <div className="fase-mapa">{mapa}</div>}
+        <p className="fase" aria-live="off">{fase}</p>
+      </div>
       {!ejecucion.estatico && (
         <div className="controles-fig">
           <button type="button" className="secundario" onClick={() => setReproduce((r) => !r)} aria-pressed={reproduce}>

@@ -5,7 +5,7 @@ import type { Ejercicio, Movilidad, Zona } from '../domain/types';
 import { Cuerpo } from './Cuerpo';
 import { EjecucionAnimada } from './Figura';
 import { Hoja } from './Chips';
-import { MusculosMapa } from './Musculos';
+import { MusculosMapa, MusculosMini } from './Musculos';
 
 function ZonasDe({ ids, zonas, titulo }: { ids: string[]; zonas: Zona[]; titulo: string }) {
   const valores = Object.fromEntries(ids.map((z) => [z, 1]));
@@ -28,13 +28,17 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
       <h3>Ejecución</h3>
       {ej ? (
         <>
-          <EjecucionAnimada key={ejercicio.id} ejecucion={ej} zonas={ejercicio.zonasCargadas} titulo={`Ejecución de ${ejercicio.nombre}`} />
+          <EjecucionAnimada
+            key={ejercicio.id} ejecucion={ej} zonas={ejercicio.zonasCargadas} titulo={`Ejecución de ${ejercicio.nombre}`}
+            mapa={<MusculosMini primarios={ejercicio.musculosPrimarios} secundarios={ejercicio.musculosSecundarios} alto={92} decorativo />}
+          />
           {ej.generica && (
             <p className="suave">Dibujo del patrón «{ejercicio.patron}»: sirve de guía general, no muestra los detalles propios de este ejercicio.</p>
           )}
           <p className="suave">
             Los puntos rosados marcan las zonas que carga.
             {ej.ajustes?.length ? ' Las marcas numeradas (ámbar) indican dónde colocar rodillos, almohadillas y manos.' : ''}
+            {' '}El mapa pequeño de músculos se intensifica hacia la fase de esfuerzo: es una referencia visual, no una medición.
           </p>
         </>
       ) : (
@@ -44,7 +48,10 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
 
       <h3>Músculos que trabaja</h3>
       <MusculosMapa primarios={ejercicio.musculosPrimarios} secundarios={ejercicio.musculosSecundarios} titulo={`Músculos que trabaja ${ejercicio.nombre}`} />
-      <p className="suave">Color pleno: músculos principales. Color suave: secundarios. Es un esquema para orientarte, no anatomía exacta.</p>
+      <p className="suave">
+        Color pleno: músculos principales. Color suave y borde punteado: secundarios. Ilustración basada en un atlas muscular de referencia,
+        no en un escaneo ni en una fuente clínica: tiene imprecisiones y algunas regiones son aproximadas. Sirve para orientarte, no es anatomía exacta.
+      </p>
 
       <h3>Zonas que carga</h3>
       <ZonasDe ids={ejercicio.zonasCargadas} zonas={zonas} titulo={`Zonas que carga ${ejercicio.nombre}`} />

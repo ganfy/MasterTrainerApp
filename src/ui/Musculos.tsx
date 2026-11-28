@@ -1,4 +1,4 @@
-import { recorte, resaltar, vistaPrincipal } from '../domain/anatomia';
+import { EJE_X, PAR, VISTAS, recorte, resaltar, sinRegion, vistaPrincipal } from '../domain/anatomia';
 import { FiguraAnatomica } from './Anatomia';
 
 const descripcion = (primarios: string[], secundarios: string[]) =>
@@ -22,7 +22,7 @@ export function MusculosMini({ primarios, secundarios, alto = 64, ancho: anchoFi
     : { role: 'img', 'aria-label': `${descripcion(primarios, secundarios)} (vista ${vista === 'frente' ? 'de frente' : 'de espalda'})` };
   return (
     <svg className="mini-musculos" viewBox={`${r.x} ${r.y} ${r.w} ${r.h}`} width={ancho} height={alto} {...accesible}>
-      <FiguraAnatomica vista={vista} resaltados={res} detalle={false} />
+      <FiguraAnatomica vista={vista} resaltados={res} />
     </svg>
   );
 }
@@ -30,20 +30,24 @@ export function MusculosMini({ primarios, secundarios, alto = 64, ancho: anchoFi
 /** Figura de frente y de espalda con los músculos principales (color pleno) y secundarios (color suave). */
 export function MusculosMapa({ primarios, secundarios, titulo }: { primarios: string[]; secundarios: string[]; titulo: string }) {
   const res = resaltar(primarios, secundarios);
+  const sinDibujo = new Set(sinRegion([...primarios, ...secundarios]));
   return (
     <>
-      <svg className="cuerpo" viewBox="0 0 400 520" role="img" aria-label={`${titulo}. ${descripcion(primarios, secundarios)}`}>
-        <FiguraAnatomica vista="frente" resaltados={res} />
-        <text x={100} y={514} textAnchor="middle" className="cuerpo-rotulo">Frente</text>
-        <g transform="translate(200 0)">
-          <FiguraAnatomica vista="espalda" resaltados={res} />
-          <text x={100} y={514} textAnchor="middle" className="cuerpo-rotulo">Espalda</text>
-        </g>
+      <svg className="cuerpo" viewBox={`0 0 ${PAR.ancho} ${PAR.alto}`} role="img" aria-label={`${titulo}. ${descripcion(primarios, secundarios)}`}>
+        {VISTAS.map((vista) => (
+          <g key={vista} transform={`translate(${PAR.x[vista]} 0)`}>
+            <FiguraAnatomica vista={vista} resaltados={res} viva />
+            <text x={EJE_X[vista]} y={PAR.rotuloY} textAnchor="middle" className="cuerpo-rotulo">{vista === 'frente' ? 'Frente' : 'Espalda'}</text>
+          </g>
+        ))}
       </svg>
       <ul className="leyenda-musculos" aria-label="Músculos">
-        {primarios.map((m) => <li key={`p-${m}`} className="principal">{m}</li>)}
-        {secundarios.filter((m) => !primarios.includes(m)).map((m) => <li key={`s-${m}`} className="secundario">{m}</li>)}
+        {primarios.map((m) => <li key={`p-${m}`} className={'principal' + (sinDibujo.has(m) ? ' sin-dibujo' : '')} title={sinDibujo.has(m) ? 'Sin región dibujada en el atlas' : undefined}>{m}</li>)}
+        {secundarios.filter((m) => !primarios.includes(m)).map((m) => <li key={`s-${m}`} className={'secundario' + (sinDibujo.has(m) ? ' sin-dibujo' : '')} title={sinDibujo.has(m) ? 'Sin región dibujada en el atlas' : undefined}>{m}</li>)}
       </ul>
+      {sinDibujo.size > 0 && (
+        <p className="suave">Sin región dibujada en el atlas: {[...sinDibujo].join(', ')}.</p>
+      )}
     </>
   );
 }

@@ -75,11 +75,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 
 /* ---------- Gráficos: mapa corporal y ejecución ---------- */
 :root { --zona: var(--acento); --zona-suave: var(--acento-suave); }
-.cuerpo { width: 100%; max-width: 380px; max-height: 72vh; height: auto; display: block; margin: 0 auto; }
+.cuerpo { width: 100%; max-width: 440px; max-height: 72vh; height: auto; display: block; margin: 0 auto; }
 .cuerpo-zona { fill: transparent; }
 .cuerpo-zona.on { fill: var(--zona); }
 .cuerpo-zona.plan { stroke: var(--zona); stroke-width: 2.4; stroke-dasharray: 5 4; }
-.cuerpo-rotulo { font-size: 16px; fill: var(--suave); }
+.cuerpo-rotulo { font-size: 15px; fill: var(--suave); }
 .leyenda-zonas { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0 0; padding: 0; list-style: none; }
 .leyenda-zonas li { background: var(--zona-suave); color: var(--acento); border-radius: 999px; padding: .15rem .6rem; font-size: .85rem; }
 .leyenda-zonas li.plan { background: transparent; border: 1px dashed var(--zona); }
@@ -90,6 +90,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .fig-zona { fill: var(--zona); fill-opacity: .72; }
 .ejecucion { display: grid; gap: .4rem; }
 .fase { margin: 0; min-height: 2.6em; font-weight: 600; text-align: center; }
+.fase-fila { display: flex; align-items: center; gap: .7rem; }
+.fase-fila .fase { flex: 1; text-align: left; }
+.fase-mapa { flex: none; }
 .controles-fig { display: flex; gap: .6rem; align-items: center; }
 .controles-fig input[type=range] { flex: 1; min-height: 32px; accent-color: var(--acento); }
 
@@ -142,6 +145,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .leyenda-musculos li { border-radius: 999px; padding: .15rem .7rem; font-size: .85rem; border: 1px solid var(--acento); }
 .leyenda-musculos li.principal { background: var(--acento); color: var(--acento-tinta); font-weight: 600; }
 .leyenda-musculos li.secundario { background: var(--acento-suave); color: var(--acento); }
+.leyenda-musculos li.sin-dibujo { border-style: dashed; }
 .cab-ej { display: flex; align-items: center; gap: .7rem; }
 .cab-ej-texto { flex: 1; min-width: 0; display: grid; gap: .1rem; }
 .nombre-fila { display: flex; align-items: center; gap: .5rem; min-width: 0; }
@@ -174,14 +178,28 @@ input[type='file'] { max-width: 100%; color: var(--suave); }
 input[type='file']::file-selector-button { font: inherit; font-weight: 600; margin-right: .7rem; padding: .5rem .8rem; border-radius: 10px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta); cursor: pointer; }
 select.campo { color-scheme: dark; }
 
-/* ---------- Figura anatómica ---------- */
-:root { --an-contorno: #8d8192; --an-cuerpo: #433b46; --an-musculo: #4a414e; --an-linea: #6f6475; --an-acento-linea: #b03a68; }
-.an-contorno path { fill: var(--an-contorno); stroke: var(--an-contorno); stroke-width: 4; stroke-linejoin: round; }
-.an-cuerpo path { fill: var(--an-cuerpo); }
-.an-musculo path { fill: var(--an-musculo); stroke: var(--an-linea); stroke-width: .8; stroke-linejoin: round; }
-.an-musculo.principal path { fill: var(--acento); fill-opacity: .96; stroke: var(--an-acento-linea); stroke-width: 1; }
-.an-musculo.secundario path { fill: var(--acento); fill-opacity: .5; stroke: var(--an-acento-linea); stroke-width: 1; }
-.an-tenue .an-musculo path { stroke-opacity: .55; }
+/* ---------- Figura anatómica (atlas) ---------- */
+/* El cuerpo es una imagen gris; cada músculo resaltado recorta la misma región de la imagen en color.
+   `--esfuerzo` (0 a 1) lo pone quien anima el movimiento; sin él, todo va a intensidad plena. */
+:root { --an-contorno: #8d8192; --an-cuerpo: #433b46; --an-acento-linea: #b03a68; }
+.an-base { opacity: .86; }
+.an-tenue .an-base { opacity: .5; }
+.an-musculo.principal .an-color { opacity: calc(.5 + .5 * var(--esfuerzo, 1)); }
+.an-musculo.principal .an-tinte { fill: var(--acento); fill-opacity: calc(.06 + .3 * var(--esfuerzo, 1)); }
+.an-musculo.secundario .an-color { opacity: calc(.2 + .26 * var(--esfuerzo, 1)); }
+.an-musculo.secundario .an-tinte { fill: var(--acento); fill-opacity: calc(.03 + .1 * var(--esfuerzo, 1)); }
+.an-borde { fill: none; stroke: var(--acento); stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.an-musculo.principal .an-borde { stroke-width: 1.1; stroke-opacity: calc(.45 + .5 * var(--esfuerzo, 1)); }
+.an-musculo.secundario .an-borde { stroke-width: .9; stroke-opacity: .5; stroke-dasharray: 3 2.5; }
+.mini-musculos .an-borde { stroke-width: .8; }
+.mini-musculos .an-musculo.secundario .an-borde { stroke-dasharray: none; }
+@keyframes an-aparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes an-latido { from { fill-opacity: calc(.06 + .26 * var(--esfuerzo, 1)); } to { fill-opacity: calc(.14 + .36 * var(--esfuerzo, 1)); } }
+.an-figura.viva .an-musculo { animation: an-aparece .5s ease-out both; }
+.an-figura.viva .an-musculo.principal .an-tinte { animation: an-latido 1.8s ease-in-out .5s infinite alternate; }
+@media (prefers-reduced-motion: reduce) {
+  .an-figura.viva .an-musculo, .an-figura.viva .an-musculo.principal .an-tinte { animation: none; }
+}
 
 /* ---------- Figuras de ejecución: muñeco, máquinas y marcas de colocación ---------- */
 :root { --ajuste: var(--alerta); --ajuste-tinta: #2b1d06; --maquina: #4a5363; --maquina-claro: #6b7587; }

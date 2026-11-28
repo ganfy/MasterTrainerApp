@@ -1,32 +1,56 @@
-import { CAPAS, SILUETA, ZONAS_DIBUJO, trazos, type Nivel, type Vista } from '../domain/anatomia';
+import { useId } from 'react';
+import { CAPAS, TAMANO, ZONAS_DIBUJO, type Nivel, type Vista } from '../domain/anatomia';
+import espaldaColor from '../assets/atlas/espalda.webp';
+import espaldaGris from '../assets/atlas/espalda-gris.webp';
+import frenteColor from '../assets/atlas/frente.webp';
+import frenteGris from '../assets/atlas/frente-gris.webp';
+
+const IMAGENES: Record<Vista, { color: string; gris: string }> = {
+  frente: { color: frenteColor, gris: frenteGris },
+  espalda: { color: espaldaColor, gris: espaldaGris },
+};
 
 const peso = (n?: Nivel) => (n === 'principal' ? 2 : n === 'secundario' ? 1 : 0);
 
-/** Silueta + músculos de una vista (coordenadas del lienzo de 200 × 500). Se coloca dentro de un <svg>. */
-export function FiguraAnatomica({ vista, resaltados = {}, detalle = true }: {
+/**
+ * Cuerpo de una vista (coordenadas de la lámina recortada, ver `TAMANO`). Se coloca dentro de un <svg>.
+ * El cuerpo va en gris; cada músculo resaltado recorta la misma región de la imagen en color
+ * (con su textura natural) y le suma un tinte para que también se lea en las zonas más pálidas.
+ * La intensidad sigue la variable CSS `--esfuerzo` (de 0 a 1) del contenedor, si existe.
+ */
+export function FiguraAnatomica({ vista, resaltados = {}, viva = false }: {
   vista: Vista;
   /** Músculos resaltados (por nombre) y con qué nivel. */
   resaltados?: Record<string, Nivel>;
-  /** Con `false` solo se dibujan la silueta y lo resaltado (para miniaturas). */
-  detalle?: boolean;
+  /** Los músculos principales «laten» suavemente (se apaga con la preferencia de movimiento reducido). */
+  viva?: boolean;
 }) {
-  const silueta = SILUETA[vista];
-  // Lo resaltado va encima de lo demás, para que un músculo se vea completo aunque se solape con otro.
-  const capas = CAPAS[vista]
-    .map((c, i) => ({ c, i, nivel: c.musculo ? resaltados[c.musculo] : undefined }))
-    .filter(({ c, nivel }) => detalle || (c.musculo && nivel))
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const { ancho, alto } = TAMANO[vista];
+  // Lo secundario va debajo de lo principal, para que un músculo principal se vea completo aunque se solape.
+  const activas = CAPAS[vista]
+    .map((c, i) => ({ c, i, nivel: resaltados[c.musculo] }))
+    .filter((a): a is { c: (typeof CAPAS)[Vista][number]; i: number; nivel: Nivel } => !!a.nivel)
     .sort((a, b) => peso(a.nivel) - peso(b.nivel) || a.i - b.i);
   return (
-    <g className="an-figura">
-      <g className="an-contorno">{silueta.flatMap((p, i) => trazos(p).map((d, k) => <path key={`o${i}-${k}`} d={d} />))}</g>
-      <g className="an-cuerpo">{silueta.flatMap((p, i) => trazos(p).map((d, k) => <path key={`c${i}-${k}`} d={d} />))}</g>
-      {capas.map(({ c, nivel }) => {
-        return (
-          <g key={c.id} className={'an-musculo' + (nivel ? ` ${nivel}` : '')}>
-            {c.partes.flatMap((p, i) => trazos(p).map((d, k) => <path key={`${i}-${k}`} d={d}>{k === 0 && i === 0 && c.musculo ? <title>{c.musculo}</title> : null}</path>))}
+    <g className={'an-figura' + (viva ? ' viva' : '')}>
+      <image className="an-base" href={IMAGENES[vista].gris} x={0} y={0} width={ancho} height={alto} />
+      {activas.length > 0 && (
+        <defs>
+          {activas.map(({ c, i }) => (
+            <clipPath key={c.musculo} id={`${uid}-${i}`}><path d={c.d} clipRule="evenodd" /></clipPath>
+          ))}
+        </defs>
+      )}
+      {activas.map(({ c, i, nivel }) => (
+        <g key={c.musculo} className={`an-musculo ${nivel}`}>
+          <g clipPath={`url(#${uid}-${i})`}>
+            <image className="an-color" href={IMAGENES[vista].color} x={0} y={0} width={ancho} height={alto} />
+            <path className="an-tinte" d={c.d} fillRule="evenodd" />
           </g>
-        );
-      })}
+          <path className="an-borde" d={c.d} fillRule="evenodd"><title>{c.musculo}</title></path>
+        </g>
+      ))}
     </g>
   );
 }

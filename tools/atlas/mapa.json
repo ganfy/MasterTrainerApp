@@ -1,0 +1,75 @@
+{
+  "frente": {
+    "eje": 131,
+    "capas": [
+      { "id": "pectoral mayor", "etiquetas": ["pectoral"] },
+      { "id": "deltoides anterior", "etiquetas": ["deltoides"], "reparto": { "parte": "medial", "fraccion": 0.78 } },
+      { "id": "deltoides medio", "etiquetas": ["deltoides"], "reparto": { "parte": "lateral", "fraccion": 0.5 } },
+      { "id": "bíceps", "etiquetas": ["biceps"] },
+      { "id": "braquial", "etiquetas": ["biceps"], "mitad": "inferior" },
+      { "id": "antebrazo", "etiquetas": ["antebrazo"] },
+      { "id": "serrato anterior", "etiquetas": ["serrato"] },
+      { "id": "oblicuos", "etiquetas": ["oblicuo", "aponeurosis"] },
+      { "id": "abdominales", "etiquetas": ["recto_abd"] },
+      { "id": "tensor de la fascia lata", "etiquetas": ["tfl"] },
+      { "id": "flexores de cadera", "etiquetas": ["sartorio"] },
+      { "id": "aductores", "etiquetas": ["aductor"] },
+      { "id": "cuádriceps", "etiquetas": ["cuadriceps"] },
+      { "id": "tibial anterior", "etiquetas": ["pierna_tib"] },
+      { "id": "estabilizadores del tobillo", "etiquetas": ["pierna_ext"] },
+      { "id": "gemelos", "etiquetas": ["pierna_int"] },
+      { "id": "trapecio superior", "etiquetas": ["trapecio_sup"] },
+      { "id": "esternocleidomastoideo", "etiquetas": ["ecm"] }
+    ],
+    "zonas": [
+      { "id": "z-cervical", "etiqueta": "garganta", "r": 13, "n": 1 },
+      { "id": "z-hombro", "etiqueta": "deltoides", "r": 15, "ancla": "arriba" },
+      { "id": "z-codo", "etiqueta": "codo", "r": 11 },
+      { "id": "z-muneca", "etiqueta": "muneca", "r": 9 },
+      { "id": "z-cadera", "etiqueta": "tfl", "r": 17 },
+      { "id": "z-ingle", "puntos": [[121, 268], [138, 268]], "rx": 9, "ry": 15 },
+      { "id": "z-rodilla", "etiqueta": "rotula", "r": 17 },
+      { "id": "z-rotula", "etiqueta": "rotula", "r": 9 },
+      { "id": "z-tobillo", "etiqueta": "tobillo", "r": 11 },
+      { "id": "z-pie", "etiqueta": "pie", "rx": 15, "ry": 9 }
+    ]
+  },
+  "espalda": {
+    "eje": 528,
+    "capas": [
+      { "id": "trapecio superior", "etiquetas": ["trapecio_sup"] },
+      { "id": "trapecio medio", "etiquetas": ["trapecio_med"] },
+      { "id": "romboides", "etiquetas": ["trapecio_med"] },
+      { "id": "trapecio inferior", "etiquetas": ["trapecio_inf"] },
+      { "id": "deltoides posterior", "etiquetas": ["deltoides"], "reparto": { "parte": "medial", "fraccion": 0.72 } },
+      { "id": "deltoides medio", "etiquetas": ["deltoides"], "reparto": { "parte": "lateral", "fraccion": 0.5 } },
+      { "id": "manguito rotador", "etiquetas": ["infraespinoso"] },
+      { "id": "redondo mayor", "etiquetas": ["redondo_mayor"] },
+      { "id": "dorsal ancho", "etiquetas": ["dorsal"] },
+      { "id": "erectores espinales", "etiquetas": ["fascia_lumbar", "fascia_lumbar_lado"] },
+      { "id": "tríceps", "etiquetas": ["triceps"] },
+      { "id": "antebrazo", "etiquetas": ["antebrazo"] },
+      { "id": "glúteo mayor", "etiquetas": ["gluteo_max"] },
+      { "id": "glúteo medio", "etiquetas": ["gluteo_med"] },
+      { "id": "glúteo menor", "etiquetas": ["gluteo_med"] },
+      { "id": "isquiotibiales", "etiquetas": ["isquios"] },
+      { "id": "gemelos", "etiquetas": ["gemelo_lat", "gemelo_med", "soleo"], "corte_v": { "y": 420, "pendiente": 0.55, "ejes": [505, 551], "parte": "arriba" } },
+      { "id": "sóleo", "etiquetas": ["gemelo_lat", "gemelo_med", "soleo"], "corte_v": { "y": 420, "pendiente": 0.55, "ejes": [505, 551], "parte": "abajo" } }
+    ],
+    "zonas": [
+      { "id": "z-cervical", "punto": [528, 97], "r": 13 },
+      { "id": "z-hombro", "etiqueta": "deltoides", "r": 15, "ancla": "arriba" },
+      { "id": "z-escapula", "etiqueta": "infraespinoso", "r": 14 },
+      { "id": "z-dorsal", "punto": [528, 150], "rx": 28, "ry": 16 },
+      { "id": "z-lumbar", "punto": [528, 212], "rx": 26, "ry": 16 },
+      { "id": "z-codo", "etiqueta": "codo", "r": 11 },
+      { "id": "z-muneca", "etiqueta": "muneca", "r": 9 },
+      { "id": "z-cadera", "etiqueta": "gluteo_med", "r": 16 },
+      { "id": "z-isquiotibial", "puntos": [[505, 322], [551, 322]], "rx": 14, "ry": 30 },
+      { "id": "z-rodilla", "etiqueta": "rodilla_post", "r": 15 },
+      { "id": "z-aquiles", "etiqueta": "aquiles", "rx": 5, "ry": 14 },
+      { "id": "z-tobillo", "etiqueta": "tobillo", "r": 10 },
+      { "id": "z-pie", "etiqueta": "talon", "rx": 14, "ry": 9 }
+    ]
+  }
+}
