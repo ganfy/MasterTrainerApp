@@ -32,7 +32,10 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
           {ej.generica && (
             <p className="suave">Dibujo del patrón «{ejercicio.patron}»: sirve de guía general, no muestra los detalles propios de este ejercicio.</p>
           )}
-          <p className="suave">Los puntos de color marcan las zonas que carga.</p>
+          <p className="suave">
+            Los puntos rosados marcan las zonas que carga.
+            {ej.ajustes?.length ? ' Las marcas numeradas (ámbar) indican dónde colocar rodillos, almohadillas y manos.' : ''}
+          </p>
         </>
       ) : (
         <p className="suave">Todavía no hay dibujo para este ejercicio. Abajo ves las zonas que carga y cómo se hace.</p>

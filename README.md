@@ -4,7 +4,7 @@ App de entrenamiento, prehab y fisio basada en reglas. **Sin IA**: cada recomend
 
 > Master Trainer es un apoyo para llevar el entrenamiento. No diagnostica ni trata, y no sustituye la atención médica ni fisioterapéutica.
 
-## Estado (v0.3)
+## Estado (v0.4)
 
 Hecho (pasos 1 a 3 del plan de implementación, más la semana de entrenamiento):
 
@@ -19,6 +19,12 @@ Hecho (pasos 1 a 3 del plan de implementación, más la semana de entrenamiento)
 - **Menú principal** al abrir la app: Entrenamiento y Mis datos están activos; Prehab, Análisis de molestias, Patrones, Hipótesis y Tests aparecen como «En construcción». La navegación usa el hash de la URL (`#/entrenamiento/semana`), así que el botón atrás y recargar funcionan.
 - **Tema oscuro** con la paleta del artefacto «Registro de rutina» (fondo `#141114`, acento rosa, verde para lo hecho) y la fuente Barlow, incluida en la propia app: no se piden fuentes a Google.
 - **Guía «?»** junto al nombre de cada ejercicio y movilidad, con la figura animada (vistas lateral o frontal, con los puntos de color en las zonas que carga), un **mapa de músculos** (frente y espalda; principales en color pleno, secundarios en suave) y el mapa de zonas. Una **miniatura de músculos** acompaña al nombre del ejercicio. Los músculos se dibujan sobre la silueta de forma esquemática; una prueba exige que todo músculo de la semilla tenga región. Las figuras se dibujan con matemáticas propias, sin imágenes ni IA. Si un ejercicio no tiene dibujo propio se usa el de su patrón de movimiento y se avisa con la etiqueta «Dibujo genérico»; los de aislamiento sin dibujo no inventan ninguno. El mapa semanal de «Zonas cargadas en la semana» compara lo hecho con lo previsto.
+
+- **Gráficos anatómicos** (v0.4): figura de frente y de espalda dibujada con matemáticas propias, con los músculos como piezas y los principales o secundarios resaltados; la usan el mapa de músculos, las miniaturas y el mapa de zonas. Es un esquema original para orientarte, no anatomía exacta ni calcada de ninguna lámina.
+- **Cómo colocarte** (v0.4): en la figura animada de cada ejercicio, marcas numeradas en ámbar indican dónde van los rodillos y almohadillas de la máquina (rodillo sobre el empeine o el muslo, eje de giro a la altura de la rodilla, respaldo, banco, barra en la cadera) y un recuadro muestra el agarre (prono, supino o neutro, y a qué ancho). El texto de cada marca se muestra debajo. Son indicaciones orientativas y genéricas: cada máquina es distinta, y quedan como borrador hasta que las revise un profesional. Los dibujos de patrón (genéricos) no muestran marcas de ninguna máquina.
+- **Reemplazar ejercicio** (v0.4): en cada ejercicio del día (botón «⇄ Reemplazar»), en el editor de rutina («Cambiar del catálogo») y en la sesión libre. Al abrir, la lista empieza por los más parecidos, con el motivo de cada uno («Mismos músculos principales: glúteo mayor», «Mismo patrón…», «Alternativa indicada en el catálogo», «Versión más fácil»); debajo, el resto del catálogo en el mismo orden y un buscador (nombre, músculo o patrón, sin acentos). El parecido es una regla, no una opinión: compara los músculos (los principales pesan más), el grupo muscular, el patrón de movimiento y lo que el catálogo ya indica (`src/domain/similitud.ts`). Un ejercicio de otro grupo muscular no pasa de «sin etiqueta» salvo que el catálogo lo enlace. Si registraste una molestia en las últimas dos semanas y el catálogo contraindica el ejercicio en esa zona, baja en la lista y lleva un aviso (una advertencia de las reglas, no un diagnóstico).
+  - *Solo hoy* guarda el reemplazo en la sesión de esa fecha (`sesiones.sustituciones`) y no toca la rutina; *En la rutina* cambia la línea de todos los días de esa semana. Se conservan las series y repeticiones previstas (salvo que cambie la unidad entre repeticiones y segundos) y se borra la carga de referencia, que es de cada ejercicio.
+  - Solo se reemplaza un ejercicio que aún no tiene series ese día: lo ya registrado no cambia de ejercicio. Los días futuros no se reemplazan (se edita la rutina). El progreso, las series previstas y el mapa de zonas usan el ejercicio que se hace ese día.
 
 Semilla pendiente: más movilizaciones (hasta 30 a 40), batería de 8 tests y reglas (20 a 30).
 
@@ -38,7 +44,7 @@ El repositorio es público: **no subas aquí tus exportaciones ni las notas de t
 
 ## Base de datos y sincronización
 
-- **Esquema:** `supabase/migrations/001_esquema_inicial.sql` (11 tablas, seguridad por fila y restricciones de trazabilidad en la base) y `002_rutina_semanal.sql` (tabla `plan_dias`, `ejercicios.medida`, `sesiones.movilidad_ids` y el catálogo nuevo). Es lo mismo que está aplicado en el proyecto. **Aplica las migraciones antes de desplegar una versión que las necesite**: las series tienen clave foránea al catálogo, así que un ejercicio nuevo debe existir primero en la nube.
+- **Esquema:** `supabase/migrations/001_esquema_inicial.sql` (11 tablas, seguridad por fila y restricciones de trazabilidad en la base), `002_rutina_semanal.sql` (tabla `plan_dias`, `ejercicios.medida`, `sesiones.movilidad_ids` y el catálogo nuevo) y `003_reemplazos_por_dia.sql` (`sesiones.sustituciones`, jsonb con los reemplazos de un día). Es lo mismo que está aplicado en el proyecto. **Aplica las migraciones antes de desplegar una versión que las necesite**: las series tienen clave foránea al catálogo, así que un ejercicio nuevo debe existir primero en la nube.
 - **Catálogo** (zonas, ejercicios, movilidades, tests, aristas): vive en la nube con `user_id` nulo, es de solo lectura para la app y se baja al dispositivo. Lo personal (`aplica_a = 'personal'`) solo es visible para su dueña.
 - **Datos de la usuaria** (sesiones, series, molestias, resultados de tests, hipótesis, rutina semanal): se escriben primero en local; una cola de cambios los sube. Cada dispositivo guarda un cursor por tabla y baja solo lo nuevo. Los borrados viajan como marcas (`deleted_at`). Si dos dispositivos editan lo mismo, gana la última subida.
 - **La rutina semanal** nace igual en todos los dispositivos (siete días con ids fijos, que no se suben) y solo viaja a la nube lo que edites. Por eso su clave en la nube es `(user_id, id)`.
@@ -78,10 +84,10 @@ Con sesión iniciada, los datos se sincronizan entre dispositivos. Sin sesión, 
 ## Estructura
 
 ```
-src/domain/   tipos, listas cerradas, validación de trazabilidad y dibujo de figuras (figura, ejecucion)
+src/domain/   tipos, listas cerradas, validación de trazabilidad, dibujo de figuras (figura, ejecucion, anatomia) y similitud entre ejercicios
 src/db/       esquema Dexie y operaciones (sesiones, series, molestias, semana, exportar/importar)
 src/seed/     contenido versionado (JSON) e importador
 src/sync/     cliente de Supabase, cola de cambios y motor de sincronización
-src/ui/       pantallas (React): menú, semana, libre, historial, datos; mapas de zonas y de músculos; figura animada
+src/ui/       pantallas (React): menú, semana, libre, historial, datos, reemplazar ejercicio; mapas de zonas y de músculos; figura animada
 supabase/     migraciones SQL del proyecto
 ```

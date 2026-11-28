@@ -42,6 +42,14 @@ export interface Ejercicio extends Trazabilidad {
   instrucciones: string; // redactadas con palabras propias
 }
 
+/** Ejercicio que se hace en lugar del que dice la rutina, solo en la fecha de la sesión. Guarda lo que se muestra, así no depende del catálogo. */
+export interface Sustitucion {
+  refId: string;
+  nombre: string;
+  repeticiones: string;
+  carga: string;
+}
+
 export interface Sesion {
   id: string;
   fecha: string; // YYYY-MM-DD (local)
@@ -52,6 +60,8 @@ export interface Sesion {
   ejercicioIds: string[]; // ejercicios de la sesión, en orden
   /** Movilidades marcadas como hechas en esta sesión (no llevan carga ni series). */
   movilidadIds: string[];
+  /** Reemplazos solo de este día: id de la línea de la rutina → ejercicio que se hizo en su lugar. */
+  sustituciones: Record<string, Sustitucion>;
 }
 
 export interface Serie {

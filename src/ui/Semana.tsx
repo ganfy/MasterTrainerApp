@@ -4,7 +4,8 @@ import { db } from '../db/db';
 import { actualizarSerie, agregarSerie, cerrarDia, eliminarSerie, fechaLocal } from '../db/repo';
 import {
   DIAS, DIAS_CORTOS, asegurarSesionDelDia, cargaPorZona, diaDeSemana, elegirSesion, fechasSemana, filasDeItem,
-  lunesDe, marcarMovilidad, medidaDe, planPorZona, prepararEjercicio, primerNumero, resumenDia, seriesAnteriores, textoSerie,
+  lunesDe, marcarMovilidad, medidaDe, planEfectivo, planPorZona, prepararEjercicio, primerNumero, reemplazarEnRutina,
+  diaEnPlural, resumenDia, seriesAnteriores, sustituirEjercicioDelDia, textoSerie, type ItemEfectivo,
 } from '../db/semana';
 import type { Ejercicio, ItemPlan, Movilidad, PlanDia, Serie, Sesion, Zona } from '../domain/types';
 import { Chips, Hoja } from './Chips';
@@ -13,6 +14,7 @@ import { EditorDia } from './EditorDia';
 import { EjercicioHoja, MovilidadHoja } from './EjercicioHoja';
 import { BotonGuia, MusculosMini } from './Musculos';
 import { MolestiasEjercicio } from './MolestiasEjercicio';
+import { ReemplazarHoja, type Alcance } from './Reemplazar';
 
 const fmtCorto = (f: string) =>
   new Date(`${f}T00:00:00`).toLocaleDateString('es', { day: 'numeric', month: 'short' });
@@ -104,7 +106,7 @@ export function Semana() {
         />
       )}
 
-      <ZonasSemana plan={datos.plan} series={datos.series} ejercicios={calc.ejercicios} zonas={datos.zonas} />
+      <ZonasSemana plan={datos.plan.map((p, i) => planEfectivo(p, calc.sesionDe(fechas[i])))} series={datos.series} ejercicios={calc.ejercicios} zonas={datos.zonas} />
 
       {editando && planDia && (
         <EditorDia dia={planDia} ejercicios={datos.ejercicios} movilidades={datos.movilidades} onCerrar={() => setEditando(false)} />
@@ -123,9 +125,11 @@ function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movili
   const futuro = fecha > hoy;
   const r = resumenDia(fecha, plan, ejercicios, sesion, series);
   const pct = r.planificadas ? Math.min(100, Math.round((r.hechas / r.planificadas) * 100)) : 0;
+  // Lo que se hace ese día: la rutina con los reemplazos de esa fecha.
+  const delDia = planEfectivo(plan, sesion);
 
   const hecho = cargaPorZona(series, ejercicios);
-  const previsto = planPorZona([plan], ejercicios);
+  const previsto = planPorZona([delDia], ejercicios);
   const valores: Record<string, number> = {};
   const planificado: Record<string, number> = {};
   for (const [z, n] of previsto) { planificado[z] = 1; valores[z] = Math.min(1, (hecho.get(z) ?? 0) / n); }
@@ -155,7 +159,7 @@ function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movili
           </div>
           {futuro && <p className="aviso">Este día todavía no llega: aquí ves lo previsto. Podrás registrar cuando sea el día.</p>}
 
-          {plan.items.map((it) => {
+          {delDia.items.map((it) => {
             const encabezado = it.bloque && it.bloque !== bloqueAnterior ? <h3 className="bloque-titulo">{it.bloque}</h3> : null;
             bloqueAnterior = it.bloque;
             if (it.tipo === 'movilidad') {
@@ -172,9 +176,12 @@ function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movili
               <div key={it.id}>
                 {encabezado}
                 {e ? (
-                  <ItemEjercicio key={`${fecha}-${it.id}`} item={it} ejercicio={e} fecha={fecha} sesion={sesion}
+                  <ItemEjercicio key={`${fecha}-${it.id}-${e.id}`} item={it} ejercicio={e} fecha={fecha} sesion={sesion}
                     series={series.filter((s) => s.ejercicioId === e.id).sort((a, b) => a.orden - b.orden)}
-                    zonas={zonas} bloqueado={futuro} />
+                    zonas={zonas} bloqueado={futuro}
+                    original={it.sustituidoDe ? ejercicios.get(it.sustituidoDe.refId) : undefined}
+                    excluirIds={delDia.items.filter((x) => x.tipo === 'ejercicio' && x.id !== it.id).map((x) => x.refId)}
+                    planId={plan.id} dia={diaIdx} esHoy={fecha === hoy} />
                 ) : (
                   <article className="tarjeta"><strong>{it.nombre}</strong><p className="error">Este ejercicio ya no está en el catálogo. Cámbialo en «Editar rutina».</p></article>
                 )}
@@ -265,8 +272,10 @@ function ItemMovilidad({ item, movilidad, fecha, sesion, bloqueado }: {
 
 interface Borrador { kg: string; reps: string }
 
-function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloqueado }: {
-  item: ItemPlan; ejercicio: Ejercicio; fecha: string; sesion: Sesion | undefined; series: Serie[]; zonas: Zona[]; bloqueado: boolean;
+function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloqueado, original, excluirIds, planId, dia, esHoy }: {
+  item: ItemEfectivo; ejercicio: Ejercicio; fecha: string; sesion: Sesion | undefined; series: Serie[]; zonas: Zona[]; bloqueado: boolean;
+  /** El ejercicio de la rutina, cuando hoy se hace otro en su lugar. */
+  original: Ejercicio | undefined; excluirIds: string[]; planId: string; dia: number; esHoy: boolean;
 }) {
   const medida = medidaDe(ejercicio);
   const anteriores = useLiveQuery(() => seriesAnteriores(db, ejercicio.id, sesion?.id), [ejercicio.id, sesion?.id]);
@@ -275,6 +284,7 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
   const [adicionales, setAdicionales] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [detalle, setDetalle] = useState(false);
+  const [reemplazando, setReemplazando] = useState(false);
 
   const planeadas = filasDeItem(item, ejercicio.unilateral);
   const total = Math.max(planeadas.length + adicionales, series.length);
@@ -321,6 +331,19 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
     catch (err) { setError((err as Error).message); }
   }
 
+  async function volverAlOriginal() {
+    if (!item.sustituidoDe) return;
+    try { await sustituirEjercicioDelDia(db, fecha, item.id, item.sustituidoDe.refId); setError(null); }
+    catch (e) { setError((e as Error).message); }
+  }
+
+  async function reemplazar(nuevo: Ejercicio, alcance: Alcance | null) {
+    if (alcance === 'rutina') await reemplazarEnRutina(db, planId, item.id, nuevo.id, fecha);
+    else await sustituirEjercicioDelDia(db, fecha, item.id, nuevo.id);
+    setReemplazando(false);
+  }
+
+  const diaTexto = diaEnPlural(dia);
   const encabezadoReps = medida === 'segundos' ? 'Seg' : 'Reps';
   return (
     <article className={'tarjeta' + (completo ? ' completa' : '')}>
@@ -335,6 +358,9 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
               </div>
               <span className="objetivo">{item.repeticiones.trim() ? `${item.series} × ${item.repeticiones}` : `${item.series} ${item.series === 1 ? 'serie' : 'series'}`}</span>
             </div>
+            {item.sustituidoDe && (
+              <span className="reemplazo-tag">⇄ {esHoy ? 'Reemplazo de hoy' : 'Reemplazo de este día'} · en la rutina: {item.sustituidoDe.nombre}</span>
+            )}
             {anteriores ? (
               <span className="suave">Última vez ({fmtCorto(anteriores.fecha)}): {anteriores.series.map((s) => textoSerie(s, medida)).join(' · ')}</span>
             ) : item.carga ? <span className="suave">Referencia: {item.carga}</span> : <span className="suave">Primera vez que lo registras</span>}
@@ -379,13 +405,29 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
 
       <div className="acciones">
         {!bloqueado && <button type="button" className="ghost" onClick={() => setAdicionales(adicionales + (ejercicio.unilateral ? 2 : 1))}>＋ Serie extra</button>}
+        {/* Con series registradas el ejercicio ya no se cambia: lo hecho no se mueve a otro ejercicio. */}
+        {!bloqueado && series.length === 0 && <button type="button" className="ghost" onClick={() => setReemplazando(true)}>⇄ Reemplazar</button>}
+        {!bloqueado && series.length === 0 && item.sustituidoDe && (
+          <button type="button" className="ghost" onClick={() => void volverAlOriginal()}>Volver al de la rutina</button>
+        )}
       </div>
+      {!bloqueado && series.length > 0 && <p className="suave">Para reemplazar este ejercicio, quita primero sus series.</p>}
 
       {!bloqueado && (
         <MolestiasEjercicio sesionId={sesion?.id ?? null} ejercicio={ejercicio} zonas={zonas}
           asegurarSesion={async () => (await prepararEjercicio(db, fecha, ejercicio.id)).id} />
       )}
       {detalle && <EjercicioHoja ejercicio={ejercicio} onCerrar={() => setDetalle(false)} />}
+      {reemplazando && (
+        <ReemplazarHoja base={original ?? ejercicio} actual={ejercicio} excluirIds={excluirIds}
+          alcances={{
+            hoy: esHoy ? 'Solo hoy' : `Solo el ${fmtCorto(fecha)}`,
+            rutina: `En la rutina (todos los ${diaTexto})`,
+            ayudaHoy: `${esHoy ? 'Hoy' : 'Ese día'} haces el nuevo ejercicio; tu rutina no cambia. Se conservan las series y repeticiones previstas, y se borra la carga de referencia, que es de cada ejercicio.`,
+            ayudaRutina: `El cambio queda en la rutina de todos los ${diaTexto}, también los próximos. Lo ya registrado no se modifica. Se borra la carga de referencia, que es de cada ejercicio.`,
+          }}
+          onElegir={reemplazar} onCerrar={() => setReemplazando(false)} />
+      )}
     </article>
   );
 }

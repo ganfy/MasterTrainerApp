@@ -5,11 +5,12 @@ import {
   actualizarSerie, agregarSerie, cerrarDia, cerrarSesionesAbandonadas, eliminarSerie, iniciarSesion,
 } from './repo';
 import {
-  asegurarSesionDelDia, cargaPorZona, diaDeSemana, fechasSemana, filasDeItem, guardarPlanDia, lunesDe,
-  marcarMovilidad, medidaDe, planPorZona, prepararEjercicio, primerNumero, resumenDia, seriesAnteriores,
-  sesionDelDia, textoSerie,
+  asegurarSesionDelDia, cargaPorZona, diaDeSemana, diaEnPlural, fechasSemana, filasDeItem, guardarPlanDia, itemsEfectivos,
+  lineaConEjercicio, lunesDe, marcarMovilidad, medidaDe, planEfectivo, planPorZona, prepararEjercicio, primerNumero,
+  reemplazarEnRutina, resumenDia, seriesAnteriores, sesionDelDia, sustituirEjercicioDelDia, textoSerie,
 } from './semana';
 import { asegurarPlan, importarSemilla, rutinaInicial } from '../seed/importar';
+import type { Sesion } from '../domain/types';
 
 let n = 0;
 let db: MasterTrainerDB;
@@ -78,6 +79,10 @@ describe('plan', () => {
 });
 
 describe('fechas y textos', () => {
+  it('el plural de los días: de lunes a viernes no cambia', () => {
+    expect([0, 1, 2, 3, 4, 5, 6].map(diaEnPlural)).toEqual(['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos']);
+  });
+
   it('la semana empieza el lunes, también cuando hoy es domingo', () => {
     expect(fechasSemana(lunesDe(new Date(2026, 10, 27))).join(',')).toBe('2026-11-23,2026-11-24,2026-11-25,2026-11-26,2026-11-27,2026-11-28,2026-11-29');
     expect(fechasSemana(lunesDe(new Date(2026, 10, 29)))[0]).toBe('2026-11-23');
@@ -243,5 +248,141 @@ describe('resumen', () => {
     const previsto = planPorZona([rutinaInicial[0]], ej);
     expect(previsto.get('z-rodilla')).toBeGreaterThan(3);
     expect(previsto.get('z-lumbar')).toBeUndefined();
+  });
+});
+
+describe('reemplazar un ejercicio', () => {
+  const VIERNES = '2026-11-27';
+  const AHORA = new Date(2026, 10, 27, 10);
+  const viernes = rutinaInicial[4];
+  const puente = { refId: 'ej-puente-gluteo', nombre: 'Puente de glúteo', repeticiones: '12-16', carga: '' };
+
+  it('aplica los reemplazos del día sin tocar la rutina y guarda la línea original', () => {
+    const sesion = { sustituciones: { 'p4-1': puente, 'p9-9': puente, 'p2-1': puente } } as unknown as Sesion;
+    const efectivas = itemsEfectivos(viernes, sesion);
+    expect(efectivas[0]).toMatchObject({ id: 'p4-1', refId: 'ej-puente-gluteo', nombre: 'Puente de glúteo', carga: '', series: 3, bloque: 'Pierna' });
+    expect(efectivas[0].sustituidoDe).toMatchObject({ refId: 'ej-hip-thrust', carga: '40 kg por lado' });
+    expect(efectivas[1]).toBe(viernes.items[1]); // sin reemplazo: la misma línea
+    expect(viernes.items[0].refId).toBe('ej-hip-thrust'); // la rutina no cambia
+    // aplicarlos dos veces no pierde la línea original
+    expect(itemsEfectivos({ ...viernes, items: efectivas }, sesion)[0].sustituidoDe!.refId).toBe('ej-hip-thrust');
+    // las movilidades no se reemplazan; una línea que ya no existe se ignora; sin sesión no hay reemplazos
+    expect(itemsEfectivos(rutinaInicial[2], sesion)[0]).toBe(rutinaInicial[2].items[0]);
+    expect(itemsEfectivos(viernes, undefined)).toEqual(viernes.items);
+    expect(itemsEfectivos(undefined, sesion)).toEqual([]);
+    expect(planEfectivo(viernes, sesion)).toMatchObject({ id: viernes.id, dia: 4, titulo: 'Pierna' });
+  });
+
+  it('al cambiar de ejercicio se borra la carga de referencia; las repeticiones solo si cambia la unidad', async () => {
+    const ej = await ejercicios();
+    const plancha = ej.get('ej-plancha');
+    expect(lineaConEjercicio({ repeticiones: '30-45 s' }, plancha, ej.get('ej-plancha-lateral')!))
+      .toEqual({ refId: 'ej-plancha-lateral', nombre: 'Plancha lateral', repeticiones: '30-45 s', carga: '' });
+    expect(lineaConEjercicio({ repeticiones: '30-45 s' }, plancha, ej.get('ej-crunch-polea')!).repeticiones).toBe('');
+    expect(lineaConEjercicio({ repeticiones: '12-16' }, ej.get('ej-hip-thrust'), ej.get('ej-puente-gluteo')!).repeticiones).toBe('12-16');
+    expect(lineaConEjercicio({ repeticiones: '12' }, undefined, ej.get('ej-plancha')!).repeticiones).toBe('');
+  });
+
+  it('solo ese día: crea la sesión, no toca la rutina y queda para subir', async () => {
+    await sustituirEjercicioDelDia(db, VIERNES, 'p4-1', 'ej-puente-gluteo', AHORA);
+    const s = (await sesionDelDia(db, VIERNES))!;
+    expect(s.sustituciones).toEqual({ 'p4-1': puente });
+    expect((await db.planDias.get(viernes.id))!.items[0].refId).toBe('ej-hip-thrust');
+    expect((await db.planDias.where('dia').equals(0).first())!.items[0].refId).toBe('ej-hip-thrust'); // otros días
+    expect(await db.cola.get(['sesiones', s.id])).toBeDefined();
+    expect(await db.cola.get(['planDias', viernes.id])).toBeUndefined();
+  });
+
+  it('el resumen cuenta con el ejercicio de ese día: cambian las filas por lado y lo hecho', async () => {
+    // empuje de cadera (3 filas) → puente a una pierna (unilateral: 6 filas)
+    await sustituirEjercicioDelDia(db, VIERNES, 'p4-1', 'ej-puente-una-pierna', AHORA);
+    const s = (await sesionDelDia(db, VIERNES))!;
+    await agregarSerie(db, { sesionId: s.id, ejercicioId: 'ej-puente-una-pierna', lado: 'izquierdo', repeticiones: 12, carga: 0, rpe: null });
+    const ej = await ejercicios();
+    const series = await db.series.toArray();
+    const r = resumenDia(VIERNES, viernes, ej, s, series);
+    expect(r.planificadas).toBe(21 - 3 + 6);
+    expect(r.hechas).toBe(1);
+    const sinReemplazo = resumenDia(VIERNES, viernes, ej, { ...s, sustituciones: {} }, series);
+    expect(sinReemplazo.planificadas).toBe(21);
+    // las zonas previstas salen del ejercicio que se hace ese día
+    const previsto = planPorZona([planEfectivo(viernes, s)], ej);
+    const esperado = planPorZona([{ ...viernes, items: viernes.items.map((i) => (i.id === 'p4-1' ? { ...i, refId: 'ej-puente-una-pierna', series: 3 } : i)) }], ej);
+    expect(previsto).toEqual(esperado);
+  });
+
+  it('no deja reemplazar uno con series ese día, repetir uno que ya está, ni usar lo que no existe', async () => {
+    const s = await asegurarSesionDelDia(db, VIERNES, AHORA);
+    await agregarSerie(db, { sesionId: s.id, ejercicioId: 'ej-hip-thrust', lado: 'ambos', repeticiones: 12, carga: 40, rpe: null });
+    await expect(sustituirEjercicioDelDia(db, VIERNES, 'p4-1', 'ej-puente-gluteo', AHORA)).rejects.toThrow(/series/);
+    await expect(sustituirEjercicioDelDia(db, VIERNES, 'p4-2', 'ej-curl-femoral', AHORA)).rejects.toThrow(/ya está en este día/);
+    await expect(sustituirEjercicioDelDia(db, VIERNES, 'p4-2', 'ej-inventado', AHORA)).rejects.toThrow(/catálogo/);
+    await expect(sustituirEjercicioDelDia(db, VIERNES, 'p9-9', 'ej-puente-gluteo', AHORA)).rejects.toThrow(/rutina/);
+    await expect(sustituirEjercicioDelDia(db, '2026-11-25', 'p2-1', 'ej-puente-gluteo', AHORA)).rejects.toThrow(/rutina/); // una movilidad
+    expect((await db.sesiones.get(s.id))!.sustituciones).toEqual({});
+  });
+
+  it('se puede cambiar otra vez y volver al original; quitar un reemplazo que no hay no crea sesión', async () => {
+    await sustituirEjercicioDelDia(db, VIERNES, 'p4-1', 'ej-hip-thrust', AHORA);
+    expect(await db.sesiones.count()).toBe(0);
+
+    await sustituirEjercicioDelDia(db, VIERNES, 'p4-1', 'ej-puente-gluteo', AHORA);
+    await sustituirEjercicioDelDia(db, VIERNES, 'p4-1', 'ej-patada-gluteo', AHORA);
+    const s = (await sesionDelDia(db, VIERNES))!;
+    // el segundo cambio parte de la línea de la rutina, no del primer reemplazo
+    expect(s.sustituciones['p4-1']).toEqual({ refId: 'ej-patada-gluteo', nombre: 'Patada de glúteo en polea', repeticiones: '12-16', carga: '' });
+    // el ejercicio de la rutina vuelve a estar libre para otra línea... y el reemplazado ya no
+    await sustituirEjercicioDelDia(db, VIERNES, 'p4-2', 'ej-puente-gluteo', AHORA);
+
+    await sustituirEjercicioDelDia(db, VIERNES, 'p4-1', 'ej-hip-thrust', AHORA);
+    expect((await db.sesiones.get(s.id))!.sustituciones).toEqual({ 'p4-2': expect.objectContaining({ refId: 'ej-puente-gluteo' }) });
+    expect(await db.sesiones.count()).toBe(1);
+  });
+
+  it('el ejercicio que estaba abierto sin series sale de la lista de la sesión', async () => {
+    await prepararEjercicio(db, VIERNES, 'ej-hip-thrust', AHORA);
+    await prepararEjercicio(db, VIERNES, 'ej-curl-femoral', AHORA);
+    await sustituirEjercicioDelDia(db, VIERNES, 'p4-1', 'ej-puente-gluteo', AHORA);
+    expect((await sesionDelDia(db, VIERNES))!.ejercicioIds).toEqual(['ej-curl-femoral']);
+  });
+
+  it('un día pasado también se puede reemplazar: la sesión nace cerrada', async () => {
+    await sustituirEjercicioDelDia(db, '2026-11-23', 'p0-1', 'ej-puente-gluteo', AHORA);
+    const s = (await sesionDelDia(db, '2026-11-23'))!;
+    expect(s.fin).toBe(s.inicio);
+    expect(s.sustituciones['p0-1'].refId).toBe('ej-puente-gluteo');
+  });
+
+  it('en la rutina: cambia la línea del día, conserva lo demás y marca para subir', async () => {
+    const lunes = rutinaInicial[0];
+    await reemplazarEnRutina(db, lunes.id, 'p0-1', 'ej-puente-gluteo');
+    const g = (await db.planDias.get(lunes.id))!;
+    expect(g.items[0]).toEqual({ id: 'p0-1', tipo: 'ejercicio', bloque: 'Pierna', series: 3, ...puente });
+    expect(g.items.slice(1)).toEqual(lunes.items.slice(1));
+    expect(await db.cola.get(['planDias', lunes.id])).toBeDefined();
+    expect((await db.planDias.get(viernes.id))!.items[0].refId).toBe('ej-hip-thrust'); // el viernes tiene su propia rutina
+
+    // cambiar a un ejercicio de otra unidad borra las repeticiones, que ya no valen
+    await reemplazarEnRutina(db, rutinaInicial[3].id, 'p3-7', 'ej-dead-bug');
+    expect((await db.planDias.get(rutinaInicial[3].id))!.items[6]).toMatchObject({ refId: 'ej-dead-bug', repeticiones: '', carga: '' });
+  });
+
+  it('en la rutina: la sesión desde la que se cambió deja de llevar su reemplazo de esa línea', async () => {
+    await sustituirEjercicioDelDia(db, VIERNES, 'p4-1', 'ej-puente-gluteo', AHORA);
+    await sustituirEjercicioDelDia(db, VIERNES, 'p4-2', 'ej-prensa-piernas', AHORA);
+    await reemplazarEnRutina(db, viernes.id, 'p4-1', 'ej-patada-gluteo', VIERNES);
+    const s = (await sesionDelDia(db, VIERNES))!;
+    expect(Object.keys(s.sustituciones)).toEqual(['p4-2']); // la otra línea no se toca
+    expect((await db.planDias.get(viernes.id))!.items[0].refId).toBe('ej-patada-gluteo');
+    expect(itemsEfectivos((await db.planDias.get(viernes.id))!, s)[0].refId).toBe('ej-patada-gluteo');
+  });
+
+  it('en la rutina: no repite un ejercicio del día ni acepta líneas o ejercicios que no existen', async () => {
+    await expect(reemplazarEnRutina(db, viernes.id, 'p4-1', 'ej-curl-femoral')).rejects.toThrow(/ya está en la rutina/);
+    await expect(reemplazarEnRutina(db, viernes.id, 'p4-1', 'ej-inventado')).rejects.toThrow(/catálogo/);
+    await expect(reemplazarEnRutina(db, viernes.id, 'p9-9', 'ej-puente-gluteo')).rejects.toThrow(/línea/);
+    await expect(reemplazarEnRutina(db, rutinaInicial[2].id, 'p2-1', 'ej-puente-gluteo')).rejects.toThrow(/línea/); // una movilidad
+    expect((await db.planDias.get(viernes.id))!.items).toEqual(viernes.items);
+    expect(await db.cola.count()).toBe(0);
   });
 });

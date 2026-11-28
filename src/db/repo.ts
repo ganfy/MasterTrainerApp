@@ -50,7 +50,7 @@ export async function iniciarSesion(db: MasterTrainerDB = dbGlobal, ahora = new 
   if (existente) return existente;
   const s: Sesion = {
     id: uid(), fecha: fechaLocal(ahora), inicio: ahora.toISOString(),
-    fin: null, duracionMin: null, rpeGlobal: null, ejercicioIds: [], movilidadIds: [],
+    fin: null, duracionMin: null, rpeGlobal: null, ejercicioIds: [], movilidadIds: [], sustituciones: {},
   };
   await db.transaction('rw', [db.sesiones, db.cola], async () => {
     await db.sesiones.add(s);
@@ -65,6 +65,27 @@ export async function agregarEjercicio(db: MasterTrainerDB, sesionId: string, ej
     if (!s) throw new Error('Sesión no encontrada');
     if (s.ejercicioIds.includes(ejercicioId)) return;
     await db.sesiones.update(sesionId, { ejercicioIds: [...s.ejercicioIds, ejercicioId] });
+    await marcarSucio(db, 'sesiones', sesionId);
+  });
+}
+
+/**
+ * Cambia un ejercicio de la sesión por otro, en el mismo lugar de la lista. Solo si todavía no tiene series:
+ * lo ya registrado no se mueve de ejercicio.
+ */
+export async function reemplazarEjercicioDeSesion(db: MasterTrainerDB, sesionId: string, viejoId: string, nuevoId: string) {
+  await db.transaction('rw', [db.sesiones, db.series, db.cola], async () => {
+    const s = await db.sesiones.get(sesionId);
+    if (!s) throw new Error('Sesión no encontrada');
+    if (!s.ejercicioIds.includes(viejoId)) throw new Error('Ese ejercicio ya no está en la sesión.');
+    if (viejoId === nuevoId) return;
+    if ((await db.series.where('[sesionId+ejercicioId]').equals([sesionId, viejoId]).count()) > 0) {
+      throw new Error('Ya registraste series de este ejercicio. Quítalas para poder reemplazarlo.');
+    }
+    const ids = s.ejercicioIds.includes(nuevoId)
+      ? s.ejercicioIds.filter((id) => id !== viejoId)
+      : s.ejercicioIds.map((id) => (id === viejoId ? nuevoId : id));
+    await db.sesiones.update(sesionId, { ejercicioIds: ids });
     await marcarSucio(db, 'sesiones', sesionId);
   });
 }
@@ -309,7 +330,10 @@ export async function importarTodo(db: MasterTrainerDB, datos: unknown) {
     const delDispositivo = (await db.meta.toArray()).filter((m) => m.clave.startsWith(PREFIJO_LOCAL) && !m.clave.startsWith(PREFIJO_CURSOR));
     for (const t of TABLAS) {
       await db.table(t).clear();
-      const filas = (datos.tablas[t] ?? []).filter((f) => !(t === 'meta' && String((f as { clave?: string }).clave).startsWith(PREFIJO_LOCAL)));
+      const filas = (datos.tablas[t] ?? [])
+        .filter((f) => !(t === 'meta' && String((f as { clave?: string }).clave).startsWith(PREFIJO_LOCAL)))
+        // Los archivos de versiones anteriores no traen los campos que se añadieron después.
+        .map((f) => (t === 'sesiones' ? { movilidadIds: [], sustituciones: {}, ...(f as object) } : f));
       if (filas.length) await db.table(t).bulkAdd(filas);
     }
     if (delDispositivo.length) await db.meta.bulkPut(delDispositivo);

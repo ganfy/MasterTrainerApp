@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { db } from '../db/db';
-import { DIAS, guardarPlanDia, nuevoItem } from '../db/semana';
+import { DIAS, diaEnPlural, guardarPlanDia, lineaConEjercicio, nuevoItem } from '../db/semana';
 import { rutinaInicial } from '../seed/importar';
 import type { Ejercicio, ItemPlan, Movilidad, PlanDia } from '../domain/types';
 import { Hoja } from './Chips';
+import { ReemplazarHoja } from './Reemplazar';
 
 interface Opcion { id: string; nombre: string; sub: string }
 
@@ -62,6 +63,11 @@ export function EditorDia({ dia, ejercicios, movilidades, onCerrar }: {
     setItems(base.items.map((i) => ({ ...i })));
   }
 
+  // Cambiar un ejercicio ya puesto: se ofrecen primero los más parecidos. Si el ejercicio ya no está en el catálogo, la lista normal.
+  const lineaCambiando = selector?.cambiar && selector.tipo === 'ejercicio' ? items.find((i) => i.id === selector.cambiar) : undefined;
+  const baseCambiando = lineaCambiando ? ejercicios.find((e) => e.id === lineaCambiando.refId) : undefined;
+  const cambiando = lineaCambiando && baseCambiando ? { linea: lineaCambiando, base: baseCambiando } : null;
+
   const opciones: Opcion[] = selector?.tipo === 'movilidad'
     ? movilidades.map((m) => ({ id: m.id, nombre: m.nombre, sub: m.duracion }))
     : ejercicios.map((e) => ({ id: e.id, nombre: e.nombre, sub: e.patron }));
@@ -79,7 +85,7 @@ export function EditorDia({ dia, ejercicios, movilidades, onCerrar }: {
 
   return (
     <Hoja titulo={`Rutina del ${DIAS[dia.dia].toLowerCase()}`} onCerrar={onCerrar}>
-      <p className="suave">Los cambios valen para todos los {DIAS[dia.dia].toLowerCase()}s. Lo ya registrado no se modifica.</p>
+      <p className="suave">Los cambios valen para todos los {diaEnPlural(dia.dia)}. Lo ya registrado no se modifica.</p>
       <label className="formulario">Nombre del día
         <input className="campo" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
       </label>
@@ -130,8 +136,14 @@ export function EditorDia({ dia, ejercicios, movilidades, onCerrar }: {
       {error && <p className="error" role="alert">{error}</p>}
       <button type="button" className="principal grande" onClick={() => void guardar()}>Guardar rutina</button>
 
-      {selector && (
+      {selector && !cambiando && (
         <Selector titulo={selector.tipo === 'movilidad' ? 'Elegir movilidad' : 'Elegir ejercicio'} opciones={opciones} onElegir={elegir} onCerrar={() => setSelector(null)} />
+      )}
+      {cambiando && (
+        <ReemplazarHoja base={cambiando.base} actual={cambiando.base}
+          excluirIds={items.filter((i) => i.tipo === 'ejercicio' && i.id !== cambiando.linea.id).map((i) => i.refId)}
+          onElegir={(nuevo) => { cambiar(cambiando.linea.id, lineaConEjercicio(cambiando.linea, cambiando.base, nuevo)); setSelector(null); }}
+          onCerrar={() => setSelector(null)} />
       )}
     </Hoja>
   );

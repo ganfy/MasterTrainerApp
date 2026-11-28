@@ -41,6 +41,10 @@ export class MasterTrainerDB extends Dexie {
     this.version(3).stores({ planDias: 'id, dia' }).upgrade(async (tx) => {
       await tx.table('sesiones').toCollection().modify((s: { movilidadIds?: string[] }) => { s.movilidadIds ??= []; });
     });
+    // Sin cambios de índices: solo se añade a cada sesión el campo de reemplazos del día.
+    this.version(4).stores({}).upgrade(async (tx) => {
+      await tx.table('sesiones').toCollection().modify((s: { sustituciones?: Record<string, unknown> }) => { s.sustituciones ??= {}; });
+    });
   }
 }
 

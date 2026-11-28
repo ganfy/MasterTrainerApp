@@ -75,27 +75,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 
 /* ---------- Gráficos: mapa corporal y ejecución ---------- */
 :root { --zona: var(--acento); --zona-suave: var(--acento-suave); }
-.cuerpo { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto; }
-.cuerpo-silueta { fill: var(--silueta); stroke: var(--silueta); }
-.cuerpo-silueta circle, .cuerpo-silueta path, .cuerpo-silueta ellipse { stroke: none; }
-.cuerpo-silueta polyline, .cuerpo-silueta line { stroke: var(--silueta); }
+.cuerpo { width: 100%; max-width: 380px; max-height: 72vh; height: auto; display: block; margin: 0 auto; }
 .cuerpo-zona { fill: transparent; }
 .cuerpo-zona.on { fill: var(--zona); }
-.cuerpo-zona.plan { stroke: var(--zona); stroke-width: 1.6; stroke-dasharray: 3 2.5; }
-.cuerpo-rotulo { font-size: 12px; fill: var(--suave); }
+.cuerpo-zona.plan { stroke: var(--zona); stroke-width: 2.4; stroke-dasharray: 5 4; }
+.cuerpo-rotulo { font-size: 16px; fill: var(--suave); }
 .leyenda-zonas { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0 0; padding: 0; list-style: none; }
 .leyenda-zonas li { background: var(--zona-suave); color: var(--acento); border-radius: 999px; padding: .15rem .6rem; font-size: .85rem; }
 .leyenda-zonas li.plan { background: transparent; border: 1px dashed var(--zona); }
 
 .figura { width: 100%; height: auto; display: block; background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; }
-.fig-hueso { stroke: var(--tinta); fill: none; }
-.fig-hueso.lejano { opacity: .38; }
-.fig-cabeza { fill: var(--papel); stroke: var(--tinta); }
 .fig-suelo { stroke: var(--linea); }
-.fig-props line { stroke: var(--apoyo); }
-.fig-accesorios circle { fill: var(--suave); }
 .fig-cable { stroke: var(--suave); stroke-dasharray: 3 3; }
-.fig-placa { stroke: var(--apoyo); }
 .fig-zona { fill: var(--zona); fill-opacity: .72; }
 .ejecucion { display: grid; gap: .4rem; }
 .fase { margin: 0; min-height: 2.6em; font-weight: 600; text-align: center; }
@@ -146,9 +137,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .editor-rejilla { display: grid; grid-template-columns: 1.4fr .7fr 1fr; gap: .5rem; }
 
 /* ---------- Músculos y guía ---------- */
-.musculo { fill: var(--acento); }
-.musculo.principal { fill-opacity: .92; }
-.musculo.secundario { fill-opacity: .4; }
 .mini-musculos { flex: none; display: block; background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; padding: 3px; }
 .leyenda-musculos { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0 0; padding: 0; list-style: none; }
 .leyenda-musculos li { border-radius: 999px; padding: .15rem .7rem; font-size: .85rem; border: 1px solid var(--acento); }
@@ -185,3 +173,56 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 input[type='file'] { max-width: 100%; color: var(--suave); }
 input[type='file']::file-selector-button { font: inherit; font-weight: 600; margin-right: .7rem; padding: .5rem .8rem; border-radius: 10px; border: 1px solid var(--linea); background: var(--papel); color: var(--tinta); cursor: pointer; }
 select.campo { color-scheme: dark; }
+
+/* ---------- Figura anatómica ---------- */
+:root { --an-contorno: #8d8192; --an-cuerpo: #433b46; --an-musculo: #4a414e; --an-linea: #6f6475; --an-acento-linea: #b03a68; }
+.an-contorno path { fill: var(--an-contorno); stroke: var(--an-contorno); stroke-width: 4; stroke-linejoin: round; }
+.an-cuerpo path { fill: var(--an-cuerpo); }
+.an-musculo path { fill: var(--an-musculo); stroke: var(--an-linea); stroke-width: .8; stroke-linejoin: round; }
+.an-musculo.principal path { fill: var(--acento); fill-opacity: .96; stroke: var(--an-acento-linea); stroke-width: 1; }
+.an-musculo.secundario path { fill: var(--acento); fill-opacity: .5; stroke: var(--an-acento-linea); stroke-width: 1; }
+.an-tenue .an-musculo path { stroke-opacity: .55; }
+
+/* ---------- Figuras de ejecución: muñeco, máquinas y marcas de colocación ---------- */
+:root { --ajuste: var(--alerta); --ajuste-tinta: #2b1d06; --maquina: #4a5363; --maquina-claro: #6b7587; }
+.fig-miembro { fill: var(--an-cuerpo); stroke: var(--an-contorno); stroke-width: 1.3; stroke-linejoin: round; }
+.fig-miembro.lejano { fill: #2b252d; stroke: #5b5160; }
+.fig-torso-borde { fill: var(--an-contorno); stroke: var(--an-contorno); stroke-linejoin: round; }
+.fig-torso { fill: var(--an-cuerpo); stroke: var(--an-cuerpo); stroke-linejoin: round; }
+.fig-cojin { stroke: var(--maquina-claro); }
+.fig-estructura, .fig-placa { stroke: var(--maquina); }
+.fig-palanca { stroke: var(--maquina); stroke-width: 2.4; }
+.fig-pivote { fill: var(--maquina-claro); }
+.fig-disco { fill: var(--maquina-claro); }
+.fig-rodillo, .fig-asa { fill: var(--ajuste); stroke: var(--ajuste-tinta); stroke-width: 1; }
+.fig-marcas line { stroke: var(--ajuste); stroke-width: 1; }
+.fig-marcas .punto { fill: var(--ajuste); }
+.fig-marcas .insignia { fill: var(--ajuste); stroke: var(--ajuste-tinta); stroke-width: 1; }
+.fig-marcas text { fill: var(--ajuste-tinta); font: 700 8px var(--cuerpo); }
+.ajustes { display: grid; gap: .45rem; }
+.ajustes h4 { margin: .5rem 0 0; font-size: .95rem; }
+.ajustes ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.ajustes li { display: grid; grid-template-columns: 1.5rem 1fr; gap: .5rem; align-items: start; }
+.ajustes .num { display: inline-grid; place-items: center; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--ajuste); color: var(--ajuste-tinta); font-weight: 700; font-size: .8rem; }
+.agarre { margin: .2rem 0 0; display: grid; gap: .35rem; }
+.agarre svg { width: 100%; max-width: 300px; height: auto; background: var(--papel); border: 1px solid var(--linea); border-radius: 12px; }
+.agarre .objeto { stroke: var(--maquina-claro); fill: var(--maquina-claro); }
+.agarre .mano { fill: var(--ajuste); stroke: var(--ajuste-tinta); stroke-width: 1; }
+.agarre .nudillo { fill: var(--ajuste-tinta); }
+.agarre .ref { stroke: var(--suave); stroke-width: 1; stroke-dasharray: 3 3; }
+.agarre text { fill: var(--suave); font: 600 9px var(--cuerpo); }
+.agarre figcaption { font-size: .9rem; }
+
+/* ---------- Reemplazar ejercicio ---------- */
+.reemplazo-origen { display: flex; align-items: center; gap: .7rem; background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); padding: .6rem .7rem; }
+.fr-texto { flex: 1; min-width: 0; display: grid; gap: .1rem; line-height: 1.3; }
+.lista-reemplazo { list-style: none; margin: .2rem 0; padding: 0; display: grid; gap: .45rem; }
+.fila-reemplazo { width: 100%; display: flex; align-items: center; gap: .7rem; text-align: left; padding: .55rem .7rem; min-height: 72px; }
+.fila-reemplazo:disabled { opacity: .55; }
+.fr-cab { display: flex; align-items: center; flex-wrap: wrap; gap: .15rem .5rem; }
+.fr-razones { font-size: .85rem; opacity: .9; }
+.fr-aviso { font-size: .85rem; color: var(--alerta); font-weight: 600; }
+.parecido { font-size: .72rem; font-weight: 700; letter-spacing: .02em; border-radius: 999px; padding: .05rem .6rem; border: 1px solid var(--linea); color: var(--suave); white-space: nowrap; }
+.parecido.muy { background: var(--hecho-suave); color: var(--hecho); border-color: transparent; }
+.parecido.medio { background: var(--acento-suave); color: var(--acento); border-color: transparent; }
+.reemplazo-tag { font-size: .85rem; color: var(--acento); font-weight: 600; }

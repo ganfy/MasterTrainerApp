@@ -1,10 +1,16 @@
 import type { MasterTrainerDB } from './db';
 import { agregarEjercicio, fechaLocal, marcarSucio, uid } from './repo';
 import type { LadoSerie, Medida } from '../domain/listas';
-import type { Ejercicio, ItemPlan, PlanDia, Serie, Sesion } from '../domain/types';
+import type { Ejercicio, ItemPlan, PlanDia, Serie, Sesion, Sustitucion } from '../domain/types';
 
 export const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] as const;
 export const DIAS_CORTOS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'] as const;
+
+/** "los lunes", "los sábados": de lunes a viernes el plural no cambia. */
+export function diaEnPlural(dia: number): string {
+  const d = DIAS[dia].toLowerCase();
+  return d.endsWith('s') ? d : `${d}s`;
+}
 
 export const medidaDe = (e: Pick<Ejercicio, 'medida'> | undefined | null): Medida => e?.medida ?? 'repeticiones';
 
@@ -110,7 +116,7 @@ export async function asegurarSesionDelDia(db: MasterTrainerDB, fecha: string, a
   const inicio = (esHoy ? ahora : new Date(a, m - 1, d, 12, 0, 0)).toISOString();
   const s: Sesion = {
     id: uid(), fecha, inicio, fin: esHoy ? null : inicio, duracionMin: null, rpeGlobal: null,
-    ejercicioIds: [], movilidadIds: [],
+    ejercicioIds: [], movilidadIds: [], sustituciones: {},
   };
   await db.transaction('rw', [db.sesiones, db.cola], async () => {
     // Otra pestaña o dispositivo pudo crearla mientras tanto.
@@ -160,6 +166,97 @@ export async function seriesAnteriores(
   return { fecha: ultima.fecha, series: todas.filter((s) => s.sesionId === ultima.id).sort((a, b) => a.orden - b.orden) };
 }
 
+// ---------- Reemplazar un ejercicio ----------
+
+/** Una línea de la rutina tal como se hace ese día: si se reemplazó, trae el ejercicio nuevo y guarda la línea original. */
+export interface ItemEfectivo extends ItemPlan {
+  sustituidoDe?: ItemPlan;
+}
+
+/** Las líneas de la rutina de un día aplicando los reemplazos que hay en su sesión. Se puede aplicar dos veces sin cambiar nada. */
+export function itemsEfectivos(plan: PlanDia | undefined, sesion: Sesion | undefined): ItemEfectivo[] {
+  const reemplazos = sesion?.sustituciones ?? {};
+  return (plan?.items ?? []).map((it: ItemEfectivo) => {
+    const r = it.tipo === 'ejercicio' && !it.sustituidoDe ? reemplazos[it.id] : undefined;
+    return r ? { ...it, ...r, sustituidoDe: it } : it;
+  });
+}
+
+export interface PlanEfectivo extends Omit<PlanDia, 'items'> {
+  items: ItemEfectivo[];
+}
+
+export function planEfectivo(plan: PlanDia, sesion: Sesion | undefined): PlanEfectivo {
+  return { ...plan, items: itemsEfectivos(plan, sesion) };
+}
+
+/**
+ * Lo que cambia en una línea de la rutina al poner otro ejercicio: el nombre y, como la carga de referencia es
+ * de cada ejercicio, se borra; las repeticiones se conservan salvo que cambie la unidad (repeticiones ↔ segundos).
+ */
+export function lineaConEjercicio(item: Pick<ItemPlan, 'repeticiones'>, anterior: Ejercicio | undefined, nuevo: Ejercicio): Sustitucion {
+  const mismaMedida = medidaDe(anterior) === medidaDe(nuevo);
+  return { refId: nuevo.id, nombre: nuevo.nombre, repeticiones: mismaMedida ? item.repeticiones : '', carga: '' };
+}
+
+/**
+ * Hace otro ejercicio en una línea de la rutina solo en esa fecha. Si el nuevo es el de la rutina, quita el reemplazo.
+ * Solo se puede mientras esa línea no tenga series: lo ya registrado no cambia de ejercicio.
+ */
+export async function sustituirEjercicioDelDia(db: MasterTrainerDB, fecha: string, itemId: string, nuevoId: string, ahora = new Date()) {
+  const nuevo = await db.ejercicios.get(nuevoId);
+  if (!nuevo) throw new Error('Ese ejercicio no está en el catálogo.');
+  const plan = await db.planDias.where('dia').equals(diaDeSemana(fecha)).first();
+  const item = plan?.items.find((i) => i.id === itemId && i.tipo === 'ejercicio');
+  if (!plan || !item) throw new Error('Esa línea ya no está en la rutina de este día.');
+  // Quitar un reemplazo que no existe no debe crear una sesión.
+  if (nuevo.id === item.refId && !(await sesionDelDia(db, fecha))) return;
+  const sesion = await asegurarSesionDelDia(db, fecha, ahora);
+  await db.transaction('rw', [db.sesiones, db.series, db.ejercicios, db.cola], async () => {
+    const s = await db.sesiones.get(sesion.id);
+    if (!s) throw new Error('Sesión no encontrada');
+    const lineas = itemsEfectivos(plan, s);
+    const actual = lineas.find((i) => i.id === itemId)!;
+    if (actual.refId === nuevo.id) return;
+    if (lineas.some((i) => i.tipo === 'ejercicio' && i.id !== itemId && i.refId === nuevo.id)) throw new Error('Ese ejercicio ya está en este día.');
+    if ((await db.series.where('[sesionId+ejercicioId]').equals([s.id, actual.refId]).count()) > 0) {
+      throw new Error('Ya registraste series de este ejercicio ese día. Quítalas para poder reemplazarlo.');
+    }
+    const sustituciones = { ...(s.sustituciones ?? {}) };
+    if (nuevo.id === item.refId) delete sustituciones[itemId];
+    else sustituciones[itemId] = lineaConEjercicio(item, await db.ejercicios.get(item.refId), nuevo);
+    // Si el ejercicio anterior solo estaba en la sesión por haberlo abierto, sale de la lista.
+    await db.sesiones.update(s.id, { sustituciones, ejercicioIds: s.ejercicioIds.filter((id) => id !== actual.refId) });
+    await marcarSucio(db, 'sesiones', s.id);
+  });
+}
+
+/**
+ * Cambia el ejercicio de una línea en la rutina del día de la semana (vale para todas las semanas).
+ * Con `fecha`, esa sesión deja de llevar un reemplazo propio de la línea: lo que se ve ese día es lo que se acaba de elegir.
+ */
+export async function reemplazarEnRutina(db: MasterTrainerDB, planId: string, itemId: string, nuevoId: string, fecha?: string) {
+  await db.transaction('rw', [db.planDias, db.sesiones, db.ejercicios, db.cola], async () => {
+    const nuevo = await db.ejercicios.get(nuevoId);
+    if (!nuevo) throw new Error('Ese ejercicio no está en el catálogo.');
+    const plan = await db.planDias.get(planId);
+    const item = plan?.items.find((i) => i.id === itemId && i.tipo === 'ejercicio');
+    if (!plan || !item) throw new Error('Esa línea ya no está en la rutina de este día.');
+    if (plan.items.some((i) => i.tipo === 'ejercicio' && i.id !== itemId && i.refId === nuevo.id)) throw new Error('Ese ejercicio ya está en la rutina de este día.');
+    const linea = lineaConEjercicio(item, await db.ejercicios.get(item.refId), nuevo);
+    const nuevoPlan: PlanDia = { ...plan, items: plan.items.map((i) => (i.id === itemId ? { ...i, ...linea } : i)) };
+    validarPlanDia(nuevoPlan);
+    await db.planDias.put(nuevoPlan);
+    await marcarSucio(db, 'planDias', plan.id);
+    const s = fecha ? await sesionDelDia(db, fecha) : undefined;
+    if (s?.sustituciones?.[itemId]) {
+      const { [itemId]: _quitada, ...resto } = s.sustituciones;
+      await db.sesiones.update(s.id, { sustituciones: resto });
+      await marcarSucio(db, 'sesiones', s.id);
+    }
+  });
+}
+
 // ---------- Resumen de la semana (funciones puras) ----------
 
 export interface ResumenDia {
@@ -179,7 +276,7 @@ export function resumenDia(
   let planificadas = 0;
   let hechas = 0;
   const idsDelDia = new Set<string>();
-  for (const it of plan?.items ?? []) {
+  for (const it of itemsEfectivos(plan, sesion)) {
     if (it.tipo === 'movilidad') {
       planificadas += 1;
       if (sesion?.movilidadIds?.includes(it.refId)) hechas += 1;

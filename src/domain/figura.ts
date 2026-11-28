@@ -12,6 +12,8 @@ export interface Pierna {
   d?: 1 | -1; // hacia qué lado se dobla la rodilla (1 = giro antihorario desde la línea cadera→tobillo)
   t?: number; // cadera→rodilla
   s?: number; // rodilla→tobillo
+  /** Escorzo del muslo (0–1): con el muslo apuntando hacia quien mira, se ve más corto. Solo con ángulos. */
+  z?: number;
 }
 
 /** Brazo: mano fija (el codo se calcula) o ángulos hombro→codo y codo→muñeca. */
@@ -20,6 +22,8 @@ export interface Brazo {
   e?: 1 | -1;
   u?: number;
   f?: number;
+  /** Escorzo del brazo (0–1), como el del muslo. Solo con ángulos. */
+  z?: number;
 }
 
 export interface Pose {
@@ -79,7 +83,7 @@ function calcPierna(cadera: Vec, p: Pierna): MiembroCalculado {
     const { medio, fin } = dosHuesos(cadera, p.a, LARGO.muslo, LARGO.pierna, p.d ?? 1);
     return { articulacion: medio, extremo: fin };
   }
-  const rodilla = suma(cadera, esc(dir(p.t ?? -90), LARGO.muslo));
+  const rodilla = suma(cadera, esc(dir(p.t ?? -90), LARGO.muslo * (p.z ?? 1)));
   return { articulacion: rodilla, extremo: suma(rodilla, esc(dir(p.s ?? -90), LARGO.pierna)) };
 }
 
@@ -88,8 +92,9 @@ function calcBrazo(hombro: Vec, b: Brazo): MiembroCalculado {
     const { medio, fin } = dosHuesos(hombro, b.m, LARGO.brazo, LARGO.antebrazo, b.e ?? -1);
     return { articulacion: medio, extremo: fin };
   }
-  const codo = suma(hombro, esc(dir(b.u ?? -90), LARGO.brazo));
-  return { articulacion: codo, extremo: suma(codo, esc(dir(b.f ?? -90), LARGO.antebrazo)) };
+  const z = b.z ?? 1;
+  const codo = suma(hombro, esc(dir(b.u ?? -90), LARGO.brazo * z));
+  return { articulacion: codo, extremo: suma(codo, esc(dir(b.f ?? -90), LARGO.antebrazo * z)) };
 }
 
 export function calcular(pose: Pose, vista: Vista): Esqueleto {
@@ -163,6 +168,51 @@ export function puntos(e: Esqueleto, nombre: NombrePunto): Vec[] {
     case 'cuello': return [e.cuello];
     case 'cabeza': return [e.cabeza];
   }
+}
+
+// ---------- Segmentos del cuerpo (para colocar rodillos, almohadillas y marcas) ----------
+
+export type Segmento = 'muslo' | 'pierna' | 'tronco' | 'brazo' | 'antebrazo';
+
+/** Radio del muñeco en cada extremo de un segmento (base, punta), en las mismas unidades del dibujo. */
+export const RADIOS: Record<Segmento, [number, number]> = {
+  muslo: [6.6, 4.8], pierna: [4.8, 2.8], tronco: [8.5, 7.5], brazo: [3.8, 3], antebrazo: [3, 2.1],
+};
+
+/** Base y punta de un segmento. `i`: 0 = miembro cercano (o derecho de la figura en vista frontal), 1 = el otro. */
+export function extremosDe(e: Esqueleto, seg: Segmento, i: 0 | 1 = 0): [Vec, Vec] {
+  const frontal = e.vista === 'frontal';
+  switch (seg) {
+    case 'muslo': return [e.cadera[i], e.piernas[i].articulacion];
+    case 'pierna': return [e.piernas[i].articulacion, e.piernas[i].extremo];
+    case 'brazo': return [frontal ? e.hombro[i] : e.hombro[0], e.brazos[i].articulacion];
+    case 'antebrazo': return [e.brazos[i].articulacion, e.brazos[i].extremo];
+    case 'tronco': {
+      const c = e.cadera;
+      const h = e.hombro;
+      return [[(c[0][0] + c[1][0]) / 2, (c[0][1] + c[1][1]) / 2], [(h[0][0] + h[1][0]) / 2, (h[0][1] + h[1][1]) / 2]];
+    }
+  }
+}
+
+/**
+ * Punto a lo largo de un segmento (`k`: 0 = base, 1 = punta), desplazado `lado` hacia el lado izquierdo de la
+ * dirección base→punta. En vista frontal, `lado` positivo va hacia afuera en los dos lados del cuerpo.
+ */
+export function sobreSegmento(e: Esqueleto, seg: Segmento, k: number, lado = 0, i: 0 | 1 = 0): Vec {
+  const [a, b] = extremosDe(e, seg, i);
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const l = Math.hypot(dx, dy) || 1;
+  const s = e.vista === 'frontal' && i === 1 ? -1 : 1;
+  return [a[0] + dx * k - (dy / l) * lado * s, a[1] + dy * k + (dx / l) * lado * s];
+}
+
+/** Dónde apunta una marca: un punto de un segmento del muñeco o un punto fijo del escenario. */
+export type Ancla = { seg: Segmento; k: number; lado?: number; i?: 0 | 1 } | { xy: Vec };
+
+export function puntoDeAncla(e: Esqueleto, a: Ancla): Vec {
+  return 'xy' in a ? a.xy : sobreSegmento(e, a.seg, a.k, a.lado ?? 0, a.i ?? 0);
 }
 
 /** Punto a lo largo del tronco (0 = cadera, 1 = hombro). */

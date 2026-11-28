@@ -256,3 +256,48 @@ describe('rutina semanal y movilidades', () => {
     expect((await b.cola.toArray()).some((c) => c.tabla === 'planDias')).toBe(true);
   });
 });
+
+describe('reemplazos de ejercicio', () => {
+  it('el reemplazo de un día sube y baja a otro dispositivo; el contenido jsonb conserva sus claves', async () => {
+    const { asegurarPlan } = await import('../seed/importar');
+    const { sustituirEjercicioDelDia, reemplazarEnRutina, itemsEfectivos } = await import('../db/semana');
+    const a = await nuevaDB(); const b = await nuevaDB();
+    await asegurarPlan(a); await asegurarPlan(b);
+    await sincronizar(a, remoto); await sincronizar(b, remoto);
+
+    const ahora = new Date(2026, 10, 27, 10);
+    await sustituirEjercicioDelDia(a, '2026-11-27', 'p4-1', 'ej-puente-gluteo', ahora);
+    await sincronizar(a, remoto);
+    expect(remoto.activas('sesiones')[0].sustituciones).toEqual({
+      'p4-1': { refId: 'ej-puente-gluteo', nombre: 'Puente de glúteo', repeticiones: '12-16', carga: '' },
+    });
+
+    await sincronizar(b, remoto);
+    const enB = (await b.sesiones.toArray())[0];
+    expect(enB.sustituciones['p4-1'].refId).toBe('ej-puente-gluteo');
+    const viernes = (await b.planDias.where('dia').equals(4).first())!;
+    expect(itemsEfectivos(viernes, enB)[0]).toMatchObject({ refId: 'ej-puente-gluteo', sustituidoDe: { refId: 'ej-hip-thrust' } });
+
+    // volver al original también se propaga
+    await sustituirEjercicioDelDia(a, '2026-11-27', 'p4-1', 'ej-hip-thrust', ahora);
+    await sincronizar(a, remoto); await sincronizar(b, remoto);
+    expect((await b.sesiones.toArray())[0].sustituciones).toEqual({});
+
+    // y el cambio en la rutina viaja como cualquier edición de la rutina
+    await reemplazarEnRutina(a, viernes.id, 'p4-6', 'ej-caminata-banda');
+    await sincronizar(a, remoto); await sincronizar(b, remoto);
+    expect((await b.planDias.get(viernes.id))!.items[5]).toMatchObject({ refId: 'ej-caminata-banda', nombre: 'Caminata lateral con banda', carga: '' });
+  });
+
+  it('una sesión de la nube sin el campo (anterior al cambio) se baja como sesión sin reemplazos', async () => {
+    const a = await nuevaDB();
+    const s = await entrenarEnA(a);
+    await sincronizar(a, remoto);
+    const fila = [...remoto.tablas.get('sesiones')!.values()][0];
+    delete fila.sustituciones;
+    await reiniciarCursores(a);
+    const { sesionDelDia } = await import('../db/semana');
+    await sincronizar(a, remoto);
+    expect((await sesionDelDia(a, s.fecha))!.ejercicioIds).toEqual(['ej-sentadilla-bulgara']);
+  });
+});

@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import {
   agregarEjercicio, agregarSerie, eliminarSerie, eliminarSesion,
-  finalizarSesion, iniciarSesion, ultimaSerie,
+  finalizarSesion, iniciarSesion, reemplazarEjercicioDeSesion, ultimaSerie,
 } from '../db/repo';
 import { medidaDe, textoSerie } from '../db/semana';
 import type { LadoSerie } from '../domain/listas';
@@ -13,6 +13,7 @@ import { EjercicioHoja } from './EjercicioHoja';
 import { MolestiaHoja } from './MolestiaHoja';
 import { BotonGuia, MusculosMini } from './Musculos';
 import { MolestiasEjercicio } from './MolestiasEjercicio';
+import { ReemplazarHoja } from './Reemplazar';
 
 export function Entrenar() {
   const sesion = useLiveQuery(async () => (await db.sesiones.filter((s) => s.fin === null).first()) ?? null, [], undefined);
@@ -126,6 +127,7 @@ function TarjetaEjercicio({ sesion, ejercicio, zonas }: { sesion: Sesion; ejerci
   const [rpe, setRpe] = useState('');
   const [ladoElegido, setLadoElegido] = useState<LadoSerie | null>(null);
   const [detalle, setDetalle] = useState(false);
+  const [reemplazando, setReemplazando] = useState(false);
   const medida = medidaDe(ejercicio);
   const [error, setError] = useState<string | null>(null);
 
@@ -193,6 +195,13 @@ function TarjetaEjercicio({ sesion, ejercicio, zonas }: { sesion: Sesion; ejerci
       </button>
       {error && <p className="error" role="alert">{error}</p>}
 
+      {/* Con series registradas el ejercicio ya no se cambia: lo hecho no se mueve a otro ejercicio. */}
+      {series.length === 0 && (
+        <div className="acciones">
+          <button type="button" className="ghost" onClick={() => setReemplazando(true)}>⇄ Reemplazar ejercicio</button>
+        </div>
+      )}
+
       <MolestiasEjercicio sesionId={sesion.id} ejercicio={ejercicio} zonas={zonas} asegurarSesion={async () => sesion.id} />
 
       <details className="detalle">
@@ -205,6 +214,11 @@ function TarjetaEjercicio({ sesion, ejercicio, zonas }: { sesion: Sesion; ejerci
       </details>
 
       {detalle && <EjercicioHoja ejercicio={ejercicio} onCerrar={() => setDetalle(false)} />}
+      {reemplazando && (
+        <ReemplazarHoja base={ejercicio} actual={ejercicio} excluirIds={sesion.ejercicioIds.filter((id) => id !== ejercicio.id)}
+          onElegir={async (nuevo) => { await reemplazarEjercicioDeSesion(db, sesion.id, ejercicio.id, nuevo.id); setReemplazando(false); }}
+          onCerrar={() => setReemplazando(false)} />
+      )}
     </article>
   );
 }

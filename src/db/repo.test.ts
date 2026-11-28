@@ -1,9 +1,10 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
+import Dexie from 'dexie';
 import { MasterTrainerDB } from './db';
 import {
-  agregarEjercicio, agregarSerie, borrarTodo, eliminarSesion, exportarTodo, fechaLocal, finalizarSesion,
-  importarTodo, iniciarSesion, registrarMolestia, registrarSinMolestia, sesionActiva, ultimaSerie,
+  agregarEjercicio, agregarSerie, borrarTodo, eliminarSesion, eliminarSerie, exportarTodo, fechaLocal, finalizarSesion,
+  importarTodo, iniciarSesion, registrarMolestia, registrarSinMolestia, reemplazarEjercicioDeSesion, sesionActiva, ultimaSerie,
 } from './repo';
 import { importarSemilla } from '../seed/importar';
 
@@ -137,5 +138,85 @@ describe('exportar, importar y borrar', () => {
     await eliminarSesion(db, s.id);
     expect(await db.series.count()).toBe(0);
     expect(await db.molestias.count()).toBe(0);
+  });
+});
+
+describe('reemplazar un ejercicio en la sesión libre', () => {
+  it('lo cambia en el mismo lugar de la lista y queda para subir', async () => {
+    const s = await iniciarSesion(db);
+    for (const id of ['ej-hip-thrust', 'ej-curl-femoral', 'ej-plancha']) await agregarEjercicio(db, s.id, id);
+    await db.cola.clear();
+    await reemplazarEjercicioDeSesion(db, s.id, 'ej-curl-femoral', 'ej-curl-nordico');
+    expect((await db.sesiones.get(s.id))!.ejercicioIds).toEqual(['ej-hip-thrust', 'ej-curl-nordico', 'ej-plancha']);
+    expect(await db.cola.get(['sesiones', s.id])).toBeDefined();
+  });
+
+  it('si el nuevo ya estaba en la sesión, solo quita el anterior', async () => {
+    const s = await iniciarSesion(db);
+    for (const id of ['ej-hip-thrust', 'ej-puente-gluteo']) await agregarEjercicio(db, s.id, id);
+    await reemplazarEjercicioDeSesion(db, s.id, 'ej-hip-thrust', 'ej-puente-gluteo');
+    expect((await db.sesiones.get(s.id))!.ejercicioIds).toEqual(['ej-puente-gluteo']);
+  });
+
+  it('no cambia un ejercicio con series ni uno que no está; con las series quitadas sí', async () => {
+    const s = await iniciarSesion(db);
+    await agregarEjercicio(db, s.id, 'ej-hip-thrust');
+    const serie = await agregarSerie(db, { sesionId: s.id, ejercicioId: 'ej-hip-thrust', lado: 'ambos', repeticiones: 8, carga: 70, rpe: null });
+    await expect(reemplazarEjercicioDeSesion(db, s.id, 'ej-hip-thrust', 'ej-puente-gluteo')).rejects.toThrow(/series/);
+    await expect(reemplazarEjercicioDeSesion(db, s.id, 'ej-plancha', 'ej-puente-gluteo')).rejects.toThrow(/ya no está/);
+    await expect(reemplazarEjercicioDeSesion(db, 'no-existe', 'ej-plancha', 'ej-puente-gluteo')).rejects.toThrow(/Sesión/);
+    expect((await db.sesiones.get(s.id))!.ejercicioIds).toEqual(['ej-hip-thrust']);
+    await eliminarSerie(db, serie.id);
+    await reemplazarEjercicioDeSesion(db, s.id, 'ej-hip-thrust', 'ej-puente-gluteo');
+    expect((await db.sesiones.get(s.id))!.ejercicioIds).toEqual(['ej-puente-gluteo']);
+  });
+});
+
+describe('sesiones guardadas antes de los reemplazos', () => {
+  it('al abrir la base se añade el campo vacío a cada sesión (versión 3 → 4)', async () => {
+    const nombre = `test-upgrade-${++n}`;
+    const v3 = new Dexie(nombre);
+    v3.version(1).stores({
+      zonas: 'id, region, padreId', ejercicios: 'id, nombre, patron, estado, aplicaA', sesiones: 'id, fecha',
+      series: 'id, sesionId, ejercicioId, [sesionId+ejercicioId]', molestias: 'id, fecha, zonaId, sesionId, ejercicioId, [sesionId+ejercicioId]',
+      tests: 'id, evaluaId', resultadosTest: 'id, testId, fecha', movilidades: 'id', reglas: 'id, tipo', hipotesis: 'id, zonaSintomaId, estado',
+      aristas: 'id, origenId, destinoId, tipo, origenDato, [origenId+tipo], [destinoId+tipo]', meta: 'clave',
+    });
+    v3.version(2).stores({ cola: '[tabla+registroId], tabla' });
+    v3.version(3).stores({ planDias: 'id, dia' });
+    await v3.table('sesiones').add({
+      id: 's1', fecha: '2026-11-24', inicio: '2026-11-24T15:00:00.000Z', fin: null, duracionMin: null, rpeGlobal: null,
+      ejercicioIds: ['ej-hip-thrust'], movilidadIds: [],
+    });
+    v3.close();
+
+    const nueva = new MasterTrainerDB(nombre);
+    const s = (await nueva.sesiones.get('s1'))!;
+    expect(s.sustituciones).toEqual({});
+    expect(s.ejercicioIds).toEqual(['ej-hip-thrust']);
+    nueva.close();
+  });
+
+  it('un respaldo antiguo se importa con los campos que le faltan, sin perder lo que trae', async () => {
+    const s = await iniciarSesion(db);
+    await agregarEjercicio(db, s.id, 'ej-hip-thrust');
+    const copia = JSON.parse(JSON.stringify(await exportarTodo(db)));
+    for (const f of copia.tablas.sesiones) { delete f.sustituciones; delete f.movilidadIds; } // como lo guardó la versión 0.2
+    await borrarTodo(db);
+    await importarTodo(db, copia);
+    const g = (await db.sesiones.get(s.id))!;
+    expect(g.sustituciones).toEqual({});
+    expect(g.movilidadIds).toEqual([]);
+    expect(g.ejercicioIds).toEqual(['ej-hip-thrust']);
+  });
+
+  it('un respaldo nuevo conserva los reemplazos del día', async () => {
+    const r = { refId: 'ej-puente-gluteo', nombre: 'Puente de glúteo', repeticiones: '12', carga: '' };
+    const s = await iniciarSesion(db);
+    await db.sesiones.update(s.id, { sustituciones: { 'p4-1': r } });
+    const copia = JSON.parse(JSON.stringify(await exportarTodo(db)));
+    await borrarTodo(db);
+    await importarTodo(db, copia);
+    expect((await db.sesiones.get(s.id))!.sustituciones).toEqual({ 'p4-1': r });
   });
 });
