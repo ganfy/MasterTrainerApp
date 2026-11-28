@@ -21,6 +21,8 @@ export interface Pierna {
   rodilla?: Vec;
   /** Altura del talón sobre el suelo (cm): el pie pivota sobre la punta. Solo con `a`. */
   ta?: number;
+  /** Altura de la punta sobre el suelo (cm): el pie pivota sobre el talón (elevación de puntas). Solo con `a`. */
+  pu?: number;
 }
 
 /** Brazo: mano fija (el codo se calcula) o ángulos hombro→codo y codo→muñeca. */
@@ -96,6 +98,8 @@ export interface Esqueleto {
   columna: [Vec, Vec, Vec];
   /** Altura del talón (cm) de cada pierna, cuando el pie pivota sobre la punta. */
   taloneAltura: number[];
+  /** Altura de la punta (cm) de cada pierna, cuando el pie pivota sobre el talón. */
+  puntaAltura?: number[];
 }
 
 function calcPierna(cadera: Vec, p: Pierna): MiembroCalculado {
@@ -151,6 +155,7 @@ export function calcular(pose: Pose, vista: Vista): Esqueleto {
     curva,
     columna: columnaDe(cadera, hombro, curva),
     taloneAltura: [pose.P1.ta ?? 0, p2.ta ?? 0],
+    puntaAltura: [pose.P1.pu ?? 0, p2.pu ?? 0],
   };
 }
 
@@ -191,6 +196,12 @@ export function pie(e: Esqueleto, i: number): { talon: Vec; punta: Vec } {
     // El pie pivota sobre la punta: el talón sube y la punta sigue en el suelo.
     const talon: Vec = [tob[0] - 4, ta];
     return { talon, punta: [talon[0] + Math.sqrt(Math.max(17 * 17 - ta * ta, 1)), 0] };
+  }
+  const pu = e.puntaAltura?.[i] ?? 0;
+  if (pu > 0) {
+    // El pie pivota sobre el talón: el talón sigue en el suelo y la punta sube.
+    const talon: Vec = [tob[0] - 4, 0];
+    return { talon, punta: [talon[0] + Math.sqrt(Math.max(17 * 17 - pu * pu, 1)), pu] };
   }
   const apoyado = tob[1] <= 9;
   if (apoyado) return { talon: [tob[0] - 4, tob[1] - 8], punta: [tob[0] + 13, tob[1] - 8] };

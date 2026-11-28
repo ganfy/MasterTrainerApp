@@ -21,7 +21,7 @@ describe('ilustraciones de ejecución', () => {
   });
 
   it('un ejercicio sin dibujo propio usa el patrón y lo declara genérico; el aislamiento sin dibujo no inventa uno', () => {
-    expect(ejecucionDe(porId.get('ej-subida-cajon')!)?.generica).toBe(true);
+    expect(ejecucionDe(porId.get('ej-sentadilla-una-pierna-caja')!)?.generica).toBe(true);
     expect(ejecucionDe(porId.get('ej-curl-biceps')!)).toBeNull();
     expect(ejecucionDe(porId.get('ej-dominada-asistida')!)?.generica).toBe(true);
     expect(ejecucionDe(porId.get('ej-sentadilla-goblet')!)?.generica).toBeFalsy();
@@ -137,7 +137,7 @@ describe('ilustraciones de ejecución', () => {
   });
 
   it('un dibujo que solo sirve de guía no arrastra rodillos, numeración ni esquema de agarre de otro ejercicio', () => {
-    for (const id of ['ej-dominada-asistida', 'ej-remo-mancuerna', 'ej-press-banca-mancuernas', 'ej-subida-cajon']) {
+    for (const id of ['ej-dominada-asistida', 'ej-remo-mancuerna', 'ej-press-banca-mancuernas', 'ej-sentadilla-una-pierna-caja']) {
       const ej = ejecucionDe(porId.get(id)!)!;
       expect(ej.generica, id).toBe(true);
       expect(ej.ajustes, id).toBeUndefined();

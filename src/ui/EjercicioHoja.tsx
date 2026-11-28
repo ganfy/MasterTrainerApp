@@ -1,12 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
+import { clavesDeEjercicio, clavesDeMovilidad } from '../domain/claves';
 import { ejecucionDe } from '../domain/ejecucion';
+import { ejecucionDeMovilidad } from '../domain/ejecucionPrehab';
 import { AYUDA_CATEGORIA, ETIQUETA_CATEGORIA, categoriaDe } from '../domain/prehab';
 import { guiasDe } from '../domain/tecnica';
 import type { Ejercicio, Movilidad, Zona } from '../domain/types';
 import { TecnicaGuia } from './Alineacion';
+import { ClavesPanel } from './Claves';
 import { Cuerpo } from './Cuerpo';
-import { EjecucionAnimada } from './Figura';
+import { EjecucionAnimada, resaltadosDe } from './Figura';
 import { Hoja } from './Chips';
 import { MusculosMapa, MusculosMini } from './Musculos';
 import { AvisoMovilidad, useSemaforo } from './Semaforo';
@@ -28,6 +31,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
   const zonas = useLiveQuery(() => db.zonas.toArray(), [], [] as Zona[]);
   const ej = ejecucionDe(ejercicio);
   const guias = guiasDe(ejercicio.id);
+  const claves = clavesDeEjercicio(ejercicio.id);
   return (
     <Hoja titulo={ejercicio.nombre} onCerrar={onCerrar}>
       <h3>Ejecución</h3>
@@ -35,21 +39,24 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
         <>
           <EjecucionAnimada
             key={ejercicio.id} ejecucion={ej} zonas={ejercicio.zonasCargadas} titulo={`Ejecución de ${ejercicio.nombre}`}
+            musculos={resaltadosDe(ejercicio.musculosPrimarios, ejercicio.musculosSecundarios)}
             mapa={<MusculosMini primarios={ejercicio.musculosPrimarios} secundarios={ejercicio.musculosSecundarios} alto={92} decorativo />}
           />
           {ej.generica && (
             <p className="suave">Dibujo del patrón «{ejercicio.patron}»: sirve de guía general, no muestra los detalles propios de este ejercicio.</p>
           )}
           <p className="suave">
-            Los puntos rosados marcan las zonas que carga.
+            En rojo, los músculos que trabajan (más intenso en la fase de esfuerzo; los secundarios, más suaves y con borde punteado).
+            Los anillos rosados marcan las zonas que carga y las líneas verdes, las referencias de alineación.
             {ej.ajustes?.length ? ' Las marcas numeradas (ámbar) indican dónde colocar rodillos, almohadillas y manos.' : ''}
-            {' '}El mapa pequeño de músculos se intensifica hacia la fase de esfuerzo: es una referencia visual, no una medición.
+            {' '}Es un dibujo esquemático y orientativo: los ángulos que muestra no son un objetivo fijo.
           </p>
         </>
       ) : (
         <p className="suave">Todavía no hay dibujo para este ejercicio. Abajo ves las zonas que carga y cómo se hace.</p>
       )}
       <p>{ejercicio.instrucciones}</p>
+      {claves && <ClavesPanel claves={claves} />}
 
       {guias.map((g) => <TecnicaGuia key={g.id} guia={g} zonas={zonas} />)}
 
@@ -74,12 +81,28 @@ export function MovilidadHoja({ movilidad, onCerrar }: { movilidad: Movilidad; o
   const zonas = useLiveQuery(() => db.zonas.toArray(), [], [] as Zona[]);
   const { lectura } = useSemaforo();
   const categoria = categoriaDe(movilidad);
+  const ej = ejecucionDeMovilidad(movilidad.id);
+  const claves = clavesDeMovilidad(movilidad.id);
   return (
     <Hoja titulo={movilidad.nombre} onCerrar={onCerrar}>
       <p><span className="insignia categoria">{ETIQUETA_CATEGORIA[categoria]}</span> <strong>{movilidad.duracion}</strong></p>
       <p className="suave">{AYUDA_CATEGORIA[categoria]}</p>
       {lectura && <AvisoMovilidad movilidad={movilidad} categoria={categoria} semaforos={lectura.semaforos} zonas={lectura.zonas} />}
+      {ej ? (
+        <>
+          <h3>Cómo se hace</h3>
+          <EjecucionAnimada key={movilidad.id} ejecucion={ej} zonas={movilidad.zonasQueTrabaja} titulo={`Cómo se hace ${movilidad.nombre}`} />
+          <p className="suave">
+            {ej.generica ? 'Dibujo del movimiento general: los detalles pueden variar. ' : ''}
+            En rojo, los músculos que más trabajan; los anillos rosados marcan las zonas y las líneas verdes, las referencias de alineación.
+            Es un esquema orientativo.
+          </p>
+        </>
+      ) : (
+        <p className="suave">Todavía no hay dibujo para esta entrada.</p>
+      )}
       <p>{movilidad.instrucciones}</p>
+      {claves && <ClavesPanel claves={claves} />}
       {categoria === 'rehabilitación' && (
         <p className="aviso">
           Si la molestia aumenta mientras la haces, para y regístralo en «Análisis de molestias». Esto no es un tratamiento ni un diagnóstico:
