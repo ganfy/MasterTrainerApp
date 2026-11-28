@@ -531,3 +531,5 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .pp-marco.ng { border-color: var(--sem-rojo-linea); }
 .pp-marco .figura { border: none; border-radius: 0; }
 .pp-oculto { fill: none; stroke: #4f5864; stroke-width: .9; stroke-dasharray: 2.2 1.6; stroke-opacity: .75; }
+.sup-metal { fill: #8b95a3; stroke: #4f5864; stroke-width: .9; stroke-linejoin: round; }
+.sil-relleno.sup-mano { fill: #dcdfe3; }

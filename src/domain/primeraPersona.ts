@@ -32,7 +32,7 @@ export const LARGOS = { muslo: 46, pierna: 44, pie: 24 } as const;
 // ---------- Cámara ----------
 
 export interface Camara { ojo: V3; mira: V3; focal: number }
-interface Proyectado { s: Vec; z: number }
+export interface Proyectado { s: Vec; z: number }
 
 export function proyector(c: Camara) {
   const f = uni(res(c.mira, c.ojo));
@@ -63,6 +63,8 @@ export interface PiernaEscena {
   valgo?: number;
   /** Pierna que no se comprueba ni muestra el pie (la de atrás en la sentadilla dividida). */
   sinPie?: boolean;
+  /** Pierna que se dibuja entera pero no se mide (la que no apoya). */
+  sinGuia?: boolean;
 }
 
 export interface Superficie {
@@ -101,6 +103,13 @@ export function talonDespegado(p: Pie, grados: number): Pie {
   return { talon: sum(bola, esc(dir, -LARGOS.pie * 0.72)), dir, arriba };
 }
 
+/** Pie rodado sobre su eje: positivo hacia fuera (supinación, peso en el borde externo), negativo hacia dentro. */
+export function pieRodado(p: Pie, lado: 0 | 1, grados: number): Pie {
+  const fuera = lateralDePie(p, lado);
+  const g = rad(grados);
+  return { ...p, arriba: uni(sum(esc(p.arriba, Math.cos(g)), esc(fuera, Math.sin(g)))) };
+}
+
 const lateralDePie = (p: Pie, lado: 0 | 1): V3 => {
   const l = uni(cruz(p.dir, p.arriba));
   return pto(l, FUERA[lado]) >= 0 ? l : esc(l, -1);
@@ -135,6 +144,7 @@ export interface PiernaResuelta {
   /** Desvío de la rodilla respecto del plano de la pierna, en cm: positivo hacia fuera, negativo hacia dentro. */
   desvio: number;
   sinPie: boolean;
+  sinGuia: boolean;
 }
 
 function rodillaIK(cad: V3, tob: V3, hacia: V3): V3 {
@@ -161,7 +171,7 @@ export function resolverPierna(p: PiernaEscena): PiernaResuelta {
   // La cara anterior de la rodilla mira lejos del punto medio entre cadera y tobillo.
   const frente = uni(res(rodilla, mez3(p.cadera, tob, 0.5)));
   const desvio = pto(res(rodilla, p.cadera), n);
-  return { lado: p.lado, cadera: p.cadera, rodilla, ideal, tobillo: tob, pie: p.pie, frente, desvio, sinPie: !!p.sinPie };
+  return { lado: p.lado, cadera: p.cadera, rodilla, ideal, tobillo: tob, pie: p.pie, frente, desvio, sinPie: !!p.sinPie, sinGuia: !!p.sinGuia };
 }
 
 // ---------- Perfiles (cara anterior a la vista) ----------
@@ -307,6 +317,18 @@ function dibujarPie(proy: (p: V3) => Proyectado, p: Pie, lado: 0 | 1, focal: num
   };
 }
 
+/** Superficie (plataforma, suelo, banco) con su textura, sus referencias y sus rótulos. */
+export function dibujarSuperficie(proy: (p: V3) => Proyectado, sup: Superficie): { capas: Capa[]; rotulos: Rotulo[] } {
+  const capas: Capa[] = [];
+  const pts = sup.puntos.map((q) => proy(q).s);
+  capas.push({ d: `M${pts.map(P).join('L')}Z`, clase: `pp-${sup.clase}` });
+  const tex = (sup.lineas ?? []).filter((l) => l.clase === 'textura').map((l) => segmento(proy(l.de).s, proy(l.a).s));
+  if (tex.length) capas.push({ d: tex.join(''), clase: 'pp-textura' });
+  const ref = (sup.lineas ?? []).filter((l) => l.clase !== 'textura').map((l) => segmento(proy(l.de).s, proy(l.a).s));
+  if (ref.length) capas.push({ d: ref.join(''), clase: 'pp-ref' });
+  return { capas, rotulos: (sup.rotulos ?? []).map((r) => ({ p: proy(r.en).s, texto: r.texto })) };
+}
+
 /**
  * Dibuja el cuadro: superficies, pies, piernas, muslos y rótulas en orden de profundidad, con los músculos marcados y
  * la referencia de alineación de cada rodilla (del segundo dedo hacia donde iría la rodilla si siguiera al pie).
@@ -319,13 +341,9 @@ export function dibujar(cuadro: Cuadro, resaltados: Record<string, NivelMusculo>
   const rotulos: Rotulo[] = [];
 
   for (const sup of cuadro.superficies) {
-    const pts = sup.puntos.map((q) => proy(q).s);
-    capas.push({ d: `M${pts.map(P).join('L')}Z`, clase: `pp-${sup.clase}` });
-    const tex = (sup.lineas ?? []).filter((l) => l.clase === 'textura').map((l) => segmento(proy(l.de).s, proy(l.a).s));
-    if (tex.length) capas.push({ d: tex.join(''), clase: 'pp-textura' });
-    const ref = (sup.lineas ?? []).filter((l) => l.clase !== 'textura').map((l) => segmento(proy(l.de).s, proy(l.a).s));
-    if (ref.length) capas.push({ d: ref.join(''), clase: 'pp-ref' });
-    for (const r of sup.rotulos ?? []) rotulos.push({ p: proy(r.en).s, texto: r.texto });
+    const d = dibujarSuperficie(proy, sup);
+    capas.push(...d.capas);
+    rotulos.push(...d.rotulos);
   }
 
   const piernas = cuadro.piernas.map(resolverPierna);
@@ -380,7 +398,7 @@ export function dibujar(cuadro: Cuadro, resaltados: Record<string, NivelMusculo>
       const ang = Math.atan2(eje[1] - ant[1], eje[0] - ant[0]);
       capasP.push({ d: curvaCerrada(elipse(rot.s, (2.6 * camara.focal) / zr, (2.1 * camara.focal) / zr, ang)), clase: 'pp-rotula' });
     }
-    if (pr.sinPie) return { capas: capasP, guias: [] as Guia[], z: muslo.z, lectura: null, oculto: null as string | null };
+    if (pr.sinPie || pr.sinGuia) return { capas: capasP, guias: [] as Guia[], z: muslo.z, lectura: null, oculto: null as string | null };
     // Referencia: del segundo dedo a la rodilla bien alineada (y un poco más allá).
     const pd = proy(segundoDedo(pr.pie, pr.lado));
     const pi = proy(pr.ideal);

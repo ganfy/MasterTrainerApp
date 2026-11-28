@@ -2,13 +2,14 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo } from 'react';
 import { db } from '../db/db';
 import { clavesDeEjercicio, clavesDeMovilidad } from '../domain/claves';
-import { ejecucionDe } from '../domain/ejecucion';
+import { ejecucionDe, type Agarre, type Ejecucion } from '../domain/ejecucion';
 import { ejecucionDeMovilidad } from '../domain/ejecucionPrehab';
 import { AYUDA_CATEGORIA, ETIQUETA_CATEGORIA, categoriaDe } from '../domain/prehab';
 import { guiasDe } from '../domain/tecnica';
 import type { Ejercicio, Movilidad, Zona } from '../domain/types';
 import type { CondicionId } from '../domain/adaptaciones';
-import { ejecucionConEnfoque, escenaDe, grupoEnfoquesDe } from '../domain/enfoques';
+import { baseDe, ejecucionConEnfoque, escenaDe, grupoEnfoquesDe } from '../domain/enfoques';
+import { VISTAS } from '../domain/vistas3d';
 import { Adaptaciones } from './Adaptaciones';
 import { SelectorEnfoque } from './Enfoques';
 import { Pestanas, type Pestana } from './Pestanas';
@@ -49,6 +50,17 @@ export function LeyendaFigura({ ajustes = false }: { ajustes?: boolean }) {
   );
 }
 
+/** Las indicaciones que hablan de cómo agarrar pasan a decir el agarre elegido, y el esquema lo dibuja. */
+const HABLA_DE_AGARRE = /agarre|prono|supino|neutro|palmas?\b|nudillos/i;
+function conAgarre(e: Ejecucion, nombre: string, agarre: Agarre): Ejecucion {
+  const ajustes = e.ajustes?.map((a) => (HABLA_DE_AGARRE.test(a.texto) ? { ...a, texto: `${nombre}: ${agarre.texto}` } : a));
+  // Se conserva con qué se agarra en este ejercicio (asas de la máquina, barra…); cambian la orientación y el ancho.
+  return { ...e, ajustes, agarre: e.agarre ? { ...agarre, con: e.agarre.con } : e.agarre };
+}
+
+/** Ejercicios cuyo dibujo lateral cambia con la colocación. */
+const CAMBIA_POSTURA = new Set(['ej-sentadilla-bulgara', 'ej-hip-thrust', 'ej-peso-muerto-rumano']);
+
 const PESTANAS = ['como', 'vista', 'claves', 'errores', 'adapta', 'musculos'] as const;
 type PestanaId = (typeof PESTANAS)[number];
 const esPestana = (v: unknown): v is PestanaId => typeof v === 'string' && (PESTANAS as readonly string[]).includes(v);
@@ -59,16 +71,20 @@ const esTexto = (v: unknown): v is string => typeof v === 'string';
 export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; onCerrar: () => void }) {
   const zonas = useLiveQuery(() => db.zonas.toArray(), [], [] as Zona[]);
   const grupo = grupoEnfoquesDe(ejercicio.id);
-  const [enfoqueGuardado, setEnfoque] = usePreferencia<string>(`mt.enfoque.${grupo?.id ?? 'ninguno'}`, grupo?.base ?? '', esTexto);
+  const base0 = grupo ? baseDe(grupo, ejercicio.id) : '';
+  // La elección se recuerda por ejercicio: el jalón neutro y el prono no comparten agarre.
+  const [enfoqueGuardado, setEnfoque] = usePreferencia<string>(`mt.enfoque.${grupo?.id ?? 'ninguno'}.${ejercicio.id}`, base0, esTexto);
   const [pestana, setPestana] = usePreferencia<PestanaId>('mt.pestana-ejercicio', 'como', esPestana);
   const [condiciones, setCondiciones] = usePreferencia<CondicionId[]>('mt.condiciones', [], esLista);
-  const enfoque = grupo?.enfoques.find((e) => e.id === enfoqueGuardado) ?? grupo?.enfoques.find((e) => e.id === grupo.base);
+  const enfoque = grupo?.enfoques.find((e) => e.id === enfoqueGuardado) ?? grupo?.enfoques.find((e) => e.id === base0);
   const primarios = enfoque?.primarios ?? ejercicio.musculosPrimarios;
   const secundarios = enfoque?.secundarios ?? ejercicio.musculosSecundarios;
   const musculos = useMemo(() => resaltadosDe(primarios, secundarios), [primarios, secundarios]);
 
   const base = ejecucionDe(ejercicio);
-  const ej = base && enfoque ? ejecucionConEnfoque(ejercicio.id, base, enfoque.id) : base;
+  const conPostura = base && enfoque ? ejecucionConEnfoque(ejercicio.id, base, enfoque.id) : base;
+  // El esquema del agarre sigue al agarre elegido.
+  const ej = conPostura && enfoque?.agarre ? conAgarre(conPostura, enfoque.nombre, enfoque.agarre) : conPostura;
   const guias = guiasDe(ejercicio.id);
   const claves = clavesDeEjercicio(ejercicio.id);
   const biblio = bibliotecaDe(ejercicio.id);
@@ -90,8 +106,8 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
               />
               <LeyendaFigura ajustes={!!ej.ajustes?.length} />
               {ej.generica && <p className="suave">Dibujo del patrón «{ejercicio.patron}»: guía general, sin los detalles de este ejercicio.</p>}
-              {grupo && !['ej-sentadilla-bulgara', 'ej-hip-thrust'].includes(ejercicio.id) && (
-                <p className="suave">El dibujo lateral muestra la colocación estándar; los músculos marcados siguen la que elijas.</p>
+              {grupo && !CAMBIA_POSTURA.has(ejercicio.id) && (
+                <p className="suave">El dibujo lateral muestra la {escena && VISTAS[escena].tipo === 'agarre' ? 'postura estándar; el agarre y los codos de tu elección se ven en «Agarre»' : 'colocación estándar'}; los músculos marcados siguen la que elijas.</p>
               )}
             </>
           ) : (
@@ -104,8 +120,8 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
   ];
   if (escena && enfoque) {
     pestanas.push({
-      id: 'vista', titulo: 'Tu vista',
-      contenido: <PrimeraPersona escena={escena} enfoque={enfoque.id} ejercicioId={ejercicio.id} musculos={musculos} nombre={ejercicio.nombre} />,
+      id: 'vista', titulo: VISTAS[escena].tipo === 'primera' ? 'Tu vista' : 'Agarre',
+      contenido: <PrimeraPersona escena={escena} enfoque={enfoque.id} ejercicioId={ejercicio.id} musculos={musculos} nombre={ejercicio.nombre} agarre={ej?.agarre ?? enfoque.agarre} />,
     });
   }
   if (claves || clavesTecnica.length) {

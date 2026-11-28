@@ -1,5 +1,5 @@
 import {
-  FUERA, mezcla, mezcla3, pieGirado, talonDespegado, type Cuadro, type PiernaEscena, type Superficie, type V3,
+  FUERA, mezcla, mezcla3, pieGirado, pieRodado, talonDespegado, type Cuadro, type PiernaEscena, type Superficie, type V3,
 } from './primeraPersona';
 
 /**
@@ -7,7 +7,7 @@ import {
  * `k` va de 0 (posición inicial) a 1 (final), igual que las figuras laterales.
  */
 
-export type EscenaId = 'prensa' | 'prensa-una' | 'dividida' | 'sentadilla' | 'hipthrust';
+export type EscenaId = 'prensa' | 'prensa-una' | 'dividida' | 'sentadilla' | 'hipthrust' | 'unipodal' | 'gemelos';
 
 export interface ErrorPP {
   id: string;
@@ -33,6 +33,7 @@ export interface EscenaPP {
 
 const VALGO = 7;
 const V = (x: number, y: number, z: number): V3 => [x, y, z];
+const sum = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 
 const lado = (i: 0 | 1) => FUERA[i][0];
 
@@ -163,6 +164,7 @@ const PIES_SENTADILLA: Record<string, { x: number; giro: number; abajo: [number,
   caderas: { x: 13, giro: 16, abajo: [-25, 51], incl: 26 },
   sumo: { x: 26, giro: 36, abajo: [-16, 50], incl: 14 },
   estrecha: { x: 7, giro: 6, abajo: [-24, 56], incl: 24 },
+  talones: { x: 11, giro: 14, abajo: [-12, 50], incl: 12 },
 };
 
 function cuadroSentadilla(k: number, o: OpcionesCuadro): Cuadro {
@@ -173,7 +175,9 @@ function cuadroSentadilla(k: number, o: OpcionesCuadro): Cuadro {
   const incl = mezcla(5, p.incl * erguido, k);
   const piernas: PiernaEscena[] = ([0, 1] as const).map((i) => {
     let pie = pieGirado(V(lado(i) * p.x, 0, 0), V(0, 1, 0), V(0, 0, 1), p.giro, i);
-    if (o.error === 'talones') pie = talonDespegado(pie, mezcla(2, 18, k));
+    // Con talones elevados el pie va sobre una cuña (≈10°): no es un error, es la variante.
+    if (o.enfoque === 'talones') pie = talonDespegado(pie, 10);
+    else if (o.error === 'talones') pie = talonDespegado(pie, mezcla(2, 18, k));
     return { lado: i, cadera: V(lado(i) * 9, y, z), pie, flexion: V(0, 1, 0), valgo: o.error === 'valgo' ? VALGO : 0 };
   });
   return {
@@ -202,13 +206,15 @@ const PIES_HT: Record<string, number> = { estandar: 32, cerca: 21, lejos: 44 };
 
 function cuadroHipThrust(k: number, o: OpcionesCuadro): Cuadro {
   const yPie = PIES_HT[o.enfoque] ?? PIES_HT.estandar;
-  const piernas: PiernaEscena[] = ([0, 1] as const).map((i) => ({
-    lado: i,
-    cadera: mezcla3(V(lado(i) * 9, -16, 16), V(lado(i) * 9, -8, 49), k),
-    pie: pieGirado(V(lado(i) * 12, yPie, 0), V(0, 1, 0), V(0, 0, 1), 10, i),
-    flexion: V(0, 0.2, 1),
-    valgo: o.error === 'valgo' ? VALGO : 0,
-  }));
+  const unaPierna = o.ejercicioId === 'ej-hip-thrust-unilateral';
+  // A una pierna, la libre va recogida delante de ti y taparía la vista: no se dibuja.
+  const piernas: PiernaEscena[] = ([0, 1] as const).filter((i) => !unaPierna || i === 0).map((i) => {
+    const cadera = mezcla3(V(lado(i) * 9, -16, 16), V(lado(i) * 9, -8, 49), k);
+    return {
+      lado: i, cadera, pie: pieGirado(V(lado(i) * (unaPierna ? 9 : 12), yPie, 0), V(0, 1, 0), V(0, 0, 1), 10, i),
+      flexion: V(0, 0.2, 1), valgo: o.error === 'valgo' ? VALGO : 0,
+    };
+  });
   const ojo = mezcla3(V(0, -64, 60), V(0, -64, 70), k);
   const mira = o.error === 'cabeza'
     ? mezcla3(V(0, -20, 140), V(0, -30, 170), k)
@@ -231,6 +237,46 @@ const ERRORES_HT: ErrorPP[] = [
     correccion: 'Mentón recogido y mirada al frente, hacia las rodillas; la cabeza acompaña al tronco. Termina el movimiento con el glúteo, con las costillas abajo.',
   },
 ];
+
+// ---------- Subida al cajón, step-down y sentadilla a una pierna ----------
+
+/** Pie de apoyo sobre el cajón; el tronco y la cadera, según el enfoque (rodilla delante o cadera atrás). */
+const UNIPODAL: Record<string, keyof typeof DIVIDIDA> = { rodilla: 'cuadriceps', cadera: 'gluteo' };
+
+function cuadroUnipodal(k: number, o: OpcionesCuadro): Cuadro {
+  const base = cuadroDividida(k, { ...o, enfoque: UNIPODAL[o.enfoque] ?? 'cuadriceps' });
+  const cajon: Superficie = {
+    clase: 'plataforma', puntos: [V(-22, -24, 0), V(40, -24, 0), V(40, 40, 0), V(-22, 40, 0)],
+    lineas: [{ de: V(-22, -24, 0), a: V(40, -24, 0) }],
+  };
+  return { ...base, superficies: [{ ...suelo([-90, 90], [-60, 90]), puntos: suelo([-90, 90], [-60, 90]).puntos.map((q) => V(q[0], q[1], -40)), lineas: [] }, cajon] };
+}
+
+// ---------- Elevación de talones ----------
+
+const GEMELOS: Record<string, number> = { neutras: 4, dentro: -16, fuera: 24 };
+
+function cuadroGemelos(k: number, o: OpcionesCuadro): Cuadro {
+  const giro = GEMELOS[o.enfoque] ?? GEMELOS.neutras;
+  const una = o.ejercicioId === 'ej-gemelos-unilateral';
+  const piernas: PiernaEscena[] = ([0, 1] as const).filter((i) => !una || i === 0).map((i) => {
+    // La base de los dedos sobre el borde del escalón; abajo el talón baja del borde, arriba sube.
+    let pie = pieGirado(V(lado(i) * (una ? 9 : 11), -3, 0), V(0, 1, 0), V(0, 0, 1), giro, i);
+    pie = talonDespegado(pie, mezcla(-14, 34, k));
+    if (o.error === 'supinacion') pie = pieRodado(pie, i, 16 * k);
+    const tob = sum(sum(pie.talon, [pie.dir[0] * 5, pie.dir[1] * 5, pie.dir[2] * 5]), [pie.arriba[0] * 7, pie.arriba[1] * 7, pie.arriba[2] * 7]);
+    return { lado: i, cadera: V(lado(i) * 9, tob[1] - 3, tob[2] + 86), pie, flexion: V(0, 1, 0) };
+  });
+  const z = piernas[0].cadera[2];
+  const escalon: Superficie = { clase: 'plataforma', puntos: [V(-50, 13, 0), V(50, 13, 0), V(50, 60, 0), V(-50, 60, 0)], lineas: [{ de: V(-50, 13, 0), a: V(50, 13, 0) }] };
+  const piso = { ...suelo([-90, 90], [-60, 90]), lineas: [] };
+  return {
+    // Te asomas un poco para verte los pies: la cabeza va algo por delante.
+    camara: { ojo: ojos(V(0, -3, z), 14), mira: V(0, 36, 0), focal: 150 },
+    piernas,
+    superficies: [{ ...piso, puntos: piso.puntos.map((q) => V(q[0], q[1], -20)) }, escalon],
+  };
+}
 
 // ---------- Catálogo ----------
 
@@ -262,6 +308,26 @@ export const ESCENAS: Record<EscenaId, EscenaPP> = {
     queVer: ['Rodillas hacia las puntas, las dos por igual', 'Talones apoyados durante todo el recorrido', 'Mira solo para comprobar: al entrenar, la vista va al frente o 2 m por delante'],
     errores: ERRORES_SENTADILLA, enfoques: Object.keys(PIES_SENTADILLA),
     cuadro: cuadroSentadilla,
+  },
+  unipodal: {
+    id: 'unipodal', titulo: 'Si bajas la mirada: tu pie de apoyo',
+    fases: ['Arriba: de pie sobre una pierna', 'Abajo: bajas controlando la rodilla'],
+    queVer: ['La rodilla va hacia el 2.º–3.er dedo, no hacia dentro', 'Todo el pie apoyado en el cajón', 'La pelvis no cae hacia el lado libre'],
+    errores: ERRORES_DIVIDIDA.map((e) => (e.id === 'talones' ? { ...e, titulo: 'Talón despegado', correccion: 'Apoya el pie entero en el cajón y lleva la cadera algo más atrás.' } : e)),
+    enfoques: Object.keys(UNIPODAL),
+    cuadro: cuadroUnipodal,
+  },
+  gemelos: {
+    id: 'gemelos', titulo: 'Si bajas la mirada: tus pies en el escalón',
+    fases: ['Abajo: talones por debajo del escalón', 'Arriba: sube sobre la base de los dedos'],
+    queVer: ['Sube sobre la base del dedo gordo, sin que el tobillo se vaya hacia fuera', 'Las rodillas siguen a los pies', 'Recorrido completo: baja el talón y pausa arriba'],
+    errores: [{
+      id: 'supinacion', titulo: 'Tobillo hacia fuera',
+      que: 'Al subir, el peso se va al borde externo del pie y el tobillo se tuerce hacia fuera.',
+      correccion: 'Empuja con la base del dedo gordo y mantén el tobillo alineado con el 2.º dedo; baja la carga si hace falta.',
+    }],
+    enfoques: Object.keys(GEMELOS),
+    cuadro: cuadroGemelos,
   },
   hipthrust: {
     id: 'hipthrust', titulo: 'Desde el banco: lo que ves al subir',

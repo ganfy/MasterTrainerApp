@@ -1,43 +1,48 @@
 import { useMemo, useState, type CSSProperties } from 'react';
-import { ESCENAS, type EscenaId } from '../domain/escenasPP';
-import { MUSCULOS_PP, TOLERANCIA_RODILLA, dibujar } from '../domain/primeraPersona';
+import type { Agarre } from '../domain/ejecucion';
+import { VISTAS, type VistaId } from '../domain/vistas3d';
 import { Chips } from './Chips';
-import type { Resaltados } from './Figura';
+import { EsquemaAgarre, type Resaltados } from './Figura';
 import { useVaiven } from './vaiven';
 
 const suavizar = (k: number) => k * k * (3 - 2 * k);
-const NOMBRE_LADO = { 0: 'Rodilla derecha', 1: 'Rodilla izquierda' } as const;
 
 /**
- * Lo que verías desde tus ojos, animado: piernas y pies con el estilo de la silueta anatómica, los músculos que se ven
- * en rojo y, en verde, hacia dónde debería ir cada rodilla (la línea del 2.º–3.er dedo).
+ * Vista 3D animada de un ejercicio: en primera persona (tren inferior: lo que ves desde tus ojos) o del agarre
+ * (tren superior: manos y codos desde fuera). Cuerpo gris con relieve, músculos que trabajan en rojo y, en verde, las
+ * referencias de alineación; debajo, lo que se mide y si está dentro de la referencia.
  */
-export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nombre }: {
-  escena: EscenaId; enfoque: string; ejercicioId: string; musculos: Resaltados; nombre: string;
+export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nombre, agarre }: {
+  escena: VistaId; enfoque: string; ejercicioId: string; musculos: Resaltados; nombre: string;
+  /** Esquema del agarre del enfoque elegido (tren superior). */
+  agarre?: Agarre;
 }) {
-  const escena = ESCENAS[id];
+  const vista = VISTAS[id];
   const [error, setError] = useState<string>('correcto');
   const { k, setK, reproduce, setReproduce } = useVaiven(true, `${id}-${enfoque}-${error}`);
   const dib = useMemo(
-    () => dibujar(escena.cuadro(k, { enfoque, error: error === 'correcto' ? null : error, ejercicioId }), musculos),
-    [escena, k, enfoque, error, ejercicioId, musculos],
+    () => vista.dibujar(k, { enfoque, error: error === 'correcto' ? null : error, ejercicioId }, musculos),
+    [vista, k, enfoque, error, ejercicioId, musculos],
   );
-  const err = escena.errores.find((e) => e.id === error);
-  const ocultos = Object.keys(musculos).filter((m) => !MUSCULOS_PP.includes(m));
-  const fase = k < 0.5 ? escena.fases[0] : escena.fases[1];
+  const err = vista.errores.find((e) => e.id === error);
+  const ocultos = Object.keys(musculos).filter((m) => !vista.visibles.includes(m));
+  const fase = k < 0.5 ? vista.fases[0] : vista.fases[1];
+  const tipo = vista.tipo === 'primera' ? 'Vista en primera persona' : 'Vista 3D del agarre';
 
   return (
-    <section className="pp" aria-label={`Vista en primera persona: ${escena.titulo}`}>
-      <p className="pp-titulo">{escena.titulo}</p>
-      <Chips nombre="Qué ver" opciones={['correcto', ...escena.errores.map((e) => e.id)]} valor={error} onElegir={setError}
-        etiqueta={(v) => (v === 'correcto' ? '✓ Bien' : `✗ ${escena.errores.find((e) => e.id === v)?.titulo ?? v}`)} />
+    <section className="pp" aria-label={`${tipo}: ${vista.titulo}`}>
+      <p className="pp-titulo">{vista.titulo}</p>
+      {vista.errores.length > 0 && (
+        <Chips nombre="Qué ver" opciones={['correcto', ...vista.errores.map((e) => e.id)]} valor={error} onElegir={setError}
+          etiqueta={(v) => (v === 'correcto' ? '✓ Bien' : `✗ ${vista.errores.find((e) => e.id === v)?.titulo ?? v}`)} />
+      )}
       <div className={'pp-marco ' + (err ? 'ng' : 'ok')} style={{ '--esfuerzo': suavizar(k).toFixed(3) } as CSSProperties}>
         <svg className="figura pp-figura" viewBox="-100 -72 200 144" role="img"
-          aria-label={`${nombre} visto desde tus ojos. ${err ? `${err.titulo}: ${err.que}` : escena.queVer.join('. ')}`}>
+          aria-label={`${nombre}: ${vista.titulo}. ${err ? `${err.titulo}: ${err.que}` : vista.queVer.join('. ')}`}>
           <defs>
             <radialGradient id="pp-visor" cx="50%" cy="46%" r="72%">
               <stop offset="62%" stopColor="#000" stopOpacity="0" />
-              <stop offset="100%" stopColor="#1d2330" stopOpacity=".28" />
+              <stop offset="100%" stopColor="#1d2330" stopOpacity={vista.tipo === 'primera' ? '.28' : '.1'} />
             </radialGradient>
           </defs>
           {dib.capas.map((c, i) => <path key={i} d={c.d} className={c.clase}>{c.titulo && <title>{c.titulo}</title>}</path>)}
@@ -58,28 +63,31 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
         <input type="range" min={0} max={1} step={0.01} value={k} aria-label="Posición del movimiento: de la inicial a la final"
           onChange={(ev) => { setReproduce(false); setK(Number(ev.target.value)); }} />
       </div>
-      <ul className="al-leyenda" aria-label="Alineación de las rodillas">
-        {dib.lecturas.map((l) => (
-          <li key={l.lado} className={'al-fila ' + (l.ok ? 'ok' : 'ng')}>
-            <span className={'al-num ' + (l.ok ? 'ok' : 'ng')} aria-hidden="true">{l.ok ? '✓' : '✗'}</span>
-            <span className="al-texto">{NOMBRE_LADO[l.lado]} hacia el 2.º–3.er dedo<span className="suave"> · margen ±{TOLERANCIA_RODILLA} cm</span></span>
-            <span className="al-valor">
-              {l.ok ? 'en línea' : `${Math.abs(Math.round(l.desvio))} cm ${l.desvio < 0 ? 'dentro' : 'fuera'}`}
-            </span>
-          </li>
-        ))}
+      <ul className="al-leyenda" aria-label="Qué se mide">
+        {dib.medidas.map((m) => {
+          const activa = !m.valor.startsWith('en otra fase');
+          return (
+            <li key={m.texto} className={'al-fila ' + (!activa ? 'inactiva' : m.ok ? 'ok' : 'ng')}>
+              <span className={'al-num ' + (m.ok ? 'ok' : 'ng')} aria-hidden="true">{m.ok ? '✓' : '✗'}</span>
+              <span className="al-texto">{m.texto}<span className="suave"> · referencia {m.referencia}</span></span>
+              <span className="al-valor">{m.valor.replace(/^[✓✗] /, '')}</span>
+            </li>
+          );
+        })}
       </ul>
       {err ? (
         <div className="al-error riesgo">
-          <p><strong>Qué ves.</strong> {err.que}</p>
+          <p><strong>Qué se ve.</strong> {err.que}</p>
           <p><strong>Cómo corregirlo.</strong> {err.correccion}</p>
         </div>
       ) : (
-        <ul className="claves-si">{escena.queVer.map((t) => <li key={t}>{t}</li>)}</ul>
+        <ul className="claves-si">{vista.queVer.map((t) => <li key={t}>{t}</li>)}</ul>
       )}
+      {agarre && <EsquemaAgarre g={agarre} />}
       {ocultos.length > 0 && (
         <p className="suave">Desde aquí no se ven: {ocultos.join(', ')}. Míralos en la pestaña «Músculos».</p>
       )}
+      <p className="suave">Esquema con proporciones genéricas y referencias orientativas, no una medición ni un umbral clínico.</p>
     </section>
   );
 }

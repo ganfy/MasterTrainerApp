@@ -5,7 +5,7 @@ import { CONDICIONES, condicionesPara, consejosPara, familiaDe } from './adaptac
 import { sinRegion } from './anatomia';
 import { ejecucionDe } from './ejecucion';
 import { GRUPOS_ENFOQUE, ejecucionConEnfoque, escenaDe, grupoEnfoquesDe } from './enfoques';
-import { ESCENAS } from './escenasPP';
+import { ESCENAS, type EscenaId } from './escenasPP';
 import { calcular, mezclar, todosLosPuntos } from './figura';
 import { TOLERANCIA_RODILLA, dibujar, resolverPierna } from './primeraPersona';
 import { MUSCULOS_DIBUJABLES } from './silueta';
@@ -70,7 +70,7 @@ describe('enfoques (colocaciones y variantes)', () => {
   });
 
   it('el dibujo lateral con enfoque sigue siendo alcanzable y cambia la postura', () => {
-    for (const id of ['ej-sentadilla-bulgara', 'ej-hip-thrust']) {
+    for (const id of ['ej-sentadilla-bulgara', 'ej-hip-thrust', 'ej-peso-muerto-rumano']) {
       const base = ejecucionDe(ej(id))!;
       const g = grupoEnfoquesDe(id)!;
       for (const e of g.enfoques) {
@@ -89,7 +89,7 @@ describe('enfoques (colocaciones y variantes)', () => {
 describe('vista en primera persona', () => {
   const casos = GRUPOS_ENFOQUE.flatMap((g) => g.ejercicioIds.flatMap((id) => {
     const esc = escenaDe(g, id);
-    return esc ? g.enfoques.map((e) => ({ g, id, esc, enfoque: e.id })) : [];
+    return esc && esc in ESCENAS ? g.enfoques.map((e) => ({ g, id, esc: esc as EscenaId, enfoque: e.id })) : [];
   }));
 
   it('cada escena sabe dibujar todos los enfoques de su grupo', () => {
@@ -155,6 +155,18 @@ describe('vista en primera persona', () => {
     const largo = pierna('gluteo');
     expect(corto.rodilla[1]).toBeGreaterThan(20);
     expect(Math.abs(largo.rodilla[1] - largo.tobillo[1])).toBeLessThan(8);
+  });
+
+  it('cubre los ejercicios de pierna donde la vista ayuda a colocarse', () => {
+    for (const id of ['ej-prensa-piernas', 'ej-prensa-unilateral', 'ej-sentadilla-bulgara', 'ej-sentadilla-goblet', 'ej-hip-thrust', 'ej-hip-thrust-unilateral', 'ej-subida-cajon', 'ej-step-down', 'ej-gemelos-pie', 'ej-gemelos-unilateral']) {
+      expect(escenaDe(grupoEnfoquesDe(id), id), id).toBeDefined();
+    }
+  });
+
+  it('en los gemelos el talón baja del escalón al empezar y sube al final', () => {
+    const talon = (k: number) => ESCENAS.gemelos.cuadro(k, { enfoque: 'neutras', error: null, ejercicioId: 'ej-gemelos-pie' }).piernas[0].pie.talon[2];
+    expect(talon(0)).toBeLessThan(0);
+    expect(talon(1)).toBeGreaterThan(5);
   });
 });
 
