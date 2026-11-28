@@ -379,5 +379,37 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true
+  },
+  {
+    "id": "rec-historial-personal",
+    "tipo": "ajuste",
+    "condicion": {
+      "ventanaDias": 56
+    },
+    "accion": {
+      "familiaridad": 0.05,
+      "historialLimpio": {
+        "bono": 0.06,
+        "minSesiones": 3,
+        "horasTras": 48
+      },
+      "patron": {
+        "posibleContribuyente": 0.2,
+        "aVigilar": 0.1
+      },
+      "evitaZonaPatron": 0.08,
+      "cargaZonaPatron": 0.06,
+      "equipoConocido": 0.03
+    },
+    "peso": 0.4,
+    "explicacion": "Al recomendar un reemplazo manda el parecido entre ejercicios, y se ajusta con tus registros de las últimas 8 semanas: sube un poco lo que ya haces (técnica conocida) y lo que se hace con equipo que ya usas; si el ejercicio que cambias coincide con molestias en una zona, sube lo que no la carga o la carga con al menos 3 sesiones sin molestia, y baja lo que la carga sin ese historial; baja lo que en tus registros coincide con molestias (más si es «posible contribuyente»). Cada ajuste se muestra como razón o aviso.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
   }
 ]

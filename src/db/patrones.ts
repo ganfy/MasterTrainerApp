@@ -1,6 +1,6 @@
 import { DIA_MS } from '../domain/semaforo';
 import { detectarPatrones, parametrosPatrones, prehabPorPatrones, type PrehabPorPatron, type ResumenPatrones } from '../domain/patrones';
-import type { PlanDia, Serie } from '../domain/types';
+import type { PlanDia, Serie, Sesion } from '../domain/types';
 import type { MasterTrainerDB } from './db';
 import { leerSemaforos, type LecturaSemaforo } from './semaforo';
 
@@ -9,6 +9,9 @@ export interface LecturaPatrones {
   resumen: ResumenPatrones;
   prehab: PrehabPorPatron[];
   plan: PlanDia[];
+  /** Sesiones y series de la ventana (para el historial de las recomendaciones). */
+  sesiones: Sesion[];
+  series: Serie[];
 }
 
 /** Lee sesiones, series, molestias y la rutina de la ventana de la regla, y calcula patrones y prehab. */
@@ -30,5 +33,5 @@ export async function leerPatrones(db: MasterTrainerDB, ahora = new Date()): Pro
     patrones: resumen.patrones, movilidades: lectura.movilidades, aristas: lectura.aristas, zonas: lectura.zonas,
     semaforos: lectura.semaforos, reglas: lectura.reglas, ejercicios: lectura.ejercicios, plan,
   });
-  return { lectura, resumen, prehab, plan };
+  return { lectura, resumen, prehab, plan, sesiones, series };
 }

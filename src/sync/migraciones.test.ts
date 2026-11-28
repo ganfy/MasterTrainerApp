@@ -137,6 +137,6 @@ describe('migración 005: está al día con la semilla', () => {
     expect(ejercicios.filter((e) => (e as { unilateral: boolean }).unilateral).length).toBe(42);
     expect(movilidades.length).toBe(59);
     expect(rutinasPrehab.length).toBe(22);
-    expect(reglas.length).toBe(14);
+    expect(reglas.length).toBe(15);
   });
 });

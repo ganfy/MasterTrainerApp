@@ -1,6 +1,10 @@
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { alertasDe, estadoDeEjercicio, sugerirSustitutos, type SugerenciaEjercicio } from '../domain/semaforo';
 import { etiquetaDe, gruposPrincipales, masSimilares, ordenarPorSimilitud, type Candidato } from '../domain/similitud';
+import { personalizar } from '../domain/recomendaciones';
+import { db } from '../db/db';
+import { leerPatrones } from '../db/patrones';
 import type { Ejercicio, Zona } from '../domain/types';
 import { Chips, Hoja } from './Chips';
 import { MusculosMini } from './Musculos';
@@ -67,6 +71,8 @@ export function ReemplazarHoja({ base, actual, excluirIds, alcances, onElegir, o
 }) {
   // Sin valor inicial: mientras se leen los datos se muestra «Cargando…» en vez de una lista vacía engañosa.
   const { lectura, error: errorSemaforo } = useSemaforo();
+  // Historial y patrones para personalizar el orden; si no se pueden leer, queda el orden por parecido.
+  const personal = useLiveQuery(() => leerPatrones(db).catch(() => null), []);
   const cargando = !lectura && !errorSemaforo;
   const catalogo = lectura?.ejercicios ?? SIN_EJERCICIOS;
   const zonas = lectura?.zonas ?? SIN_ZONAS;
@@ -89,10 +95,14 @@ export function ReemplazarHoja({ base, actual, excluirIds, alcances, onElegir, o
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const todos = useMemo(
-    () => ordenarPorSimilitud(base, catalogo, { excluir: [actual.id, ...excluirIds], molestias, zonas, alertas }),
-    [base, actual.id, excluirIds, catalogo, molestias, zonas, alertas],
-  );
+  const todos: Candidato[] = useMemo(() => {
+    const parecidos = ordenarPorSimilitud(base, catalogo, { excluir: [actual.id, ...excluirIds], molestias, zonas, alertas });
+    if (!personal || !lectura) return parecidos;
+    return personalizar(base, parecidos, {
+      reglas: lectura.reglas, ejercicios: catalogo, zonas, sesiones: personal.sesiones, series: personal.series,
+      molestias: lectura.molestias, patrones: personal.resumen.patrones, ahora: lectura.ahora,
+    });
+  }, [base, actual.id, excluirIds, catalogo, molestias, zonas, alertas, personal, lectura]);
 
   // Si el ejercicio de ahora carga una zona en alerta, primero van las alternativas que no la cargan (pasos de la especificación).
   const paraMolestia = useMemo(() => {
@@ -221,7 +231,7 @@ export function ReemplazarHoja({ base, actual, excluirIds, alcances, onElegir, o
         <summary>Cómo se ordena</summary>
         <p className="suave">
           Se compara lo que trabaja cada ejercicio del catálogo: sus músculos (los principales pesan más que los secundarios), su grupo muscular,
-          su patrón de movimiento y las alternativas que el propio catálogo indica. No tiene en cuenta el equipo que tengas a mano ni lo que ya hiciste esta semana.
+          su patrón de movimiento y las alternativas que el propio catálogo indica. Ese parecido manda; después se ajusta un poco con tus registros de las últimas 8 semanas: sube lo que ya haces y lo que se hace con equipo que ya usas; si el ejercicio que cambias coincide con molestias en una zona (ver «Patrones»), sube lo que no la carga o la tolera con sesiones sin molestia; y baja lo que en tus registros coincide con molestias. Cada ajuste aparece como motivo o aviso.
         </p>
         <p className="suave">
           Si registraste una molestia en las últimas dos semanas, un ejercicio que el catálogo contraindica en esa zona baja en la lista y lleva un aviso.

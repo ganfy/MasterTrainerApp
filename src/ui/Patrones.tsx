@@ -1,9 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { db } from '../db/db';
 import { leerPatrones, type LecturaPatrones } from '../db/patrones';
 import { ID_REGLA_PATRONES, type Exposicion, type Patron } from '../domain/patrones';
-import { AVISO_PROFESIONAL, ETIQUETA_ESTADO, estadoDeMovilidad } from '../domain/semaforo';
+import { AVISO_PROFESIONAL, ETIQUETA_ESTADO, alertasDe, estadoDeMovilidad } from '../domain/semaforo';
+import { ordenarPorSimilitud } from '../domain/similitud';
+import { alternativasParaPatron, personalizar } from '../domain/recomendaciones';
 import { DIAS } from '../db/semana';
 import type { Ejercicio, Movilidad } from '../domain/types';
 import { EjercicioHoja, MovilidadHoja } from './EjercicioHoja';
@@ -46,6 +48,16 @@ function TarjetaPatron({ p, datos, onEjercicio }: { p: Patron; datos: LecturaPat
   const e = datos.lectura.ejercicios.find((x) => x.id === p.ejercicioId);
   const zona = nombreDe(datos.lectura.zonas, p.zonaId);
   const semaforo = datos.lectura.semaforos.get(p.zonaId);
+  const alternativas = useMemo(() => {
+    if (!e) return [];
+    const { lectura } = datos;
+    const parecidos = ordenarPorSimilitud(e, lectura.ejercicios, { zonas: lectura.zonas, alertas: alertasDe(lectura.semaforos) });
+    const rec = personalizar(e, parecidos, {
+      reglas: lectura.reglas, ejercicios: lectura.ejercicios, zonas: lectura.zonas, sesiones: datos.sesiones, series: datos.series,
+      molestias: lectura.molestias, patrones: datos.resumen.patrones, ahora: lectura.ahora,
+    });
+    return alternativasParaPatron(p, rec, lectura.zonas);
+  }, [e, datos, p]);
   return (
     <article className="tarjeta patron" aria-label={`${e?.nombre ?? p.ejercicioId} y ${zona}`}>
       <header className="patron-titulo">
@@ -64,9 +76,26 @@ function TarjetaPatron({ p, datos, onEjercicio }: { p: Patron; datos: LecturaPat
         {p.confianza === 'baja' ? ': pocas sesiones, muchos días sin registro o ejercicios que van siempre juntos.' : '.'}
         {' '}Para afinarla, usa «Sin molestia» en los ejercicios que no te molestan.
       </p>
+      {alternativas.length > 0 && (
+        <div className="alternativas-patron">
+          <strong>Alternativas que cuidan {zona.toLowerCase()}</strong>
+          <ul className="lista">
+            {alternativas.map((r) => (
+              <li key={r.ejercicio.id} className="fila-alternativa">
+                <span>
+                  <span><strong>{r.ejercicio.nombre}</strong>{r.etiqueta ? <span className="suave"> · {r.etiqueta}</span> : null}</span>
+                  <span className="suave fr-razones">{r.razones.slice(0, 3).join(' · ')}</span>
+                  {r.falta.length > 0 && <span className="suave">Necesita: {r.falta.join(', ')}</span>}
+                </span>
+                <BotonGuia nombre={r.ejercicio.nombre} onClick={() => onEjercicio(r.ejercicio)} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {e && (
         <button type="button" className="secundario" onClick={() => navegar({ zona: 'entrenamiento', pestaña: 'semana' })}>
-          Revisar la rutina (⇄ Reemplazar)
+          Cambiarlo en la rutina (⇄ Reemplazar)
         </button>
       )}
     </article>
