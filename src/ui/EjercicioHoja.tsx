@@ -115,7 +115,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
           ) : (
             <p className="suave">Todavía no hay dibujo para este ejercicio.</p>
           )}
-          {ej && <PasosEjecucion ejecucion={ej} />}
+          {ej && <PasosEjecucion ejecucion={ej} ejercicioId={ejercicio.id} enfoque={enfoque?.id} />}
           {biblio && <PasosBiblioteca e={biblio} />}
         </>
       ),

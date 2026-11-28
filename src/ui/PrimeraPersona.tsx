@@ -83,7 +83,7 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
       ) : (
         <ul className="claves-si">{vista.queVer.map((t) => <li key={t}>{t}</li>)}</ul>
       )}
-      {agarre && <EsquemaAgarre g={agarre} />}
+      {agarre && <EsquemaAgarre g={agarre} ejercicioId={ejercicioId} enfoque={enfoque} />}
       {ocultos.length > 0 && (
         <p className="suave">Desde aquí no se ven: {ocultos.join(', ')}. Míralos en la pestaña «Músculos».</p>
       )}

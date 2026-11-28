@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { GRUPOS_ENFOQUE } from '../domain/enfoques';
 import { ejecucionDe } from '../domain/ejecucion';
 import ejercicios from '../seed/ejercicios.json';
+import { cuadroAgarre, vistaAncho } from '../domain/agarre3d';
 import { ANCHO_FRASE, EsquemaAgarre, PALMA_FRASE } from './AgarreEsquema';
 import { PasosEjecucion } from './Instrucciones';
 
-const xManos = (html: string) => [...html.matchAll(/class="ag-mano" x="([\d.]+)"/g)].slice(0, 2).map((m) => Number(m[1]));
 
 describe('esquema del agarre', () => {
   it('compara tus manos con tus hombros y dice con palabras el ancho y hacia dónde miran las palmas', () => {
@@ -22,12 +22,23 @@ describe('esquema del agarre', () => {
   });
 
   it('las manos quedan dentro, sobre o fuera de la línea de los hombros según el ancho', () => {
-    const sep = (ancho: 'estrecho' | 'hombros' | 'ancho') => {
-      const [a, b] = xManos(renderToStaticMarkup(<EsquemaAgarre g={{ orientacion: 'prono', ancho, con: 'barra', texto: '' }} />));
-      return b - a;
+    const anchura = (ancho: 'estrecho' | 'hombros' | 'ancho') => {
+      const v = vistaAncho(cuadroAgarre({ orientacion: 'prono', ancho, con: 'barra', texto: '' }));
+      const l = (p: [number, number][]) => Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]);
+      return l(v.corcheteManos) / l(v.corcheteHombros);
     };
-    expect(sep('estrecho')).toBeLessThan(sep('hombros'));
-    expect(sep('hombros')).toBeLessThan(sep('ancho'));
+    expect(anchura('estrecho')).toBeLessThan(0.85);
+    expect(anchura('hombros')).toBeGreaterThan(0.85);
+    expect(anchura('hombros')).toBeLessThan(1.35);
+    expect(anchura('ancho')).toBeGreaterThan(1.35);
+  });
+
+  it('usa la postura del propio ejercicio cuando tiene vista 3D (en el jalón, las manos arriba)', () => {
+    const c = cuadroAgarre({ orientacion: 'prono', ancho: 'ancho', con: 'barra', texto: '' }, 'ej-jalon', 'prono-ancho');
+    expect(c.brazos[0].agarre[2]).toBeGreaterThan(c.torso.centro[2] + 30);
+    const html = renderToStaticMarkup(<EsquemaAgarre g={{ orientacion: 'prono', ancho: 'ancho', con: 'barra', texto: '' }} ejercicioId="ej-jalon" enfoque="prono-ancho" />);
+    expect(html).not.toMatch(/NaN|Infinity/);
+    expect(html).toContain('sup-dedo');
   });
 
   it('los agarres del catálogo no se contradicen: el ancho del dibujo y el del texto coinciden', () => {

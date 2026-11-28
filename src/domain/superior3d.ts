@@ -32,6 +32,8 @@ export const v3 = { sum, res, esc, pto, cruz, norma, uni, mez3, sinComponente };
 
 export const LARGOS_BRAZO = { brazo: 29, antebrazo: 26, mano: 5 } as const;
 const MEDIO_HOMBROS = 17;
+/** Distancia de la barra a la palma en un agarre de fuerza (la barra va en los dedos). */
+export const BARRA_EN_DEDOS = 2.4;
 
 // ---------- Escena ----------
 
@@ -98,13 +100,15 @@ export function resolverBrazo(t: Torso, b: Brazo3D): BrazoResuelto {
   const dedos = uni(b.dedos);
   const palma = uni(sinComponente(b.palma, dedos));
   const hombro = hombroDe(t, b.lado);
-  let muneca = sum(b.agarre, esc(dedos, -LARGOS_BRAZO.mano));
+  // Agarre de fuerza: la barra queda en la base de los dedos, por delante de la palma; la muñeca, detrás.
+  const enDedos = (b.mano ?? 'puno') === 'puno' ? esc(palma, -BARRA_EN_DEDOS) : [0, 0, 0] as V3;
+  let muneca = sum(sum(b.agarre, esc(dedos, -LARGOS_BRAZO.mano)), enDedos);
   // Si no se alcanza, la mano se queda donde llega el brazo estirado.
   const d = res(muneca, hombro);
   const max = LARGOS_BRAZO.brazo + LARGOS_BRAZO.antebrazo - 0.05;
   if (norma(d) > max) muneca = sum(hombro, esc(uni(d), max));
   const codo = codoIK(hombro, muneca, b.polo);
-  return { lado: b.lado, hombro, codo, muneca, agarre: sum(muneca, esc(dedos, LARGOS_BRAZO.mano)), dedos, palma, mano: b.mano ?? 'puno' };
+  return { lado: b.lado, hombro, codo, muneca, agarre: sum(sum(muneca, esc(dedos, LARGOS_BRAZO.mano)), esc(enDedos, -1)), dedos, palma, mano: b.mano ?? 'puno' };
 }
 
 /** Ángulo (°) entre dos vectores. */
@@ -286,7 +290,12 @@ export interface DibujoSup { capas: Capa[]; guias: Guia[]; rotulos: Rotulo[]; me
 
 interface Pieza { z: number; capas: Capa[] }
 
-export function dibujarSup(c: CuadroSup, resaltados: Record<string, NivelMusculo> = {}): DibujoSup {
+export interface OpcionesDibujo {
+  /** Solo un brazo, su mano y lo que agarra (primer plano de la mano): sin tronco, cabeza, piernas ni cables. */
+  soloLado?: 0 | 1;
+}
+
+export function dibujarSup(c: CuadroSup, resaltados: Record<string, NivelMusculo> = {}, op: OpcionesDibujo = {}): DibujoSup {
   const proy = proyector(c.camara);
   const { focal, ojo } = c.camara;
   const t = c.torso;
@@ -296,7 +305,7 @@ export function dibujarSup(c: CuadroSup, resaltados: Record<string, NivelMusculo
   const hacia = (p: V3) => uni(res(ojo, p));
   const orden = Object.entries(resaltados).sort((a, b) => (a[1] === b[1] ? 0 : a[1] === 'secundario' ? -1 : 1));
 
-  for (const s of c.superficies ?? []) {
+  for (const s of op.soloLado === undefined ? c.superficies ?? [] : []) {
     const d = dibujarSuperficie(proy, s);
     capas.push(...d.capas);
     rotulos.push(...d.rotulos);
@@ -321,9 +330,22 @@ export function dibujarSup(c: CuadroSup, resaltados: Record<string, NivelMusculo
     return uni(sum(esc(t.delante, Math.cos(rad(th)) / b), esc(der, Math.sin(rad(th)) / a)));
   };
   const visible = (th: number, h: number) => pto(normalSup(th, h), hacia(sup(th, h))) > 0.12;
-  {
-    const pts: Vec[] = [];
-    for (let h = -6; h <= 46; h += 4) for (let th = 0; th < 360; th += 15) pts.push(proy(sup(th, h)).s);
+  if (op.soloLado === undefined) {
+    // El tronco por volúmenes (como un cuerpo real, no un cilindro): caja torácica, cintura, pelvis y trapecios.
+    const vol = (h0: number, h1: number, paso = 3): Vec[] => {
+      const r: Vec[] = [];
+      for (let h = h0; h <= h1 + 1e-6; h += paso) for (let th = 0; th < 360; th += 15) r.push(proy(sup(th, h)).s);
+      return r;
+    };
+    const anillo = (h: number, a: number, b: number, th0 = 0, th1 = 360, paso = 20): V3[] => {
+      const r: V3[] = [];
+      for (let th = th0; th < th1; th += paso) {
+        r.push(sum(sum(sum(t.centro, esc(t.arriba, -h)), esc(t.delante, b * Math.cos(rad(th)))), esc(der, a * Math.sin(rad(th)))));
+      }
+      return r;
+    };
+    const trapecios = [...anillo(-7, 6, 5), ...anillo(-2.5, 15.5, 6.5, 50, 135, 12), ...anillo(-2.5, 15.5, 6.5, 225, 310, 12), ...anillo(1, 16, 9)];
+    const volumenes = [forma(vol(-3, 26)), forma(vol(24, 38)), forma(vol(37, 47)), forma(trapecios.map((q) => proy(q).s))];
     const lineas: string[] = [];
     const linea = (th: number, hs: number[]) => {
       const vis = hs.filter((h) => visible(th, h));
@@ -357,16 +379,40 @@ export function dibujarSup(c: CuadroSup, resaltados: Record<string, NivelMusculo
         }
       }
     }
-    piezas.push({ z: proy(sum(t.centro, esc(t.arriba, -20))).z, capas: cuerpo([forma(pts)], lineas, musculos) });
-    // Cuello y cabeza.
-    const cuello = cilindro(sum(t.centro, esc(t.arriba, -2)), sum(t.centro, esc(t.arriba, 15)), 5.6).map((q) => proy(q).s);
-    const cc = sum(sum(t.centro, esc(t.arriba, 23)), esc(t.delante, 1.5));
-    const cabeza = elipsoide(cc, esc(t.arriba, 11), esc(t.delante, 10), esc(der, 8.6)).map((q) => proy(q).s);
-    piezas.push({ z: proy(cc).z, capas: cuerpo([forma(cuello), forma(cabeza)]) });
+    // Línea blanca, borde inferior del pectoral y cresta ilíaca, si se ven.
+    linea(0, [24, 30, 36, 42]);
+    for (const sg of [1, -1]) {
+      const pec: Array<[number, number]> = [[8, 18], [34, 20], [60, 17], [78, 10]];
+      const pv = pec.filter(([th, h]) => visible(sg * th, h));
+      if (pv.length >= 3) lineas.push(curvaAbierta(pv.map(([th, h]) => proy(sup(sg * th, h)).s)));
+      const il: Array<[number, number]> = [[30, 41], [60, 39], [90, 38]];
+      const iv = il.filter(([th, h]) => visible(sg * th, h));
+      if (iv.length >= 2) lineas.push(curvaAbierta(iv.map(([th, h]) => proy(sup(sg * th, h)).s)));
+    }
+    piezas.push({ z: proy(sum(t.centro, esc(t.arriba, -20))).z, capas: cuerpo(volumenes, lineas, musculos) });
+    // Cuello y cabeza: cráneo, cara y mandíbula, orejas; de frente, nariz y esternocleidomastoideos.
+    const cuello = cilindro(sum(t.centro, esc(t.arriba, -4)), sum(t.centro, esc(t.arriba, 16)), 5.3).map((q) => proy(q).s);
+    const cc = sum(sum(t.centro, esc(t.arriba, 24)), esc(t.delante, 0.5));
+    const craneo = elipsoide(cc, esc(t.arriba, 10.6), esc(t.delante, 10), esc(der, 8.3)).map((q) => proy(q).s);
+    const cara = elipsoide(sum(sum(t.centro, esc(t.arriba, 18.6)), esc(t.delante, 3.6)), esc(t.arriba, 5), esc(t.delante, 5.4), esc(der, 6.2)).map((q) => proy(q).s);
+    const formasCabeza = [forma(cuello), forma(craneo), forma(cara)];
+    const lineasCabeza: string[] = [];
+    for (const sg of [1, -1]) {
+      const oreja = sum(sum(t.centro, esc(t.arriba, 22)), esc(der, sg * 8.4));
+      if (pto(esc(der, sg), hacia(oreja)) > 0.1) formasCabeza.push(forma(elipsoide(oreja, esc(t.arriba, 2.8), esc(t.delante, 1.6), esc(der, sg * 0.9), 5).map((q) => proy(q).s)));
+      const scm = [sum(sum(t.centro, esc(t.arriba, 18)), esc(der, sg * 6)), sum(sum(t.centro, esc(t.arriba, 8)), sum(esc(der, sg * 4), esc(t.delante, 3))), sum(sum(t.centro, esc(t.arriba, 0)), sum(esc(der, sg * 1.5), esc(t.delante, 5)))];
+      if (pto(t.delante, hacia(scm[1])) > 0.25) lineasCabeza.push(curvaAbierta(scm.map((q) => proy(q).s)));
+    }
+    const frente = pto(t.delante, hacia(cc));
+    if (frente > 0.35) {
+      const nariz = (u: number, f: number) => proy(sum(sum(t.centro, esc(t.arriba, u)), esc(t.delante, f))).s;
+      lineasCabeza.push(curvaAbierta([nariz(24, 9.6), nariz(21, 10.6), nariz(19.6, 10.2)]));
+    }
+    piezas.push({ z: proy(cc).z, capas: cuerpo(formasCabeza, lineasCabeza) });
   }
 
   // Piernas sencillas.
-  for (const p of c.piernas ?? []) {
+  for (const p of op.soloLado === undefined ? c.piernas ?? [] : []) {
     const m = segmento(proy, focal, p.cadera, p.rodilla, MUSLO);
     const pi = segmento(proy, focal, p.rodilla, p.tobillo, PIERNA);
     piezas.push({ z: pi.z, capas: cuerpo([curvaCerrada(pi.contorno)]) });
@@ -376,6 +422,7 @@ export function dibujarSup(c: CuadroSup, resaltados: Record<string, NivelMusculo
   // Brazos.
   const brazos = c.brazos.map((b) => resolverBrazo(t, b));
   for (const b of brazos) {
+    if (op.soloLado !== undefined && b.lado !== op.soloLado) continue;
     const s = ladoSigno(b.lado);
     const brazo = segmento(proy, focal, b.hombro, b.codo, BRAZO);
     const ante = segmento(proy, focal, b.codo, b.muneca, ANTEBRAZO);
@@ -411,48 +458,94 @@ export function dibujarSup(c: CuadroSup, resaltados: Record<string, NivelMusculo
       }
       return r;
     };
-    const relieve = [curvaAbierta([brazo.en(0.36, -0.9), brazo.en(0.4, 0), brazo.en(0.36, 0.9)])];
-    piezas.push({ z: brazo.z, capas: cuerpo([curvaCerrada(brazo.contorno)], relieve, musculosDe(brazo, 'brazo')) });
+    // Deltoides: un casquete redondeado sobre el hombro; el codo, con el olécranon.
+    const fuera = esc(der, s);
+    const deltoides = forma(elipsoide(sum(sum(b.hombro, esc(fuera, 1.6)), esc(ejeB, 4)), esc(ejeB, 7.2), esc(fuera, 5.4), esc(t.delante, 5.8), 6).map((q) => proy(q).s));
+    const codoF = forma(elipsoide(b.codo, esc(ejeB, 3.2), esc(fuera, 3.3), esc(anterior, 3.3), 5).map((q) => proy(q).s));
+    const relieve = [curvaAbierta([brazo.en(0.4, -0.9), brazo.en(0.44, 0), brazo.en(0.4, 0.9)])];
+    piezas.push({ z: brazo.z, capas: cuerpo([curvaCerrada(brazo.contorno), deltoides, codoF], relieve, musculosDe(brazo, 'brazo')) });
     piezas.push({ z: ante.z, capas: cuerpo([curvaCerrada(ante.contorno)], [], musculosDe(ante, 'antebrazo')) });
-    piezas.push({ z: proy(b.agarre).z - 1, capas: mano(b) });
+    piezas.push(...mano(b));
   }
 
-  // La mano: el puño o la palma, el pulgar y, según la cara que se ve, los nudillos o los pliegues de la palma.
-  function mano(b: BrazoResuelto): Capa[] {
+  // La mano, anatómica: palma con la eminencia tenar, cuatro dedos con sus tres falanges (en el puño envuelven la
+  // barra hacia la palma), el pulgar que se opone por el otro lado, nudillos y tendones en el dorso y pliegues en la
+  // palma según la cara que se ve. Cada falange se pinta por profundidad para que se lean los dedos.
+  function mano(b: BrazoResuelto): Pieza[] {
     const s = ladoSigno(b.lado);
     const D = b.dedos;
     const Pn = b.palma;
-    const W = uni(cruz(D, Pn));
-    const pulgar = esc(W, s);
-    const formas: string[] = [];
-    const lineas: string[] = [];
-    if (b.mano === 'plana') {
-      formas.push(forma(elipsoide(sum(b.muneca, esc(D, 4.5)), esc(D, 4.8), esc(W, 4.4), esc(Pn, 1.3), 6).map((q) => proy(q).s)));
-      for (const x of [-3, -1, 1, 3]) {
-        const base = sum(sum(b.muneca, esc(D, 8.6)), esc(W, x));
-        const punta = sum(base, esc(uni(sum(D, esc(W, x * 0.05))), x === 3 || x === -3 ? 5.4 : 6.6));
-        formas.push(forma(cilindro(base, punta, 1.0, 8).map((q) => proy(q).s)));
-      }
-      const pb = sum(sum(b.muneca, esc(D, 2.5)), esc(pulgar, 4.6));
-      formas.push(forma(cilindro(pb, sum(pb, esc(uni(sum(D, esc(pulgar, 0.8))), 5)), 1.2, 8).map((q) => proy(q).s)));
-    } else {
-      const c0 = sum(b.muneca, esc(D, 5));
-      formas.push(forma(elipsoide(c0, esc(D, 5.2), esc(W, 4.5), esc(Pn, 3.3), 6).map((q) => proy(q).s)));
-      const pb = sum(sum(sum(b.muneca, esc(D, 3.2)), esc(pulgar, 4.2)), esc(Pn, 1.8));
-      formas.push(forma(elipsoide(pb, esc(D, 2.6), esc(pulgar, 1.6), esc(Pn, 1.5), 5).map((q) => proy(q).s)));
-      const dorso = pto(esc(Pn, -1), hacia(c0));
-      if (dorso > 0.15) {
-        lineas.push(curvaAbierta([-3.2, -1.1, 1.1, 3.2].map((x) => proy(sum(sum(sum(b.muneca, esc(D, 8.4)), esc(W, x)), esc(Pn, -2.6))).s)));
-      } else if (dorso < -0.15) {
-        for (const a of [6.6, 8.6]) lineas.push(curvaAbierta([-3, 0, 3].map((x) => proy(sum(sum(sum(b.muneca, esc(D, a)), esc(W, x)), esc(Pn, 3))).s)));
-      }
+    const T = esc(uni(cruz(D, Pn)), s); // hacia el pulgar
+    const w = b.muneca;
+    const en = (d: number, tt: number, pn: number) => sum(sum(sum(w, esc(D, d)), esc(T, tt)), esc(Pn, pn));
+    const piezasM: Pieza[] = [];
+    const palmaC = en(4.7, 0.2, 0);
+    const dorsoVisible = pto(esc(Pn, -1), hacia(palmaC));
+    const palmaF = [
+      forma(elipsoide(palmaC, esc(D, 5.4), esc(T, 4.4), esc(Pn, 1.9), 6).map((q) => proy(q).s)),
+      forma(elipsoide(en(3, 2.6, 0.9), esc(D, 2.9), esc(T, 2.0), esc(Pn, 1.6), 5).map((q) => proy(q).s)),
+      forma(cilindro(sum(w, esc(D, -1.5)), sum(w, esc(D, 1)), 2.4, 10).map((q) => proy(q).s)),
+    ];
+    const lineasP: string[] = [];
+    // Dedos: índice (lado del pulgar) a meñique.
+    const DEDOS: Array<{ tt: number; d: number; L: [number, number, number]; r: number }> = [
+      { tt: 3.2, d: 9.4, L: [4.4, 2.5, 2.0], r: 0.98 },
+      { tt: 1.05, d: 9.7, L: [4.9, 2.9, 2.1], r: 1.0 },
+      { tt: -1.1, d: 9.4, L: [4.6, 2.7, 2.0], r: 0.95 },
+      { tt: -3.1, d: 8.7, L: [3.7, 2.1, 1.8], r: 0.85 },
+    ];
+    const plana = b.mano === 'plana';
+    const curva = plana ? [4, 6, 4] : [58, 82, 58];
+    const nudillos: V3[] = [];
+    DEDOS.forEach((f) => {
+      let p = en(f.d, f.tt, 0.1);
+      nudillos.push(p);
+      let ang = 0;
+      const abre = plana ? (f.tt * 0.045) : 0;
+      f.L.forEach((L, j) => {
+        ang += curva[j];
+        const dir = uni(sum(sum(esc(D, Math.cos(rad(ang))), esc(Pn, Math.sin(rad(ang)))), esc(T, abre)));
+        const q = sum(p, esc(dir, L));
+        const r = f.r * (1 - j * 0.1);
+        piezasM.push({ z: proy(mez3(p, q, 0.5)).z - 0.2, capas: [{ d: forma(cilindro(p, q, r, 10).map((x) => proy(x).s)), clase: 'sup-dedo' }] });
+        p = q;
+      });
+    });
+    // Pulgar: metacarpiano, falange proximal y distal; en el puño cruza por delante de los dedos.
+    {
+      const cmc = en(1.6, 2.7, 0.8);
+      const dirs = plana
+        ? [uni(sum(esc(D, 0.55), esc(T, 0.8))), uni(sum(esc(D, 0.75), esc(T, 0.6))), uni(sum(esc(D, 0.9), esc(T, 0.35)))]
+        : [uni(sum(sum(esc(D, 0.75), esc(T, 0.35)), esc(Pn, 0.55))), uni(sum(sum(esc(D, 0.45), esc(T, -0.25)), esc(Pn, 0.85))), uni(sum(sum(esc(D, 0.15), esc(T, -0.75)), esc(Pn, 0.65)))];
+      const L = [4.3, 3.1, 2.6];
+      let p = cmc;
+      dirs.forEach((dir, j) => {
+        const q = sum(p, esc(dir, L[j]));
+        piezasM.push({ z: proy(mez3(p, q, 0.5)).z - 0.3, capas: [{ d: forma(cilindro(p, q, 1.4 - j * 0.18, 10).map((x) => proy(x).s)), clase: 'sup-dedo' }] });
+        p = q;
+      });
     }
-    return cuerpo(formas, lineas).map((x) => (x.clase === 'sil-relleno' ? { ...x, clase: 'sil-relleno sup-mano' } : x));
+    if (dorsoVisible > 0.12) {
+      // Nudillos y tendones extensores en el dorso.
+      for (const k of nudillos) {
+        const c = proy(sum(k, esc(Pn, -1.2)));
+        const r = (0.85 * focal) / Math.max(c.z, 4);
+        lineasP.push(`M${P([c.s[0] - r, c.s[1]])}a${n1(r)},${n1(r)} 0 1 0 ${n1(2 * r)},0a${n1(r)},${n1(r)} 0 1 0 ${n1(-2 * r)},0`);
+        lineasP.push(curvaAbierta([proy(sum(en(1.2, 0, 0), esc(Pn, -1.9))).s, proy(sum(mez3(en(1.2, 0, 0), k, 0.55), esc(Pn, -1.95))).s, proy(sum(k, esc(Pn, -1.5))).s]));
+      }
+    } else if (dorsoVisible < -0.12 && !plana) {
+      // Pliegues de la palma: el de la eminencia tenar y el palmar distal.
+      lineasP.push(curvaAbierta([en(1.6, 1.2, 1.9), en(4, 1.6, 1.9), en(6.6, 2.6, 1.8)].map((q) => proy(q).s)));
+      lineasP.push(curvaAbierta([en(7.6, -3.6, 1.8), en(7.2, -1, 1.9), en(7.8, 2.2, 1.8)].map((q) => proy(q).s)));
+    }
+    piezasM.push({ z: proy(palmaC).z, capas: cuerpo(palmaF, lineasP).map((x) => (x.clase === 'sil-relleno' ? { ...x, clase: 'sil-relleno sup-mano' } : x)) });
+    return piezasM;
   }
 
   // Lo que se agarra.
   for (const im of c.implementos ?? []) {
     if (im.t === 'cable') {
+      if (op.soloLado !== undefined) continue;
       const a = proy(im.de), b = proy(im.a);
       if (a.z > 6 && b.z > 6) piezas.push({ z: Math.max(a.z, b.z) + 5, capas: [{ d: `M${P(a.s)}L${P(b.s)}`, clase: 'fig-cable' }] });
       continue;
@@ -471,7 +564,8 @@ export function dibujarSup(c: CuadroSup, resaltados: Record<string, NivelMusculo
     }
     const e = uni(im.eje);
     const formas = [forma(cilindro(sum(im.centro, esc(e, -7)), sum(im.centro, esc(e, 7)), 1.6).map((q) => proy(q).s))];
-    for (const sg of [-1, 1]) formas.push(forma(cilindro(sum(im.centro, esc(e, sg * 7)), sum(im.centro, esc(e, sg * 15)), 5.6).map((q) => proy(q).s)));
+    // En el primer plano de la mano solo el mango: los discos taparían la mano.
+    if (op.soloLado === undefined) for (const sg of [-1, 1]) formas.push(forma(cilindro(sum(im.centro, esc(e, sg * 7)), sum(im.centro, esc(e, sg * 15)), 5.6).map((q) => proy(q).s)));
     piezas.push({ z: proy(im.centro).z + 0.5, capas: formas.map((d) => ({ d, clase: 'sup-metal' })) });
   }
 

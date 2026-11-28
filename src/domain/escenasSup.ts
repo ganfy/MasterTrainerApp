@@ -1,7 +1,7 @@
 import type { OpcionesCuadro } from './escenasPP';
 import { mezcla, type V3 } from './primeraPersona';
 import {
-  angulo, derechaDe, hombroDe, v3, type Brazo3D, type BrazoResuelto, type CuadroSup, type Implemento, type Medida, type Torso,
+  BARRA_EN_DEDOS, angulo, derechaDe, hombroDe, v3, type Brazo3D, type BrazoResuelto, type CuadroSup, type Implemento, type Medida, type Torso,
 } from './superior3d';
 
 /**
@@ -95,7 +95,8 @@ function cuadroJalon(k: number, o: OpcionesCuadro): CuadroSup {
     const top = V(s(lado) * p.ancho, 8, arriba);
     const bottom = V(s(lado) * p.ancho, tras ? -9 : 13, tras ? 12 : p.abajo);
     const agarre = mez3(top, bottom, k);
-    const dedos = uni(mez3(uni(res(top, hombroDe(t, lado))), ARRIBA, k));
+    // Los dedos cruzan la barra en perpendicular: sin componente a lo largo de ella.
+    const dedos = p.palma === 'neutro' ? uni(mez3(uni(res(top, hombroDe(t, lado))), ARRIBA, k)) : uni(sinComponente(mez3(uni(res(top, hombroDe(t, lado))), ARRIBA, k), [1, 0, 0]));
     return { lado, agarre, dedos, palma: palmaDe(p.palma, lado, t, t.delante), polo: sum(sum(esc(lat, p.polo[0]), esc(t.delante, tras ? -0.6 : p.polo[1])), esc(t.arriba, p.polo[2])) };
   });
   const cy = brazos[0].agarre[1], cz = brazos[0].agarre[2];
@@ -252,7 +253,7 @@ function cuadroPress(k: number, o: OpcionesCuadro): CuadroSup {
     const abajo = sum(codo, esc(t.delante, 31));
     const arribaP = sum(sum(hombroDe(t, lado), esc(t.delante, 56)), esc(t.arriba, -4));
     const palma = p.palma === 'prono' ? esc(t.arriba, -1) : esc(der, -s(lado));
-    return { lado, agarre: mez3(abajo, arribaP, k), dedos: t.delante, palma, polo: sum(enPlano, esc(t.delante, -0.7)) };
+    return { lado, agarre: sum(mez3(abajo, arribaP, k), esc(uni(sinComponente(palma, t.delante)), BARRA_EN_DEDOS)), dedos: t.delante, palma, polo: sum(enPlano, esc(t.delante, -0.7)) };
   });
   if (uno) {
     brazos.push({ lado: 1, agarre: sum(sum(t.centro, esc(t.arriba, -30)), esc(t.delante, 12)), dedos: esc(der, 1), palma: esc(t.delante, -1), polo: esc(der, -1) });
@@ -373,7 +374,7 @@ function cuadroPressHombro(k: number, o: OpcionesCuadro): CuadroSup {
     const abajo = sum(codo, esc(t.arriba, 31));
     const arriba = sum(sum(sum(hombroDe(t, lado), esc(t.arriba, 56)), esc(lat, -4)), esc(t.delante, p.palma === 'neutro' ? 4 : 2));
     const palma = p.palma === 'prono' ? t.delante : esc(der, -s(lado));
-    return { lado, agarre: mez3(abajo, arriba, k), dedos: t.arriba, palma, polo: sum(hz, esc(t.arriba, -0.6)) };
+    return { lado, agarre: sum(mez3(abajo, arriba, k), esc(uni(sinComponente(palma, t.arriba)), BARRA_EN_DEDOS)), dedos: t.arriba, palma, polo: sum(hz, esc(t.arriba, -0.6)) };
   });
   if (uno) brazos.push({ lado: 1, agarre: sum(hombroDe(t, 1), V(-6, 6, -42)), dedos: ABAJO, palma: V(1, 0, 0), polo: V(-1, -0.6, 0) });
   const implementos: Implemento[] = brazos.filter((b) => !(uno && b.lado === 1)).map((b) => {
@@ -413,7 +414,7 @@ function cuadroCurl(k: number, o: OpcionesCuadro): CuadroSup {
     const F = uni(sum(esc(t.arriba, -Math.cos(beta)), esc(t.delante, Math.sin(beta))));
     const sup = uni(sum(esc(t.delante, Math.cos(beta)), esc(t.arriba, Math.sin(beta))));
     const palma = o.enfoque === 'neutro' ? esc(der, -s(lado)) : o.enfoque === 'prono' ? esc(sup, -1) : sup;
-    return { lado, agarre: sum(codo, esc(F, 31)), dedos: F, palma, polo: esc(t.delante, -1) };
+    return { lado, agarre: sum(sum(codo, esc(F, 31)), esc(uni(sinComponente(palma, F)), BARRA_EN_DEDOS)), dedos: F, palma, polo: esc(t.delante, -1) };
   });
   const implementos: Implemento[] = brazos.map((b) => ({ t: 'mancuerna', centro: b.agarre, eje: cruz(uni(b.dedos), uni(sinComponente(b.palma, uni(b.dedos)))) }));
   return {
@@ -450,7 +451,7 @@ function cuadroTriceps(k: number, o: OpcionesCuadro): CuadroSup {
     const F = uni(sum(sum(esc(t.arriba, -Math.cos(beta)), esc(t.delante, Math.sin(beta))), esc(sep, 1 / 26)));
     const sup = uni(sum(esc(t.delante, Math.cos(beta)), esc(t.arriba, Math.sin(beta))));
     const palma = cuerda ? esc(der, -s(lado)) : o.enfoque === 'supino' ? sup : esc(sup, -1);
-    return { lado, agarre: sum(codo, esc(F, 31)), dedos: F, palma, polo: esc(t.delante, -1) };
+    return { lado, agarre: sum(sum(codo, esc(F, 31)), esc(uni(sinComponente(palma, F)), BARRA_EN_DEDOS)), dedos: F, palma, polo: esc(t.delante, -1) };
   });
   const anclaje = sum(t.centro, V(0, 34, 110));
   let implementos: Implemento[];

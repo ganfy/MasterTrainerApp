@@ -6,7 +6,7 @@ import { EsquemaAgarre } from './AgarreEsquema';
  * Instrucciones en pasos cortos y numerados: colócate (con la misma numeración ámbar del dibujo), agarra (esquema),
  * muévete (de la posición inicial a la final) y respira. Solo aparecen los pasos que tienen contenido.
  */
-export function PasosEjecucion({ ejecucion, resumen }: { ejecucion: Ejecucion; resumen?: string }) {
+export function PasosEjecucion({ ejecucion, resumen, ejercicioId, enfoque }: { ejecucion: Ejecucion; resumen?: string; ejercicioId?: string; enfoque?: string }) {
   const ajustes = ejecucion.ajustes ?? [];
   const pasos: Array<{ titulo: string; cuerpo: ReactNode }> = [];
   if (ajustes.length) {
@@ -19,7 +19,7 @@ export function PasosEjecucion({ ejecucion, resumen }: { ejecucion: Ejecucion; r
       ),
     });
   }
-  if (ejecucion.agarre) pasos.push({ titulo: 'Agarra', cuerpo: <EsquemaAgarre g={ejecucion.agarre} /> });
+  if (ejecucion.agarre) pasos.push({ titulo: 'Agarra', cuerpo: <EsquemaAgarre g={ejecucion.agarre} ejercicioId={ejercicioId} enfoque={enfoque} /> });
   pasos.push({
     titulo: ejecucion.estatico ? 'Mantén' : 'Muévete',
     cuerpo: ejecucion.estatico ? (

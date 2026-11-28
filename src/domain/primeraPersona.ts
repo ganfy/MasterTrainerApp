@@ -31,12 +31,16 @@ export const LARGOS = { muslo: 46, pierna: 44, pie: 24 } as const;
 
 // ---------- Cámara ----------
 
-export interface Camara { ojo: V3; mira: V3; focal: number }
+export interface Camara {
+  ojo: V3; mira: V3; focal: number;
+  /** Qué dirección del mundo queda hacia arriba en la imagen (por defecto, la vertical). */
+  arriba?: V3;
+}
 export interface Proyectado { s: Vec; z: number }
 
 export function proyector(c: Camara) {
   const f = uni(res(c.mira, c.ojo));
-  let r = cruz(f, [0, 0, 1]);
+  let r = cruz(f, c.arriba ?? [0, 0, 1]);
   if (norma(r) < 1e-6) r = [1, 0, 0];
   r = uni(r);
   const u = cruz(r, f);

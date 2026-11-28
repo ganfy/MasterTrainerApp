@@ -419,7 +419,7 @@ export const GRUPOS_ENFOQUE: GrupoEnfoques[] = [
       {
         id: 'neutro', nombre: 'Neutro, codos a ~30°', corto: 'Neutro', como: ['Palmas enfrentadas.', 'Codos más pegados, a unos 30° del tronco.'],
         efecto: 'Más tríceps y deltoides anterior; el hombro suele ir más cómodo.', primarios: ['tríceps', 'pectoral mayor'], secundarios: ['deltoides anterior'],
-        agarre: { orientacion: 'neutro', ancho: 'hombros', con: 'mancuernas', texto: 'Palmas enfrentadas, mancuernas paralelas.' },
+        agarre: { orientacion: 'neutro', ancho: 'hombros', con: 'mancuernas', texto: 'Palmas enfrentadas, manos paralelas.' },
         condiciones: { hombro: { tipo: 'recomendado', texto: 'Menos estrés en la parte delantera del hombro.' }, 'discinesia-escapular': { tipo: 'recomendado', texto: 'Más fácil mantener los omóplatos colocados.' } },
       },
     ],
