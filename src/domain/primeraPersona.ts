@@ -36,7 +36,16 @@ export interface Camara {
   ojo: V3; mira: V3; focal: number;
   /** Qué dirección del mundo queda hacia arriba en la imagen (por defecto, la vertical). */
   arriba?: V3;
+  /**
+   * Proyección ortográfica (dibujo plano, sin perspectiva): las láminas son 2D y así sus piezas no se deforman.
+   * `escala` son unidades de pantalla por cm.
+   */
+  orto?: boolean;
+  escala?: number;
 }
+
+/** Unidades de pantalla por cm a una profundidad `z` (en ortográfica, constante). */
+export const escalaCamara = (c: Camara, z: number) => (c.orto ? c.escala ?? 1 : c.focal / Math.max(z, 4));
 export interface Proyectado { s: Vec; z: number }
 
 export function proyector(c: Camara) {
@@ -48,8 +57,8 @@ export function proyector(c: Camara) {
   return (p: V3): Proyectado => {
     const d = res(p, c.ojo);
     const z = pto(d, f);
-    const zz = Math.max(z, 4);
-    return { s: [(c.focal * pto(d, r)) / zz, (c.focal * pto(d, u)) / zz], z };
+    const k = escalaCamara(c, z);
+    return { s: [k * pto(d, r), k * pto(d, u)], z: c.orto ? Math.max(z, 50) : z };
   };
 }
 
@@ -84,6 +93,8 @@ export interface Cuadro {
   camara: Camara;
   piernas: PiernaEscena[];
   superficies: Superficie[];
+  /** Vista de frente: se dibuja la cadera (bajo abdomen e ingle) entre los muslos; `arriba` es hacia el tronco. */
+  cadera?: { arriba: V3 };
   /** Textos sueltos en el espacio (por ejemplo, «Techo»). */
   textos?: Array<{ en: V3; texto: string }>;
 }
@@ -369,8 +380,7 @@ export function dibujar(cuadro: Cuadro, resaltados: Record<string, NivelMusculo>
   const pieza = (p: NombrePieza, a0: string, a1: string, q0: V3, q1: V3, anchoCm: number, espejo = false, clase = 'pz'): Capa | null => {
     const r0 = proy(q0), r1 = proy(q1);
     if (r0.z < 6 || r1.z < 6) return null;
-    const z = Math.max((r0.z + r1.z) / 2, 4);
-    const m = dosPuntosAncho(p, a0, a1, [r0.s[0], -r0.s[1]], [r1.s[0], -r1.s[1]], (anchoCm * camara.focal) / z, espejo);
+    const m = dosPuntosAncho(p, a0, a1, [r0.s[0], -r0.s[1]], [r1.s[0], -r1.s[1]], anchoCm * escalaCamara(camara, (r0.z + r1.z) / 2), espejo);
     const { w, h } = piezaInfo(p);
     return { d: '', clase, img: { pieza: p, m, w, h } };
   };
@@ -383,7 +393,13 @@ export function dibujar(cuadro: Cuadro, resaltados: Record<string, NivelMusculo>
     // Las piezas de la lámina: pie visto desde arriba, pierna y muslo; encima, los músculos que trabajan en rojo.
     const lado = pr.lado === 0 ? 'der' : 'izq';
     if (!pr.sinPie) {
-      const f = pieza('pie-arriba', 'tobillo', 'punta', enPie(pr.pie, pr.lado, 3, 0, 1.5), enPie(pr.pie, pr.lado, 24, -0.6, 1.2), 9.6, pr.lado === 1);
+      // Visto desde arriba, el pie se dibuja con su dorso; visto de frente (se proyecta corto), con la pieza de frente.
+      const tal = enPie(pr.pie, pr.lado, 3, 0, 1.5), pun = enPie(pr.pie, pr.lado, 24, -0.6, 1.2);
+      const largoPant = Math.hypot(proy(pun).s[0] - proy(tal).s[0], proy(pun).s[1] - proy(tal).s[1]);
+      const deFrente = largoPant < 0.5 * 21 * escalaCamara(camara, proy(tal).z);
+      const f = deFrente
+        ? pieza('pie-frente', 'tobillo', 'punta', pr.tobillo, sum(enPie(pr.pie, pr.lado, 14, 0, 0), esc(pr.pie.arriba, -0.5)), 10)
+        : pieza('pie-arriba', 'tobillo', 'punta', tal, pun, 9.6, pr.lado === 1);
       if (f) capasP.push(f);
     }
     const pz = pieza(`pantorrilla-${lado}`, 'rodilla', 'tobillo', pr.rodilla, pr.tobillo, 11);
@@ -406,8 +422,16 @@ export function dibujar(cuadro: Cuadro, resaltados: Record<string, NivelMusculo>
     if (!ok) g.push({ d: segmento(ideal, real), ok: false });
     return { capas: capasP, guias: g, z: muslo.z, lectura: lectura as Lectura | null, oculto: pie.huella };
   });
-  porPierna.sort((a, b) => b.z - a.z);
-  for (const p of porPierna) capas.push(...p.capas);
+  // La cadera (vista de frente) entra en el orden por profundidad: si los muslos vienen hacia ti (sentadilla abajo),
+  // van delante; de pie, la cadera va encima de sus extremos.
+  const ordenadas: Array<{ capas: Capa[]; z: number }> = [...porPierna];
+  if (cuadro.cadera && piernas.length === 2) {
+    const medio = mez3(piernas[0].cadera, piernas[1].cadera, 0.5);
+    const c = pieza('cadera-frente', 'base', 'ombligo', sum(medio, esc(cuadro.cadera.arriba, -7)), sum(medio, esc(cuadro.cadera.arriba, 9)), 36);
+    if (c) ordenadas.push({ capas: [c], z: proy(medio).z - 6 });
+  }
+  ordenadas.sort((a, b) => b.z - a.z);
+  for (const p of ordenadas) capas.push(...p.capas);
   // El pie, aunque lo tape el muslo, se marca con un contorno punteado: es lo que se viene a comprobar.
   const ocultos = porPierna.flatMap((p) => (p.oculto ? [p.oculto] : []));
   if (ocultos.length) capas.push({ d: ocultos.join(''), clase: 'pp-oculto' });

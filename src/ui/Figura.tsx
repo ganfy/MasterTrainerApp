@@ -215,8 +215,12 @@ export function CapaSvg({ c }: { c: Capa }) {
  * en rojo (con fusión «multiplicar», así se ve la textura de la ilustración) y su intensidad sigue `--esfuerzo`.
  * Las zonas que carga el ejercicio se marcan con anillos.
  */
-export function Muneco({ e, zonas, musculos = {}, espalda = false }: { e: Esqueleto; zonas: string[]; musculos?: Resaltados; espalda?: boolean }) {
-  const piezas = colocarPiezas(e, espalda);
+export function Muneco({ e, zonas, musculos = {}, espalda = false, agarra = false }: {
+  e: Esqueleto; zonas: string[]; musculos?: Resaltados; espalda?: boolean;
+  /** Las manos sostienen algo: puño en vez de mano abierta. */
+  agarra?: boolean;
+}) {
+  const piezas = colocarPiezas(e, { espalda, agarra });
   const s = silueta(e, musculos, espalda);
   const marcas = marcasDeZonas(e, zonas);
   return (
@@ -384,7 +388,7 @@ export function Figura({ ejecucion, k, zonas, titulo, musculos, espalda = false,
       <line x1={marco.x} y1={0} x2={marco.x + marco.w} y2={0} className="fig-suelo" strokeWidth={2} />
       <Escenario props={props} />
       <Palancas props={props} e={e} />
-      <Muneco e={e} zonas={zonas} musculos={musculos} espalda={espalda} />
+      <Muneco e={e} zonas={zonas} musculos={musculos} espalda={espalda} agarra={props.some((p) => p.t === 'barra' || p.t === 'asa' || p.t === 'cable' || (p.t === 'disco' && p.en === 'mano'))} />
       <Accesorios props={props} e={e} />
       <Guias guias={ejecucion.guias ?? []} e={e} />
       {conMarcas && <Marcas ejecucion={ejecucion as Ejecucion} e={e} />}
