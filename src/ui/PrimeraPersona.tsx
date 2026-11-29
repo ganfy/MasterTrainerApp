@@ -5,6 +5,10 @@ import { Chips } from './Chips';
 import { EsquemaAgarre, type Resaltados } from './Figura';
 import { useVaiven } from './vaiven';
 
+/** Ilustraciones de la prensa en primera persona (láminas de referencia), por colocación y por error. */
+const LAMINAS_PRENSA = import.meta.glob('../assets/laminas/prensa-*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const laminaPrensa = (clave: string) => LAMINAS_PRENSA[`../assets/laminas/prensa-${clave}.webp`];
+
 const suavizar = (k: number) => k * k * (3 - 2 * k);
 
 /**
@@ -29,9 +33,16 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
   const fase = k < 0.5 ? vista.fases[0] : vista.fases[1];
   const tipo = vista.tipo === 'primera' ? 'Vista en primera persona' : 'Vista 3D del agarre';
 
+  const lamina = id === 'prensa' ? laminaPrensa(error === 'valgo' ? 'valgo' : enfoque) : undefined;
   return (
     <section className="pp" aria-label={`${tipo}: ${vista.titulo}`}>
       <p className="pp-titulo">{vista.titulo}</p>
+      {lamina && (
+        <figure className="pp-lamina">
+          <img src={lamina} alt={`Ilustración: ${err ? err.titulo.toLowerCase() : 'colocación elegida'}, desde el asiento`} />
+          <figcaption>Ilustración de referencia. Debajo, la animación con medidas.</figcaption>
+        </figure>
+      )}
       {vista.errores.length > 0 && (
         <Chips nombre="Qué ver" opciones={['correcto', ...vista.errores.map((e) => e.id)]} valor={error} onElegir={setError}
           etiqueta={(v) => (v === 'correcto' ? '✓ Bien' : `✗ ${vista.errores.find((e) => e.id === v)?.titulo ?? v}`)} />
@@ -85,9 +96,9 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
       )}
       {agarre && <EsquemaAgarre g={agarre} ejercicioId={ejercicioId} enfoque={enfoque} />}
       {ocultos.length > 0 && (
-        <p className="suave">Desde aquí no se ven: {ocultos.join(', ')}. Míralos en la pestaña «Músculos».</p>
+        <p className="suave">No se ven aquí: {ocultos.join(', ')} (ver «Músculos»).</p>
       )}
-      <p className="suave">Esquema con proporciones genéricas y referencias orientativas, no una medición ni un umbral clínico.</p>
+      <p className="suave">Esquema orientativo, no una medición.</p>
     </section>
   );
 }

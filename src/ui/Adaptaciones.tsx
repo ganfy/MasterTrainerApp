@@ -24,7 +24,7 @@ export function Adaptaciones({ ejercicio, grupo, condiciones, onCambiar, onEnfoq
   }
   return (
     <section className="adaptaciones" aria-label="Adaptaciones por condición">
-      <p className="suave">Elige lo que te aplica: se recuerda en este dispositivo y marca las colocaciones que convienen (✓) o piden cuidado (▲).</p>
+      <p className="suave">Elige lo que te aplica: ✓ conviene · ▲ con cuidado.</p>
       <ChipsMultiples nombre="Condiciones" opciones={aplican.map((c) => c.id)} valores={condiciones.filter((c) => aplican.some((a) => a.id === c))}
         onCambiar={(v) => onCambiar([...condiciones.filter((c) => !aplican.some((a) => a.id === c)), ...v])}
         etiqueta={(id) => aplican.find((c) => c.id === id)?.nombre ?? id} />
@@ -62,10 +62,7 @@ export function Adaptaciones({ ejercicio, grupo, condiciones, onCambiar, onEnfoq
           </article>
         );
       })}
-      <p className="suave">
-        Pautas generales de entrenamiento, no un tratamiento ni un diagnóstico: si tienes una pauta de tu fisio o tu médico, manda esa.
-        Si algo duele más de 3/10 o la molestia sigue al día siguiente, regístralo y ajusta. Borrador redactado con ayuda de un modelo de lenguaje, pendiente de revisión profesional.
-      </p>
+      <p className="suave">Pautas generales, no un tratamiento: si tienes pauta profesional, manda esa. Dolor &gt; 3/10 o que sigue al día siguiente: regístralo y ajusta. Borrador pendiente de revisión.</p>
       {abierta && <MovilidadHoja movilidad={abierta} onCerrar={() => setAbierta(null)} />}
     </section>
   );

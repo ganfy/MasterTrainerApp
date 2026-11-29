@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import type { Ejecucion, Guia, Prop, VistaControl } from '../domain/ejecucion';
 import { EsquemaAgarre } from './AgarreEsquema';
 import { puntosDeEsqueleto, type Puntos } from '../domain/alineacion';
+import { colocarPiezas } from '../domain/piezas';
 import { silueta, type NivelMusculo } from '../domain/silueta';
 import { curvaVaiven } from './vaiven';
 import {
@@ -193,24 +194,31 @@ export function resaltadosDe(primarios: string[] = [], secundarios: string[] = [
  * Cuerpo anatómico (gris, con el relieve de los músculos) a partir del esqueleto. Los músculos que trabajan van en rojo
  * y su intensidad sigue la variable CSS `--esfuerzo` del contenedor. Las zonas que carga el ejercicio se marcan con anillos.
  */
+/** Las imágenes de las piezas (Vite resuelve sus URL). */
+const URL_PIEZA = import.meta.glob('../assets/piezas/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const urlPieza = (n: string) => URL_PIEZA[`../assets/piezas/${n}.webp`];
+
+/**
+ * Cuerpo armado con las piezas ilustradas (tronco, brazos, piernas, cabeza), en gris; encima, los músculos que trabajan
+ * en rojo (con fusión «multiplicar», así se ve la textura de la ilustración) y su intensidad sigue `--esfuerzo`.
+ * Las zonas que carga el ejercicio se marcan con anillos.
+ */
 export function Muneco({ e, zonas, musculos = {}, espalda = false }: { e: Esqueleto; zonas: string[]; musculos?: Resaltados; espalda?: boolean }) {
+  const piezas = colocarPiezas(e, espalda);
   const s = silueta(e, musculos, espalda);
   const marcas = marcasDeZonas(e, zonas);
   return (
     <g className="fig-cuerpo">
-      {s.grupos.map((g) => {
-        const d = g.formas.join('');
-        return (
-          <g key={g.id} className={'sil-grupo' + (g.lejano ? ' lejano' : '')}>
-            <path d={d} className="sil-borde" />
-            {g.formas.map((f, i) => <path key={i} d={f} className="sil-relleno" />)}
-            {g.lineas.length > 0 && <path d={g.lineas.join('')} className="sil-linea" />}
-            {g.musculos.map((m, i) => (
-              <path key={i} d={m.d} className={`sil-musculo ${m.nivel}`}><title>{m.musculo}</title></path>
-            ))}
-          </g>
-        );
-      })}
+      {piezas.map((p, i) => (
+        <image key={i} href={urlPieza(p.pieza)} width={p.w} height={p.h} preserveAspectRatio="none"
+          transform={`matrix(${p.m.map((v) => Math.round(v * 1000) / 1000).join(' ')})`}
+          className={'pz' + (p.lejano ? ' lejano' : '')} />
+      ))}
+      <g className="pz-musculos">
+        {s.grupos.flatMap((g) => g.musculos.map((m, i) => (
+          <path key={`${g.id}-${i}`} d={m.d} className={`sil-musculo ${m.nivel}` + (g.lejano ? ' lejano' : '')}><title>{m.musculo}</title></path>
+        )))}
+      </g>
       {marcas.map((m) => m.puntos.map((q, k) => (
         <circle key={`${m.id}-${k}`} cx={q[0]} cy={y(q[1])} r={m.id === 'z-rotula' || m.id === 'z-aquiles' ? 3.4 : 4.6} className="fig-zona" />
       )))}

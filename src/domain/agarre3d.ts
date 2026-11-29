@@ -135,27 +135,3 @@ export function vistaAncho(c: CuadroSup): VistaAncho {
   for (const b of manosR) for (const d of [-14, 14]) pts.push(P(sum(b.agarre, esc(derechaDe(t), d))));
   return { dibujo, caja: caja(pts, 10, 1), lineasHombro, corcheteManos, corcheteHombros, rotuloManos, rotuloHombros };
 }
-
-/**
- * La mano de cerca, derecha (dedos hacia arriba), vista por la cara que define el agarre: el dorso con los nudillos
- * (prono), la palma (supino) o el borde del pulgar (neutro). Es lo que reconoces al mirar tu mano en el ejercicio.
- */
-export function vistaMano(c: CuadroSup, orientacion: Agarre['orientacion']): { dibujo: DibujoSup; caja: Caja } {
-  const t = c.torso;
-  const b = resolverBrazo(t, c.brazos.find((x) => x.lado === 0) ?? c.brazos[0]);
-  const s = b.lado === 0 ? 1 : -1;
-  const pulgar = esc(uni(cruz(b.dedos, b.palma)), s);
-  const cara = orientacion === 'prono' ? esc(b.palma, -1) : orientacion === 'supino' ? b.palma : pulgar;
-  // Un poco girada hacia el pulgar y desde la muñeca: se ve el volumen de la mano, no una silueta plana.
-  const desde = orientacion === 'neutro'
-    ? uni(sum(sum(cara, esc(b.palma, -0.55)), esc(b.dedos, -0.2)))
-    : uni(sum(sum(cara, esc(pulgar, 0.25)), esc(b.dedos, -0.2)));
-  const centro = sum(b.agarre, esc(b.dedos, -1.5));
-  const camara: Camara = { ojo: sum(centro, esc(desde, 60)), mira: centro, focal: 360, arriba: b.dedos };
-  const proy = proyector(camara);
-  const dibujo = dibujarSup({ ...c, camara, medir: undefined }, {}, { soloLado: b.lado });
-  const W = uni(cruz(b.dedos, b.palma));
-  const pts: Vec[] = [];
-  for (const u of [-1, 1]) for (const v of [-1, 1]) pts.push(proy(sum(sum(centro, esc(b.dedos, 8.5 * u)), esc(W, 7.5 * v))).s);
-  return { dibujo, caja: caja(pts, 3, 1) };
-}

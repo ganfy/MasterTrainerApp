@@ -1,4 +1,4 @@
-import { ALINEACION_GENERAL, ETIQUETA_ARTICULACION, PROCEDENCIA, type Articulacion, type ClavesEjecucion } from '../domain/claves';
+import { ALINEACION_GENERAL, ETIQUETA_ARTICULACION, type Articulacion, type ClavesEjecucion } from '../domain/claves';
 
 const ORDEN: Articulacion[] = ['pies', 'rodillas', 'caderaColumna', 'brazos', 'recorrido'];
 
@@ -24,10 +24,7 @@ export function ClavesPanel({ claves, titulo = true }: { claves: ClavesEjecucion
         ))}
       </dl>
       <AlineacionGeneral />
-      <p className="suave">
-        Referencias de observación, no una plantilla rígida: no hay un ángulo que valga para todas y el recorrido se adapta a tu movilidad,
-        tus proporciones y tus molestias. Estado: {claves.estado}. {PROCEDENCIA} Pendiente de revisión profesional.
-      </p>
+      <p className="suave">Referencias, no una plantilla: el recorrido se adapta a tu movilidad y tus molestias. En {claves.estado} · fuente: atlas biomecánico aportado · pendiente de revisión.</p>
     </section>
   );
 }

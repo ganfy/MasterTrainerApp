@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 import type { Agarre } from '../domain/ejecucion';
-import { cuadroAgarre, vistaAncho, vistaMano, type Caja } from '../domain/agarre3d';
+import { cuadroAgarre, vistaAncho, type Caja } from '../domain/agarre3d';
+import manoProno from '../assets/laminas/agarre-prono.webp';
+import manoSupino from '../assets/laminas/agarre-supino.webp';
+import manoNeutro from '../assets/laminas/agarre-neutro.webp';
 import type { Vec } from '../domain/figura';
 
 export const ANCHO_FRASE = {
@@ -15,7 +18,8 @@ export const PALMA_FRASE = {
 } as const;
 const CON = { barra: 'Barra', asas: 'Asas', cuerda: 'Cuerda', mancuernas: 'Mancuernas', triangulo: 'Triángulo' } as const;
 const TITULO = { prono: 'Prono', supino: 'Supino', neutro: 'Neutro' } as const;
-const VES = { prono: 'Dorso hacia ti: ves los nudillos', supino: 'Palma hacia ti', neutro: 'De lado: pulgar arriba' } as const;
+const MANO_IMG = { prono: manoProno, supino: manoSupino, neutro: manoNeutro } as const;
+const VES = { prono: 'Palma hacia abajo: ves los nudillos', supino: 'Palma hacia arriba', neutro: 'Palmas enfrentadas, pulgar arriba' } as const;
 
 const n1 = (n: number) => Math.round(n * 10) / 10;
 const xy = (v: Vec) => ({ x: n1(v[0]), y: n1(-v[1]) });
@@ -41,10 +45,7 @@ function Corchete({ de, a, clase }: { de: Vec; a: Vec; clase: string }) {
  * derecha de cerca, vista desde tus ojos. Debajo, lo mismo con palabras.
  */
 export function EsquemaAgarre({ g, ejercicioId, enfoque }: { g: Agarre; ejercicioId?: string; enfoque?: string }) {
-  const { ancho, mano } = useMemo(() => {
-    const c = cuadroAgarre(g, ejercicioId, enfoque);
-    return { ancho: vistaAncho(c), mano: vistaMano(c, g.orientacion) };
-  }, [g, ejercicioId, enfoque]);
+  const ancho = useMemo(() => vistaAncho(cuadroAgarre(g, ejercicioId, enfoque)), [g, ejercicioId, enfoque]);
   const etiqueta = `${PALMA_FRASE[g.orientacion]}. ${ANCHO_FRASE[g.ancho]}. ${CON[g.con]}.`;
   const escala = ancho.caja.w / 200;
   return (
@@ -66,9 +67,7 @@ export function EsquemaAgarre({ g, ejercicioId, enfoque }: { g: Agarre; ejercici
         </div>
         <div className="ag-panel">
           <p className="ag-titulo">Tu mano</p>
-          <svg viewBox={vb(mano.caja)} role="img" aria-label={`Tu mano derecha desde tus ojos: ${VES[g.orientacion]}`}>
-            {mano.dibujo.capas.map((c, i) => <path key={i} d={c.d} className={c.clase} />)}
-          </svg>
+          <img className="ag-mano-img" src={MANO_IMG[g.orientacion]} alt={`Agarre ${TITULO[g.orientacion].toLowerCase()}: ${VES[g.orientacion]}`} />
           <p className="ag-ves">{VES[g.orientacion]}</p>
         </div>
       </div>

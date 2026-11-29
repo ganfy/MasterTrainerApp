@@ -563,3 +563,18 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .ag-leyenda dd { margin: 0; }
 .ag-nota { margin: 0; }
 .sup-dedo { fill: #dcdfe3; stroke: #868d97; stroke-width: .8; stroke-linejoin: round; }
+
+/* ---------- Muñeco por piezas ilustradas ---------- */
+.pz { filter: grayscale(1) brightness(1.06) contrast(1.08); }
+.pz.lejano { filter: grayscale(1) brightness(.88) contrast(1.05); }
+.pz-musculos { mix-blend-mode: multiply; isolation: auto; }
+.pz-musculos .sil-musculo { stroke: none; }
+.pz-musculos .sil-musculo.principal { fill: #e03131; fill-opacity: calc(.35 + .55 * var(--esfuerzo, 1)); }
+.pz-musculos .sil-musculo.secundario { fill: #e03131; fill-opacity: calc(.15 + .25 * var(--esfuerzo, 1)); stroke: none; }
+.pz-musculos .sil-musculo.lejano { fill-opacity: calc(.2 + .3 * var(--esfuerzo, 1)); }
+.ag-mano-img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; display: block; }
+.pp-lamina { margin: 0; display: grid; gap: .3rem; }
+.pp-lamina img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--linea); display: block; }
+.pp-lamina figcaption { font-size: .82rem; color: var(--suave); }
+.pasos-respira { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; font-size: .92rem; }
+.pasos-ajustes strong, .pasos-respira strong { font-weight: 600; color: var(--tinta); }

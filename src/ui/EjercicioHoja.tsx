@@ -107,15 +107,15 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
                 conColocacion={false}
               />
               <LeyendaFigura ajustes={!!ej.ajustes?.length} />
-              {ej.generica && <p className="suave">Dibujo del patrón «{ejercicio.patron}»: guía general, sin los detalles de este ejercicio.</p>}
+              {ej.generica && <p className="suave">Dibujo genérico del patrón «{ejercicio.patron}».</p>}
               {grupo && !CAMBIA_POSTURA.has(ejercicio.id) && (
-                <p className="suave">El dibujo lateral muestra la {escena && VISTAS[escena].tipo === 'agarre' ? 'postura estándar; el agarre y los codos de tu elección se ven en «Agarre»' : 'colocación estándar'}; los músculos marcados siguen la que elijas.</p>
+                <p className="suave">{escena && VISTAS[escena].tipo === 'agarre' ? 'Postura estándar; tu agarre, en «Agarre».' : 'Colocación estándar'}{' '}· músculos según tu elección.</p>
               )}
             </>
           ) : (
             <p className="suave">Todavía no hay dibujo para este ejercicio.</p>
           )}
-          {ej && <PasosEjecucion ejecucion={ej} ejercicioId={ejercicio.id} enfoque={enfoque?.id} />}
+          {ej && <PasosEjecucion ejecucion={ej} ejercicioId={ejercicio.id} enfoque={enfoque?.id} conFiguraAgarre={(escena !== undefined && VISTAS[escena].tipo === 'agarre') || (ej.agarre !== undefined && ej.agarre.con !== 'asas')} />}
           {biblio && <PasosBiblioteca e={biblio} />}
         </>
       ),
@@ -124,7 +124,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
   if (escena && enfoque) {
     pestanas.push({
       id: 'vista', titulo: VISTAS[escena].tipo === 'primera' ? 'Tu vista' : 'Agarre',
-      contenido: <PrimeraPersona escena={escena} enfoque={enfoque.id} ejercicioId={ejercicio.id} musculos={musculos} nombre={ejercicio.nombre} agarre={ej?.agarre ?? enfoque.agarre} />,
+      contenido: <PrimeraPersona escena={escena} enfoque={enfoque.id} ejercicioId={ejercicio.id} musculos={musculos} nombre={ejercicio.nombre} agarre={VISTAS[escena].tipo === 'agarre' ? ej?.agarre ?? enfoque.agarre : undefined} />,
     });
   }
   if (claves || clavesTecnica.length) {
@@ -149,15 +149,11 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
       contenido: (
         <>
           <MusculosMapa primarios={primarios} secundarios={secundarios} titulo={`Músculos que trabaja ${ejercicio.nombre}${enfoque ? ` (${enfoque.nombre.toLowerCase()})` : ''}`} />
-          <p className="suave">
-            Color pleno: principales; suave y punteado: secundarios{enfoque ? `, según «${enfoque.nombre}»` : ''}. Ilustración orientativa basada en un atlas
-            muscular, no anatomía exacta.
-          </p>
+          <p className="suave">Pleno: principales · suave: secundarios{enfoque ? ` · según «${enfoque.nombre}»` : ''}. Ilustración orientativa.</p>
           <h4>Zonas que carga</h4>
           <ZonasDe ids={ejercicio.zonasCargadas} zonas={zonas} titulo={`Zonas que carga ${ejercicio.nombre}`} />
           <p className="suave">
-            Estado del contenido: {ejercicio.estado} · origen: {ejercicio.origen} · fuente: {ejercicio.fuente} · confianza: {ejercicio.confianza}.
-            {ejercicio.generadoPorModelo ? ' Redactado con ayuda de un modelo de lenguaje; pendiente de contrastar con fuentes y revisión profesional.' : ''}
+            Contenido en {ejercicio.estado} · confianza {ejercicio.confianza}{ejercicio.generadoPorModelo ? ' · redactado con ayuda de un modelo, pendiente de revisión profesional' : ''}.
           </p>
         </>
       ),
