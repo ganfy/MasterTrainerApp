@@ -38,7 +38,7 @@ describe('esquema del agarre', () => {
     expect(c.brazos[0].agarre[2]).toBeGreaterThan(c.torso.centro[2] + 30);
     const html = renderToStaticMarkup(<EsquemaAgarre g={{ orientacion: 'prono', ancho: 'ancho', con: 'barra', texto: '' }} ejercicioId="ej-jalon" enfoque="prono-ancho" />);
     expect(html).not.toMatch(/NaN|Infinity/);
-    expect(html).toContain('sup-dedo');
+    expect(html).toContain('<image');
   });
 
   it('los agarres del catálogo no se contradicen: el ancho del dibujo y el del texto coinciden', () => {

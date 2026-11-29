@@ -5,6 +5,7 @@ import manoProno from '../assets/laminas/agarre-prono.webp';
 import manoSupino from '../assets/laminas/agarre-supino.webp';
 import manoNeutro from '../assets/laminas/agarre-neutro.webp';
 import type { Vec } from '../domain/figura';
+import { CapaSvg } from './Figura';
 
 export const ANCHO_FRASE = {
   estrecho: 'Manos juntas, por dentro de los hombros',
@@ -55,7 +56,7 @@ export function EsquemaAgarre({ g, ejercicioId, enfoque }: { g: Agarre; ejercici
           <p className="ag-titulo">Ancho</p>
           <svg viewBox={vb(ancho.caja)} role="img" aria-label={`${ANCHO_FRASE[g.ancho]}, comparado con tus hombros`}
             style={{ ['--ag-trazo' as string]: n1(escala), fontSize: n1(ancho.caja.w * 0.08) } as React.CSSProperties}>
-            {ancho.dibujo.capas.map((c, i) => <path key={i} d={c.d} className={c.clase} />)}
+            {ancho.dibujo.capas.map((c, i) => <CapaSvg key={i} c={c} />)}
             <g aria-hidden="true">
               {ancho.lineasHombro.map(([a, b], i) => <line key={i} className="ag-ref" x1={xy(a).x} y1={xy(a).y} x2={xy(b).x} y2={xy(b).y} />)}
               <Corchete de={ancho.corcheteManos[0]} a={ancho.corcheteManos[1]} clase="ag-corchete mano" />

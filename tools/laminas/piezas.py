@@ -29,7 +29,6 @@ PIEZAS = {
     'torso-frente': ('piezas', (616, 66, 723, 234), {'cuello': (669.7, 76.2), 'hombroI': (622.7, 109.6), 'hombroD': (716.9, 110.0), 'base': (668.9, 227.3)}, False),
     'torso-espalda': ('piezas', (740, 66, 849, 234), {'cuello': (794.1, 73.9), 'hombroI': (747.2, 110.2), 'hombroD': (842.5, 110.5), 'base': (794.1, 227.4)}, False),
     'torso-lado': ('piezas', (872, 66, 941, 234), {'cuello': (913.2, 75.8), 'hombro': (893.0, 101.5), 'cadera': (904.9, 225.4)}, False),
-    'pelvis-lado': ('piezas', (862, 298, 918, 370), {'cresta': (890.8, 311.4), 'cadera': (889.5, 361.2)}, False),
     'cabeza-frente': ('piezas', (1073, 63, 1134, 145), {'arriba': (1103.5, 65.0), 'centro': (1103.5, 101.0), 'barbilla': (1103.5, 142.5)}, False),
     'cuello-frente': ('piezas', (1077, 164, 1130, 217), {'arriba': (1103.2, 174.4), 'base': (1103.5, 212.0)}, False),
     'cabeza-perfil': ('piezas', (213, 61, 279, 128), {'cabeza': (243.0, 88.0), 'cuello': (240.0, 127.0)}, False),
@@ -41,7 +40,6 @@ PIEZAS = {
     'muslo-der': ('piezas', (744, 424, 815, 559), {'cadera': (776.6, 435.4), 'rodilla': (783.2, 548.2)}, False),
     'pantorrilla-izq': ('piezas', (882, 428, 935, 559), {'rodilla': (908.7, 438.3), 'tobillo': (907.4, 548.7)}, False),
     'pantorrilla-der': ('piezas', (982, 428, 1035, 559), {'rodilla': (1008.0, 438.0), 'tobillo': (1010.1, 548.5)}, False),
-    'pie-lado': ('piezas', (1092, 489, 1181, 557), {'tobillo': (1108.0, 515.0), 'talon': (1097.0, 549.0), 'punta': (1179.0, 546.0)}, False),
     'pie-arriba': ('piezas', (1346, 448, 1393, 559), {'punta': (1369.5, 452.0), 'tobillo': (1369.5, 548.0)}, False),
 }
 
@@ -50,6 +48,17 @@ PIEZAS = {
 PARTIR = {
     'brazo-izq': ('codo', 88, ('hombro', 'muneca'), ('brazo-izq', 'antebrazo-izq')),
     'brazo-der': ('codo', 88, ('hombro', 'muneca'), ('brazo-der', 'antebrazo-der')),
+}
+
+# Una figura entera que se parte en varias piezas por filas, con casquetes redondeados en las articulaciones:
+# la pierna de perfil (tren inferior de la lámina de anatomía), sin brazos encima.
+# (lámina, caja, articulaciones en la lámina, piezas: nombre → (fila desde, fila hasta, casquetes, anclajes))
+FIGURAS = {
+    'pierna-perfil': ('anatomia', (130, 466, 200, 712),
+                      {'cadera': (163.3, 499.3), 'rodilla': (159.0, 588.0), 'tobillo': (152.7, 686.0), 'talon': (141.7, 703.0), 'punta': (195.0, 702.0)},
+                      {'muslo-perfil': (None, 'rodilla', [('rodilla', 17)], ('cadera', 'rodilla')),
+                       'pantorrilla-perfil': ('rodilla', 'tobillo', [('rodilla', 17), ('tobillo', 9)], ('rodilla', 'tobillo')),
+                       'pie-perfil': (676.0, None, [], ('tobillo', 'talon', 'punta'))}),
 }
 
 # Ilustraciones: nombre: (lámina, caja, sin fondo)
@@ -102,7 +111,8 @@ def sin_puntos_verdes(a: np.ndarray, alfa: np.ndarray) -> np.ndarray:
     """Rellena los puntos verdes de las articulaciones con el color de alrededor."""
     a = a.astype(float).copy()
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    verde = (g > r + 14) & (g > b + 2) & (alfa > 0.5)
+    # Verdes y turquesas (según la lámina): verde y azul por encima del rojo.
+    verde = (g > r + 14) & ((g > b + 2) | (b > r + 14)) & (alfa > 0.5)
     # Un poco más amplio: el halo blanco del punto.
     p = np.pad(verde, 2)
     ancho = np.zeros_like(verde)
@@ -166,6 +176,28 @@ def main() -> None:
             continue
         img.save(SAL_P / f'{nombre}.webp', 'WEBP', quality=92, method=6)
         datos[nombre] = {'w': x1 - x0, 'h': y1 - y0, 'anclas': loc}
+    for (lam, (x0, y0, x1, y1), arts, partes) in FIGURAS.values():
+        a = fuentes[lam][y0:y1, x0:x1]
+        alfa = sin_fondo(a)
+        a = sin_puntos_verdes(a, alfa)
+        loc = {k: (x - x0, y - y0) for k, (x, y) in arts.items()}
+        yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+        fila = lambda v: (loc[v][1] if isinstance(v, str) else v - y0) if v is not None else None
+        for nombre, (desde, hasta, casquetes, anclas) in partes.items():
+            f0, f1 = fila(desde), fila(hasta)
+            dentro = np.ones_like(alfa, bool)
+            if f0 is not None: dentro &= yy >= f0
+            if f1 is not None: dentro &= yy <= f1
+            for (art, r) in casquetes:
+                cx, cy = loc[art]
+                dentro |= (xx - cx) ** 2 + (yy - cy) ** 2 <= r * r
+            al = alfa * dentro
+            ys = np.nonzero(al.max(axis=1) > 0)[0]
+            q0, q1 = int(ys.min()), int(ys.max()) + 1
+            rgba = np.dstack([a, al * 255])[q0:q1].clip(0, 255).astype(np.uint8)
+            img = Image.fromarray(rgba, 'RGBA')
+            img.save(SAL_P / f'{nombre}.webp', 'WEBP', quality=92, method=6)
+            datos[nombre] = {'w': img.width, 'h': img.height, 'anclas': {k: [round(loc[k][0], 1), round(loc[k][1] - q0, 1)] for k in anclas}}
     (RAIZ / 'src' / 'domain' / 'piezas.json').write_text(json.dumps(datos, ensure_ascii=False, indent=1) + '\n')
     for nombre, (lam, (x0, y0, x1, y1), quitar) in LAMINAS.items():
         a = fuentes[lam][y0:y1, x0:x1]
@@ -175,7 +207,7 @@ def main() -> None:
         else:
             img = Image.fromarray(a, 'RGB')
         img.save(SAL_L / f'{nombre}.webp', 'WEBP', quality=86, method=6)
-    print(f'{len(PIEZAS)} piezas y {len(LAMINAS)} ilustraciones')
+    print(f'{len(datos)} piezas y {len(LAMINAS)} ilustraciones')
 
 
 if __name__ == '__main__':

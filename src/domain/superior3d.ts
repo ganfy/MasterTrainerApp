@@ -2,6 +2,7 @@ import type { Vec } from './figura';
 import {
   dibujarSuperficie, proyector, type Camara, type Capa, type Guia, type Proyectado, type Rotulo, type Superficie, type V3,
 } from './primeraPersona';
+import { dosPuntosAncho, piezaInfo, tresPuntos, type NombrePieza } from './piezas';
 import { curvaAbierta, curvaCerrada, type NivelMusculo } from './silueta';
 
 /**
@@ -319,6 +320,23 @@ export function dibujarSup(c: CuadroSup, resaltados: Record<string, NivelMusculo
     ...extra,
   ];
 
+  // Piezas ilustradas de la lámina, colocadas en perspectiva (dos puntos 3D y el ancho a esa distancia).
+  const enPantalla = (q: V3): Vec => { const r = proy(q).s; return [r[0], -r[1]]; };
+  const imagen = (pz: NombrePieza, a0: string, a1: string, q0: V3, q1: V3, anchoCm: number, espejo = false, clase = 'pz'): Capa | null => {
+    const r0 = proy(q0), r1 = proy(q1);
+    if (r0.z < 6 || r1.z < 6) return null;
+    const z = Math.max((r0.z + r1.z) / 2, 4);
+    const { w, h } = piezaInfo(pz);
+    return { d: '', clase, img: { pieza: pz, m: dosPuntosAncho(pz, a0, a1, enPantalla(q0), enPantalla(q1), (anchoCm * focal) / z, espejo), w, h } };
+  };
+  /** Si una pieza dibujada «mirando a la derecha» debe reflejarse para que mire hacia `hacia3d` en pantalla. */
+  const reflejar = (c: Capa | null, origen: V3, hacia3d: V3): boolean => {
+    if (!c?.img) return false;
+    const a = enPantalla(origen), b = enPantalla(sum(origen, esc(hacia3d, 10)));
+    return c.img.m[0] * (b[0] - a[0]) + c.img.m[1] * (b[1] - a[1]) < 0;
+  };
+  const conImagen = (c: Capa | null): Capa[] => (c ? [c] : []);
+
   // Tronco: punto de la superficie a un ángulo y una altura.
   const sup = (th: number, h: number): V3 => {
     const [a, b] = seccion(h);
@@ -389,7 +407,26 @@ export function dibujarSup(c: CuadroSup, resaltados: Record<string, NivelMusculo
       const iv = il.filter(([th, h]) => visible(sg * th, h));
       if (iv.length >= 2) lineas.push(curvaAbierta(iv.map(([th, h]) => proy(sup(sg * th, h)).s)));
     }
-    piezas.push({ z: proy(sum(t.centro, esc(t.arriba, -20))).z, capas: cuerpo(volumenes, lineas, musculos) });
+    // El tronco ilustrado: de frente, de espalda o de lado según hacia dónde mira el pecho.
+    const mira = pto(t.delante, hacia(sum(t.centro, esc(t.arriba, -20))));
+    const pubis = sum(t.centro, esc(t.arriba, -44));
+    let tronco: Capa | null = null;
+    if (Math.abs(mira) > 0.45) {
+      const pz: NombrePieza = mira > 0 ? 'torso-frente' : 'torso-espalda';
+      const [i0, i1] = mira > 0 ? [hombroDe(t, 0), hombroDe(t, 1)] : [hombroDe(t, 1), hombroDe(t, 0)];
+      const { w, h } = piezaInfo(pz);
+      if ([i0, i1, pubis].every((q) => proy(q).z > 6)) {
+        tronco = { d: '', clase: 'pz', img: { pieza: pz, m: tresPuntos(pz, ['hombroI', 'hombroD', 'base'], [enPantalla(i0), enPantalla(i1), enPantalla(pubis)]), w, h } };
+      }
+    } else {
+      const cerca = pto(der, hacia(t.centro)) >= 0 ? 0 : 1;
+      const sg = cerca === 0 ? 1 : -1;
+      const hom = hombroDe(t, cerca);
+      const cad = sum(sum(t.centro, esc(t.arriba, -50)), esc(der, sg * 9));
+      tronco = imagen('torso-lado', 'hombro', 'cadera', hom, cad, 25);
+      if (reflejar(tronco, t.centro, t.delante)) tronco = imagen('torso-lado', 'hombro', 'cadera', hom, cad, 25, true);
+    }
+    piezas.push({ z: proy(sum(t.centro, esc(t.arriba, -20))).z, capas: tronco ? [tronco, ...musculos] : cuerpo(volumenes, lineas, musculos) });
     // Cuello y cabeza: cráneo, cara y mandíbula, orejas; de frente, nariz y esternocleidomastoideos.
     const cuello = cilindro(sum(t.centro, esc(t.arriba, -4)), sum(t.centro, esc(t.arriba, 16)), 5.3).map((q) => proy(q).s);
     const cc = sum(sum(t.centro, esc(t.arriba, 24)), esc(t.delante, 0.5));
@@ -408,15 +445,32 @@ export function dibujarSup(c: CuadroSup, resaltados: Record<string, NivelMusculo
       const nariz = (u: number, f: number) => proy(sum(sum(t.centro, esc(t.arriba, u)), esc(t.delante, f))).s;
       lineasCabeza.push(curvaAbierta([nariz(24, 9.6), nariz(21, 10.6), nariz(19.6, 10.2)]));
     }
-    piezas.push({ z: proy(cc).z, capas: cuerpo(formasCabeza, lineasCabeza) });
+    // Cabeza ilustrada: de frente (también de espaldas, sin rasgos) o de perfil.
+    let cabeza: Capa[] = [];
+    const mc = pto(t.delante, hacia(cc));
+    if (Math.abs(mc) > 0.55) {
+      cabeza = [
+        ...conImagen(imagen('cuello-frente', 'base', 'arriba', sum(t.centro, esc(t.arriba, -1)), sum(t.centro, esc(t.arriba, 13)), 13)),
+        ...conImagen(imagen('cabeza-frente', 'barbilla', 'arriba', sum(sum(t.centro, esc(t.arriba, 12.5)), esc(t.delante, 3)), sum(t.centro, esc(t.arriba, 35)), 17)),
+      ];
+    } else {
+      const q0 = sum(t.centro, esc(t.arriba, 3)), q1 = sum(sum(t.centro, esc(t.arriba, 23)), esc(t.delante, 1));
+      let c0 = imagen('cabeza-perfil', 'cuello', 'cabeza', q0, q1, 22);
+      if (reflejar(c0, cc, t.delante)) c0 = imagen('cabeza-perfil', 'cuello', 'cabeza', q0, q1, 22, true);
+      cabeza = conImagen(c0);
+    }
+    piezas.push({ z: proy(cc).z, capas: cabeza.length ? cabeza : cuerpo(formasCabeza, lineasCabeza) });
   }
 
   // Piernas sencillas.
   for (const p of op.soloLado === undefined ? c.piernas ?? [] : []) {
     const m = segmento(proy, focal, p.cadera, p.rodilla, MUSLO);
     const pi = segmento(proy, focal, p.rodilla, p.tobillo, PIERNA);
-    piezas.push({ z: pi.z, capas: cuerpo([curvaCerrada(pi.contorno)]) });
-    piezas.push({ z: m.z, capas: cuerpo([curvaCerrada(m.contorno)]) });
+    const ld = p.cadera[0] * der[0] + p.cadera[1] * der[1] + p.cadera[2] * der[2] - pto(t.centro, der) >= 0 ? 'der' : 'izq';
+    const ip = imagen(`pantorrilla-${ld}`, 'rodilla', 'tobillo', p.rodilla, p.tobillo, 10);
+    const im = imagen(`muslo-${ld}`, 'cadera', 'rodilla', p.cadera, p.rodilla, 16);
+    piezas.push({ z: pi.z, capas: ip ? [ip] : cuerpo([curvaCerrada(pi.contorno)]) });
+    piezas.push({ z: m.z, capas: im ? [im] : cuerpo([curvaCerrada(m.contorno)]) });
   }
 
   // Brazos.
@@ -463,8 +517,11 @@ export function dibujarSup(c: CuadroSup, resaltados: Record<string, NivelMusculo
     const deltoides = forma(elipsoide(sum(sum(b.hombro, esc(fuera, 1.6)), esc(ejeB, 4)), esc(ejeB, 7.2), esc(fuera, 5.4), esc(t.delante, 5.8), 6).map((q) => proy(q).s));
     const codoF = forma(elipsoide(b.codo, esc(ejeB, 3.2), esc(fuera, 3.3), esc(anterior, 3.3), 5).map((q) => proy(q).s));
     const relieve = [curvaAbierta([brazo.en(0.4, -0.9), brazo.en(0.44, 0), brazo.en(0.4, 0.9)])];
-    piezas.push({ z: brazo.z, capas: cuerpo([curvaCerrada(brazo.contorno), deltoides, codoF], relieve, musculosDe(brazo, 'brazo')) });
-    piezas.push({ z: ante.z, capas: cuerpo([curvaCerrada(ante.contorno)], [], musculosDe(ante, 'antebrazo')) });
+    const lb = b.lado === 0 ? 'der' : 'izq';
+    const ib = imagen(`brazo-${lb}`, 'hombro', 'codo', b.hombro, b.codo, 11.5);
+    const ia = imagen(`antebrazo-${lb}`, 'codo', 'muneca', b.codo, b.muneca, 8.6);
+    piezas.push({ z: brazo.z, capas: ib ? [ib, ...musculosDe(brazo, 'brazo')] : cuerpo([curvaCerrada(brazo.contorno), deltoides, codoF], relieve, musculosDe(brazo, 'brazo')) });
+    piezas.push({ z: ante.z, capas: ia ? [ia, ...musculosDe(ante, 'antebrazo')] : cuerpo([curvaCerrada(ante.contorno)], [], musculosDe(ante, 'antebrazo')) });
     piezas.push(...mano(b));
   }
 
@@ -472,6 +529,11 @@ export function dibujarSup(c: CuadroSup, resaltados: Record<string, NivelMusculo
   // barra hacia la palma), el pulgar que se opone por el otro lado, nudillos y tendones en el dorso y pliegues en la
   // palma según la cara que se ve. Cada falange se pinta por profundidad para que se lean los dedos.
   function mano(b: BrazoResuelto): Pieza[] {
+    // Puño: la pieza ilustrada, de la muñeca a los nudillos.
+    if (b.mano !== 'plana') {
+      const p = imagen('puno', 'muneca', 'nudillos', b.muneca, sum(b.muneca, esc(b.dedos, 8.5)), 8.6);
+      if (p) return [{ z: proy(sum(b.muneca, esc(b.dedos, 4))).z - 0.5, capas: [p] }];
+    }
     const s = ladoSigno(b.lado);
     const D = b.dedos;
     const Pn = b.palma;

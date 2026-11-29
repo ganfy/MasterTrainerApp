@@ -565,12 +565,12 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .sup-dedo { fill: #dcdfe3; stroke: #868d97; stroke-width: .8; stroke-linejoin: round; }
 
 /* ---------- Muñeco por piezas ilustradas ---------- */
-.pz { filter: grayscale(1) brightness(1.06) contrast(1.08); }
-.pz.lejano { filter: grayscale(1) brightness(.88) contrast(1.05); }
+.pz { filter: saturate(.9) contrast(1.06); }
+.pz.lejano { filter: saturate(.75) brightness(.86); }
 .pz-musculos { mix-blend-mode: multiply; isolation: auto; }
 .pz-musculos .sil-musculo { stroke: none; }
-.pz-musculos .sil-musculo.principal { fill: #e03131; fill-opacity: calc(.35 + .55 * var(--esfuerzo, 1)); }
-.pz-musculos .sil-musculo.secundario { fill: #e03131; fill-opacity: calc(.15 + .25 * var(--esfuerzo, 1)); stroke: none; }
+.pz-musculos .sil-musculo.principal { fill: #d11f2a; fill-opacity: calc(.45 + .5 * var(--esfuerzo, 1)); }
+.pz-musculos .sil-musculo.secundario { fill: #d11f2a; fill-opacity: calc(.2 + .25 * var(--esfuerzo, 1)); stroke: none; }
 .pz-musculos .sil-musculo.lejano { fill-opacity: calc(.2 + .3 * var(--esfuerzo, 1)); }
 .ag-mano-img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; display: block; }
 .pp-lamina { margin: 0; display: grid; gap: .3rem; }
@@ -578,3 +578,5 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .pp-lamina figcaption { font-size: .82rem; color: var(--suave); }
 .pasos-respira { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; font-size: .92rem; }
 .pasos-ajustes strong, .pasos-respira strong { font-weight: 600; color: var(--tinta); }
+/* En las vistas 3D, los músculos se tiñen sobre las piezas ilustradas sin taparlas. */
+.pp-figura .sil-musculo, .ag-panel .sil-musculo { mix-blend-mode: multiply; stroke: none; fill: #d11f2a; }

@@ -3,6 +3,7 @@ import type { Ejecucion, Guia, Prop, VistaControl } from '../domain/ejecucion';
 import { EsquemaAgarre } from './AgarreEsquema';
 import { puntosDeEsqueleto, type Puntos } from '../domain/alineacion';
 import { colocarPiezas } from '../domain/piezas';
+import type { Capa } from '../domain/primeraPersona';
 import { silueta, type NivelMusculo } from '../domain/silueta';
 import { curvaVaiven } from './vaiven';
 import {
@@ -197,6 +198,17 @@ export function resaltadosDe(primarios: string[] = [], secundarios: string[] = [
 /** Las imágenes de las piezas (Vite resuelve sus URL). */
 const URL_PIEZA = import.meta.glob('../assets/piezas/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const urlPieza = (n: string) => URL_PIEZA[`../assets/piezas/${n}.webp`];
+
+/** Una capa de un dibujo 3D: un trazo o una pieza ilustrada colocada con su matriz. */
+export function CapaSvg({ c }: { c: Capa }) {
+  if (c.img) {
+    return (
+      <image href={urlPieza(c.img.pieza)} width={c.img.w} height={c.img.h} preserveAspectRatio="none" className={c.clase}
+        transform={`matrix(${c.img.m.map((v) => Math.round(v * 1000) / 1000).join(' ')})`} />
+    );
+  }
+  return <path d={c.d} className={c.clase}>{c.titulo && <title>{c.titulo}</title>}</path>;
+}
 
 /**
  * Cuerpo armado con las piezas ilustradas (tronco, brazos, piernas, cabeza), en gris; encima, los músculos que trabajan

@@ -2,7 +2,7 @@ import { useMemo, useState, type CSSProperties } from 'react';
 import type { Agarre } from '../domain/ejecucion';
 import { VISTAS, type VistaId } from '../domain/vistas3d';
 import { Chips } from './Chips';
-import { EsquemaAgarre, type Resaltados } from './Figura';
+import { CapaSvg, EsquemaAgarre, type Resaltados } from './Figura';
 import { useVaiven } from './vaiven';
 
 /** Ilustraciones de la prensa en primera persona (láminas de referencia), por colocación y por error. */
@@ -56,7 +56,7 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
               <stop offset="100%" stopColor="#1d2330" stopOpacity={vista.tipo === 'primera' ? '.28' : '.1'} />
             </radialGradient>
           </defs>
-          {dib.capas.map((c, i) => <path key={i} d={c.d} className={c.clase}>{c.titulo && <title>{c.titulo}</title>}</path>)}
+          {dib.capas.map((c, i) => <CapaSvg key={i} c={c} />)}
           <g aria-hidden="true">
             {dib.guias.map((g, i) => <path key={i} d={g.d} className={g.ok ? 'fig-guia' : 'pp-desvio'} />)}
             {dib.rotulos.map((r, i) => (

@@ -46,6 +46,22 @@ export function dosPuntos(p: NombrePieza, a0: string, a1: string, t0: Vec, t1: V
   return [a, b, c, d, t0[0] - (a * A0[0] + c * A0[1]), t0[1] - (b * A0[0] + d * A0[1])];
 }
 
+/**
+ * Como `dosPuntos`, pero el ancho de la pieza en pantalla se da en unidades de pantalla (en perspectiva, el ancho
+ * depende de la distancia, no del largo). `espejo` la refleja sobre su eje (para que el pecho o la punta del pie miren
+ * hacia donde toca).
+ */
+export function dosPuntosAncho(p: NombrePieza, a0: string, a1: string, t0: Vec, t1: Vec, anchoPantalla: number, espejo = false): Matriz {
+  const A0 = ancla(p, a0), A1 = ancla(p, a1);
+  const lp = Math.hypot(A1[0] - A0[0], A1[1] - A0[1]) || 1;
+  const lt = Math.hypot(t1[0] - t0[0], t1[1] - t0[1]) || 1e-6;
+  const sl = lt / lp;
+  const sw = anchoPantalla / PIEZAS[p].w;
+  return dosPuntos(p, a0, a1, t0, t1, (sw / sl) * (espejo ? -1 : 1));
+}
+
+export const piezaInfo = (p: NombrePieza) => PIEZAS[p];
+
 /** Tres puntos de la pieza a tres de la pantalla (afín exacta): el tronco de frente sigue hombros y cadera. */
 export function tresPuntos(p: NombrePieza, a: [string, string, string], t: [Vec, Vec, Vec]): Matriz {
   const [P0, P1, P2] = a.map((k) => ancla(p, k));
@@ -85,11 +101,17 @@ export function colocarPiezas(e: Esqueleto, espalda = false): Colocada[] {
     const cad = S(e.cadera[i]);
     const rod = S(e.piernas[i].articulacion);
     const tob = S(e.piernas[i].extremo);
-    pon(`muslo-${lado}`, dosPuntos(`muslo-${lado}`, 'cadera', 'rodilla', cad, rod, e.vista === 'frontal' ? 0.82 : 0.9), lejano);
-    pon(`pantorrilla-${lado}`, dosPuntos(`pantorrilla-${lado}`, 'rodilla', 'tobillo', rod, tob, 0.85), lejano);
     const f = pie(e, i);
-    if (e.vista === 'frontal') pon('pie-arriba', dosPuntos('pie-arriba', 'tobillo', 'punta', tob, S(f.punta), 1.1), lejano);
-    else pon('pie-lado', dosPuntos('pie-lado', 'talon', 'punta', S(f.talon), S(f.punta)), lejano);
+    if (e.vista === 'frontal') {
+      pon(`muslo-${lado}`, dosPuntos(`muslo-${lado}`, 'cadera', 'rodilla', cad, rod, 0.82), lejano);
+      pon(`pantorrilla-${lado}`, dosPuntos(`pantorrilla-${lado}`, 'rodilla', 'tobillo', rod, tob, 0.85), lejano);
+      pon('pie-arriba', dosPuntos('pie-arriba', 'tobillo', 'punta', tob, S(f.punta), 1.1), lejano);
+      return;
+    }
+    // De lado, la pierna de perfil de la lámina (el muslo trae el glúteo; la pantorrilla, el gemelo).
+    pon('pie-perfil', dosPuntos('pie-perfil', 'talon', 'punta', S(f.talon), S(f.punta)), lejano);
+    pon('pantorrilla-perfil', dosPuntos('pantorrilla-perfil', 'rodilla', 'tobillo', rod, tob, 0.95), lejano);
+    pon('muslo-perfil', dosPuntos('muslo-perfil', 'cadera', 'rodilla', cad, rod, 0.95), lejano);
   };
 
   if (e.vista === 'frontal') {
@@ -116,15 +138,8 @@ export function colocarPiezas(e: Esqueleto, espalda = false): Colocada[] {
   const hombro = S(e.hombro[0]);
   const cadera = S(e.cadera[0]);
   pon('torso-lado', dosPuntos('torso-lado', 'hombro', 'cadera', hombro, cadera, 0.95));
+  // La pierna cercana va sobre el tronco: su glúteo cubre la base del tronco.
   pierna(0, 'izq', false);
-  // La pelvis: la cadera en su sitio y la cresta ilíaca hacia el hombro, con el tamaño de la lámina.
-  const eje: Vec = [hombro[0] - cadera[0], hombro[1] - cadera[1]];
-  const le = Math.hypot(eje[0], eje[1]) || 1;
-  const pel = PIEZAS['pelvis-lado'].anclas;
-  const tl = PIEZAS['torso-lado'].anclas;
-  const escalaTronco = le / Math.hypot(tl.cadera[0] - tl.hombro[0], tl.cadera[1] - tl.hombro[1]);
-  const largoPel = Math.hypot(pel.cresta[0] - pel.cadera[0], pel.cresta[1] - pel.cadera[1]) * escalaTronco;
-  pon('pelvis-lado', dosPuntos('pelvis-lado', 'cadera', 'cresta', cadera, mas(cadera, por([eje[0] / le, eje[1] / le], largoPel)), 1));
   brazo(0, 'izq');
   return r;
 }
