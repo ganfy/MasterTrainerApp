@@ -6,7 +6,11 @@ import { EsquemaAgarre } from './AgarreEsquema';
  * Instrucciones en pasos cortos y numerados: colócate (con la misma numeración ámbar del dibujo), agarra (esquema),
  * muévete (de la posición inicial a la final) y respira. Solo aparecen los pasos que tienen contenido.
  */
-export function PasosEjecucion({ ejecucion, resumen }: { ejecucion: Ejecucion; resumen?: string }) {
+export function PasosEjecucion({ ejecucion, resumen, ejercicioId, enfoque, conFiguraAgarre = true }: {
+  ejecucion: Ejecucion; resumen?: string; ejercicioId?: string; enfoque?: string;
+  /** Con el dibujo del ancho y la mano; sin él (asas de una máquina de pierna), solo la frase. */
+  conFiguraAgarre?: boolean;
+}) {
   const ajustes = ejecucion.ajustes ?? [];
   const pasos: Array<{ titulo: string; cuerpo: ReactNode }> = [];
   if (ajustes.length) {
@@ -14,12 +18,26 @@ export function PasosEjecucion({ ejecucion, resumen }: { ejecucion: Ejecucion; r
       titulo: 'Colócate',
       cuerpo: (
         <ol className="pasos-ajustes">
-          {ajustes.map((a, i) => <li key={i}><span className="num" aria-label={`Marca ${i + 1} del dibujo`}>{i + 1}</span><span>{a.texto}</span></li>)}
+          {ajustes.map((a, i) => {
+            // «Qué: cómo» → el qué en negrita, para leer de un vistazo.
+            const [que, ...resto] = a.texto.split(/:\s+/);
+            return (
+              <li key={i}>
+                <span className="num" aria-label={`Marca ${i + 1} del dibujo`}>{i + 1}</span>
+                <span>{resto.length ? <><strong>{que}</strong>: {resto.join(': ')}</> : a.texto}</span>
+              </li>
+            );
+          })}
         </ol>
       ),
     });
   }
-  if (ejecucion.agarre) pasos.push({ titulo: 'Agarra', cuerpo: <EsquemaAgarre g={ejecucion.agarre} /> });
+  if (ejecucion.agarre) {
+    pasos.push({
+      titulo: 'Agarra',
+      cuerpo: conFiguraAgarre ? <EsquemaAgarre g={ejecucion.agarre} ejercicioId={ejercicioId} enfoque={enfoque} /> : <p>{ejecucion.agarre.texto}</p>,
+    });
+  }
   pasos.push({
     titulo: ejecucion.estatico ? 'Mantén' : 'Muévete',
     cuerpo: ejecucion.estatico ? (
@@ -30,15 +48,15 @@ export function PasosEjecucion({ ejecucion, resumen }: { ejecucion: Ejecucion; r
         <li aria-hidden="true" className="fase-flecha">↓</li>
         <li><span className="fase-et">Final</span>{ejecucion.fases[1]}</li>
         <li aria-hidden="true" className="fase-flecha">↺</li>
-        <li><span className="fase-et">Vuelve</span>Por el mismo camino, sin rebotes.</li>
+        <li><span className="fase-et">Vuelve</span>Igual, sin rebotes.</li>
       </ol>
     ),
   });
   pasos.push({
     titulo: 'Respira y ritmo',
     cuerpo: ejecucion.estatico
-      ? <p>Respira con normalidad mientras mantienes la posición; no aguantes el aire.</p>
-      : <p>Suelta el aire en la parte de más esfuerzo y tómalo al volver. La vuelta, en unos 2–3 segundos, controlada.</p>,
+      ? <p>Respira normal; no aguantes el aire.</p>
+      : <ul className="pasos-respira"><li><strong>Esfuerzo</strong>: suelta el aire.</li><li><strong>Vuelta</strong>: toma aire, 2–3 s.</li></ul>,
   });
 
   return (
@@ -55,7 +73,7 @@ export function PasosEjecucion({ ejecucion, resumen }: { ejecucion: Ejecucion; r
           </li>
         ))}
       </ol>
-      {(ajustes.length > 0 || ejecucion.agarre) && <p className="suave">Orientativo: cada máquina es distinta, ajusta con las palancas de la tuya.</p>}
+      {(ajustes.length > 0 || ejecucion.agarre) && <p className="suave">Orientativo: ajusta a tu máquina.</p>}
     </section>
   );
 }

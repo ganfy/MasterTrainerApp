@@ -1,4 +1,5 @@
 import type { Vec } from './figura';
+import { dosPuntosAncho, piezaInfo, type Matriz, type NombrePieza } from './piezas';
 import { curvaAbierta, curvaCerrada, type NivelMusculo } from './silueta';
 
 /**
@@ -31,12 +32,16 @@ export const LARGOS = { muslo: 46, pierna: 44, pie: 24 } as const;
 
 // ---------- Cámara ----------
 
-export interface Camara { ojo: V3; mira: V3; focal: number }
+export interface Camara {
+  ojo: V3; mira: V3; focal: number;
+  /** Qué dirección del mundo queda hacia arriba en la imagen (por defecto, la vertical). */
+  arriba?: V3;
+}
 export interface Proyectado { s: Vec; z: number }
 
 export function proyector(c: Camara) {
   const f = uni(res(c.mira, c.ojo));
-  let r = cruz(f, [0, 0, 1]);
+  let r = cruz(f, c.arriba ?? [0, 0, 1]);
   if (norma(r) < 1e-6) r = [1, 0, 0];
   r = uni(r);
   const u = cruz(r, f);
@@ -269,7 +274,8 @@ export const MUSCULOS_PP = Object.keys(REGIONES_PP);
 
 // ---------- Dibujo ----------
 
-export interface Capa { d: string; clase: string; titulo?: string }
+/** Una capa del dibujo: un trazo SVG o, con `img`, una pieza ilustrada colocada con una matriz. */
+export interface Capa { d: string; clase: string; titulo?: string; img?: { pieza: NombrePieza; m: Matriz; w: number; h: number } }
 export interface Guia { d: string; ok: boolean }
 export interface Rotulo { p: Vec; texto: string }
 export interface Lectura { lado: 0 | 1; desvio: number; ok: boolean }
@@ -357,47 +363,33 @@ export function dibujar(cuadro: Cuadro, resaltados: Record<string, NivelMusculo>
     }
     return r;
   };
-  const cuerpo = (formas: string[], lineas: string[], extra: Capa[] = []): Capa[] => [
-    { d: formas.join(''), clase: 'sil-borde' },
-    ...formas.map((d) => ({ d, clase: 'sil-relleno' })),
-    ...(lineas.length ? [{ d: lineas.join(''), clase: 'sil-linea' }] : []),
-    ...extra,
-  ];
 
   // Primero lo más lejano: cada pierna se pinta pie → pierna → muslo → rótula; las piernas, de la más lejana a la más cercana.
+  /** Pieza ilustrada entre dos puntos 3D, con el ancho que tendría a esa distancia (perspectiva). */
+  const pieza = (p: NombrePieza, a0: string, a1: string, q0: V3, q1: V3, anchoCm: number, espejo = false, clase = 'pz'): Capa | null => {
+    const r0 = proy(q0), r1 = proy(q1);
+    if (r0.z < 6 || r1.z < 6) return null;
+    const z = Math.max((r0.z + r1.z) / 2, 4);
+    const m = dosPuntosAncho(p, a0, a1, [r0.s[0], -r0.s[1]], [r1.s[0], -r1.s[1]], (anchoCm * camara.focal) / z, espejo);
+    const { w, h } = piezaInfo(p);
+    return { d: '', clase, img: { pieza: p, m, w, h } };
+  };
   const porPierna = piernas.map((pr) => {
     const fuera = FUERA[pr.lado];
     const pie = dibujarPie(proy, pr.pie, pr.lado, camara.focal);
     const pierna = miembro(proy, pr.rodilla, pr.tobillo, PIERNA, fuera, camara.focal);
     const muslo = miembro(proy, pr.cadera, pr.rodilla, MUSLO, fuera, camara.focal);
     const capasP: Capa[] = [];
-    if (!pr.sinPie) capasP.push(...cuerpo(pie.formas, pie.lineas));
-    if (pierna.delante) {
-      const lineas = [curvaAbierta([pierna.en(0.12, -0.12), pierna.en(0.5, -0.08), pierna.en(0.86, 0.02)])];
-      capasP.push(...cuerpo([curvaCerrada(pierna.contorno)], lineas, [
-        { d: curvaCerrada(huso(pierna, [0.12, 0.8], [0.12, 0.42])), clase: 'sil-brillo' },
-        ...musculos(pierna, 'pierna'),
-      ]));
+    // Las piezas de la lámina: pie visto desde arriba, pierna y muslo; encima, los músculos que trabajan en rojo.
+    const lado = pr.lado === 0 ? 'der' : 'izq';
+    if (!pr.sinPie) {
+      const f = pieza('pie-arriba', 'tobillo', 'punta', enPie(pr.pie, pr.lado, 3, 0, 1.5), enPie(pr.pie, pr.lado, 24, -0.6, 1.2), 9.6, pr.lado === 1);
+      if (f) capasP.push(f);
     }
-    if (muslo.delante) {
-      const lineas = [
-        curvaAbierta([muslo.en(0.14, 0.34), muslo.en(0.5, 0.36), muslo.en(0.86, 0.2)]),
-        curvaAbierta([muslo.en(0.16, -0.18), muslo.en(0.5, -0.14), muslo.en(0.8, -0.2)]),
-        // Gota del vasto medial.
-        curvaAbierta([muslo.en(0.66, -0.9), muslo.en(0.8, -0.62), muslo.en(0.93, -0.3)]),
-      ];
-      capasP.push(...cuerpo([curvaCerrada(muslo.contorno)], lineas, [
-        { d: curvaCerrada(huso(muslo, [0.1, 0.86], [0.08, 0.4])), clase: 'sil-brillo' },
-        ...musculos(muslo, 'muslo'),
-      ]));
-      // Rótula: un relieve sobre la rodilla, dentro de su contorno.
-      const rot = proy(sum(sum(pr.rodilla, esc(pr.frente, 1.2)), esc(uni(res(pr.cadera, pr.rodilla)), 1.5)));
-      const zr = Math.max(rot.z, 4);
-      const eje = muslo.en(0.98, 0);
-      const ant = muslo.en(0.88, 0);
-      const ang = Math.atan2(eje[1] - ant[1], eje[0] - ant[0]);
-      capasP.push({ d: curvaCerrada(elipse(rot.s, (2.6 * camara.focal) / zr, (2.1 * camara.focal) / zr, ang)), clase: 'pp-rotula' });
-    }
+    const pz = pieza(`pantorrilla-${lado}`, 'rodilla', 'tobillo', pr.rodilla, pr.tobillo, 11);
+    if (pz && pierna.delante) capasP.push(pz, ...musculos(pierna, 'pierna'));
+    const mz = pieza(`muslo-${lado}`, 'cadera', 'rodilla', pr.cadera, pr.rodilla, 18.5);
+    if (mz && muslo.delante) capasP.push(mz, ...musculos(muslo, 'muslo'));
     if (pr.sinPie || pr.sinGuia) return { capas: capasP, guias: [] as Guia[], z: muslo.z, lectura: null, oculto: null as string | null };
     // Referencia: del segundo dedo a la rodilla bien alineada (y un poco más allá).
     const pd = proy(segundoDedo(pr.pie, pr.lado));

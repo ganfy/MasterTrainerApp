@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ocultarArranque } from './arranque';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { cerrarSesionesAbandonadas } from '../db/repo';
@@ -44,6 +45,8 @@ export function App() {
   useEffect(() => {
     asegurarSemilla(db).then(() => cerrarSesionesAbandonadas(db)).then(() => { setListo(true); arrancarSync(); }).catch((e: Error) => setError(e.message));
   }, []);
+
+  useEffect(() => { if (error || (listo && descargo !== undefined)) ocultarArranque(); }, [error, listo, descargo]);
 
   if (error) return <main className="contenedor"><p className="error" role="alert">No pude preparar los datos: {error}</p></main>;
   if (!listo || descargo === undefined) return <main className="contenedor"><p className="suave">Cargando…</p></main>;

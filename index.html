@@ -7,8 +7,40 @@
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="/icon.svg" type="image/svg+xml" />
     <title>Master Trainer</title>
+    <style>
+      #arranque { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; align-content: center; gap: 18px; background: #141114; color: #f3eef1; transition: opacity .35s ease; }
+      #arranque.fuera { opacity: 0; pointer-events: none; }
+      .arr-logo { width: 168px; height: 168px; overflow: visible; }
+      .arr-logo * { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .arr-anillo { stroke: #342d35; stroke-width: 3; }
+      .arr-anillo { stroke: #f06595; stroke-dasharray: .22 .78; transform-origin: 100px 100px; animation: arr-gira 1.4s linear infinite; opacity: .55; }
+      .arr-cabeza, .arr-silueta { stroke: #f3eef1; stroke-width: 2.4; stroke-dasharray: 1; stroke-dashoffset: 1; animation: arr-traza .9s ease-out forwards; }
+      .arr-cabeza { animation-delay: .1s; }
+      .m { stroke-linecap: butt; stroke: #f06595; stroke-width: 1.8; stroke-dasharray: 1; stroke-dashoffset: 1; fill: #e03131; fill-opacity: 0;
+           animation: arr-traza .5s ease-out forwards, arr-relleno .45s ease-out forwards; animation-delay: calc(.55s + var(--i) * .13s), calc(.85s + var(--i) * .13s); }
+      .arr-nombre { margin: 0; font: 700 26px/1 'Barlow Condensed', 'Arial Narrow', sans-serif; letter-spacing: .14em; text-transform: uppercase; opacity: 0; animation: arr-aparece .5s ease-out 1.5s forwards; }
+      .arr-nombre span { color: #f06595; }
+      @keyframes arr-traza { to { stroke-dashoffset: 0; } }
+      @keyframes arr-relleno { to { fill-opacity: .82; } }
+      @keyframes arr-aparece { to { opacity: 1; } }
+      @keyframes arr-gira { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) {
+        .arr-logo *, .arr-nombre { animation: none !important; stroke-dashoffset: 0 !important; }
+        .m { fill-opacity: .82; } .arr-nombre { opacity: 1; } .arr-anillo { stroke-dasharray: none; opacity: .35; }
+      }
+    </style>
   </head>
   <body>
+    <!-- Animación de arranque: el logo anatómico se dibuja mientras carga la app; la app lo quita al estar lista. -->
+    <div id="arranque" aria-live="polite" aria-busy="true">
+    <svg class="arr-logo" viewBox="0 0 200 200" role="img" aria-label="Master Trainer">
+      <circle class="arr-anillo" cx="100" cy="100" r="94" pathLength="1"/>
+      <circle class="arr-cabeza" cx="100" cy="21" r="13" pathLength="1"/>
+      <path class="arr-silueta" pathLength="1" d="M90 34 C90 44 89 52 86 56 C78 62 66 65 56 67 C44 70 38 82 38 100 C38 104 44 105 50 102 C53 120 60 142 68 160 C72 170 82 178 100 182 C118 178 128 170 132 160 C140 142 147 120 150 102 C156 105 162 104 162 100 C162 82 156 70 144 67 C134 65 122 62 114 56 C111 52 110 44 110 34"/>
+      <path class="m" style="--i:0" pathLength="1" d="M93 50 C86 58 76 63 64 67 C72 70 82 70 90 66 C95 63 98 60 100 60 L100 56 Z"/><path class="m" style="--i:0" pathLength="1" d="M 107 50 C 114 58 124 63 136 67 C 128 70 118 70 110 66 C 105 63 102 60 100 60 L 100 56 Z"/><path class="m" style="--i:1" pathLength="1" d="M62 68 C50 70 42 80 41 96 C45 99 51 98 55 94 C57 84 61 76 68 71 Z"/><path class="m" style="--i:1" pathLength="1" d="M 138 68 C 150 70 158 80 159 96 C 155 99 149 98 145 94 C 143 84 139 76 132 71 Z"/><path class="m" style="--i:2" pathLength="1" d="M100 72 C88 68 72 70 63 78 C59 88 62 99 72 104 C84 107 95 103 100 97 Z"/><path class="m" style="--i:2" pathLength="1" d="M 100 72 C 112 68 128 70 137 78 C 141 88 138 99 128 104 C 116 107 105 103 100 97 Z"/><path class="m" style="--i:3" pathLength="1" d="M66 108 C64 124 68 142 75 157 L84 155 C82 140 82 124 85 110 Z"/><path class="m" style="--i:3" pathLength="1" d="M 134 108 C 136 124 132 142 125 157 L 116 155 C 118 140 118 124 115 110 Z"/><path class="m" style="--i:4" pathLength="1" d="M87 108 H98 V120 H87 Z"/><path class="m" style="--i:4" pathLength="1" d="M 113 108 H 98 V 120 H 87 Z"/><path class="m" style="--i:5" pathLength="1" d="M87 123 H98 V135 H87 Z"/><path class="m" style="--i:5" pathLength="1" d="M 113 123 H 98 V 135 H 87 Z"/><path class="m" style="--i:6" pathLength="1" d="M87 138 H98 V150 H87 Z"/><path class="m" style="--i:6" pathLength="1" d="M 113 138 H 98 V 150 H 87 Z"/><path class="m" style="--i:7" pathLength="1" d="M88 153 H98 V168 C94 167 90 164 88 160 Z"/><path class="m" style="--i:7" pathLength="1" d="M 112 153 H 98 V 168 C 106 167 110 164 112 160 Z"/>
+    </svg>
+      <p class="arr-nombre">Master <span>Trainer</span></p>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
