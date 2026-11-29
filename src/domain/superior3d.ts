@@ -2,7 +2,7 @@ import type { Vec } from './figura';
 import {
   dibujarSuperficie, escalaCamara, proyector, type Camara, type Capa, type Guia, type Proyectado, type Rotulo, type Superficie, type V3,
 } from './primeraPersona';
-import { dosPuntosAncho, piezaInfo, tresPuntos, type NombrePieza } from './piezas';
+import { cabezaSobreTronco, dosPuntosAncho, piezaInfo, tresPuntos, type NombrePieza } from './piezas';
 import { curvaAbierta, curvaCerrada, type NivelMusculo } from './silueta';
 
 /**
@@ -444,21 +444,22 @@ export function dibujarSup(c: CuadroSup, resaltados: Record<string, NivelMusculo
       const nariz = (u: number, f: number) => proy(sum(sum(t.centro, esc(t.arriba, u)), esc(t.delante, f))).s;
       lineasCabeza.push(curvaAbierta([nariz(24, 9.6), nariz(21, 10.6), nariz(19.6, 10.2)]));
     }
-    // Cabeza ilustrada: de frente (también de espaldas, sin rasgos) o de perfil.
+    // Cabeza ilustrada, encadenada al cuello del tronco ya colocado y dibujada justo antes que él: el tronco tapa la
+    // base del cuello y la cabeza no se separa ni se estira.
     let cabeza: Capa[] = [];
-    const mc = pto(t.delante, hacia(cc));
-    if (Math.abs(mc) > 0.55) {
-      cabeza = [
-        ...conImagen(imagen('cuello-frente', 'base', 'arriba', sum(t.centro, esc(t.arriba, -1)), sum(t.centro, esc(t.arriba, 13)), 13)),
-        ...conImagen(imagen('cabeza-frente', 'barbilla', 'arriba', sum(sum(t.centro, esc(t.arriba, 12.5)), esc(t.delante, 3)), sum(t.centro, esc(t.arriba, 35)), 17)),
-      ];
+    let zCabeza = proy(cc).z;
+    if (tronco?.img && tronco.img.pieza !== 'torso-lado') {
+      const a0 = enPantalla(t.centro), a1 = enPantalla(cc);
+      const unidas = cabezaSobreTronco(tronco.img.pieza, tronco.img.m, [a1[0] - a0[0], a1[1] - a0[1]], true, escalaCamara(c.camara, proy(cc).z));
+      cabeza = unidas.map((u) => ({ d: '', clase: 'pz', img: { pieza: u.pieza, m: u.m, w: piezaInfo(u.pieza).w, h: piezaInfo(u.pieza).h } }));
+      zCabeza = proy(sum(t.centro, esc(t.arriba, -20))).z + 0.01;
     } else {
       const q0 = sum(t.centro, esc(t.arriba, 3)), q1 = sum(sum(t.centro, esc(t.arriba, 23)), esc(t.delante, 1));
       let c0 = imagen('cabeza-perfil', 'cuello', 'cabeza', q0, q1, 22);
       if (reflejar(c0, cc, t.delante)) c0 = imagen('cabeza-perfil', 'cuello', 'cabeza', q0, q1, 22, true);
       cabeza = conImagen(c0);
     }
-    piezas.push({ z: proy(cc).z, capas: cabeza.length ? cabeza : cuerpo(formasCabeza, lineasCabeza) });
+    piezas.push({ z: zCabeza, capas: cabeza.length ? cabeza : cuerpo(formasCabeza, lineasCabeza) });
   }
 
   // Piernas sencillas.

@@ -62,6 +62,32 @@ export function dosPuntosAncho(p: NombrePieza, a0: string, a1: string, t0: Vec, 
 
 export const piezaInfo = (p: NombrePieza) => PIEZAS[p];
 
+/** Dónde cae en pantalla un punto de la pieza (en píxeles de la pieza) con su matriz. */
+export const aplicar = (m: Matriz, p: readonly number[]): Vec => [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
+
+/**
+ * Cuello y cabeza encadenados al tronco ya colocado: la base del cuello va dentro del cuello del tronco (el tronco,
+ * dibujado encima, tapa la unión) y la cabeza se escala sin estirarse (su ancho anatómico) en la dirección `dir`.
+ * Devuelve las piezas en orden de dibujo, antes del tronco.
+ */
+export function cabezaSobreTronco(tronco: NombrePieza, mTronco: Matriz, dir: Vec, deFrente: boolean, escala = 1): Array<{ pieza: NombrePieza; m: Matriz }> {
+  const ct = PIEZAS[tronco].anclas.cuello;
+  // Cuánto mide en pantalla un píxel del tronco (para meter la base del cuello unos píxeles dentro de él).
+  const bajo = aplicar(mTronco, [ct[0], ct[1] + 9]);
+  const d = unit(dir);
+  const uni = (p: NombrePieza, a0: string, a1: string, t0: Vec): Matriz => {
+    const A0 = ancla(p, a0), A1 = ancla(p, a1);
+    const k = ((ANCHO_CM[p] ?? 10) / PIEZAS[p].w) * escala;
+    return dosPuntos(p, a0, a1, t0, mas(t0, por(d, Math.hypot(A1[0] - A0[0], A1[1] - A0[1]) * k)), 1);
+  };
+  if (!deFrente) return [{ pieza: 'cabeza-perfil', m: uni('cabeza-perfil', 'cuello', 'cabeza', bajo) }];
+  const mCuello = uni('cuello-frente', 'base', 'arriba', bajo);
+  const tope = aplicar(mCuello, ancla('cuello-frente', 'arriba'));
+  // La barbilla, un poco por debajo del tope del cuello: la cabeza tapa esa unión.
+  const barbilla = mas(tope, por(d, -2.5 * escala));
+  return [{ pieza: 'cuello-frente', m: mCuello }, { pieza: 'cabeza-frente', m: uni('cabeza-frente', 'barbilla', 'arriba', barbilla) }];
+}
+
 /** Tres puntos de la pieza a tres de la pantalla (afín exacta): el tronco de frente sigue hombros y cadera. */
 export function tresPuntos(p: NombrePieza, a: [string, string, string], t: [Vec, Vec, Vec]): Matriz {
   const [P0, P1, P2] = a.map((k) => ancla(p, k));
@@ -161,11 +187,10 @@ export function colocarPiezas(e: Esqueleto, op: OpcionesPiezas | boolean = {}): 
     const hI = S(e.hombro[1]), hD = S(e.hombro[0]);
     const base = medio(S(e.cadera[0]), S(e.cadera[1]));
     const tronco: NombrePieza = espalda ? 'torso-espalda' : 'torso-frente';
-    pon(tronco, tresPuntos(tronco, ['hombroI', 'hombroD', 'base'], [hI, hD, mas(base, [0, 3])]));
-    const baseCuello = medio(hI, hD);
-    pon('cuello-frente', hueso('cuello-frente', 'base', 'arriba', mas(baseCuello, [0, 1]), mas(cabeza, por(ejeCabeza, -8))));
-    // Cabeza de 23 cm, de la barbilla a la coronilla.
-    pon('cabeza-frente', hueso('cabeza-frente', 'barbilla', 'arriba', mas(cabeza, por(ejeCabeza, -10.5)), mas(cabeza, por(ejeCabeza, 12.5))));
+    const mT = tresPuntos(tronco, ['hombroI', 'hombroD', 'base'], [hI, hD, mas(base, [0, 3])]);
+    // Cuello y cabeza encadenados al tronco y dibujados antes: el tronco tapa la base del cuello.
+    for (const c of cabezaSobreTronco(tronco, mT, ejeCabeza, true)) pon(c.pieza, c.m);
+    pon(tronco, mT);
     brazo(0);
     brazo(1);
     return r;
@@ -176,9 +201,10 @@ export function colocarPiezas(e: Esqueleto, op: OpcionesPiezas | boolean = {}): 
   pierna(1, 'der', true);
   const hombro = S(e.hombro[0]);
   const cadera = S(e.cadera[0]);
-  // Cabeza: la base del cuello sobre el hombro y el centro del cráneo sobre el de la cabeza.
-  pon('cabeza-perfil', hueso('cabeza-perfil', 'cuello', 'cabeza', mas(hombro, por(dif(cuello, hombro), 0.3)), mas(cabeza, por(ejeCabeza, 1))));
-  pon('torso-lado', hueso('torso-lado', 'hombro', 'cadera', hombro, cadera));
+  // La cabeza sale del cuello del tronco (sin estirarse) y se dibuja antes: el tronco tapa la unión.
+  const mT = hueso('torso-lado', 'hombro', 'cadera', hombro, cadera);
+  for (const c of cabezaSobreTronco('torso-lado', mT, ejeCabeza, false)) pon(c.pieza, c.m);
+  pon('torso-lado', mT);
   // La pierna cercana va sobre el tronco: su glúteo cubre la base del tronco.
   pierna(0, 'izq', false);
   brazo(0);

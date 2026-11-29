@@ -4,9 +4,8 @@ import ejercicios from '../seed/ejercicios.json';
 import { ejecucionDe } from './ejecucion';
 import { calcular, mezclar, type Vec } from './figura';
 import datos from './piezas.json';
-import { PIEZAS_DISPONIBLES, colocarPiezas, dosPuntos, tresPuntos, type Matriz } from './piezas';
+import { PIEZAS_DISPONIBLES, aplicar, colocarPiezas, dosPuntos, tresPuntos, } from './piezas';
 
-const aplicar = (m: Matriz, p: number[]): Vec => [m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]];
 const cerca = (a: Vec, b: Vec) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 describe('muñeco por piezas', () => {
@@ -47,6 +46,29 @@ describe('muñeco por piezas', () => {
           const nb = brazo.pieza as 'brazo-lado';
           const na = ante.pieza as 'antebrazo-lado';
           expect(cerca(aplicar(brazo.m, datos[nb].anclas.codo), aplicar(ante.m, datos[na].anclas.codo)), e.id).toBeLessThan(0.01);
+        }
+      }
+    }
+  });
+
+  it('la cabeza no se desencaja: su base cae dentro del cuello del tronco en todo el recorrido', () => {
+    const d = datos as unknown as Record<string, { anclas: Record<string, number[]> }>;
+    for (const e of ejercicios as Array<{ id: string; patron: string }>) {
+      const ej = ejecucionDe(e);
+      if (!ej) continue;
+      const escenas = [{ vista: ej.vista, poses: ej.poses }, ...(ej.control ? [{ vista: ej.control.vista, poses: ej.control.poses }] : [])];
+      for (const esc of escenas) {
+        for (const k of [0, 0.5, 1]) {
+          for (const espalda of [false, true]) {
+            const piezas = colocarPiezas(calcular(mezclar(esc.poses[0], esc.poses[1], k), esc.vista), { espalda });
+            const tronco = piezas.find((p) => p.pieza.startsWith('torso-'))!;
+            const base = piezas.find((p) => p.pieza === 'cuello-frente' || p.pieza === 'cabeza-perfil')!;
+            const ancla = base.pieza === 'cuello-frente' ? d['cuello-frente'].anclas.base : d['cabeza-perfil'].anclas.cuello;
+            const cuelloTronco = aplicar(tronco.m, d[tronco.pieza].anclas.cuello);
+            expect(cerca(aplicar(base.m, ancla), cuelloTronco), `${e.id} ${esc.vista} k=${k}`).toBeLessThan(6);
+            // Y se dibuja antes que el tronco, que tapa la unión.
+            expect(piezas.indexOf(base), e.id).toBeLessThan(piezas.indexOf(tronco));
+          }
         }
       }
     }
