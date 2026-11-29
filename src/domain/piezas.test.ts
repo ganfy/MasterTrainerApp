@@ -44,8 +44,8 @@ describe('muñeco por piezas', () => {
           for (const p of piezas) for (const v of p.m) expect(Number.isFinite(v), `${e.id} ${p.pieza}`).toBe(true);
           const brazo = piezas.find((p) => p.pieza.startsWith('brazo-'))!;
           const ante = piezas.find((p) => p.pieza === brazo.pieza.replace('brazo', 'antebrazo'))!;
-          const nb = brazo.pieza as 'brazo-izq';
-          const na = ante.pieza as 'antebrazo-izq';
+          const nb = brazo.pieza as 'brazo-lado';
+          const na = ante.pieza as 'antebrazo-lado';
           expect(cerca(aplicar(brazo.m, datos[nb].anclas.codo), aplicar(ante.m, datos[na].anclas.codo)), e.id).toBeLessThan(0.01);
         }
       }

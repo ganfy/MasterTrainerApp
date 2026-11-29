@@ -95,7 +95,7 @@ function cuadroPrensa(k: number, o: OpcionesCuadro, unaPierna: boolean): Cuadro 
     return { lado: i, cadera: V(lado(i) * 9, 0, CADERA_Z), pie, flexion: V(0, 0, 1), valgo: o.error === 'valgo' ? VALGO : 0 };
   });
   return {
-    camara: { ojo: V(0, -40, 30), mira: V(0, 72, 2), focal: 112 },
+    camara: { ojo: V(0, -40, 30), mira: V(0, 72, 2), focal: 112, orto: true, escala: 1.55 },
     piernas,
     superficies: [plataforma(D)],
   };
@@ -138,7 +138,7 @@ function cuadroDividida(k: number, o: OpcionesCuadro): Cuadro {
   if (o.error === 'talones') delante = talonDespegado(delante, mezcla(4, 20, k));
   const cad = (i: 0 | 1) => V(lado(i) * 9, y, z);
   return {
-    camara: { ojo: ojos(V(0, y, z), incl), mira: V(0, 14, 2), focal: 112 },
+    camara: { ojo: ojos(V(0, y, z), incl), mira: V(0, 14, 2), focal: 112, orto: true, escala: 1.5 },
     // La pierna de atrás queda detrás y debajo de la mirada: no se dibuja.
     piernas: [{ lado: 0, cadera: cad(0), pie: delante, flexion: V(0, 1, 0), valgo: o.error === 'valgo' ? VALGO : 0 }],
     superficies: [suelo([-70, 70], [-60, 80])],
@@ -181,7 +181,7 @@ function cuadroSentadilla(k: number, o: OpcionesCuadro): Cuadro {
     return { lado: i, cadera: V(lado(i) * 9, y, z), pie, flexion: V(0, 1, 0), valgo: o.error === 'valgo' ? VALGO : 0 };
   });
   return {
-    camara: { ojo: ojos(V(0, y, z), incl), mira: V(0, 12, 4), focal: 108 },
+    camara: { ojo: ojos(V(0, y, z), incl), mira: V(0, 12, 4), focal: 108, orto: true, escala: 1.35 },
     piernas,
     superficies: [suelo([-80, 80], [-60, 80])],
   };
@@ -220,7 +220,7 @@ function cuadroHipThrust(k: number, o: OpcionesCuadro): Cuadro {
     ? mezcla3(V(0, -20, 140), V(0, -30, 170), k)
     : mezcla3(V(0, 26, 18), V(0, 30, 40), k);
   return {
-    camara: { ojo, mira, focal: 100 }, piernas, superficies: [suelo([-90, 90], [-20, 110])],
+    camara: { ojo, mira, focal: 100, orto: true, escala: 1.35 }, piernas, superficies: [suelo([-90, 90], [-20, 110])],
     textos: o.error === 'cabeza' ? [{ en: mezcla3(V(0, -20, 140), V(0, -30, 170), k), texto: 'Techo' }] : undefined,
   };
 }
@@ -230,11 +230,6 @@ const ERRORES_HT: ErrorPP[] = [
     id: 'valgo', titulo: 'Rodillas hacia dentro',
     que: 'Arriba, las rodillas se juntan y dejan de quedar sobre los pies.',
     correccion: 'Empuja las rodillas un poco hacia fuera, hacia las puntas, como contra una banda; reparte el peso entre talón y dedo gordo.',
-  },
-  {
-    id: 'cabeza', titulo: 'Cabeza hacia atrás',
-    que: 'Miras al techo en vez de a tus rodillas: casi seguro estás arqueando la zona lumbar en lugar de extender la cadera.',
-    correccion: 'Mentón recogido y mirada al frente, hacia las rodillas; la cabeza acompaña al tronco. Termina el movimiento con el glúteo, con las costillas abajo.',
   },
 ];
 
@@ -272,7 +267,7 @@ function cuadroGemelos(k: number, o: OpcionesCuadro): Cuadro {
   const piso = { ...suelo([-90, 90], [-60, 90]), lineas: [] };
   return {
     // Te asomas un poco para verte los pies: la cabeza va algo por delante.
-    camara: { ojo: ojos(V(0, -3, z), 14), mira: V(0, 36, 0), focal: 150 },
+    camara: { ojo: ojos(V(0, -3, z), 14), mira: V(0, 36, 0), focal: 150, orto: true, escala: 2.2 },
     piernas,
     superficies: [{ ...piso, puntos: piso.puntos.map((q) => V(q[0], q[1], -20)) }, escalon],
   };
@@ -298,14 +293,14 @@ export const ESCENAS: Record<EscenaId, EscenaPP> = {
   dividida: {
     id: 'dividida', titulo: 'Si bajas la mirada: tu pie de delante',
     fases: ['Arriba: peso sobre la pierna de delante', 'Abajo: bajas en vertical'],
-    queVer: ['La rodilla va hacia el 2.º–3.er dedo, no hacia dentro', 'El talón de delante sigue apoyado', 'Con paso corto, la rodilla tapa los dedos; con paso largo, los ves por delante'],
+    queVer: ['La rodilla va hacia el 2.º–3.er dedo, no hacia dentro', 'El talón de delante sigue apoyado', 'Pelvis nivelada, sin caer hacia un lado'],
     errores: ERRORES_DIVIDIDA, enfoques: Object.keys(DIVIDIDA),
     cuadro: cuadroDividida,
   },
   sentadilla: {
     id: 'sentadilla', titulo: 'Si bajas la mirada: tus pies',
     fases: ['De pie, peso en el medio del pie', 'Abajo: cadera atrás y abajo'],
-    queVer: ['Rodillas hacia las puntas, las dos por igual', 'Talones apoyados durante todo el recorrido', 'Mira solo para comprobar: al entrenar, la vista va al frente o 2 m por delante'],
+    queVer: ['Rodillas hacia las puntas, las dos por igual', 'Talones apoyados durante todo el recorrido', 'La misma distancia entre rodillas que entre pies'],
     errores: ERRORES_SENTADILLA, enfoques: Object.keys(PIES_SENTADILLA),
     cuadro: cuadroSentadilla,
   },
@@ -332,7 +327,7 @@ export const ESCENAS: Record<EscenaId, EscenaPP> = {
   hipthrust: {
     id: 'hipthrust', titulo: 'Desde el banco: lo que ves al subir',
     fases: ['Abajo: cadera cerca del suelo', 'Arriba: cadera extendida, tronco y muslos en línea'],
-    queVer: ['Arriba ves tus rodillas y el frente, no el techo', 'Rodillas sobre los pies, al ancho de las caderas', 'La cabeza acompaña al tronco (mentón recogido)'],
+    queVer: ['Rodillas sobre los pies, al ancho de las caderas', 'La cadera sube recta, sin inclinarse', 'Mira a tus rodillas, no al techo (mentón recogido)'],
     errores: ERRORES_HT, enfoques: Object.keys(PIES_HT),
     cuadro: cuadroHipThrust,
   },

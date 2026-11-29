@@ -29,12 +29,11 @@ PIEZAS = {
     'torso-frente': ('piezas', (616, 66, 723, 234), {'cuello': (669.7, 76.2), 'hombroI': (622.7, 109.6), 'hombroD': (716.9, 110.0), 'base': (668.9, 227.3)}, False),
     'torso-espalda': ('piezas', (740, 66, 849, 234), {'cuello': (794.1, 73.9), 'hombroI': (747.2, 110.2), 'hombroD': (842.5, 110.5), 'base': (794.1, 227.4)}, False),
     'torso-lado': ('piezas', (872, 66, 941, 234), {'cuello': (913.2, 75.8), 'hombro': (893.0, 101.5), 'cadera': (904.9, 225.4)}, False),
+    # Cadera de frente: la parte baja del tronco (bajo abdomen, ingle), para unir los muslos en las vistas de pierna.
+    'cadera-frente': ('piezas', (616, 176, 723, 234), {'ombligo': (668.9, 190.0), 'base': (668.9, 227.3)}, False),
     'cabeza-frente': ('piezas', (1073, 63, 1134, 145), {'arriba': (1103.5, 65.0), 'centro': (1103.5, 101.0), 'barbilla': (1103.5, 142.5)}, False),
     'cuello-frente': ('piezas', (1077, 164, 1130, 217), {'arriba': (1103.2, 174.4), 'base': (1103.5, 212.0)}, False),
     'cabeza-perfil': ('piezas', (213, 61, 279, 128), {'cabeza': (243.0, 88.0), 'cuello': (240.0, 127.0)}, False),
-    # En la lámina, «Brazo» es el brazo entero (hombro → muñeca): se parte por el codo (ver PARTIR).
-    'brazo-izq': ('piezas', (1169, 55, 1225, 233), {'hombro': (1201.2, 65.1), 'muneca': (1214.3, 222.6)}, False),
-    'brazo-der': ('piezas', (1269, 55, 1325, 233), {'hombro': (1291.7, 64.8), 'muneca': (1280.5, 222.7)}, False),
     'puno': ('piezas', (1462, 317, 1496, 357), {'muneca': (1479.0, 354.0), 'nudillos': (1479.0, 321.0)}, False),
     'muslo-izq': ('piezas', (643, 424, 712, 559), {'cadera': (682.1, 435.1), 'rodilla': (673.9, 547.8)}, False),
     'muslo-der': ('piezas', (744, 424, 815, 559), {'cadera': (776.6, 435.4), 'rodilla': (783.2, 548.2)}, False),
@@ -43,12 +42,7 @@ PIEZAS = {
     'pie-arriba': ('piezas', (1346, 448, 1393, 559), {'punta': (1369.5, 452.0), 'tobillo': (1369.5, 548.0)}, False),
 }
 
-# Piezas que se parten en dos por una articulación (fila de la pieza, en píxeles): cada mitad lleva un casquete
-# redondeado en la articulación, para que al doblarse no se vea el corte.
-PARTIR = {
-    'brazo-izq': ('codo', 88, ('hombro', 'muneca'), ('brazo-izq', 'antebrazo-izq')),
-    'brazo-der': ('codo', 88, ('hombro', 'muneca'), ('brazo-der', 'antebrazo-der')),
-}
+PARTIR: dict = {}
 
 # Una figura entera que se parte en varias piezas por filas, con casquetes redondeados en las articulaciones:
 # la pierna de perfil (tren inferior de la lámina de anatomía), sin brazos encima.
@@ -59,6 +53,25 @@ FIGURAS = {
                       {'muslo-perfil': (None, 'rodilla', [('rodilla', 17)], ('cadera', 'rodilla')),
                        'pantorrilla-perfil': ('rodilla', 'tobillo', [('rodilla', 17), ('tobillo', 9)], ('rodilla', 'tobillo')),
                        'pie-perfil': (676.0, None, [], ('tobillo', 'talon', 'punta'))}),
+    # Brazos completos de la lámina de anatomía (de frente, de lado y de espaldas): brazo, antebrazo y mano.
+    'brazo-frente': ('anatomia', (500, 52, 580, 378),
+                     {'hombro': (537.6, 63.9), 'codo': (539.0, 177.4), 'muneca': (541.7, 287.9), 'dedos': (541.0, 368.0)},
+                     {'brazo-frente': (None, 'codo', [('codo', 14)], ('hombro', 'codo')),
+                      'antebrazo-frente': ('codo', 'muneca', [('codo', 14), ('muneca', 9)], ('codo', 'muneca')),
+                      'mano-frente': ('muneca', None, [('muneca', 9)], ('muneca', 'dedos'))}),
+    'brazo-lado': ('anatomia', (598, 46, 650, 378),
+                   {'hombro': (624.7, 59.8), 'codo': (617.1, 165.8), 'muneca': (623.0, 288.6), 'dedos': (622.0, 370.0)},
+                   {'brazo-lado': (None, 'codo', [('codo', 13)], ('hombro', 'codo')),
+                    'antebrazo-lado': ('codo', 'muneca', [('codo', 13), ('muneca', 8)], ('codo', 'muneca')),
+                    'mano-lado': ('muneca', None, [('muneca', 8)], ('muneca', 'dedos'))}),
+    'brazo-atras': ('anatomia', (670, 50, 726, 378),
+                    {'hombro': (698.5, 62.0), 'codo': (698.6, 163.8), 'muneca': (700.3, 288.3), 'dedos': (700.0, 370.0)},
+                    {'brazo-atras': (None, 'codo', [('codo', 14)], ('hombro', 'codo')),
+                     'antebrazo-atras': ('codo', 'muneca', [('codo', 14), ('muneca', 9)], ('codo', 'muneca')),
+                     'mano-atras': ('muneca', None, [('muneca', 9)], ('muneca', 'dedos'))}),
+    # Pie visto de frente (para las figuras de frente; el tobillo arriba y la punta abajo).
+    'pie-frente': ('anatomia', (592, 631, 640, 708), {'tobillo': (616.0, 642.0), 'punta': (616.0, 704.0)},
+                   {'pie-frente': (None, None, [], ('tobillo', 'punta'))}),
 }
 
 # Ilustraciones: nombre: (lámina, caja, sin fondo)
@@ -174,6 +187,12 @@ def main() -> None:
                 recorte.save(SAL_P / f'{nn}.webp', 'WEBP', quality=92, method=6)
                 datos[nn] = {'w': recorte.width, 'h': recorte.height, 'anclas': {k: [v[0], round(v[1] - y_0, 1)] for k, v in anc.items()}}
             continue
+        if nombre == 'cadera-frente':
+            # El borde de arriba es un corte: se difumina para que no se vea la línea.
+            arr = np.asarray(img).astype(float)
+            rampa = np.clip(np.arange(arr.shape[0]) / 12.0, 0, 1)[:, None]
+            arr[..., 3] *= rampa
+            img = Image.fromarray(arr.clip(0, 255).astype(np.uint8), 'RGBA')
         img.save(SAL_P / f'{nombre}.webp', 'WEBP', quality=92, method=6)
         datos[nombre] = {'w': x1 - x0, 'h': y1 - y0, 'anclas': loc}
     for (lam, (x0, y0, x1, y1), arts, partes) in FIGURAS.values():
@@ -197,7 +216,7 @@ def main() -> None:
             rgba = np.dstack([a, al * 255])[q0:q1].clip(0, 255).astype(np.uint8)
             img = Image.fromarray(rgba, 'RGBA')
             img.save(SAL_P / f'{nombre}.webp', 'WEBP', quality=92, method=6)
-            datos[nombre] = {'w': img.width, 'h': img.height, 'anclas': {k: [round(loc[k][0], 1), round(loc[k][1] - q0, 1)] for k in anclas}}
+            datos[nombre] = {'w': img.width, 'h': img.height, 'anclas': {k: [round(loc[k][0], 1), round(min(max(loc[k][1] - q0, 0.0), img.height), 1)] for k in anclas}}
     (RAIZ / 'src' / 'domain' / 'piezas.json').write_text(json.dumps(datos, ensure_ascii=False, indent=1) + '\n')
     for nombre, (lam, (x0, y0, x1, y1), quitar) in LAMINAS.items():
         a = fuentes[lam][y0:y1, x0:x1]

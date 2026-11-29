@@ -59,8 +59,9 @@ export interface Pose {
 }
 
 export const LARGO = { muslo: 46, pierna: 44, tronco: 56, brazo: 28, antebrazo: 26, cuello: 8, cabeza: 10, tobillo: 8 } as const;
-const ANCHO_CADERA = 7;
-const ANCHO_HOMBROS = 14;
+/** Medio ancho entre articulaciones de cadera y de hombro (cm): proporciones de un adulto. */
+const ANCHO_CADERA = 9;
+const ANCHO_HOMBROS = 17;
 
 const rad = (g: number) => (g * Math.PI) / 180;
 const dir = (g: number): Vec => [Math.cos(rad(g)), Math.sin(rad(g))];

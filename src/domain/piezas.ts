@@ -80,22 +80,58 @@ export function tresPuntos(p: NombrePieza, a: [string, string, string], t: [Vec,
 const mas = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1]];
 const por = (a: Vec, k: number): Vec => [a[0] * k, a[1] * k];
 const medio = (a: Vec, b: Vec): Vec => por(mas(a, b), 0.5);
+const unit = (a: Vec): Vec => { const l = Math.hypot(a[0], a[1]) || 1; return [a[0] / l, a[1] / l]; };
+const dif = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1]];
+
+/**
+ * Ancho real (cm) de cada pieza, de proporciones anatómicas de un adulto: así todas las piezas guardan la misma escala
+ * aunque la lámina las dibuje a tamaños distintos (la silueta queda armónica). El largo lo da el hueso.
+ */
+export const ANCHO_CM: Partial<Record<NombrePieza, number>> = {
+  'torso-lado': 25, 'cabeza-frente': 15.5, 'cabeza-perfil': 21, 'cuello-frente': 12.5,
+  'brazo-frente': 15, 'antebrazo-frente': 9, 'brazo-lado': 10.5, 'antebrazo-lado': 8.5, 'brazo-atras': 12, 'antebrazo-atras': 9,
+  'muslo-izq': 17, 'muslo-der': 17, 'pantorrilla-izq': 11.5, 'pantorrilla-der': 11.5,
+  'muslo-perfil': 22, 'pantorrilla-perfil': 13, 'pie-frente': 10, 'pie-arriba': 10,
+};
+/** Largo real (cm) de las piezas que no van entre dos articulaciones del esqueleto: escala uniforme. */
+const LARGO_MANO = 18.5;
+const LARGO_PUNO = 9.5;
+
+/** Pieza entre dos articulaciones con su ancho anatómico. */
+const hueso = (p: NombrePieza, a0: string, a1: string, t0: Vec, t1: Vec, espejo = false): Matriz =>
+  dosPuntosAncho(p, a0, a1, t0, t1, ANCHO_CM[p] ?? 10, espejo);
+/** Pieza sin segunda articulación: se escala igual en largo y ancho, a lo largo de `dir`. */
+const uniforme = (p: NombrePieza, a0: string, a1: string, t0: Vec, dir: Vec, largo: number, espejo = false): Matriz =>
+  dosPuntos(p, a0, a1, t0, mas(t0, por(unit(dir), largo)), espejo ? -1 : 1);
+
+export interface OpcionesPiezas {
+  /** Vista de frente desde atrás. */
+  espalda?: boolean;
+  /** Las manos sostienen algo (barra, mancuernas, asas): puño en vez de mano abierta. */
+  agarra?: boolean;
+}
 
 /** Las piezas del esqueleto, en orden de dibujo (de lo más lejano a lo más cercano). */
-export function colocarPiezas(e: Esqueleto, espalda = false): Colocada[] {
+export function colocarPiezas(e: Esqueleto, op: OpcionesPiezas | boolean = {}): Colocada[] {
+  const { espalda = false, agarra = false } = typeof op === 'boolean' ? { espalda: op } : op;
   const r: Colocada[] = [];
   const pon = (pieza: NombrePieza, m: Matriz, lejano = false) => r.push({ pieza, w: PIEZAS[pieza].w, h: PIEZAS[pieza].h, m, lejano });
-  const brazo = (i: number, lado: 'izq' | 'der') => {
+  const vistaBrazo = e.vista !== 'frontal' ? 'lado' : espalda ? 'atras' : 'frente';
+  const centroTronco = S(medio(medio(e.hombro[0], e.hombro[e.hombro.length - 1]), medio(e.cadera[0], e.cadera[e.cadera.length - 1])));
+  const brazo = (i: number) => {
     const h = S(e.vista === 'frontal' ? e.hombro[i] : e.hombro[0]);
     const c = S(e.brazos[i].articulacion);
     const m = S(e.brazos[i].extremo);
     const lej = e.lejano[i] ?? false;
-    pon(`brazo-${lado}`, dosPuntos(`brazo-${lado}`, 'hombro', 'codo', h, c, 0.9), lej);
-    pon(`antebrazo-${lado}`, dosPuntos(`antebrazo-${lado}`, 'codo', 'muneca', c, m, 0.9), lej);
-    // El puño va a continuación del antebrazo.
-    const dir = [m[0] - c[0], m[1] - c[1]];
-    const l = Math.hypot(dir[0], dir[1]) || 1;
-    pon('puno', dosPuntos('puno', 'muneca', 'nudillos', m, mas(m, por([dir[0] / l, dir[1] / l], 7.5)), 0.95), lej);
+    const v = vistaBrazo;
+    // De frente o de espalda, el lado del pectoral de la pieza (su izquierda) va hacia el cuerpo.
+    const prueba = hueso(`brazo-${v}`, 'hombro', 'codo', h, c);
+    const espejo = e.vista === 'frontal' && -prueba[0] * (centroTronco[0] - h[0]) - prueba[1] * (centroTronco[1] - h[1]) < 0;
+    pon(`brazo-${v}`, hueso(`brazo-${v}`, 'hombro', 'codo', h, c, espejo), lej);
+    pon(`antebrazo-${v}`, hueso(`antebrazo-${v}`, 'codo', 'muneca', c, m, espejo), lej);
+    const dir = dif(m, c);
+    if (agarra) pon('puno', uniforme('puno', 'muneca', 'nudillos', m, dir, LARGO_PUNO), lej);
+    else pon(`mano-${v}`, uniforme(`mano-${v}`, 'muneca', 'dedos', m, dir, LARGO_MANO, espejo), lej);
   };
   const pierna = (i: number, lado: 'izq' | 'der', lejano: boolean) => {
     const cad = S(e.cadera[i]);
@@ -103,44 +139,49 @@ export function colocarPiezas(e: Esqueleto, espalda = false): Colocada[] {
     const tob = S(e.piernas[i].extremo);
     const f = pie(e, i);
     if (e.vista === 'frontal') {
-      pon(`muslo-${lado}`, dosPuntos(`muslo-${lado}`, 'cadera', 'rodilla', cad, rod, 0.82), lejano);
-      pon(`pantorrilla-${lado}`, dosPuntos(`pantorrilla-${lado}`, 'rodilla', 'tobillo', rod, tob, 0.85), lejano);
-      pon('pie-arriba', dosPuntos('pie-arriba', 'tobillo', 'punta', tob, S(f.punta), 1.1), lejano);
+      const fuera = i === 0 ? 1 : -1;
+      pon('pie-frente', hueso('pie-frente', 'tobillo', 'punta', tob, [tob[0] + fuera * 1.5, -Math.min(f.punta[1], f.talon[1])]), lejano);
+      pon(`pantorrilla-${lado}`, hueso(`pantorrilla-${lado}`, 'rodilla', 'tobillo', rod, tob), lejano);
+      pon(`muslo-${lado}`, hueso(`muslo-${lado}`, 'cadera', 'rodilla', cad, rod), lejano);
       return;
     }
     // De lado, la pierna de perfil de la lámina (el muslo trae el glúteo; la pantorrilla, el gemelo).
-    pon('pie-perfil', dosPuntos('pie-perfil', 'talon', 'punta', S(f.talon), S(f.punta)), lejano);
-    pon('pantorrilla-perfil', dosPuntos('pantorrilla-perfil', 'rodilla', 'tobillo', rod, tob, 0.95), lejano);
-    pon('muslo-perfil', dosPuntos('muslo-perfil', 'cadera', 'rodilla', cad, rod, 0.95), lejano);
+    const largoPie = Math.hypot(f.punta[0] - f.talon[0], f.punta[1] - f.talon[1]);
+    pon('pie-perfil', uniforme('pie-perfil', 'talon', 'punta', S(f.talon), dif(S(f.punta), S(f.talon)), largoPie), lejano);
+    pon('pantorrilla-perfil', hueso('pantorrilla-perfil', 'rodilla', 'tobillo', rod, tob), lejano);
+    pon('muslo-perfil', hueso('muslo-perfil', 'cadera', 'rodilla', cad, rod), lejano);
   };
+  const cuello = S(e.cuello), cabeza = S(e.cabeza);
+  const ejeCabeza = unit(dif(cabeza, cuello));
 
   if (e.vista === 'frontal') {
-    // De frente, el índice 0 queda a la derecha de la pantalla (el lado izquierdo de la persona).
+    // De frente, el índice 0 queda a la derecha de la pantalla.
     pierna(0, 'izq', false);
     pierna(1, 'der', false);
     const hI = S(e.hombro[1]), hD = S(e.hombro[0]);
     const base = medio(S(e.cadera[0]), S(e.cadera[1]));
-    // Los anclajes del tronco están en los hombros; el centro de la cadera queda algo por debajo de su base.
-    pon(espalda ? 'torso-espalda' : 'torso-frente', tresPuntos(espalda ? 'torso-espalda' : 'torso-frente', ['hombroI', 'hombroD', 'base'], [hI, hD, mas(base, [0, 4])]));
-    const cuello = S(e.cuello), cabeza = S(e.cabeza);
-    pon('cuello-frente', dosPuntos('cuello-frente', 'base', 'arriba', mas(medio(hI, hD), [0, -1]), cuello, 1));
-    pon('cabeza-frente', dosPuntos('cabeza-frente', 'barbilla', 'arriba', mas(cabeza, por([cabeza[0] - cuello[0], cabeza[1] - cuello[1]], -0.95)), mas(cabeza, por([cabeza[0] - cuello[0], cabeza[1] - cuello[1]], 1.05)), 1));
-    brazo(0, 'izq');
-    brazo(1, 'der');
+    const tronco: NombrePieza = espalda ? 'torso-espalda' : 'torso-frente';
+    pon(tronco, tresPuntos(tronco, ['hombroI', 'hombroD', 'base'], [hI, hD, mas(base, [0, 3])]));
+    const baseCuello = medio(hI, hD);
+    pon('cuello-frente', hueso('cuello-frente', 'base', 'arriba', mas(baseCuello, [0, 1]), mas(cabeza, por(ejeCabeza, -8))));
+    // Cabeza de 23 cm, de la barbilla a la coronilla.
+    pon('cabeza-frente', hueso('cabeza-frente', 'barbilla', 'arriba', mas(cabeza, por(ejeCabeza, -10.5)), mas(cabeza, por(ejeCabeza, 12.5))));
+    brazo(0);
+    brazo(1);
     return r;
   }
 
   // De lado (mirando a la derecha): primero el brazo y la pierna lejanos.
-  brazo(1, 'der');
+  brazo(1);
   pierna(1, 'der', true);
-  const cuello = S(e.cuello), cabeza = S(e.cabeza);
-  pon('cabeza-perfil', dosPuntos('cabeza-perfil', 'cuello', 'cabeza', cuello, mas(cabeza, por([cabeza[0] - cuello[0], cabeza[1] - cuello[1]], -0.12)), 1));
   const hombro = S(e.hombro[0]);
   const cadera = S(e.cadera[0]);
-  pon('torso-lado', dosPuntos('torso-lado', 'hombro', 'cadera', hombro, cadera, 0.95));
+  // Cabeza: la base del cuello sobre el hombro y el centro del cráneo sobre el de la cabeza.
+  pon('cabeza-perfil', hueso('cabeza-perfil', 'cuello', 'cabeza', mas(hombro, por(dif(cuello, hombro), 0.3)), mas(cabeza, por(ejeCabeza, 1))));
+  pon('torso-lado', hueso('torso-lado', 'hombro', 'cadera', hombro, cadera));
   // La pierna cercana va sobre el tronco: su glúteo cubre la base del tronco.
   pierna(0, 'izq', false);
-  brazo(0, 'izq');
+  brazo(0);
   return r;
 }
 

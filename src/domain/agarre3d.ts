@@ -95,7 +95,7 @@ export function vistaAncho(c: CuadroSup): VistaAncho {
   const mira = mez3(mez3(hombros[0], hombros[1], 0.5), centroManos, 0.5);
   const lado = t.delante[2] < -0.3 ? -1 : 1;
   const ojo = sum(sum(mira, esc(t.delante, 240 * lado)), esc(t.arriba, -8));
-  const camara: Camara = { ojo, mira, focal: 240 };
+  const camara: Camara = { ojo, mira, focal: 240, orto: true, escala: 1 };
   const proy = proyector(camara);
   const sinRuido: CuadroSup = { ...c, camara, superficies: c.superficies?.filter((s) => s.clase === 'banco'), medir: undefined };
   const dibujo = dibujarSup(sinRuido);

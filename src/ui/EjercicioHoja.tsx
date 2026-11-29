@@ -123,7 +123,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
   ];
   if (escena && enfoque) {
     pestanas.push({
-      id: 'vista', titulo: VISTAS[escena].tipo === 'primera' ? 'Tu vista' : 'Agarre',
+      id: 'vista', titulo: VISTAS[escena].tipo === 'primera' ? 'Tu vista' : VISTAS[escena].tipo === 'frente' ? 'De frente' : 'Agarre',
       contenido: <PrimeraPersona escena={escena} enfoque={enfoque.id} ejercicioId={ejercicio.id} musculos={musculos} nombre={ejercicio.nombre} agarre={VISTAS[escena].tipo === 'agarre' ? ej?.agarre ?? enfoque.agarre : undefined} />,
     });
   }
