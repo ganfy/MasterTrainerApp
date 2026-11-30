@@ -5,7 +5,7 @@ import {
   actualizarSerie, agregarSerie, cerrarDia, cerrarSesionesAbandonadas, eliminarSerie, iniciarSesion,
 } from './repo';
 import {
-  asegurarSesionDelDia, cargaPorZona, diaDeSemana, diaEnPlural, fechasSemana, filasDeItem, guardarPlanDia, itemsEfectivos,
+  asegurarSesionDelDia, cargaPorZona, ordenarDia, ordenarLineas, diaDeSemana, diaEnPlural, fechasSemana, filasDeItem, guardarPlanDia, itemsEfectivos,
   lineaConEjercicio, lunesDe, marcarMovilidad, medidaDe, planEfectivo, planPorZona, prepararEjercicio, primerNumero,
   reemplazarEnRutina, resumenDia, seriesAnteriores, sesionDelDia, sustituirEjercicioDelDia, textoSerie,
 } from './semana';
@@ -384,5 +384,69 @@ describe('reemplazar un ejercicio', () => {
     await expect(reemplazarEnRutina(db, rutinaInicial[2].id, 'p2-1', 'ej-puente-gluteo')).rejects.toThrow(/línea/); // una movilidad
     expect((await db.planDias.get(viernes.id))!.items).toEqual(viernes.items);
     expect(await db.cola.count()).toBe(0);
+  });
+});
+
+describe('orden de las líneas del día', () => {
+  const LUNES = '2026-11-23'; // lunes
+  const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
+
+  it('ordenarLineas sigue la lista y deja al final lo que no está en ella', () => {
+    const xs = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }];
+    expect(ids(ordenarLineas(xs, ['c', 'a']))).toEqual(['c', 'a', 'b', 'd']);
+    expect(ids(ordenarLineas(xs, []))).toEqual(['a', 'b', 'c', 'd']);
+    expect(ids(ordenarLineas(xs, undefined))).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('solo ese día: la rutina no cambia y el día se ve en el orden nuevo', async () => {
+    const lunes = (await db.planDias.where('dia').equals(0).first())!;
+    const nuevo = [...ids(lunes.items)].reverse();
+    await ordenarDia(db, lunes.id, nuevo, 'hoy', LUNES);
+    expect(ids((await db.planDias.get(lunes.id))!.items)).toEqual(ids(lunes.items));
+    const s = await sesionDelDia(db, LUNES);
+    expect(ids(itemsEfectivos(lunes, s))).toEqual(nuevo);
+    expect((await db.cola.toArray()).some((c) => c.tabla === 'sesiones' && c.registroId === s!.id)).toBe(true);
+    // Otra fecha del mismo día de la semana sigue con el orden de la rutina.
+    expect(ids(itemsEfectivos(lunes, await sesionDelDia(db, '2026-11-30')))).toEqual(ids(lunes.items));
+  });
+
+  it('en la rutina: cambia el día de la semana y esa fecha deja de llevar un orden propio', async () => {
+    const lunes = (await db.planDias.where('dia').equals(0).first())!;
+    const base = ids(lunes.items);
+    await ordenarDia(db, lunes.id, [...base].reverse(), 'hoy', LUNES);
+    const otro = [base[1], base[0], ...base.slice(2)];
+    await ordenarDia(db, lunes.id, otro, 'rutina', LUNES);
+    const plan = (await db.planDias.get(lunes.id))!;
+    expect(ids(plan.items)).toEqual(otro);
+    expect((await sesionDelDia(db, LUNES))!.orden).toEqual([]);
+    expect(ids(itemsEfectivos(plan, await sesionDelDia(db, LUNES)))).toEqual(otro);
+  });
+
+  it('dejar el orden de la rutina no crea sesión, y quita el orden propio si había', async () => {
+    const lunes = (await db.planDias.where('dia').equals(0).first())!;
+    const base = ids(lunes.items);
+    await ordenarDia(db, lunes.id, base, 'hoy', LUNES);
+    expect(await sesionDelDia(db, LUNES)).toBeUndefined();
+    await ordenarDia(db, lunes.id, [...base].reverse(), 'hoy', LUNES);
+    await ordenarDia(db, lunes.id, base, 'hoy', LUNES);
+    expect((await sesionDelDia(db, LUNES))!.orden).toEqual([]);
+  });
+
+  it('rechaza un orden que no trae exactamente las líneas de la rutina', async () => {
+    const lunes = (await db.planDias.where('dia').equals(0).first())!;
+    const base = ids(lunes.items);
+    await expect(ordenarDia(db, lunes.id, base.slice(1), 'hoy', LUNES)).rejects.toThrow(/cambió/);
+    await expect(ordenarDia(db, lunes.id, [...base.slice(1), 'inventada'], 'rutina', LUNES)).rejects.toThrow(/cambió/);
+    await expect(ordenarDia(db, lunes.id, [base[0], ...base], 'hoy', LUNES)).rejects.toThrow(/cambió/);
+    await expect(ordenarDia(db, 'no-existe', base, 'hoy', LUNES)).rejects.toThrow(/ya no tiene/);
+  });
+
+  it('el orden del día convive con un reemplazo del mismo día', async () => {
+    const lunes = (await db.planDias.where('dia').equals(0).first())!;
+    await sustituirEjercicioDelDia(db, LUNES, 'p0-1', 'ej-puente-gluteo');
+    await ordenarDia(db, lunes.id, [...ids(lunes.items)].reverse(), 'hoy', LUNES);
+    const lineas = itemsEfectivos(lunes, await sesionDelDia(db, LUNES));
+    expect(lineas[lineas.length - 1].id).toBe(lunes.items[0].id);
+    expect(lineas.find((l) => l.id === 'p0-1')!.refId).toBe('ej-puente-gluteo');
   });
 });

@@ -62,6 +62,8 @@ export interface Sesion {
   movilidadIds: string[];
   /** Reemplazos solo de este día: id de la línea de la rutina → ejercicio que se hizo en su lugar. */
   sustituciones: Record<string, Sustitucion>;
+  /** Orden de las líneas de la rutina solo de este día (ids de línea). Vacío o ausente = el de la rutina. */
+  orden?: string[];
 }
 
 export interface Serie {

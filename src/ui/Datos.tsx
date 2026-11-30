@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { exportarTodo, fechaLocal, importarTodo } from '../db/repo';
+import { FORMATO_PAQUETE, importarPaquete } from '../db/rutinas';
 import { asegurarSemilla } from '../seed/importar';
 import { borrarTodoConNube, sincronizarAhora, useEstadoSync, vaciarNube } from '../sync/cliente';
 import { Cuenta } from './Cuenta';
@@ -44,6 +45,22 @@ export function Datos() {
     }
   }
 
+  const esPaquete = (archivo as { formato?: unknown } | null)?.formato === FORMATO_PAQUETE;
+
+  /** Un archivo de rutinas se suma a lo que hay; solo una exportación completa reemplaza los datos. */
+  async function sumarRutinas() {
+    try {
+      const r = await importarPaquete(db, archivo);
+      setArchivo(null); setNombreArchivo('');
+      if (entrada.current) entrada.current.value = '';
+      const aviso = r.desconocidos.length ? ` No encontré en el catálogo: ${r.desconocidos.join(', ')}.` : '';
+      setMensaje({ tipo: 'ok', texto: `Sumé ${r.rutinas} rutinas y ${r.consideraciones} consideraciones, sin cambiar nada de lo demás. Míralas en Entrenamiento → Rutinas.${aviso}` });
+      void sincronizarAhora();
+    } catch (e) {
+      setMensaje({ tipo: 'error', texto: (e as Error).message });
+    }
+  }
+
   async function importar() {
     try {
       await importarTodo(db, archivo);
@@ -81,9 +98,14 @@ export function Datos() {
 
       <article className="tarjeta">
         <h2>Importar</h2>
-        <p className="suave">Reemplaza los datos actuales por los de un archivo exportado antes.</p>
+        <p className="suave">Reemplaza los datos actuales por los de un archivo exportado antes. Un archivo de rutinas, en cambio, se suma sin borrar nada.</p>
         <input ref={entrada} type="file" accept="application/json,.json" aria-label="Archivo de exportación" onChange={(e) => void leer(e.target.files?.[0])} />
-        {archivo !== null && (
+        {archivo !== null && esPaquete && (
+          <button type="button" className="principal" onClick={() => void sumarRutinas()}>
+            Sumar las rutinas de «{nombreArchivo}»
+          </button>
+        )}
+        {archivo !== null && !esPaquete && (
           <button type="button" className="peligro" onClick={() => void importar()}>
             Reemplazar mis datos con «{nombreArchivo}»
           </button>

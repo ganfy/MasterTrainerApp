@@ -185,10 +185,49 @@ export const sinNota = { nota: undefined } as const;
 /** Las líneas de la rutina de un día aplicando los reemplazos que hay en su sesión. Se puede aplicar dos veces sin cambiar nada. */
 export function itemsEfectivos(plan: PlanDia | undefined, sesion: Sesion | undefined): ItemEfectivo[] {
   const reemplazos = sesion?.sustituciones ?? {};
-  return (plan?.items ?? []).map((it: ItemEfectivo) => {
+  const lineas = (plan?.items ?? []).map((it: ItemEfectivo) => {
     const r = it.tipo === 'ejercicio' && !it.sustituidoDe ? reemplazos[it.id] : undefined;
     return r ? { ...it, ...r, ...sinNota, sustituidoDe: it } : it;
   });
+  return ordenarLineas(lineas, sesion?.orden);
+}
+
+/** Pone las líneas en el orden de la lista de ids; las que no estén en la lista (agregadas después) van al final, como estaban. */
+export function ordenarLineas<T extends { id: string }>(items: readonly T[], orden: readonly string[] | undefined): T[] {
+  if (!orden || orden.length === 0) return [...items];
+  const pos = new Map(orden.map((id, i) => [id, i]));
+  return [...items.filter((i) => pos.has(i.id)).sort((a, b) => pos.get(a.id)! - pos.get(b.id)!), ...items.filter((i) => !pos.has(i.id))];
+}
+
+/**
+ * Cambia el orden de las líneas de un día. `ids` es el orden nuevo y debe traer exactamente las líneas de la rutina.
+ * «hoy»: solo esa fecha (la rutina no cambia; si queda igual que la rutina, se quita el orden propio de la sesión).
+ * «rutina»: el día de la semana, todas las semanas; esa fecha deja de llevar un orden propio porque se ve el que se acaba de elegir.
+ */
+export async function ordenarDia(db: MasterTrainerDB, planId: string, ids: readonly string[], alcance: 'hoy' | 'rutina', fecha: string, ahora = new Date()) {
+  const plan = await db.planDias.get(planId);
+  if (!plan) throw new Error('Ese día ya no tiene rutina.');
+  const actuales = new Set(plan.items.map((i) => i.id));
+  if (ids.length !== actuales.size || new Set(ids).size !== ids.length || ids.some((id) => !actuales.has(id))) {
+    throw new Error('La rutina de este día cambió mientras reordenabas. Vuelve a abrirla.');
+  }
+  if (alcance === 'rutina') {
+    const porId = new Map(plan.items.map((i) => [i.id, i]));
+    await guardarPlanDia(db, { ...plan, items: ids.map((id) => porId.get(id)!) });
+    const s = await sesionDelDia(db, fecha);
+    if (s?.orden?.length) {
+      await db.sesiones.update(s.id, { orden: [] });
+      await marcarSucio(db, 'sesiones', s.id);
+    }
+    return;
+  }
+  const igualAlaRutina = ids.every((id, i) => plan.items[i].id === id);
+  const existente = await sesionDelDia(db, fecha);
+  // Dejar el orden de la rutina no debe crear una sesión.
+  if (igualAlaRutina && !existente?.orden?.length) return;
+  const s = existente ?? await asegurarSesionDelDia(db, fecha, ahora);
+  await db.sesiones.update(s.id, { orden: igualAlaRutina ? [] : [...ids] });
+  await marcarSucio(db, 'sesiones', s.id);
 }
 
 export interface PlanEfectivo extends Omit<PlanDia, 'items'> {

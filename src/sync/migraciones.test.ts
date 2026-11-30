@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import sql001 from '../../supabase/migrations/001_esquema_inicial.sql?raw';
 import sql002 from '../../supabase/migrations/002_rutina_semanal.sql?raw';
 import sql003 from '../../supabase/migrations/003_reemplazos_por_dia.sql?raw';
+import sql008 from '../../supabase/migrations/008_orden_del_dia.sql?raw';
 import sql004 from '../../supabase/migrations/004_semaforo_y_prehab.sql?raw';
 import sql005 from '../../supabase/migrations/005_semilla_catalogo_v3.sql?raw';
 import ejercicios from '../seed/ejercicios.json';
@@ -173,5 +174,13 @@ describe('migración 007: rutinas guardadas y consideraciones', () => {
     for (const col of ['nombre', 'enfoque', 'items', 'creada', 'tipo', 'titulo', 'texto', 'condicion_id', 'ejercicio_ids', 'zona_ids', 'activa']) {
       expect(sql007, col).toMatch(new RegExp(`\\b${col}\\b`));
     }
+  });
+});
+
+describe('migración 008 (orden del día)', () => {
+  it('añade a sesiones una columna orden (lista) aditiva, con valor por defecto', () => {
+    expect(sql008).toMatch(/alter table public\.sesiones/i);
+    expect(sql008).toMatch(/add column if not exists orden jsonb not null default '\[\]'::jsonb/i);
+    expect(sql008).toMatch(/jsonb_typeof\(orden\) = 'array'/i);
   });
 });

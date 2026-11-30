@@ -17,6 +17,7 @@ import { NotasLinea } from './NotasLinea';
 import { BotonGuia, MusculosMini } from './Musculos';
 import { MolestiasEjercicio } from './MolestiasEjercicio';
 import { ReemplazarHoja, type Alcance } from './Reemplazar';
+import { ReordenarDiaHoja } from './ReordenarDia';
 import { AvisoEjercicio, AvisoMovilidad, BannerAlertas, useSemaforo } from './Semaforo';
 import { categoriaDe } from '../domain/prehab';
 import type { ResultadoZona } from '../domain/semaforo';
@@ -139,6 +140,7 @@ function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movili
   semaforos: ReadonlyMap<string, ResultadoZona> | null; onEditar: () => void;
 }) {
   const [cerrando, setCerrando] = useState(false);
+  const [reordenando, setReordenando] = useState(false);
   const futuro = fecha > hoy;
   const r = resumenDia(fecha, plan, ejercicios, sesion, series);
   const pct = r.planificadas ? Math.min(100, Math.round((r.hechas / r.planificadas) * 100)) : 0;
@@ -160,7 +162,10 @@ function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movili
           <p className="suave cap">{fmtLargo(fecha)}</p>
           <h2 className="titulo-dia">{plan.titulo}</h2>
         </div>
-        <button type="button" className="secundario" onClick={onEditar}>Editar rutina</button>
+        <div className="fila">
+          {plan.items.length > 1 && <button type="button" className="secundario" onClick={() => setReordenando(true)}>Reordenar</button>}
+          <button type="button" className="secundario" onClick={onEditar}>Editar rutina</button>
+        </div>
       </div>
 
       {plan.items.length === 0 ? (
@@ -225,6 +230,7 @@ function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movili
           )}
         </>
       )}
+      {reordenando && <ReordenarDiaHoja planId={plan.id} fecha={fecha} nombreDia={DIAS[diaIdx]} lineas={delDia.items} futuro={futuro} onCerrar={() => setReordenando(false)} />}
       {cerrando && <CerrarDiaHoja fecha={fecha} sesion={sesion} onCerrar={() => setCerrando(false)} />}
     </>
   );
