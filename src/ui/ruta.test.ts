@@ -30,8 +30,20 @@ describe('rutas', () => {
 describe('menú', () => {
   it('las zonas activas llevan a una ruta y las demás quedan en construcción', () => {
     const activas = ZONAS.filter((z) => z.ruta).map((z) => z.id);
-    expect(activas).toEqual(['entrenamiento', 'prehab', 'molestias', 'patrones', 'consideraciones', 'datos']);
-    expect(ZONAS.filter((z) => !z.ruta).map((z) => z.titulo)).toEqual(['Hipótesis', 'Tests']);
+    expect(activas).toEqual(['entrenamiento', 'prehab', 'molestias', 'patrones', 'consideraciones', 'tests', 'datos']);
+    expect(ZONAS.filter((z) => !z.ruta).map((z) => z.titulo)).toEqual(['Hipótesis']);
     expect(new Set(ZONAS.map((z) => z.id)).size).toBe(ZONAS.length);
+  });
+});
+
+describe('ruta de tests', () => {
+  it('lista y ficha de un test, ida y vuelta', () => {
+    expect(parseRuta('#/tests')).toEqual({ zona: 'tests', testId: null });
+    expect(parseRuta('#/tests/te-wall-angel')).toEqual({ zona: 'tests', testId: 'te-wall-angel' });
+    expect(hashDe({ zona: 'tests', testId: 'te-wall-angel' })).toBe('#/tests/te-wall-angel');
+    expect(hashDe({ zona: 'tests', testId: null })).toBe('#/tests');
+  });
+  it('un id raro no se usa', () => {
+    expect(parseRuta('#/tests/<script>')).toEqual({ zona: 'tests', testId: null });
   });
 });

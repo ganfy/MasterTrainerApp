@@ -612,3 +612,34 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .tarjeta.inactiva { opacity: .7; border-style: dashed; }
 .fila-btn.marcada { border-color: var(--acento); background: var(--acento-suave); }
 textarea.campo { resize: vertical; line-height: 1.4; }
+
+/* ---------- Tests ---------- */
+.visualmente-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lista-tests { list-style: none; margin: .4rem 0; padding: 0; display: grid; gap: .5rem; }
+.fila-test { width: 100%; display: grid; gap: .3rem; text-align: left; padding: .7rem .8rem; }
+.fila-test-ultima { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; font-size: .92rem; }
+.insignia.res-ok { background: var(--sem-verde-fondo); color: var(--sem-verde); border-color: var(--sem-verde-linea); }
+.insignia.res-no { background: var(--sem-rojo-fondo); color: var(--sem-rojo); border-color: var(--sem-rojo-linea); }
+.insignia.res-pend { background: var(--sem-amarillo-fondo); color: var(--sem-amarillo); border-color: var(--sem-amarillo-linea); }
+.insignia.res-sin { background: transparent; color: var(--suave); border-style: dashed; }
+.res-ok { color: var(--sem-verde); } .res-no { color: var(--sem-rojo); } .res-pend { color: var(--sem-amarillo); } .res-sin { color: var(--suave); }
+.insignia.toca { background: var(--acento-suave); color: var(--acento); border-color: var(--acento); }
+.tarjeta.pendiente-24 { border-color: var(--sem-amarillo-linea); }
+.atras-local { border: none; background: transparent; color: var(--acento); padding: .3rem 0; min-height: 40px; }
+.demo-test { margin: .6rem 0; }
+.demo-test figcaption { margin-top: .3rem; }
+.tabla-scroll { overflow-x: auto; }
+.tabla-tests { width: 100%; border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.tabla-tests th, .tabla-tests td { padding: .45rem .4rem; border-bottom: 1px solid var(--linea); text-align: left; white-space: nowrap; }
+.tabla-tests thead th { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); }
+.tabla-tests tbody th { font-weight: 600; }
+.registro-lado { display: grid; gap: .35rem; margin: .5rem 0; }
+.registro-etiqueta { font-weight: 600; }
+.criterios-test { margin: 0; padding-left: 1.2rem; display: grid; gap: .25rem; }
+.valor-test { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px 3.2rem; gap: .4rem; align-items: center; }
+.valor-test > button { font-size: 1.4rem; padding: 0; min-height: 52px; }
+.valor-test .campo.num { min-height: 52px; font-size: 1.3rem; }
+.vista-previa { background: var(--fondo); border: 1px dashed var(--linea); border-radius: 10px; padding: .5rem .7rem; font-size: .92rem; }
+.casilla { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.casilla input { width: 22px; height: 22px; }
+.mejora { color: var(--sem-verde); font-weight: 600; } .empeora { color: var(--sem-rojo); font-weight: 600; }

@@ -55,6 +55,8 @@ export class MasterTrainerDB extends Dexie {
     });
     // Rutinas guardadas (plantillas de día) y consideraciones especiales: datos de la usuaria, se sincronizan.
     this.version(6).stores({ rutinas: 'id, nombre', consideraciones: 'id, tipo' });
+    // Tests: criterio personal que sustituye al general (fila personal del catálogo) y tomas que agrupan los lados.
+    this.version(7).stores({ tests: 'id, evaluaId, sustituyeId', resultadosTest: 'id, testId, fecha, toma' });
   }
 }
 

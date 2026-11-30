@@ -2,6 +2,9 @@ import type { MasterTrainerDB } from '../db/db';
 import { validarPrehab } from '../domain/prehab';
 import { validarReglasSemaforo } from '../domain/semaforo';
 import { validarTrazabilidad } from '../domain/trazabilidad';
+import { CONDICIONES } from '../domain/adaptaciones';
+import { UNIDADES_TEST } from '../domain/listas';
+import { validarCriterios } from '../domain/tests';
 import type { Arista, Ejercicio, Movilidad, PlanDia, Regla, RutinaPrehab, Test, Zona } from '../domain/types';
 import zonas from './zonas.json';
 import ejercicios from './ejercicios.json';
@@ -13,7 +16,7 @@ import reglas from './reglas.json';
 import rutina from './rutina.json';
 
 /** Súbela cuando cambie el contenido de la semilla; la app la reimporta al iniciar. */
-export const VERSION_SEMILLA = 8;
+export const VERSION_SEMILLA = 9;
 
 export interface Semilla {
   zonas: Zona[];
@@ -70,7 +73,25 @@ export function validarSemilla(s: Semilla): string[] {
   errores.push(...validarReglasSemaforo(s.reglas));
   // El prehab: categorías y grupos de listas cerradas, zonas que existen y rutinas con entradas del catálogo.
   errores.push(...validarPrehab(s.movilidades, s.rutinasPrehab, s.zonas.map((z) => z.id)));
+  errores.push(...validarTests(s));
   return errores;
+}
+
+/** Tests: criterio estructurado válido, unidad de la lista, zona, condiciones y demostración que existen. */
+export function validarTests(s: Pick<Semilla, 'tests' | 'zonas' | 'ejercicios' | 'movilidades'>): string[] {
+  const e: string[] = [];
+  const zonas = new Set(s.zonas.map((z) => z.id));
+  const conds = new Set<string>(CONDICIONES.map((c) => c.id));
+  const demos = new Set([...s.ejercicios.map((x) => x.id), ...s.movilidades.map((x) => x.id)]);
+  for (const t of s.tests) {
+    for (const p of validarCriterios(t.criterios, t)) e.push(`test ${t.id}: ${p}`);
+    if (!UNIDADES_TEST.includes(t.unidad as never)) e.push(`test ${t.id}: unidad «${t.unidad}» fuera de la lista`);
+    if (!zonas.has(t.evaluaId)) e.push(`test ${t.id}: zona desconocida ${t.evaluaId}`);
+    for (const c of t.condicionIds ?? []) if (!conds.has(c)) e.push(`test ${t.id}: condición desconocida ${c}`);
+    if (t.demoId && !demos.has(t.demoId)) e.push(`test ${t.id}: demostración desconocida ${t.demoId}`);
+    if (t.sustituyeId || t.aplicaA !== 'general') e.push(`test ${t.id}: la semilla solo lleva tests generales`);
+  }
+  return e;
 }
 
 /**

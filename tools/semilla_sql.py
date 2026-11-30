@@ -2,7 +2,10 @@
 """Genera el SQL del catálogo semilla (src/seed/*.json) para Supabase.
 
 Uso:
-  python3 tools/semilla_sql.py completo            → supabase/migrations/005_semilla_catalogo_v3.sql (todo, idempotente)
+  python3 tools/semilla_sql.py completo            → supabase/migrations/010_semilla_catalogo_v4.sql (todo, idempotente)
+
+La 005 queda como estaba cuando se aplicó (catálogo v3). La 010 es la que se genera desde la semilla: va después de la 009,
+que añade las columnas de los tests (criterios, condiciones, demostración).
   python3 tools/semilla_sql.py hashes              → consulta SQL que devuelve «id:hash» por fila de la nube
   python3 tools/semilla_sql.py comparar <json>     → compara el resultado de esa consulta con la semilla
   python3 tools/semilla_sql.py delta <json> <dir>  → escribe en <dir> solo lo que falta o cambió, en trozos pequeños
@@ -46,7 +49,8 @@ TABLAS = {
         ('origen_dato', 'origenDato', 't')]),
     'tests': ('tests', 'tests', [
         ('nombre', 'nombre', 't'), ('evalua_id', 'evaluaId', 't'), ('procedimiento', 'procedimiento', 't'),
-        ('unidad', 'unidad', 't'), ('criterio_referencia', 'criterioReferencia', 't'), ('con_lado', 'conLado', 'b')]),
+        ('unidad', 'unidad', 't'), ('criterio_referencia', 'criterioReferencia', 't'), ('con_lado', 'conLado', 'b'),
+        ('criterios', 'criterios', 'j'), ('condicion_ids', 'condicionIds', 'a'), ('demo_id', 'demoId', 't')]),
 }
 
 def q(s):
@@ -162,12 +166,12 @@ def pendientes(nube):
 def main():
     cmd = sys.argv[1]
     if cmd == 'completo':
-        cab = ('-- 005: catálogo semilla v3 (aplicado en el proyecto de Supabase como «semilla_catalogo_v3_*», en trozos).\n'
-               '-- 103 ejercicios (42 unilaterales), 59 entradas de prehab, 22 rutinas de prehab y 13 reglas del semáforo.\n'
+        cab = ('-- 010: catálogo semilla v4 (generado desde src/seed/*.json; requiere la 009).\n'
+               '-- 103 ejercicios (42 unilaterales), 59 entradas de prehab, 22 rutinas de prehab, 16 reglas y 8 tests con criterio estructurado.\n'
                '-- Todo el contenido es borrador generado por un modelo (fuente «por completar»): pendiente de fuentes y revisión profesional.\n'
                '-- Idempotente: no toca filas personales ni reescribe las que ya son iguales. Generado con tools/semilla_sql.py.\n\n')
         trozos = [upsert(t, cargar(TABLAS[t][0])) for t in ('ejercicios', 'movilidades', 'rutinas_prehab', 'reglas', 'aristas', 'tests')]
-        with open(os.path.join(RAIZ, 'supabase', 'migrations', '005_semilla_catalogo_v3.sql'), 'w', encoding='utf-8') as f:
+        with open(os.path.join(RAIZ, 'supabase', 'migrations', '010_semilla_catalogo_v4.sql'), 'w', encoding='utf-8') as f:
             f.write(cab + '\n'.join(trozos))
         print('escrito', sum(len(t) for t in trozos), 'caracteres')
     elif cmd == 'hashes-filas':

@@ -9,12 +9,12 @@ let n = 0;
 const nuevaDB = () => new MasterTrainerDB(`test-seed-${++n}`);
 
 describe('semilla mínima', () => {
-  it('tiene de 80 a 120 ejercicios, unas 15 zonas y 2 tests', () => {
+  it('tiene de 80 a 120 ejercicios, unas 15 zonas y la batería de 8 tests', () => {
     const n = semillaIncluida.ejercicios.length;
     expect(n).toBeGreaterThanOrEqual(80);
     expect(n).toBeLessThanOrEqual(120);
     expect(semillaIncluida.zonas).toHaveLength(15);
-    expect(semillaIncluida.tests).toHaveLength(2);
+    expect(semillaIncluida.tests).toHaveLength(8);
   });
 
   it('todos los registros tienen metadatos de trazabilidad completos', () => {
@@ -88,7 +88,7 @@ describe('semilla mínima', () => {
     await importarSemilla(db);
     expect(await db.ejercicios.count()).toBe(semillaIncluida.ejercicios.length);
     expect(await db.zonas.count()).toBe(15);
-    expect(await db.tests.count()).toBe(2);
+    expect(await db.tests.count()).toBe(8);
     expect(await db.movilidades.count()).toBe(semillaIncluida.movilidades.length);
     expect(await db.rutinasPrehab.count()).toBe(semillaIncluida.rutinasPrehab.length);
     expect(await db.reglas.count()).toBe(semillaIncluida.reglas.length);
@@ -127,5 +127,22 @@ describe('validarTrazabilidad', () => {
     const r = { ...base, fuente: 'terapia personal', origen: 'terapia personal' };
     expect(validarTrazabilidad(r)).not.toEqual([]);
     expect(validarTrazabilidad({ ...r, aplicaA: 'personal' })).toEqual([]);
+  });
+});
+
+describe('batería de tests', () => {
+  it('cada test tiene criterio estructurado, condiciones, demostración y trazabilidad de borrador', async () => {
+    const { validarTests } = await import('./importar');
+    expect(validarTests(semillaIncluida)).toEqual([]);
+    for (const t of semillaIncluida.tests) {
+      expect(t, t.id).toMatchObject({ estado: 'borrador', generadoPorModelo: true, fuente: 'por completar', aplicaA: 'general' });
+      expect(t.condicionIds?.length, t.id).toBeGreaterThan(0);
+      expect(t.demoId, t.id).toBeTruthy();
+    }
+  });
+  it('la validación detecta criterios mal formados y condiciones que no existen', async () => {
+    const { validarTests } = await import('./importar');
+    const malo = { ...semillaIncluida.tests[0], criterios: [{ tipo: 'simetria', minPct: 0 }], condicionIds: ['inventada'] } as never;
+    expect(validarTests({ ...semillaIncluida, tests: [malo] }).length).toBe(2);
   });
 });

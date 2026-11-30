@@ -125,3 +125,15 @@ export type TipoItemPlan = (typeof TIPOS_ITEM_PLAN)[number];
 /** Qué es una consideración especial: una condición que ya tienes, algo que no haces por ahora, un rango de movimiento o un principio de progresión. */
 export const TIPOS_CONSIDERACION = ['condicion', 'restriccion', 'rango', 'principio'] as const;
 export type TipoConsideracion = (typeof TIPOS_CONSIDERACION)[number];
+
+// Tests
+/** Unidad en que se mide un test. «sí/no» guarda 1 (sí) o 0 (no). */
+export const UNIDADES_TEST = ['cm', 'repeticiones', 'segundos', 'sí/no'] as const;
+export type UnidadTest = (typeof UNIDADES_TEST)[number];
+
+/**
+ * Tipos de criterio de un test: un mínimo o un máximo por lado, la simetría entre lados (lado peor / lado mejor × 100)
+ * o un sí/no. Un test puede llevar varios y pasa solo si cumple todos.
+ */
+export const TIPOS_CRITERIO = ['minimo', 'maximo', 'simetria', 'si-no'] as const;
+export type TipoCriterio = (typeof TIPOS_CRITERIO)[number];

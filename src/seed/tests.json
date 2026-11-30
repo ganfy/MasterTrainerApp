@@ -3,10 +3,115 @@
     "id": "te-rodilla-pared",
     "nombre": "Rodilla a la pared",
     "evaluaId": "z-tobillo",
-    "procedimiento": "De pie frente a una pared, con el pie apoyado, acerca la rodilla a la pared sin levantar el talón. Aleja el pie hasta el punto máximo en que aún toca. Mide la distancia del dedo gordo a la pared.",
+    "procedimiento": "De pie frente a una pared, con el pie apoyado, acerca la rodilla a la pared sin levantar el talón. Aleja el pie hasta el punto máximo en que la rodilla aún toca. Mide la distancia del dedo gordo a la pared.",
     "unidad": "cm",
-    "criterioReferencia": "Referencia inicial por validar: comparar ambos lados; una diferencia marcada entre lados merece atención.",
+    "criterioReferencia": "Referencia inicial por validar (borrador generado por un modelo, no clínica): al menos 10 cm por lado y simetría de al menos 90 %.",
     "conLado": true,
+    "criterios": [
+      {
+        "tipo": "minimo",
+        "valor": 10
+      },
+      {
+        "tipo": "simetria",
+        "minPct": 90
+      }
+    ],
+    "condicionIds": [
+      "tobillo-rigido"
+    ],
+    "demoId": "mov-tobillo-pared",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "te-talon-una-pierna",
+    "nombre": "Elevación de talón a una pierna",
+    "evaluaId": "z-tobillo",
+    "procedimiento": "De pie sobre una pierna en el borde de un escalón, con un dedo apoyado en la pared solo para el equilibrio. Sube de puntillas todo lo que puedas y baja con control, a un ritmo lento (1 s arriba, 1 s abajo). Cuenta las repeticiones hasta que ya no subas igual de alto o pierdas el ritmo.",
+    "unidad": "repeticiones",
+    "criterioReferencia": "Referencia inicial por validar (borrador generado por un modelo, no clínica): al menos 20 repeticiones por lado y simetría de al menos 90 %.",
+    "conLado": true,
+    "criterios": [
+      {
+        "tipo": "minimo",
+        "valor": 20
+      },
+      {
+        "tipo": "simetria",
+        "minPct": 90
+      }
+    ],
+    "condicionIds": [
+      "tobillo-rigido",
+      "pie-plano"
+    ],
+    "demoId": "ej-gemelos-unilateral",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "te-sentadilla-una-pierna-espejo",
+    "nombre": "Sentadilla a una pierna frente al espejo",
+    "evaluaId": "z-rodilla",
+    "procedimiento": "Frente a un espejo, de pie sobre una pierna, baja despacio hasta rozar una caja o un banco alto (rodilla doblada unos 60°) y sube, 5 veces. Cuenta como «sí» si en las 5 la rodilla sigue la línea del 2.º–3.er dedo sin irse hacia dentro, la pelvis no cae del lado libre y el tronco no se tuerce. Para si molesta.",
+    "unidad": "sí/no",
+    "criterioReferencia": "Referencia inicial por validar (borrador generado por un modelo, no clínica): 5 repeticiones limpias con cada pierna (sí en los dos lados).",
+    "conLado": true,
+    "criterios": [
+      {
+        "tipo": "si-no"
+      }
+    ],
+    "condicionIds": [
+      "valgo",
+      "pata-de-ganso",
+      "ligamento-medial"
+    ],
+    "demoId": "ej-sentadilla-una-pierna-caja",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "te-step-down-lateral",
+    "nombre": "Step-down lateral",
+    "evaluaId": "z-rotula",
+    "procedimiento": "De pie de lado sobre un escalón de 15–20 cm, apoyado en una pierna, baja despacio el talón de la otra hasta rozar el suelo y vuelve a subir. Cuenta las repeticiones limpias (rodilla sobre el 2.º–3.er dedo, pelvis nivelada, sin molestia) hasta que pierdas la alineación o llegues a 15. Para si molesta la rótula.",
+    "unidad": "repeticiones",
+    "criterioReferencia": "Referencia inicial por validar (borrador generado por un modelo, no clínica): al menos 12 repeticiones limpias por lado (tope 15) y simetría de al menos 90 %.",
+    "conLado": true,
+    "criterios": [
+      {
+        "tipo": "minimo",
+        "valor": 12
+      },
+      {
+        "tipo": "simetria",
+        "minPct": 90
+      }
+    ],
+    "condicionIds": [
+      "condromalacia"
+    ],
+    "demoId": "ej-step-down",
     "fuente": "por completar",
     "origen": "investigación",
     "estado": "borrador",
@@ -22,8 +127,114 @@
     "evaluaId": "z-cadera",
     "procedimiento": "Acostada boca arriba con una rodilla flexionada y el pie apoyado, eleva la cadera y mantén la pelvis nivelada. Cuenta repeticiones limpias hasta que la técnica se pierda.",
     "unidad": "repeticiones",
-    "criterioReferencia": "Referencia inicial por validar: comparar ambos lados.",
+    "criterioReferencia": "Referencia inicial por validar (borrador generado por un modelo, no clínica): al menos 15 repeticiones limpias por lado y simetría de al menos 90 %.",
     "conLado": true,
+    "criterios": [
+      {
+        "tipo": "minimo",
+        "valor": 15
+      },
+      {
+        "tipo": "simetria",
+        "minPct": 90
+      }
+    ],
+    "condicionIds": [
+      "valgo",
+      "lumbar"
+    ],
+    "demoId": "ej-puente-una-pierna",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "te-plancha-lateral",
+    "nombre": "Plancha lateral",
+    "evaluaId": "z-lumbar",
+    "procedimiento": "De lado, con el antebrazo bajo el hombro y los pies uno sobre otro, eleva la cadera hasta que el cuerpo quede en línea y mantén. Mide los segundos hasta que la cadera baje o el cuerpo se gire. El lado es el del brazo de apoyo.",
+    "unidad": "segundos",
+    "criterioReferencia": "Referencia inicial por validar (borrador generado por un modelo, no clínica): al menos 45 s por lado y simetría de al menos 90 %.",
+    "conLado": true,
+    "criterios": [
+      {
+        "tipo": "minimo",
+        "valor": 45
+      },
+      {
+        "tipo": "simetria",
+        "minPct": 90
+      }
+    ],
+    "condicionIds": [
+      "lumbar",
+      "hiperlaxitud"
+    ],
+    "demoId": "ej-plancha-lateral",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "te-copenhague-corta",
+    "nombre": "Plancha de Copenhague corta",
+    "evaluaId": "z-ingle",
+    "procedimiento": "De lado, con el antebrazo bajo el hombro y la rodilla de la pierna de arriba apoyada en un banco (versión corta: el apoyo queda por encima de la rodilla), eleva la cadera hasta alinear el cuerpo y mantén. La pierna de abajo cuelga suelta. Mide los segundos hasta perder la línea. El lado es el de la pierna apoyada en el banco. Para si molesta la cara interna de la rodilla.",
+    "unidad": "segundos",
+    "criterioReferencia": "Referencia inicial por validar (borrador generado por un modelo, no clínica): al menos 20 s por lado y simetría de al menos 90 %.",
+    "conLado": true,
+    "criterios": [
+      {
+        "tipo": "minimo",
+        "valor": 20
+      },
+      {
+        "tipo": "simetria",
+        "minPct": 90
+      }
+    ],
+    "condicionIds": [
+      "pata-de-ganso",
+      "ligamento-medial"
+    ],
+    "demoId": "ej-plancha-copenhague",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true
+  },
+  {
+    "id": "te-wall-angel",
+    "nombre": "Wall angel",
+    "evaluaId": "z-escapula",
+    "procedimiento": "De pie con la espalda contra la pared, los talones a un palmo de ella y la lumbar sin arquear. Con los brazos en «W», codos y dorso de las muñecas en la pared, deslízalos hacia arriba hasta donde puedas sin despegarlos y vuelve, 5 veces. Cuenta como «sí» si en las 5 no se despegan codos ni muñecas, la lumbar no se arquea, los hombros no suben hacia las orejas y no molesta.",
+    "unidad": "sí/no",
+    "criterioReferencia": "Referencia inicial por validar (borrador generado por un modelo, no clínica): 5 repeticiones limpias (sí).",
+    "conLado": false,
+    "criterios": [
+      {
+        "tipo": "si-no"
+      }
+    ],
+    "condicionIds": [
+      "discinesia-escapular",
+      "hombro"
+    ],
+    "demoId": "mov-deslizamientos-pared",
     "fuente": "por completar",
     "origen": "investigación",
     "estado": "borrador",

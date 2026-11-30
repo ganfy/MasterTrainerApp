@@ -17,6 +17,7 @@ import { Prehab } from './Prehab';
 import { Rutinas } from './Rutinas';
 import { navegar, useRuta, type PestañaEntrenamiento, type PestañaPrehab } from './ruta';
 import { Semana } from './Semana';
+import { Tests } from './Tests';
 
 const PESTAÑAS: { id: PestañaEntrenamiento; texto: string }[] = [
   { id: 'semana', texto: 'Semana' },
@@ -93,6 +94,12 @@ export function App() {
         <>
           <BarraZona titulo="Consideraciones" />
           <main className="contenedor"><Consideraciones /></main>
+        </>
+      )}
+      {ruta.zona === 'tests' && (
+        <>
+          <BarraZona titulo="Tests" />
+          <main className="contenedor"><Tests testId={ruta.testId} /></main>
         </>
       )}
       {ruta.zona === 'entrenamiento' && (

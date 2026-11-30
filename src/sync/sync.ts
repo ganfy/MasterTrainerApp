@@ -1,6 +1,6 @@
 import type { MasterTrainerDB } from '../db/db';
 import { PREFIJO_CURSOR } from '../db/repo';
-import { TABLAS_CATALOGO, TABLAS_DATOS, aLocal, aRemoto, type ConfigTabla } from './mapa';
+import { TABLAS_CATALOGO, TABLAS_DATOS, TABLAS_PERSONALES, aLocal, aRemoto, type ConfigTabla } from './mapa';
 import type { Remoto } from './remoto';
 
 export interface ResultadoSync {
@@ -16,7 +16,7 @@ const LOTE_BAJADA = 1000;
 export async function empujar(db: MasterTrainerDB, remoto: Remoto): Promise<{ subidos: number; borrados: number }> {
   let subidos = 0;
   let borrados = 0;
-  for (const cfg of TABLAS_DATOS) {
+  for (const cfg of [...TABLAS_PERSONALES, ...TABLAS_DATOS]) {
     const pendientes = await db.cola.where('tabla').equals(cfg.local).toArray();
     for (let i = 0; i < pendientes.length; i += LOTE_SUBIDA) {
       const lote = pendientes.slice(i, i + LOTE_SUBIDA);
@@ -69,7 +69,8 @@ async function traerTabla(db: MasterTrainerDB, remoto: Remoto, cfg: ConfigTabla,
 /** Baja catálogo y datos nuevos desde la nube. */
 export async function traer(db: MasterTrainerDB, remoto: Remoto): Promise<number> {
   let bajados = 0;
-  for (const cfg of TABLAS_CATALOGO) bajados += await traerTabla(db, remoto, cfg, false);
+  // En el catálogo, un criterio personal sin subir también manda sobre lo que baja.
+  for (const cfg of TABLAS_CATALOGO) bajados += await traerTabla(db, remoto, cfg, TABLAS_PERSONALES.some((p) => p.local === cfg.local));
   for (const cfg of TABLAS_DATOS) bajados += await traerTabla(db, remoto, cfg, true);
   return bajados;
 }

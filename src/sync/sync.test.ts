@@ -338,3 +338,18 @@ describe('rutinas guardadas y consideraciones', () => {
     expect(await b.rutinas.count()).toBe(0);
   });
 });
+
+describe('criterio personal de un test', () => {
+  it('sube como fila personal, nunca sube el catálogo general, y baja en otro dispositivo', async () => {
+    const { guardarCriterioPersonal } = await import('../db/tests');
+    const a = await nuevaDB();
+    const p = await guardarCriterioPersonal(a, 'te-rodilla-pared', [{ tipo: 'minimo', valor: 13 }], true);
+    await sincronizar(a, remoto);
+    const subidos = remoto.activas('tests');
+    expect(subidos.map((f) => f.id)).toEqual([p.id]);
+    expect(subidos[0]).toMatchObject({ aplica_a: 'personal', sustituye_id: 'te-rodilla-pared', criterios: [{ tipo: 'minimo', valor: 13 }] });
+    const b = await nuevaDB();
+    await traer(b, remoto);
+    expect((await b.tests.get(p.id))?.sustituyeId).toBe('te-rodilla-pared');
+  });
+});

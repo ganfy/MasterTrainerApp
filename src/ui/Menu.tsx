@@ -20,7 +20,7 @@ export const ZONAS: Zona[] = [
   { id: 'patrones', titulo: 'Patrones', texto: 'Qué ejercicios y cargas coinciden con tus molestias, y qué prehab hacer antes.', ruta: { zona: 'patrones' } },
   { id: 'consideraciones', titulo: 'Consideraciones', texto: 'Condiciones, rangos y ejercicios que no haces por ahora: se ven junto a cada ejercicio.', ruta: { zona: 'consideraciones' } },
   { id: 'hipotesis', titulo: 'Hipótesis', texto: 'Ideas que la app propone y tú confirmas o descartas.' },
-  { id: 'tests', titulo: 'Tests', texto: 'Pruebas de fuerza y movilidad para seguir tu progreso.' },
+  { id: 'tests', titulo: 'Tests', texto: 'Pruebas por lado para ver cómo estás respecto a ti misma y qué te falta.', ruta: { zona: 'tests', testId: null } },
   { id: 'datos', titulo: 'Mis datos', texto: 'Exportar, importar, cuenta y sincronización.', ruta: { zona: 'datos' } },
 ];
 

@@ -18,6 +18,15 @@ export const TABLAS_CATALOGO: ConfigTabla[] = [
   { local: 'aristas', remota: 'aristas', tiempos: [] },
 ];
 
+/**
+ * Tablas del catálogo donde la usuaria también escribe filas personales (`aplicaA: 'personal'`): su criterio propio de
+ * un test. Esas filas suben como los datos; las generales nunca entran en la cola. Van antes que los datos (los
+ * resultados pueden apuntar a un test personal).
+ */
+export const TABLAS_PERSONALES: ConfigTabla[] = [
+  { local: 'tests', remota: 'tests', tiempos: [] },
+];
+
 /** Datos de la usuaria: suben y bajan. El orden respeta las claves foráneas (sesiones antes que series). */
 export const TABLAS_DATOS: ConfigTabla[] = [
   { local: 'sesiones', remota: 'sesiones', tiempos: ['inicio', 'fin'] },

@@ -4,7 +4,8 @@ import sql002 from '../../supabase/migrations/002_rutina_semanal.sql?raw';
 import sql003 from '../../supabase/migrations/003_reemplazos_por_dia.sql?raw';
 import sql008 from '../../supabase/migrations/008_orden_del_dia.sql?raw';
 import sql004 from '../../supabase/migrations/004_semaforo_y_prehab.sql?raw';
-import sql005 from '../../supabase/migrations/005_semilla_catalogo_v3.sql?raw';
+import sql009 from '../../supabase/migrations/009_tests_criterios.sql?raw';
+import sql010 from '../../supabase/migrations/010_semilla_catalogo_v4.sql?raw';
 import ejercicios from '../seed/ejercicios.json';
 import movilidades from '../seed/movilidades.json';
 import rutinasPrehab from '../seed/rutinasPrehab.json';
@@ -14,8 +15,9 @@ import tests from '../seed/tests.json';
 import {
   ACCIONES_SEMAFORO, APLICA_A, CATEGORIAS_PREHAB, CONFIANZAS, CUALIDADES, ESTADOS, ESTADOS_HIPOTESIS, GRUPOS_PREHAB,
   LADOS, LADOS_SERIE, MEDIDAS, MOMENTOS, MOMENTOS_PREHAB, ORIGEN_DATO, ORIGENES, PATRONES, SENALES_ALARMA,
-  TIPOS_ARISTA, TIPOS_CARGA, TIPOS_CONSIDERACION, TIPOS_REGLA,
+  TIPOS_ARISTA, TIPOS_CARGA, TIPOS_CONSIDERACION, TIPOS_CRITERIO, TIPOS_REGLA, UNIDADES_TEST,
 } from '../domain/listas';
+import { validarCriterios } from '../domain/tests';
 
 // Las listas cerradas viven en dos sitios: src/domain/listas.ts (la app) y los CHECK de las migraciones (la nube).
 // Si se desalinean, la nube rechaza filas que la app considera válidas y la sincronización se atasca sin avisar.
@@ -99,9 +101,9 @@ describe('migraciones: seguridad', () => {
   });
 });
 
-// La migración 005 la genera tools/semilla_sql.py a partir de src/seed/*.json. Si se edita la semilla y no se
-// regenera, la nube se queda con otro catálogo que la app: «python3 tools/semilla_sql.py completo».
-describe('migración 005: está al día con la semilla', () => {
+// La migración 010 la genera tools/semilla_sql.py a partir de src/seed/*.json (la 005 quedó como se aplicó). Si se
+// edita la semilla y no se regenera, la nube se queda con otro catálogo que la app: «python3 tools/semilla_sql.py completo».
+describe('migración 010: está al día con la semilla', () => {
   type Fila = { id: string };
   // Para cada tabla: sus filas y los textos de cada fila que deben aparecer tal cual en la migración.
   const tablas: [string, readonly Fila[], (f: never) => string[]][] = [
@@ -110,12 +112,12 @@ describe('migración 005: está al día con la semilla', () => {
     ['rutinas_prehab', rutinasPrehab, (f: { nombre: string; objetivo: string }) => [f.nombre, f.objetivo]],
     ['reglas', reglas, (f: { explicacion: string }) => [f.explicacion]],
     ['aristas', aristas, (f: { origenId: string; destinoId: string }) => [f.origenId, f.destinoId]],
-    ['tests', tests, (f: { nombre: string; procedimiento: string }) => [f.nombre, f.procedimiento]],
+    ['tests', tests, (f: { nombre: string; procedimiento: string; criterios: unknown }) => [f.nombre, f.procedimiento, JSON.stringify(f.criterios)]],
   ];
 
   function bloque(tabla: string): string {
-    const m = sql005.match(new RegExp(`insert into public\\.${tabla} \\([^)]*\\) values\\n([\\s\\S]*?)\\non conflict`));
-    if (!m) throw new Error(`la migración 005 no tiene el insert de ${tabla}`);
+    const m = sql010.match(new RegExp(`insert into public\\.${tabla} \\([^)]*\\) values\\n([\\s\\S]*?)\\non conflict`));
+    if (!m) throw new Error(`la migración 010 no tiene el insert de ${tabla}`);
     return m[1];
   }
 
@@ -139,6 +141,36 @@ describe('migración 005: está al día con la semilla', () => {
     expect(movilidades.length).toBe(59);
     expect(rutinasPrehab.length).toBe(22);
     expect(reglas.length).toBe(16);
+    expect(tests.length).toBe(8);
+  });
+});
+
+describe('migración 009: tests con criterio estructurado', () => {
+  it('las columnas nuevas son aditivas (con valor por defecto u opcionales)', () => {
+    expect(sql009).toMatch(/add column if not exists criterios jsonb not null default '\[\]'::jsonb/);
+    expect(sql009).toMatch(/add column if not exists condicion_ids text\[\] not null default '\{\}'/);
+    expect(sql009).toMatch(/add column if not exists demo_id text,/);
+    expect(sql009).toMatch(/add column if not exists sustituye_id text references public\.tests\(id\)/);
+    expect(sql009).toMatch(/add column if not exists toma uuid/);
+    expect(sql009).toMatch(/add column if not exists molestia_id uuid;/);
+  });
+
+  it('el CHECK de los tipos de criterio y el de la unidad coinciden con las listas de la app', () => {
+    const tipos = [...sql009.matchAll(/e->>'tipo' in \(([^)]*)\)/g)].map((m) => orden(textos(m[1])));
+    expect(tipos[0]).toEqual(orden(TIPOS_CRITERIO));
+    esperaLista('unidad', UNIDADES_TEST, sql009);
+  });
+
+  it('el criterio personal se sube sin enviar la usuaria: user_id toma auth.uid() por defecto', () => {
+    expect(sql009).toMatch(/alter table public\.tests alter column user_id set default auth\.uid\(\)/);
+    expect(sql009).toMatch(/check \(sustituye_id is null or aplica_a = 'personal'\)/);
+  });
+
+  it('cada test de la semilla tiene criterios válidos para la app (y por tanto para el CHECK)', () => {
+    for (const t of tests) {
+      expect(validarCriterios(t.criterios, t), t.id).toEqual([]);
+      expect(UNIDADES_TEST as readonly string[], t.id).toContain(t.unidad);
+    }
   });
 });
 

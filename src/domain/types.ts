@@ -1,6 +1,6 @@
 import type {
   AplicaA, CategoriaPrehab, Confianza, Cualidad, Estado, EstadoHipotesis, GrupoPrehab, Lado, LadoSerie, Momento,
-  Medida, MomentoPrehab, Origen, OrigenDato, Patron, Senal, TipoArista, TipoCarga, TipoConsideracion, TipoItemPlan, TipoRegla,
+  Medida, MomentoPrehab, Origen, OrigenDato, Patron, Senal, TipoArista, TipoCarga, TipoConsideracion, TipoItemPlan, TipoRegla, UnidadTest,
 } from './listas';
 
 export interface Trazabilidad {
@@ -97,14 +97,30 @@ export interface Molestia {
   trasHacer?: string[] | null;
 }
 
+/** Criterio estructurado de un test (ver `src/domain/tests.ts`). */
+export type Criterio =
+  | { tipo: 'minimo'; valor: number }
+  | { tipo: 'maximo'; valor: number }
+  | { tipo: 'simetria'; minPct: number }
+  | { tipo: 'si-no' };
+
 export interface Test extends Trazabilidad {
   id: string;
   nombre: string;
-  evaluaId: string; // zona o capacidad
+  evaluaId: string; // zona principal que evalúa (las demás, en las aristas «evalúa»)
   procedimiento: string;
-  unidad: string;
+  unidad: UnidadTest | string;
+  /** Texto del criterio, para leerlo; el que decide es `criterios`. */
   criterioReferencia: string;
   conLado: boolean;
+  /** Pasa si cumple todos. Ausente o vacío en filas de versiones anteriores: sin criterio, no pasa. */
+  criterios?: Criterio[];
+  /** Condiciones del catálogo de adaptaciones a las que se vincula. */
+  condicionIds?: string[];
+  /** Ejercicio o entrada de prehab cuyo dibujo sirve de demostración. */
+  demoId?: string | null;
+  /** Fila personal que sustituye el criterio de un test general (manda sobre él). */
+  sustituyeId?: string | null;
 }
 
 export interface ResultadoTest {
@@ -113,7 +129,12 @@ export interface ResultadoTest {
   fecha: string;
   lado: Lado;
   valor: number;
+  /** Lo calcula `evaluarToma` al guardar (nunca se teclea); al mostrar se recalcula con el criterio vigente. */
   pasa: boolean;
+  /** Agrupa los lados de una misma toma. */
+  toma?: string | null;
+  /** Molestia (o «sin molestia») registrada al hacer el test. */
+  molestiaId?: string | null;
 }
 
 /**
