@@ -113,7 +113,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .cu-trab { fill: #d11f2a; stroke: none; }
 .cu-trab.principal { fill-opacity: calc(.5 + .45 * var(--esfuerzo, 1)); }
 .cu-trab.secundario { fill-opacity: calc(.22 + .26 * var(--esfuerzo, 1)); }
-.sil-grupo.lejano .sil-relleno { fill: #e3d9d9; }
+.cu .sil-relleno.lejano { fill: #e3d9d9; }
 .sil-grupo.lejano .cu-m { fill: #d49c97; }
 .sil-grupo.lejano .cu-t { fill: #e5d8d0; }
 .sil-grupo.lejano .cu-trab { fill-opacity: calc(.28 + .3 * var(--esfuerzo, 1)); }
