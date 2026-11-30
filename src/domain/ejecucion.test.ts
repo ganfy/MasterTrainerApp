@@ -167,4 +167,26 @@ describe('ilustraciones de ejecución', () => {
       for (const [, y] of todosLosPuntos(esq)) expect(y).toBeGreaterThan(-4);
     }
   });
+
+  it('ninguna articulación da más de media vuelta entre la posición inicial y la final (salvo el brazo que se lanza en los saltos)', () => {
+    // Los ángulos se interpolan como números: pasar de -90° a 180° gira 270° por delante en vez de 90° por detrás.
+    const CAMPOS = new Set(['T', 't', 's', 'u', 'f']);
+    const LANZA_BRAZOS = new Set(['ej-aterrizaje', 'ej-sentadilla-salto', 'ej-salto-cajon', 'ej-salto-lateral', 'ej-comba', 'ej-salto-vertical', 'ej-aterrizaje-unipodal', 'ej-zancada-salto']);
+    const vueltas = (a: unknown, b: unknown, ruta: string, fuera: string[]): void => {
+      if (typeof a === 'number' && typeof b === 'number') {
+        if (CAMPOS.has(ruta.split('.').pop()!) && Math.abs(a - b) > 180) fuera.push(`${ruta}: ${a} → ${b}`);
+      } else if (a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a)) {
+        for (const k of Object.keys(a)) if (k in b) vueltas((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], `${ruta}.${k}`, fuera);
+      }
+    };
+    for (const e of ejercicios) {
+      const ej = ejecucionDe(e);
+      if (!ej) continue;
+      const fuera: string[] = [];
+      vueltas(ej.poses[0], ej.poses[1], 'poses', fuera);
+      if (ej.control) vueltas(ej.control.poses[0], ej.control.poses[1], 'control', fuera);
+      const raros = LANZA_BRAZOS.has(e.id) ? fuera.filter((f) => !/\.B[12]\.[uf]:/.test(f)) : fuera;
+      expect(raros, e.id).toEqual([]);
+    }
+  });
 });

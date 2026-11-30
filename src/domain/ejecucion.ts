@@ -332,7 +332,7 @@ const PROPIAS: Record<string, Ejecucion> = {
     props: [{ t: 'disco', en: 'mano', r: 4 }],
     poses: [
       { h: [0, 98], T: 90, P1: { a: [0, 8], d: 1 }, P2: { t: -95, s: -95 }, B1: { u: -90, f: -90 } },
-      { h: [-14, 86], T: 12, P1: { a: [0, 8], d: 1 }, P2: { t: 190, s: 190 }, B1: { u: -90, f: -90 } },
+      { h: [-14, 86], T: 12, P1: { a: [0, 8], d: 1 }, P2: { t: -170, s: -170 }, B1: { u: -90, f: -90 } },
     ],
     ajustes: [
       { texto: 'Mancuerna en la mano del lado contrario a la pierna de apoyo (opcional).', ancla: { seg: 'antebrazo', k: 1 }, d: [22, 6] },
@@ -818,7 +818,8 @@ const controlSentadilla = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>, props
   PROPIAS['ej-bird-dog'] = {
     vista: 'lateral', titulo: 'Vista lateral',
     fases: ['En cuadrupedia, espalda larga y abdomen firme', 'Estira un brazo y la pierna contraria sin girar la pelvis'],
-    poses: [{ ...CUAD, B2: { u: -90, f: -90 } }, { ...CUAD, P1: { t: 180, s: 180 }, P2: { t: -90, s: 180 }, B2: { u: 0, f: 0 } }],
+    // La pierna sube hacia atrás: el muslo pasa de -90° (vertical) a -180° (horizontal, hacia atrás). Con 180° daría la vuelta por delante.
+    poses: [{ ...CUAD, B2: { u: -90, f: -90 } }, { ...CUAD, P1: { t: -180, s: 180 }, P2: { t: -90, s: 180 }, B2: { u: 0, f: 0 } }],
     guias: [{ t: 'linea', de: 'cadera', a: 'hombro', mas: 8 }],
     claves: ['Pelvis nivelada, sin girar', 'Zona lumbar neutra, sin arquear'],
     musculos: { primarios: ['glúteo mayor', 'erectores espinales'], secundarios: ['abdominales', 'deltoides'] },
