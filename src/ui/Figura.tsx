@@ -3,6 +3,7 @@ import type { Ejecucion, Guia, Prop, VistaControl } from '../domain/ejecucion';
 import { EsquemaAgarre } from './AgarreEsquema';
 import { puntosDeEsqueleto, type Puntos } from '../domain/alineacion';
 import { colocarPiezas } from '../domain/piezas';
+import { CuerpoVectorial } from './CuerpoVectorial';
 import type { Capa } from '../domain/primeraPersona';
 import { silueta, type NivelMusculo } from '../domain/silueta';
 import { curvaVaiven } from './vaiven';
@@ -215,14 +216,33 @@ export function CapaSvg({ c }: { c: Capa }) {
  * en rojo (con fusión «multiplicar», así se ve la textura de la ilustración) y su intensidad sigue `--esfuerzo`.
  * Las zonas que carga el ejercicio se marcan con anillos.
  */
-export function Muneco({ e, zonas, musculos = {}, espalda = false, agarra = false }: {
+/** Músculos del tren inferior: si el ejercicio trabaja uno como principal, su figura usa el muñeco vectorial. */
+const TREN_INFERIOR = new Set([
+  'cuádriceps', 'isquiotibiales', 'glúteo mayor', 'glúteo medio', 'glúteo menor', 'aductores', 'gemelos', 'sóleo',
+  'tibial anterior', 'estabilizadores del tobillo', 'flexores de cadera', 'tensor de la fascia lata', 'rotadores externos de cadera',
+]);
+export const esTrenInferior = (m: Resaltados): boolean => Object.entries(m).some(([k, n]) => n === 'principal' && TREN_INFERIOR.has(k));
+
+export function Muneco({ e, zonas, musculos = {}, espalda = false, agarra = false, vectorial }: {
   e: Esqueleto; zonas: string[]; musculos?: Resaltados; espalda?: boolean;
   /** Las manos sostienen algo: puño en vez de mano abierta. */
   agarra?: boolean;
+  /** Cuerpo vectorial (cada músculo una pieza) en vez de las piezas ilustradas; por defecto, en los ejercicios de tren inferior. */
+  vectorial?: boolean;
 }) {
+  const marcas = marcasDeZonas(e, zonas);
+  if (vectorial ?? esTrenInferior(musculos)) {
+    return (
+      <g className="fig-cuerpo">
+        <CuerpoVectorial e={e} musculos={musculos} espalda={espalda} />
+        {marcas.map((m) => m.puntos.map((q, k) => (
+          <circle key={`${m.id}-${k}`} cx={q[0]} cy={y(q[1])} r={m.id === 'z-rotula' || m.id === 'z-aquiles' ? 3.4 : 4.6} className="fig-zona" />
+        )))}
+      </g>
+    );
+  }
   const piezas = colocarPiezas(e, { espalda, agarra });
   const s = silueta(e, musculos, espalda);
-  const marcas = marcasDeZonas(e, zonas);
   return (
     <g className="fig-cuerpo">
       {piezas.map((p, i) => (

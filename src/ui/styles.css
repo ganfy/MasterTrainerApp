@@ -103,6 +103,20 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .sil-musculo.principal { fill-opacity: calc(.42 + .5 * var(--esfuerzo, 1)); stroke-opacity: calc(.4 + .5 * var(--esfuerzo, 1)); }
 .sil-musculo.secundario { fill-opacity: calc(.18 + .2 * var(--esfuerzo, 1)); stroke-opacity: .35; stroke-dasharray: 1.6 1.2; }
 .sil-grupo.lejano .sil-musculo { fill-opacity: calc(.25 + .3 * var(--esfuerzo, 1)); }
+/* Muñeco vectorial: cada músculo es una pieza rosada sobre un cuerpo claro (como la lámina); los que trabajan se tiñen de rojo según --esfuerzo. */
+.cu .sil-borde { stroke-width: .85; stroke: #77707c; }
+.cu .sil-relleno { fill: #f4eeee; }
+.cu .sil-linea { stroke: #c9bfc0; }
+.cu-m { fill: var(--cu-grad, #eba9a3); stroke: #f6efef; stroke-width: .5; stroke-linejoin: round; }
+.cu-t { fill: #f7f0ea; stroke: #e2d3cb; stroke-width: .3; stroke-linejoin: round; }
+.cu-l { fill: none; stroke: #d98f89; stroke-width: .3; stroke-linecap: round; }
+.cu-trab { fill: #d11f2a; stroke: none; }
+.cu-trab.principal { fill-opacity: calc(.5 + .45 * var(--esfuerzo, 1)); }
+.cu-trab.secundario { fill-opacity: calc(.22 + .26 * var(--esfuerzo, 1)); }
+.sil-grupo.lejano .sil-relleno { fill: #e3d9d9; }
+.sil-grupo.lejano .cu-m { fill: #d49c97; }
+.sil-grupo.lejano .cu-t { fill: #e5d8d0; }
+.sil-grupo.lejano .cu-trab { fill-opacity: calc(.28 + .3 * var(--esfuerzo, 1)); }
 .ejecucion { display: grid; gap: .4rem; }
 .fase { margin: 0; min-height: 2.6em; font-weight: 600; text-align: center; }
 .fase-fila { display: flex; align-items: center; gap: .7rem; }

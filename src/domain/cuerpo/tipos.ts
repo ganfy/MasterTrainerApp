@@ -1,0 +1,33 @@
+import type { PuntoArte } from './geometria';
+import type { Hueso } from './rig';
+
+/**
+ * Una pieza dibujada del muñeco vectorial. `h`: el hueso al que sigue; con una mezcla `[hueso, otro, alto, bajo]`
+ * los vértices de la referencia por encima de `alto` (cm) siguen al primero, los de debajo de `bajo` al segundo y los
+ * de en medio se reparten (así un glúteo o la banda iliotibial se doblan con la articulación y no se cortan).
+ */
+export type Anclaje = Hueso | readonly [Hueso, Hueso, number, number];
+
+/**
+ * Cómo se leen los puntos de `p`:
+ * - `tile` (por defecto en los huesos largos y el tronco): `(u, s)`. `u` va a lo largo del hueso (0 = articulación
+ *   de arriba, 1 = la de abajo; en el tronco, de la cadera al hombro) y `s` de lado a lado (+1 = el borde delantero o
+ *   externo del perfil, −1 = el trasero o interno). Así los músculos encajan en el perfil del cuerpo y comparten bordes.
+ * - `cm`: `(x, y)` en cm de la pose de referencia (para lo pequeño: pie, rótula, glúteo).
+ */
+export type Sistema = 'tile' | 'cm';
+
+export interface Pieza {
+  id: string;
+  /** Músculo de la app (de `REGIONES` en silueta.ts) que se marca cuando el ejercicio lo trabaja. */
+  m?: string;
+  /** Músculo (con relieve), tendón o fascia (claros) o línea suelta (fibras, pliegues). */
+  t: 'm' | 't' | 'l';
+  h: Anclaje;
+  p: readonly PuntoArte[];
+  sis?: Sistema;
+  /** Las líneas sueltas son trazos abiertos. */
+  abierta?: boolean;
+  /** De frente o de espaldas el cuerpo es simétrico: se dibuja también la pieza espejada con el otro lado. */
+  sim?: boolean;
+}

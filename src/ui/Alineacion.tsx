@@ -253,7 +253,7 @@ function FiguraEsqueleto({ v, idx, k, zonas, ghost }: { v: Extract<VistaTecnica,
       <Escenario props={props} />
       <Palancas props={props} e={e} />
       {fantasma && <FantasmaMuneco e={fantasma} />}
-      <Muneco e={e} zonas={zonas} />
+      <Muneco e={e} zonas={zonas} vectorial />
       <Accesorios props={props} e={e} />
       {Object.entries(v.fijos ?? {}).filter(([nombre]) => !nombre.startsWith('_')).map(([nombre, q]) => <circle key={nombre} className="al-fijo" cx={q[0]} cy={-q[1]} r={2.4} />)}
       <CapaMarcas v={v} med={med} lecturas={v.marcas.map((m) => leer(m, med, k))} />

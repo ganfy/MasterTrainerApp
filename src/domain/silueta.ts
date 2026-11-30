@@ -14,26 +14,26 @@ type Perfil = ReadonlyArray<readonly [number, number, number]>;
 
 // ---------- Perfiles ----------
 // Vista lateral: el primer ancho es la cara anterior (delante) y el segundo la posterior.
-const MUSLO_L: Perfil = [[0, 7.4, 8.2], [0.12, 7.9, 8.1], [0.3, 8.1, 7.5], [0.5, 7.5, 6.7], [0.7, 6.5, 5.8], [0.87, 5.3, 4.9], [1, 5.1, 4.6]];
-const PIERNA_L: Perfil = [[0, 4.5, 4.7], [0.1, 4.1, 5.8], [0.25, 3.7, 6.2], [0.42, 3.2, 5.0], [0.6, 2.8, 3.5], [0.8, 2.4, 2.5], [1, 2.5, 2.6]];
-const BRAZO_L: Perfil = [[0, 5.0, 5.0], [0.18, 4.9, 4.8], [0.42, 3.8, 4.2], [0.66, 3.4, 3.6], [0.86, 2.9, 3.0], [1, 2.7, 2.8]];
-const ANTEBRAZO_L: Perfil = [[0, 2.8, 2.9], [0.2, 3.3, 3.1], [0.45, 2.8, 2.6], [0.8, 2.0, 1.9], [1, 1.8, 1.7]];
-const MANO: Perfil = [[0, 1.8, 1.7], [0.35, 2.3, 2.1], [0.75, 2.0, 1.7], [1, 1.1, 0.9]];
+export const MUSLO_L: Perfil = [[0, 7.4, 8.2], [0.12, 7.9, 8.1], [0.3, 8.1, 7.5], [0.5, 7.5, 6.7], [0.7, 6.5, 5.8], [0.87, 5.3, 4.9], [1, 5.1, 4.6]];
+export const PIERNA_L: Perfil = [[0, 4.5, 4.7], [0.1, 4.1, 5.8], [0.25, 3.7, 6.2], [0.42, 3.2, 5.0], [0.6, 2.8, 3.5], [0.8, 2.4, 2.5], [1, 2.5, 2.6]];
+export const BRAZO_L: Perfil = [[0, 5.0, 5.0], [0.18, 4.9, 4.8], [0.42, 3.8, 4.2], [0.66, 3.4, 3.6], [0.86, 2.9, 3.0], [1, 2.7, 2.8]];
+export const ANTEBRAZO_L: Perfil = [[0, 2.8, 2.9], [0.2, 3.3, 3.1], [0.45, 2.8, 2.6], [0.8, 2.0, 1.9], [1, 1.8, 1.7]];
+export const MANO: Perfil = [[0, 1.8, 1.7], [0.35, 2.3, 2.1], [0.75, 2.0, 1.7], [1, 1.1, 0.9]];
 // Vista frontal: el primer ancho es la cara externa (lateral) y el segundo la interna (medial).
-const MUSLO_F: Perfil = [[0, 7.4, 6.6], [0.15, 7.5, 6.3], [0.35, 6.9, 5.5], [0.6, 5.9, 4.7], [0.85, 4.7, 4.3], [1, 4.5, 4.3]];
-const PIERNA_F: Perfil = [[0, 4.3, 4.3], [0.12, 4.5, 5.1], [0.28, 4.3, 5.2], [0.5, 3.5, 3.8], [0.75, 2.5, 2.7], [1, 2.2, 2.4]];
-const BRAZO_F: Perfil = [[0, 5.6, 4.0], [0.2, 4.9, 3.7], [0.5, 3.8, 3.4], [0.8, 3.1, 2.9], [1, 2.8, 2.7]];
-const ANTEBRAZO_F: Perfil = [[0, 2.8, 2.7], [0.25, 3.2, 3.0], [0.6, 2.5, 2.3], [1, 1.8, 1.7]];
+export const MUSLO_F: Perfil = [[0, 7.4, 6.6], [0.15, 7.5, 6.3], [0.35, 6.9, 5.5], [0.6, 5.9, 4.7], [0.85, 4.7, 4.3], [1, 4.5, 4.3]];
+export const PIERNA_F: Perfil = [[0, 4.3, 4.3], [0.12, 4.5, 5.1], [0.28, 4.3, 5.2], [0.5, 3.5, 3.8], [0.75, 2.5, 2.7], [1, 2.2, 2.4]];
+export const BRAZO_F: Perfil = [[0, 5.6, 4.0], [0.2, 4.9, 3.7], [0.5, 3.8, 3.4], [0.8, 3.1, 2.9], [1, 2.8, 2.7]];
+export const ANTEBRAZO_F: Perfil = [[0, 2.8, 2.7], [0.25, 3.2, 3.0], [0.6, 2.5, 2.3], [1, 1.8, 1.7]];
 
 /** Tronco de lado (u: 0 = cadera, 1 = hombro, sobre la columna; v en cm, positivo hacia delante). */
-const TRONCO_DELANTE: ReadonlyArray<readonly [number, number]> = [
+export const TRONCO_DELANTE: ReadonlyArray<readonly [number, number]> = [
   [-0.07, 5.8], [0.04, 7.8], [0.22, 7.4], [0.44, 7.8], [0.56, 9.6], [0.64, 10.8], [0.73, 10.0], [0.81, 8.2], [0.92, 7.0], [1.02, 5.6], [1.07, 3.6],
 ];
-const TRONCO_DETRAS: ReadonlyArray<readonly [number, number]> = [
+export const TRONCO_DETRAS: ReadonlyArray<readonly [number, number]> = [
   [-0.13, -4.6], [-0.06, -10.2], [0.05, -10.8], [0.16, -9.4], [0.29, -7.4], [0.45, -7.6], [0.62, -9.0], [0.8, -9.2], [0.95, -7.4], [1.03, -5.6], [1.07, -3.8],
 ];
 /** Tronco de frente: medio ancho (cm) a cada altura. */
-const TRONCO_FRENTE: ReadonlyArray<readonly [number, number]> = [
+export const TRONCO_FRENTE: ReadonlyArray<readonly [number, number]> = [
   [-0.1, 1.5], [-0.07, 10.2], [0.03, 14.0], [0.17, 12.6], [0.33, 10.2], [0.5, 10.8], [0.66, 12.2], [0.82, 13.0], [0.94, 14.2], [1.0, 13.0], [1.05, 6.0], [1.07, 3.6],
 ];
 
@@ -81,7 +81,7 @@ function marcoTronco(e: Esqueleto, positivo: 'izq' | 'der' | Vec): Marco {
 }
 
 /** Interpolación suave de un perfil en `u` (columna 1 o 2). */
-function anchoEn(p: Perfil | ReadonlyArray<readonly [number, number]>, u: number, col = 1): number {
+export function anchoEn(p: Perfil | ReadonlyArray<readonly [number, number]>, u: number, col = 1): number {
   if (u <= p[0][0]) return p[0][col] as number;
   for (let i = 1; i < p.length; i++) {
     if (u <= p[i][0]) {

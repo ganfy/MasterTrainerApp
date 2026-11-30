@@ -1,0 +1,41 @@
+import type { Vec } from '../figura';
+
+/** Punto de una pieza dibujada: [x, y] en cm de la pose de referencia (y hacia arriba); con un 1 detrás es una esquina. */
+export type PuntoArte = readonly [number, number] | readonly [number, number, 1];
+
+/** Lee una lista de puntos en texto: «7.4,-5 8.1,-14 5,-46!» (con «!» el vértice es una esquina, sin suavizar). */
+export function puntos(s: string): PuntoArte[] {
+  return s.trim().split(/\s+/).map((t) => {
+    const esquina = t.endsWith('!');
+    const [x, y] = t.replace('!', '').split(',').map(Number);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error(`Punto mal escrito: «${t}»`);
+    return esquina ? ([x, y, 1] as const) : ([x, y] as const);
+  });
+}
+
+/** Espejo en x (la pierna o el brazo del otro lado). */
+export const espejar = (p: readonly PuntoArte[]): PuntoArte[] => p.map((q) => (q.length === 3 ? ([-q[0], q[1], 1] as const) : ([-q[0], q[1]] as const)));
+
+const n1 = (n: number) => Math.round(n * 10) / 10;
+/** Del mundo (altura hacia arriba) a la pantalla (y hacia abajo). */
+const P = (v: Vec) => `${n1(v[0])},${n1(-v[1])}`;
+
+/**
+ * Trazo suave por una lista de puntos (Catmull-Rom convertido a Bézier). Las esquinas no se suavizan: la curva llega
+ * a ellas y sale en línea recta.
+ */
+export function trazo(pts: Vec[], esquinas: boolean[], cerrado: boolean): string {
+  const n = pts.length;
+  if (n < 2) return '';
+  const g = (i: number) => (cerrado ? pts[(i + n) % n] : pts[Math.min(n - 1, Math.max(0, i))]);
+  const esq = (i: number) => (cerrado ? esquinas[(i + n) % n] : esquinas[Math.min(n - 1, Math.max(0, i))]) || (!cerrado && (i <= 0 || i >= n - 1));
+  let d = `M${P(pts[0])}`;
+  const tramos = cerrado ? n : n - 1;
+  for (let i = 0; i < tramos; i++) {
+    const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2);
+    const c1: Vec = esq(i) ? p1 : [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2: Vec = esq(i + 1) ? p2 : [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${P(c1)} ${P(c2)} ${P(p2)}`;
+  }
+  return d + (cerrado ? 'Z' : '');
+}
