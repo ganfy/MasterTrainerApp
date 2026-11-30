@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { db } from '../db/db';
 import { fechaLocal } from '../db/repo';
+import { rutinaDesdePrehab } from '../db/rutinas';
 import { DIAS, asegurarSesionDelDia, diaDeSemana, marcarMovilidad, sesionDelDia } from '../db/semana';
 import type { LecturaSemaforo } from '../db/semaforo';
 import { CATEGORIAS_PREHAB, GRUPOS_PREHAB, MOMENTOS_PREHAB, type CategoriaPrehab, type GrupoPrehab } from '../domain/listas';
@@ -12,6 +13,7 @@ import { Chips } from './Chips';
 import { MovilidadHoja } from './EjercicioHoja';
 import { BotonGuia } from './Musculos';
 import { navegar, type PestañaPrehab } from './ruta';
+import { UsarHoja } from './Rutinas';
 import { leerPatrones } from '../db/patrones';
 import { leerAlivio } from '../db/alivio';
 import { conLoQueTeAlivia } from '../domain/alivio';
@@ -85,6 +87,9 @@ function TarjetaRutina({ rutina, lectura, catalogo, hechas, onAlternar, onGuia }
     () => vistaDeRutina(rutina, catalogo, (m) => estadoDeMovilidad(m, lectura.semaforos)),
     [rutina, catalogo, lectura.semaforos],
   );
+  const [poniendo, setPoniendo] = useState(false);
+  const plan = useLiveQuery(() => db.planDias.toArray(), [], []);
+  const comoRutina = useMemo(() => rutinaDesdePrehab(rutina, catalogo), [rutina, catalogo]);
   const posibles = vista.total - vista.bloqueadas;
   const hechasAqui = vista.bloques.reduce((n, b) => n + b.items.filter((i) => i.estado.nivel !== 'rojo' && hechas.has(i.movilidad.id)).length, 0);
   return (
@@ -123,6 +128,10 @@ function TarjetaRutina({ rutina, lectura, catalogo, hechas, onAlternar, onGuia }
           </ul>
         </section>
       ))}
+      <div className="fila">
+        <button type="button" className="secundario" onClick={() => setPoniendo(true)}>Poner en mis días…</button>
+      </div>
+      {poniendo && <UsarHoja rutina={comoRutina} plan={plan} ejercicios={new Map()} consideraciones={[]} onCerrar={() => setPoniendo(false)} />}
     </article>
   );
 }

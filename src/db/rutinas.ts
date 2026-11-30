@@ -3,7 +3,8 @@ import { marcarSucio, uid } from './repo';
 import { guardarPlanDia, validarItems } from './semana';
 import { TIPOS_CONSIDERACION } from '../domain/listas';
 import { validarConsideracion } from '../domain/consideraciones';
-import type { Consideracion, ItemPlan, PlanDia, Rutina } from '../domain/types';
+import { ETIQUETA_CATEGORIA } from '../domain/prehab';
+import type { Consideracion, ItemPlan, Movilidad, PlanDia, Rutina, RutinaPrehab } from '../domain/types';
 
 /** Líneas con ids nuevos: cada día y cada rutina tienen las suyas, y se cambian sin tocar las de otra. */
 const copiarItems = (items: readonly ItemPlan[]): ItemPlan[] => items.map((i) => ({ ...i, id: uid() }));
@@ -59,46 +60,72 @@ export async function rutinaDesdeDia(db: MasterTrainerDB, dia: number, nombre: s
   return r;
 }
 
-export type ModoAplicar = 'reemplazar' | 'anadir';
+export type ModoAplicar = 'reemplazar' | 'anadir' | 'inicio';
 
 export interface ResultadoAplicar {
   dia: number;
   /** Líneas que quedaron en el día por esta rutina. */
   puestas: number;
-  /** Ejercicios que no se añadieron porque el día ya los tenía. */
+  /** Líneas que no se añadieron porque el día ya las tenía. */
   omitidas: number;
 }
 
 /**
- * Pone una rutina guardada en uno o varios días de la semana. Como toda la rutina semanal, vale para ese día de todas
- * las semanas; lo ya registrado no se modifica. «Reemplazar» deja el día igual a la rutina (con su nombre) y «añadir»
- * agrega sus líneas al final, sin repetir ejercicios.
+ * Pone una lista de líneas en uno o varios días de la semana. Como toda la rutina semanal, vale para ese día de todas
+ * las semanas; lo ya registrado no se modifica. «Reemplazar» deja el día igual a la rutina (con su nombre); «añadir» y
+ * «inicio» agregan sus líneas al final o antes de las que ya hay (el calentamiento va al inicio), sin repetir ejercicios
+ * ni movilidades que el día ya tiene: se marcan por entrada y día, y repetirlas mezclaría sus marcas.
  */
-export async function aplicarRutina(db: MasterTrainerDB, rutinaId: string, dias: number[], modo: ModoAplicar): Promise<ResultadoAplicar[]> {
-  const rutina = await db.rutinas.get(rutinaId);
-  if (!rutina) throw new Error('Esa rutina ya no existe.');
+export async function aplicarItems(db: MasterTrainerDB, nombre: string, items: readonly ItemPlan[], dias: number[], modo: ModoAplicar): Promise<ResultadoAplicar[]> {
   const elegidos = [...new Set(dias)].sort((a, b) => a - b);
   if (elegidos.length === 0) throw new Error('Elige al menos un día.');
   if (elegidos.some((d) => !Number.isInteger(d) || d < 0 || d > 6)) throw new Error('Día inválido.');
   const resultados: ResultadoAplicar[] = [];
   for (const dia of elegidos) {
     const plan = await db.planDias.where('dia').equals(dia).first();
-    const base: PlanDia = plan ?? { id: uid(), dia, titulo: rutina.nombre, items: [] };
-    const existentes = modo === 'anadir' ? base.items : [];
-    const usados = new Set(existentes.filter((i) => i.tipo === 'ejercicio').map((i) => i.refId));
+    const base: PlanDia = plan ?? { id: uid(), dia, titulo: nombre, items: [] };
+    const existentes = modo === 'reemplazar' ? [] : base.items;
+    const usados = new Set(existentes.map((i) => `${i.tipo}:${i.refId}`));
     const nuevas: ItemPlan[] = [];
     let omitidas = 0;
-    for (const it of copiarItems(rutina.items)) {
-      if (it.tipo === 'ejercicio') {
-        if (usados.has(it.refId)) { omitidas += 1; continue; }
-        usados.add(it.refId);
-      }
+    for (const it of copiarItems(items)) {
+      const clave = `${it.tipo}:${it.refId}`;
+      if (usados.has(clave)) { omitidas += 1; continue; }
+      usados.add(clave);
       nuevas.push(it);
     }
-    await guardarPlanDia(db, { ...base, titulo: modo === 'reemplazar' ? rutina.nombre : base.titulo, items: [...existentes, ...nuevas] });
+    await guardarPlanDia(db, {
+      ...base,
+      titulo: modo === 'reemplazar' ? nombre : base.titulo,
+      items: modo === 'inicio' ? [...nuevas, ...existentes] : [...existentes, ...nuevas],
+    });
     resultados.push({ dia, puestas: nuevas.length, omitidas });
   }
   return resultados;
+}
+
+export async function aplicarRutina(db: MasterTrainerDB, rutinaId: string, dias: number[], modo: ModoAplicar): Promise<ResultadoAplicar[]> {
+  const rutina = await db.rutinas.get(rutinaId);
+  if (!rutina) throw new Error('Esa rutina ya no existe.');
+  return aplicarItems(db, rutina.nombre, rutina.items, dias, modo);
+}
+
+/** Una rutina de prehab es la que solo tiene movilidades: se pone al inicio del día. */
+export const esDePrehab = (r: Pick<Rutina, 'items'>): boolean => r.items.length > 0 && r.items.every((i) => i.tipo === 'movilidad');
+
+/**
+ * Una rutina de prehab del catálogo como rutina (sin guardarla): una línea por entrada, en bloques con el nombre de su
+ * categoría, para ponerla en los días. Las entradas que ya no están en el catálogo se dejan fuera.
+ */
+export function rutinaDesdePrehab(r: RutinaPrehab, catalogo: ReadonlyMap<string, Movilidad>): Rutina {
+  const items: ItemPlan[] = [];
+  for (const b of r.bloques) {
+    for (const id of b.movilidadIds) {
+      const m = catalogo.get(id);
+      if (m) items.push({ id: uid(), tipo: 'movilidad', refId: m.id, nombre: m.nombre, bloque: ETIQUETA_CATEGORIA[b.categoria], series: 0, repeticiones: m.duracion, carga: '' });
+    }
+  }
+  return { id: `prehab:${r.id}`, nombre: r.nombre, enfoque: r.objetivo, items, creada: '' };
 }
 
 // ---------- Archivo con rutinas y consideraciones ----------

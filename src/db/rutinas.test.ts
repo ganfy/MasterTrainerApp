@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { MasterTrainerDB } from './db';
 import { borrarConsideracion, guardarConsideracion, nuevaConsideracion, activarConsideracion } from './consideraciones';
 import {
-  aplicarRutina, borrarRutina, duplicarRutina, exportarPaquete, FORMATO_PAQUETE, guardarRutina, importarPaquete,
+  aplicarItems, aplicarRutina, borrarRutina, esDePrehab, rutinaDesdePrehab, duplicarRutina, exportarPaquete, FORMATO_PAQUETE, guardarRutina, importarPaquete,
   nuevaRutina, rutinaDesdeDia,
 } from './rutinas';
 import { asegurarSesionDelDia, itemsEfectivos, nuevoItem, reemplazarEnRutina, sustituirEjercicioDelDia } from './semana';
@@ -189,5 +189,57 @@ describe('consideraciones guardadas', () => {
     await expect(guardarConsideracion(db, { ...nuevaConsideracion('principio'), titulo: '' })).rejects.toThrow(/título/);
     await expect(guardarConsideracion(db, { ...nuevaConsideracion('restriccion'), titulo: 'X' })).rejects.toThrow(/ejercicio/);
     await expect(activarConsideracion(db, 'no-existe', true)).rejects.toThrow(/ya no existe/);
+  });
+});
+
+describe('prehab en los días', () => {
+  const mov = (refId: string, nombre: string): ItemPlan => ({ ...nuevoItem('movilidad', refId, nombre, 'Calentamiento'), repeticiones: '10 por lado' });
+
+  it('el prehab se pone al inicio del día y deja lo demás como estaba', async () => {
+    const [antes] = await db.planDias.where('dia').equals(0).toArray();
+    const lleva = antes.items.length;
+    const calentamiento = [mov('mov-balanceo-piernas', 'Balanceo de piernas'), mov('mov-tobillo-pared', 'Tobillo a pared')];
+    const [res] = await aplicarItems(db, 'Prehab pierna', calentamiento, [0], 'inicio');
+    const [despues] = await db.planDias.where('dia').equals(0).toArray();
+    expect(res).toEqual({ dia: 0, puestas: 2, omitidas: 0 });
+    expect(despues.titulo).toBe(antes.titulo);
+    expect(despues.items.map((i) => i.refId).slice(0, 2)).toEqual(['mov-balanceo-piernas', 'mov-tobillo-pared']);
+    expect(despues.items.slice(2).map((i) => i.refId)).toEqual(antes.items.map((i) => i.refId));
+    expect(despues.items).toHaveLength(lleva + 2);
+  });
+
+  it('no repite movilidades que el día ya tiene, y poner dos veces el mismo prehab no duplica', async () => {
+    const calentamiento = [mov('mov-balanceo-piernas', 'Balanceo de piernas'), mov('mov-tobillo-pared', 'Tobillo a pared')];
+    await aplicarItems(db, 'Prehab pierna', calentamiento, [0], 'inicio');
+    const [otra] = await aplicarItems(db, 'Prehab pierna', calentamiento, [0], 'inicio');
+    expect(otra).toEqual({ dia: 0, puestas: 0, omitidas: 2 });
+    const [dia] = await db.planDias.where('dia').equals(0).toArray();
+    expect(dia.items.filter((i) => i.refId === 'mov-balanceo-piernas')).toHaveLength(1);
+  });
+
+  it('las líneas puestas son copias con ids nuevos', async () => {
+    const base = mov('mov-gato-camello', 'Gato-camello');
+    await aplicarItems(db, 'Prehab', [base], [1], 'inicio');
+    const [dia] = await db.planDias.where('dia').equals(1).toArray();
+    const puesta = dia.items.find((i) => i.refId === 'mov-gato-camello')!;
+    expect(puesta.id).not.toBe(base.id);
+  });
+
+  it('una rutina de prehab del catálogo se convierte en líneas por bloque de categoría', async () => {
+    const catalogo = new Map((await db.movilidades.toArray()).map((m) => [m.id, m]));
+    const catalogoRutina = (await db.rutinasPrehab.toArray()).find((r) => r.id === 'rut-gluteos-calentamiento')!;
+    const r = rutinaDesdePrehab(catalogoRutina, catalogo);
+    expect(esDePrehab(r)).toBe(true);
+    expect(r.items.map((i) => i.bloque)).toEqual(['Calentamiento', 'Movilidad', 'Movilidad', 'Activación', 'Activación', 'Activación']);
+    expect(r.items.every((i) => i.series === 0 && i.repeticiones !== '')).toBe(true);
+    await aplicarItems(db, r.nombre, r.items, [3], 'inicio');
+    const [dia] = await db.planDias.where('dia').equals(3).toArray();
+    expect(dia.items[0].refId).toBe('mov-balanceo-piernas');
+  });
+
+  it('una rutina con ejercicios no es de prehab', () => {
+    expect(esDePrehab({ items: [mov('mov-tobillo-pared', 'Tobillo')] })).toBe(true);
+    expect(esDePrehab({ items: [mov('mov-tobillo-pared', 'Tobillo'), linea('ej-plancha', 'Plancha')] })).toBe(false);
+    expect(esDePrehab({ items: [] })).toBe(false);
   });
 });

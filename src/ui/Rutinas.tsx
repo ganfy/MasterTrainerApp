@@ -3,7 +3,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { fechaLocal } from '../db/repo';
 import {
-  aplicarRutina, borrarRutina, duplicarRutina, exportarPaquete, importarPaquete, nuevaRutina, rutinaDesdeDia,
+  aplicarItems, borrarRutina, duplicarRutina, esDePrehab, exportarPaquete, importarPaquete, nuevaRutina, rutinaDesdeDia,
   type ModoAplicar, type ResultadoAplicar,
 } from '../db/rutinas';
 import { DIAS, diaEnPlural } from '../db/semana';
@@ -18,7 +18,9 @@ const textoLineas = (r: Rutina) => {
   const series = ejercicios.reduce((n, i) => n + i.series, 0);
   const movs = r.items.length - ejercicios.length;
   const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`;
-  return `${plural(ejercicios.length, 'ejercicio', 'ejercicios')} · ${plural(series, 'serie', 'series')}${movs ? ` · ${plural(movs, 'movilidad', 'movilidades')}` : ''}`;
+  const partes = ejercicios.length ? [plural(ejercicios.length, 'ejercicio', 'ejercicios'), plural(series, 'serie', 'series')] : [];
+  if (movs) partes.push(plural(movs, 'movilidad', 'movilidades'));
+  return partes.join(' · ');
 };
 
 /** Consideraciones activas que afectan a las líneas de una rutina (para avisar antes de ponerla en un día). */
@@ -77,7 +79,7 @@ export function Rutinas() {
         return (
           <article key={r.id} className="tarjeta">
             <div>
-              <h2>{r.nombre}</h2>
+              <h2>{r.nombre}{esDePrehab(r) && <span className="etiqueta"> Prehab</span>}</h2>
               {r.enfoque && <p className="suave">{r.enfoque}</p>}
               <p className="suave">{textoLineas(r)}{enSemana.length > 0 ? ` · En tu semana: ${enSemana.join(', ').toLowerCase()}` : ''}</p>
               {avisos.length > 0 && (
@@ -123,21 +125,22 @@ export function Rutinas() {
 
 // ---------- Poner una rutina en uno o varios días ----------
 
-const MODOS: readonly ModoAplicar[] = ['reemplazar', 'anadir'];
-const ETIQUETA_MODO: Record<ModoAplicar, string> = { reemplazar: 'Reemplazar el día', anadir: 'Añadir al final' };
+const MODOS: readonly ModoAplicar[] = ['inicio', 'anadir', 'reemplazar'];
+const ETIQUETA_MODO: Record<ModoAplicar, string> = { inicio: 'Al inicio del día', anadir: 'Añadir al final', reemplazar: 'Reemplazar el día' };
 
-function UsarHoja({ rutina, plan, ejercicios, consideraciones, onCerrar }: {
+/** Hoja para poner una rutina (guardada o del catálogo de prehab) en los días. El prehab va al inicio por defecto. */
+export function UsarHoja({ rutina, plan, ejercicios, consideraciones, onCerrar }: {
   rutina: Rutina; plan: PlanDia[]; ejercicios: Map<string, Ejercicio>; consideraciones: Consideracion[]; onCerrar: () => void;
 }) {
   const [dias, setDias] = useState<string[]>([]);
-  const [modo, setModo] = useState<ModoAplicar>('reemplazar');
+  const [modo, setModo] = useState<ModoAplicar>(esDePrehab(rutina) ? 'inicio' : 'reemplazar');
   const [resultado, setResultado] = useState<ResultadoAplicar[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const avisos = afectadas(rutina, ejercicios, consideraciones);
 
   async function poner() {
     try {
-      setResultado(await aplicarRutina(db, rutina.id, dias.map(Number), modo));
+      setResultado(await aplicarItems(db, rutina.nombre, rutina.items, dias.map(Number), modo));
       setError(null);
     } catch (e) { setError((e as Error).message); }
   }
@@ -160,7 +163,7 @@ function UsarHoja({ rutina, plan, ejercicios, consideraciones, onCerrar }: {
     <Hoja titulo={`Usar «${rutina.nombre}»`} onCerrar={onCerrar}>
       <p className="suave">Elige los días. Vale para ese día de todas las semanas; lo ya registrado no se modifica.</p>
       <ChipsMultiples nombre="Días" opciones={['0', '1', '2', '3', '4', '5', '6']} valores={dias} onCambiar={setDias} etiqueta={(d) => DIAS[Number(d)]} />
-      <Chips nombre="Qué hacer con el día" opciones={MODOS} valor={modo} onElegir={setModo} etiqueta={(m) => ETIQUETA_MODO[m]} />
+      <Chips nombre="Qué hacer con el día" opciones={esDePrehab(rutina) ? MODOS.filter((m) => m !== 'reemplazar') : MODOS} valor={modo} onElegir={setModo} etiqueta={(m) => ETIQUETA_MODO[m]} />
       {dias.length > 0 && (
         <ul className="lista">
           {[...dias].sort().map((d) => {
@@ -168,7 +171,7 @@ function UsarHoja({ rutina, plan, ejercicios, consideraciones, onCerrar }: {
             const lleva = p?.items.length ?? 0;
             return (
               <li key={d} className="suave">
-                Los {diaEnPlural(Number(d))} {lleva === 0 ? 'no tienen rutina.' : modo === 'reemplazar' ? `pasan de «${p!.titulo}» (${lleva} líneas) a «${rutina.nombre}».` : `suman estas líneas a «${p!.titulo}» (${lleva} líneas).`}
+                Los {diaEnPlural(Number(d))} {lleva === 0 ? 'no tienen rutina.' : modo === 'reemplazar' ? `pasan de «${p!.titulo}» (${lleva} líneas) a «${rutina.nombre}».` : `suman estas líneas ${modo === 'inicio' ? 'antes de' : 'a'} «${p!.titulo}» (${lleva} líneas).`}
               </li>
             );
           })}
