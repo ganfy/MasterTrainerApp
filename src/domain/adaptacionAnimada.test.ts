@@ -124,6 +124,37 @@ describe('ejecucionConAdaptacion', () => {
     expect(a).not.toBe(b);
   });
 
+  it('pata de ganso en la rodilla: recorrido corto (≤80°) y guías de la rodilla de frente', () => {
+    const e = ej('ej-sentadilla-goblet');
+    const b = base(e.id);
+    const a = ejecucionConAdaptacion(b, cond('pata-de-ganso'), e);
+    expect(Math.max(...b.poses.map(flexionRodilla))).toBeGreaterThan(90);
+    expect(Math.max(...a.poses.map(flexionRodilla))).toBeLessThanOrEqual(80.5);
+    expect(a.control!.guias!.some((g) => g.t === 'vertical')).toBe(true);
+    const pr = ej('ej-prensa-piernas');
+    expect(Math.max(...ejecucionConAdaptacion(base(pr.id), cond('pata-de-ganso'), pr).poses.map(flexionRodilla))).toBeLessThanOrEqual(80.5);
+  });
+
+  it('ligamento medial: guía de la rodilla y, en las divididas, la línea de la base entre los tobillos', () => {
+    const d = ej('ej-sentadilla-bulgara');
+    const a = ejecucionConAdaptacion(base(d.id), cond('ligamento-medial'), d);
+    expect(a.control!.guias!.some((g) => g.t === 'linea' && g.de === 'tobillo.0' && g.a === 'tobillo.1')).toBe(true);
+    const g = ej('ej-sentadilla-goblet');
+    const ag = ejecucionConAdaptacion(base(g.id), cond('ligamento-medial'), g);
+    expect(ag.control!.guias!.some((x) => x.t === 'linea' && x.de === 'tobillo.0' && x.a === 'tobillo.1')).toBe(false);
+    expect(ag.control!.guias!.some((x) => x.t === 'vertical')).toBe(true);
+  });
+
+  it('pie plano: guía del trípode (talón–punta) en rodilla y bisagra; las poses no cambian', () => {
+    for (const id of ['ej-sentadilla-goblet', 'ej-peso-muerto-rumano']) {
+      const e = ej(id);
+      const b = base(id);
+      const a = ejecucionConAdaptacion(b, cond('pie-plano'), e);
+      expect(a.poses).toEqual(b.poses);
+      expect(a.guias!.some((x) => x.t === 'linea' && x.de === 'talon.0' && x.a === 'punta.0')).toBe(true);
+    }
+  });
+
   it('todas las animaciones adaptadas se calculan sin huecos y con la flexión dentro de su rango', () => {
     let n = 0;
     for (const e of EJ) {

@@ -133,6 +133,15 @@ export const CONDICIONES: Condicion[] = [
       impacto: ['Aterriza con el pie entero y el arco activo; menos volumen de saltos al principio.'],
       pantorrilla: ['Sube sobre la base del dedo gordo, sin que el tobillo se vaya hacia fuera; en la bajada, controla que el arco no colapse.'],
     },
+    animacion: {
+      rodilla: {
+        lateral: { guias: [{ t: 'linea', de: 'talon.0', a: 'punta.0', mas: 4 }], claves: ['Trípode: talón, base del dedo gordo y del meñique apoyados', 'Arco activo: acorta el pie sin encoger los dedos'] },
+        frente: { guias: [{ t: 'vertical', por: 'tobillo.0', alto: 60 }, { t: 'vertical', por: 'tobillo.1', alto: 60 }], claves: ['Rodilla sobre el pie, sin que el tobillo ruede hacia dentro', 'Puntas 10–20° hacia fuera si te estabiliza'] },
+      },
+      bisagra: {
+        lateral: { guias: [{ t: 'linea', de: 'talon.0', a: 'punta.0', mas: 4 }], claves: ['Trípode del pie al empujar: el arco no se hunde', 'Rodillas sobre los pies al subir'] },
+      },
+    },
     prehab: ['mov-pie-corto', 'mov-tibial-pared', 'mov-elevacion-talones'],
   }),
   c({
@@ -295,6 +304,11 @@ export const CONDICIONES: Condicion[] = [
       'ej-elevacion-piernas': ['Los flexores de cadera incluyen al sartorio, que forma parte de la inserción: empieza ligero y sin rotar la pierna hacia fuera.'],
     },
     animacion: {
+      rodilla: {
+        flexion: [0, 80],
+        frente: { guias: [{ t: 'vertical', por: 'tobillo.0', alto: 60 }, { t: 'vertical', por: 'tobillo.1', alto: 60 }], claves: ['La rodilla sigue la línea del 2.º–3.er dedo, sin cerrarse', 'Recorta el recorrido si la cara interna molesta'] },
+        claves: ['Recorrido más corto: baja hasta donde la cara interna no molesta', 'Sube lento y sin rebotes'],
+      },
       bisagra: {
         lateral: {
           guias: [{ t: 'angulo', vertice: 'rodilla.0', a: 'cadera', b: 'tobillo.0' }],
@@ -320,6 +334,20 @@ export const CONDICIONES: Condicion[] = [
     porEjercicio: {
       'ej-zancada-lateral': ['La zancada lateral carga la cara interna de la rodilla: acorta el paso y baja la carga hasta que la controles.'],
       'ej-salto-lateral': ['Cambia de dirección con la rodilla sobre el pie; empieza con saltos pequeños.'],
+    },
+    animacion: {
+      rodilla: {
+        frente: { guias: [{ t: 'vertical', por: 'tobillo.0', alto: 60 }, { t: 'vertical', por: 'tobillo.1', alto: 60 }], claves: ['Rodilla sobre la línea del 2.º–3.er dedo: no se cierra ni gira', 'Pies bien apoyados, sin girar con el pie fijo'] },
+      },
+    },
+    animacionPorEjercicio: {
+      // Búlgaras y zancadas: base ancha, como sobre dos rieles; se marca con la línea entre los tobillos.
+      ...para(DIVIDIDAS, {
+        frente: {
+          guias: [{ t: 'vertical', por: 'tobillo.0', alto: 60 }, { t: 'vertical', por: 'tobillo.1', alto: 60 }, { t: 'linea', de: 'tobillo.0', a: 'tobillo.1', mas: 6 }],
+          claves: ['Base ancha, como sobre dos rieles', 'Rodilla de delante sobre la línea del 2.º–3.er dedo'],
+        },
+      }),
     },
     prehab: ['mov-caminata-lateral-banda', 'mov-isometrico-gluteo-medio', 'mov-puente-banda-clamshell'],
   }),
