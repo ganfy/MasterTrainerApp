@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import ejercicios from '../seed/ejercicios.json';
 import movilidades from '../seed/movilidades.json';
-import { CONDICIONES, condicionesPara, consejosPara, familiaDe } from './adaptaciones';
+import { CONDICIONES, condicionesDeEnfoque, condicionesPara, consejosPara, familiaDe, notaDe } from './adaptaciones';
 import { sinRegion } from './anatomia';
 import { ejecucionDe } from './ejecucion';
 import { GRUPOS_ENFOQUE, ejecucionConEnfoque, escenaDe, grupoEnfoquesDe } from './enfoques';
@@ -66,7 +66,7 @@ describe('enfoques (colocaciones y variantes)', () => {
 
   it('las notas por condición usan condiciones que existen', () => {
     const ids = new Set(CONDICIONES.map((c) => c.id));
-    for (const g of GRUPOS_ENFOQUE) for (const e of g.enfoques) for (const c of Object.keys(e.condiciones ?? {})) expect(ids.has(c as never), c).toBe(true);
+    for (const g of GRUPOS_ENFOQUE) for (const e of g.enfoques) for (const c of condicionesDeEnfoque(e)) expect(ids.has(c as never), c).toBe(true);
   });
 
   it('el dibujo lateral con enfoque sigue siendo alcanzable y cambia la postura', () => {
@@ -201,3 +201,49 @@ describe('adaptaciones por condición', () => {
     for (const e of EJ) expect(condicionesPara(e).length, e.id).toBeGreaterThan(0);
   });
 });
+
+describe('notas por condición: catálogo central y efectos', () => {
+  const efectosUsados = new Set(GRUPOS_ENFOQUE.flatMap((g) => g.enfoques.flatMap((e) => e.efectos ?? [])));
+  const efectosDelCatalogo = new Set(CONDICIONES.flatMap((c) => Object.keys(c.porEfecto ?? {})));
+
+  it('cada efecto que declara una colocación tiene nota en alguna condición, y cada nota del catálogo se usa', () => {
+    for (const ef of efectosUsados) expect(efectosDelCatalogo.has(ef), `sin nota: ${ef}`).toBe(true);
+    for (const ef of efectosDelCatalogo) expect(efectosUsados.has(ef as never), `sin uso: ${ef}`).toBe(true);
+  });
+
+  it('la nota propia de una colocación manda sobre el catálogo; con varios efectos, la precaución sobre lo que conviene', () => {
+    expect(notaDe({ efectos: ['menos-flexion-rodilla'] }, 'condromalacia')?.tipo).toBe('recomendado');
+    expect(notaDe({ efectos: ['menos-flexion-rodilla', 'mas-flexion-rodilla'] }, 'condromalacia')?.tipo).toBe('precaucion');
+    const propia = { tipo: 'precaucion', texto: 'propia' } as const;
+    expect(notaDe({ efectos: ['menos-flexion-rodilla'], condiciones: { condromalacia: propia } }, 'condromalacia')).toBe(propia);
+    expect(notaDe({}, 'condromalacia')).toBeUndefined();
+    expect(notaDe({ efectos: ['agarre-neutro'] }, 'valgo')).toBeUndefined();
+  });
+
+  it('no se vuelven a repetir notas: las propias son únicas y no copian al catálogo', () => {
+    const vistos = new Map<string, string>();
+    const delCatalogo = new Set(CONDICIONES.flatMap((c) => Object.values(c.porEfecto ?? {}).map((n) => `${c.id}|${n.texto}`)));
+    for (const g of GRUPOS_ENFOQUE) for (const e of g.enfoques) {
+      for (const [c, n] of Object.entries(e.condiciones ?? {})) {
+        const clave = `${c}|${n!.tipo}|${n!.texto}`;
+        expect(vistos.has(clave), `repetida en ${g.id}/${e.id} y ${vistos.get(clave)}: ${n!.texto}`).toBe(false);
+        vistos.set(clave, `${g.id}/${e.id}`);
+        expect(delCatalogo.has(`${c}|${n!.texto}`), `${g.id}/${e.id} copia al catálogo`).toBe(false);
+        // Una nota propia no debe contradecir lo que ya dicen los efectos de la misma colocación.
+        const porEfecto = (e.efectos ?? []).map((ef) => CONDICIONES.find((x) => x.id === c)?.porEfecto?.[ef]).filter(Boolean);
+        expect(porEfecto.length, `${g.id}/${e.id}: la nota de ${c} ya sale de los efectos`).toBe(0);
+      }
+    }
+  });
+
+  it('las 60 notas de antes siguen marcando lo mismo en los ejercicios con grupo', () => {
+    const marca = (grupo: string, enfoque: string, c: never) => notaDe(GRUPOS_ENFOQUE.find((g) => g.id === grupo)!.enfoques.find((e) => e.id === enfoque)!, c)?.tipo;
+    expect(marca('enf-prensa', 'bajos', 'condromalacia' as never)).toBe('precaucion');
+    expect(marca('enf-prensa', 'altos', 'tobillo-rigido' as never)).toBe('recomendado');
+    expect(marca('enf-prensa', 'altos', 'lumbar' as never)).toBe('precaucion');
+    expect(marca('enf-sentadilla', 'sumo', 'valgo' as never)).toBe('precaucion');
+    expect(marca('enf-pared', 'profunda', 'condromalacia' as never)).toBe('precaucion');
+    expect(marca('enf-jalon', 'neutro', 'hombro' as never)).toBe('recomendado');
+  });
+});
+

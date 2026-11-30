@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { db } from '../db/db';
-import { CONDICIONES, condicionesPara, consejosPara, type CondicionId } from '../domain/adaptaciones';
+import { CONDICIONES, condicionesDeEnfoque, condicionesPara, consejosPara, notaDe, type CondicionId } from '../domain/adaptaciones';
 import { animacionAdaptada } from '../domain/adaptacionAnimada';
 import type { Ejecucion } from '../domain/ejecucion';
 import type { GrupoEnfoques } from '../domain/enfoques';
@@ -18,7 +18,7 @@ export function Adaptaciones({ ejercicio, ejecucion, grupo, condiciones, onCambi
   const movilidades = useLiveQuery(() => db.movilidades.toArray(), [], [] as Movilidad[]);
   const [abierta, setAbierta] = useState<Movilidad | null>(null);
   // Aplican las condiciones con consejos para este ejercicio o con notas en alguna de sus colocaciones.
-  const conNotas = new Set(grupo?.enfoques.flatMap((e) => Object.keys(e.condiciones ?? {})) ?? []);
+  const conNotas = new Set<string>(grupo?.enfoques.flatMap(condicionesDeEnfoque) ?? []);
   const aplican = CONDICIONES.filter((c) => condicionesPara(ejercicio).includes(c) || conNotas.has(c.id));
   const elegidas = CONDICIONES.filter((c) => condiciones.includes(c.id) && aplican.includes(c));
 
@@ -32,8 +32,8 @@ export function Adaptaciones({ ejercicio, ejecucion, grupo, condiciones, onCambi
         onCambiar={(v) => onCambiar([...condiciones.filter((c) => !aplican.some((a) => a.id === c)), ...v])}
         etiqueta={(id) => aplican.find((c) => c.id === id)?.nombre ?? id} />
       {elegidas.map((c) => {
-        const mejores = grupo?.enfoques.filter((e) => e.condiciones?.[c.id]?.tipo === 'recomendado') ?? [];
-        const cuidado = grupo?.enfoques.filter((e) => e.condiciones?.[c.id]?.tipo === 'precaucion') ?? [];
+        const mejores = grupo?.enfoques.filter((e) => notaDe(e, c.id)?.tipo === 'recomendado') ?? [];
+        const cuidado = grupo?.enfoques.filter((e) => notaDe(e, c.id)?.tipo === 'precaucion') ?? [];
         const prehab = c.prehab.map((id) => movilidades.find((m) => m.id === id)).filter((m): m is Movilidad => !!m);
         return (
           <article key={c.id} className="adapta-tarjeta">
@@ -43,12 +43,12 @@ export function Adaptaciones({ ejercicio, ejecucion, grupo, condiciones, onCambi
               <div className="adapta-enfoques">
                 {mejores.map((e) => (
                   <button key={e.id} type="button" className="adapta-enf recomendado" onClick={() => onEnfoque(e.id)}>
-                    <span aria-hidden="true">✓</span> <strong>{e.nombre}</strong> · {e.condiciones![c.id]!.texto}
+                    <span aria-hidden="true">✓</span> <strong>{e.nombre}</strong> · {notaDe(e, c.id)!.texto}
                   </button>
                 ))}
                 {cuidado.map((e) => (
                   <button key={e.id} type="button" className="adapta-enf precaucion" onClick={() => onEnfoque(e.id)}>
-                    <span aria-hidden="true">▲</span> <strong>{e.nombre}</strong> · {e.condiciones![c.id]!.texto}
+                    <span aria-hidden="true">▲</span> <strong>{e.nombre}</strong> · {notaDe(e, c.id)!.texto}
                   </button>
                 ))}
               </div>
@@ -69,5 +69,26 @@ export function Adaptaciones({ ejercicio, ejecucion, grupo, condiciones, onCambi
       <p className="suave">Pautas generales, no un tratamiento: si tienes pauta profesional, manda esa. Dolor &gt; 3/10 o que sigue al día siguiente: regístralo y ajusta. Borrador pendiente de revisión.</p>
       {abierta && <MovilidadHoja movilidad={abierta} onCerrar={() => setAbierta(null)} />}
     </section>
+  );
+}
+
+/** Indicador en cada ejercicio: con qué molestias puede adaptarse (las que marcaste, resaltadas) y acceso a la pestaña «Adapta». */
+export function AdaptableAviso({ ejercicio, grupo, condiciones, onVer }: {
+  ejercicio: Ejercicio; grupo?: GrupoEnfoques; condiciones: CondicionId[]; onVer: () => void;
+}) {
+  const ids = new Set<string>([...condicionesPara(ejercicio).map((c) => c.id), ...(grupo?.enfoques.flatMap(condicionesDeEnfoque) ?? [])]);
+  const aplican = CONDICIONES.filter((c) => ids.has(c.id));
+  if (aplican.length === 0) return null;
+  const tuyas = aplican.filter((c) => condiciones.includes(c.id));
+  return (
+    <aside className="adaptable-aviso" aria-label="Adaptable por molestias">
+      <p>
+        <span aria-hidden="true">⚙</span> <strong>Se puede adaptar</strong> si tienes
+        {' '}{aplican.map((c) => <span key={c.id} className={'adaptable-chip' + (condiciones.includes(c.id) ? ' on' : '')}>{c.nombre}</span>)}
+      </p>
+      <button type="button" className="secundario" onClick={onVer}>
+        {tuyas.length > 0 ? `Ver cómo adaptarlo a ${tuyas.length === 1 ? 'tu condición' : 'tus condiciones'}` : 'Ver adaptaciones'}
+      </button>
+    </aside>
   );
 }

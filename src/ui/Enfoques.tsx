@@ -1,10 +1,10 @@
 import type { CondicionId } from '../domain/adaptaciones';
-import { condicionDe } from '../domain/adaptaciones';
+import { condicionDe, notaDe } from '../domain/adaptaciones';
 import type { GrupoEnfoques } from '../domain/enfoques';
 
 /** Marca de un enfoque según las condiciones elegidas: ✓ si conviene, ▲ si pide cuidado. */
 function marca(e: GrupoEnfoques['enfoques'][number], condiciones: CondicionId[]): '' | ' ✓' | ' ▲' {
-  const notas = condiciones.map((c) => e.condiciones?.[c]).filter(Boolean);
+  const notas = condiciones.map((c) => notaDe(e, c)).filter(Boolean);
   if (notas.some((n) => n!.tipo === 'precaucion')) return ' ▲';
   if (notas.some((n) => n!.tipo === 'recomendado')) return ' ✓';
   return '';
@@ -15,7 +15,7 @@ export function SelectorEnfoque({ grupo, valor, onElegir, condiciones }: {
   grupo: GrupoEnfoques; valor: string; onElegir: (id: string) => void; condiciones: CondicionId[];
 }) {
   const e = grupo.enfoques.find((x) => x.id === valor) ?? grupo.enfoques[0];
-  const notas = condiciones.flatMap((c) => (e.condiciones?.[c] ? [{ c, n: e.condiciones[c]! }] : []));
+  const notas = condiciones.flatMap((c) => { const n = notaDe(e, c); return n ? [{ c, n }] : []; });
   return (
     <section className="enfoque" aria-label={grupo.titulo}>
       <p className="enfoque-titulo">{grupo.titulo}</p>

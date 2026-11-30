@@ -10,7 +10,7 @@ import type { Ejercicio, Movilidad, Zona } from '../domain/types';
 import type { CondicionId } from '../domain/adaptaciones';
 import { baseDe, ejecucionConEnfoque, escenaDe, grupoEnfoquesDe } from '../domain/enfoques';
 import { VISTAS } from '../domain/vistas3d';
-import { Adaptaciones } from './Adaptaciones';
+import { AdaptableAviso, Adaptaciones } from './Adaptaciones';
 import { SelectorEnfoque } from './Enfoques';
 import { ConAdaptacion } from './ConAdaptacion';
 import { PasosEjecucion } from './Instrucciones';
@@ -168,6 +168,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
         <MusculosMini primarios={primarios} secundarios={secundarios} alto={64} decorativo />
         <p>{ejercicio.instrucciones}</p>
       </div>
+      <AdaptableAviso ejercicio={ejercicio} grupo={grupo} condiciones={condiciones} onVer={() => setPestana('adapta')} />
       {grupo && enfoque && <SelectorEnfoque grupo={grupo} valor={enfoque.id} onElegir={setEnfoque} condiciones={condiciones} />}
       <Pestanas nombre={`Guía de ${ejercicio.nombre}`} pestanas={pestanas} activa={pestana} onCambiar={(id) => setPestana(id as PestanaId)} />
     </Hoja>

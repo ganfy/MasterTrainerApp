@@ -13,6 +13,17 @@ export type CondicionId =
   | 'valgo' | 'pie-plano' | 'hiperlaxitud' | 'condromalacia' | 'discinesia-escapular' | 'lumbar' | 'tobillo-rigido' | 'hombro'
   | 'pata-de-ganso' | 'ligamento-medial';
 
+/** Nota de una condición sobre una colocación o variante: ✓ conviene, ▲ pide cuidado. */
+export interface NotaCondicion { tipo: 'recomendado' | 'precaucion'; texto: string }
+
+/**
+ * Qué cambia una colocación o variante (pies altos, agarre neutro…) en términos que importan a una molestia. Cada
+ * condición dice una sola vez, en `Condicion.porEfecto`, qué le parece cada efecto; las colocaciones solo los declaran.
+ */
+export type EfectoEnfoque =
+  | 'menos-flexion-rodilla' | 'mas-flexion-rodilla' | 'menos-tobillo' | 'mas-tobillo' | 'base-ancha' | 'inclina-tronco'
+  | 'rango-parcial' | 'agarre-neutro' | 'retraccion-escapular' | 'muneca-neutra';
+
 /** Familia de ejercicio a efectos de los consejos. */
 export type Familia = 'rodilla' | 'bisagra' | 'impacto' | 'pierna' | 'pantorrilla' | 'empuje' | 'empuje-vertical' | 'traccion' | 'brazo' | 'core';
 
@@ -55,6 +66,8 @@ export interface Condicion extends Trazabilidad {
   /** Consejos que valen para cualquier ejercicio en el que aplique. */
   general: string[];
   porFamilia: Partial<Record<Familia, string[]>>;
+  /** Nota de esta condición para cada efecto de una colocación (se escribe aquí una vez, no en cada ejercicio). */
+  porEfecto?: Partial<Record<EfectoEnfoque, NotaCondicion>>;
   porEjercicio?: Record<string, string[]>;
   /** Cambio visible en la animación, por familia. */
   animacion?: Partial<Record<Familia, AjusteAnimacion>>;
@@ -98,6 +111,9 @@ export const CONDICIONES: Condicion[] = [
     id: 'valgo', nombre: 'Valgo de rodilla',
     breve: 'Las rodillas tienden a irse hacia dentro al doblarlas o al aterrizar.',
     general: ['La rodilla sigue la línea del 2.º–3.er dedo: compruébalo en la vista «Tu vista» o en un espejo.', 'Activa el glúteo medio antes de entrenar.'],
+    porEfecto: {
+      'base-ancha': { tipo: 'precaucion', texto: 'Pide llevar las rodillas hacia las puntas: si se cierran, estrecha la base.' },
+    },
     porFamilia: {
       rodilla: [
         'Piensa en «abrir el suelo» con los pies, sin levantar el dedo gordo.',
@@ -153,6 +169,10 @@ export const CONDICIONES: Condicion[] = [
       'Tempo lento (2–3 s al bajar) y pausas, en vez de rebotes.',
       'Empieza con máquinas y apoyos estables; progresa a peso libre.',
     ],
+    porEfecto: {
+      'base-ancha': { tipo: 'precaucion', texto: 'No abras más de lo que controlas con fuerza.' },
+      'muneca-neutra': { tipo: 'recomendado', texto: 'Muñeca más estable, en posición neutra.' },
+    },
     porFamilia: {
       rodilla: ['Arriba, rodilla «suelta»: estirarla del todo carga la parte de atrás de la articulación.'],
       empuje: ['Arriba del press, codos sin hiperextender; en flexiones, no hundas el pecho entre los hombros.'],
@@ -170,6 +190,11 @@ export const CONDICIONES: Condicion[] = [
       'Trabaja en un rango sin dolor o con molestia leve (≈3/10) que se calma en 24 h.',
       'Progresa la carga poco a poco y anota cómo responde la rodilla al día siguiente.',
     ],
+    porEfecto: {
+      'menos-flexion-rodilla': { tipo: 'recomendado', texto: 'La rodilla se dobla y avanza menos: suele tolerarse mejor.' },
+      'mas-flexion-rodilla': { tipo: 'precaucion', texto: 'Más carga en la rótula: recorrido corto o profundidad parcial.' },
+      'rango-parcial': { tipo: 'recomendado', texto: 'Es el rango que suele tolerarse mejor.' },
+    },
     porFamilia: {
       rodilla: [
         'Con el pie apoyado (sentadilla, prensa, zancada), la rótula se carga más cuanto más doblas: empieza con recorrido parcial (≈0–60°) y amplía si no molesta.',
@@ -200,6 +225,10 @@ export const CONDICIONES: Condicion[] = [
     id: 'discinesia-escapular', nombre: 'Discinesia escapular',
     breve: 'El omóplato no se mueve con control: se despega, se adelanta o sube antes de tiempo.',
     general: ['Antes de cargar, coloca los omóplatos: ligeramente abajo y atrás, sin sacar pecho a la fuerza.', 'Hombros lejos de las orejas en todo el recorrido.'],
+    porEfecto: {
+      'agarre-neutro': { tipo: 'recomendado', texto: 'Más fácil controlar los omóplatos.' },
+      'retraccion-escapular': { tipo: 'recomendado', texto: 'Trabaja la retracción y el control de los omóplatos.' },
+    },
     porFamilia: {
       empuje: [
         'Codos a unos 30–60° del tronco, no a 90°.',
@@ -222,6 +251,9 @@ export const CONDICIONES: Condicion[] = [
     id: 'lumbar', nombre: 'Molestia lumbar o hiperlordosis',
     breve: 'Molestia en la zona lumbar o tendencia a arquear mucho la espalda baja.',
     general: ['Exhala y baja las costillas antes de cada repetición: el abdomen sujeta la pelvis.', 'Recorta el recorrido antes de que la pelvis se enrolle o la espalda se arquee.'],
+    porEfecto: {
+      'inclina-tronco': { tipo: 'precaucion', texto: 'Inclínate desde la cadera, con la espalda neutra y sin redondearla.' },
+    },
     porFamilia: {
       rodilla: ['Baja hasta donde la pelvis no se enrolla ni se despega del respaldo.'],
       bisagra: ['La cadera viaja atrás con la columna neutra; si notas la lumbar, acorta el recorrido o usa un apoyo.', 'Arriba, termina con el glúteo: sin echar el tronco atrás.'],
@@ -249,6 +281,10 @@ export const CONDICIONES: Condicion[] = [
     id: 'tobillo-rigido', nombre: 'Tobillo con poca flexión',
     breve: 'La rodilla no avanza sobre el pie sin que se despegue el talón.',
     general: ['Moviliza el tobillo antes (rodilla a la pared).'],
+    porEfecto: {
+      'menos-tobillo': { tipo: 'recomendado', texto: 'Pide menos flexión de tobillo: los talones se despegan menos.' },
+      'mas-tobillo': { tipo: 'precaucion', texto: 'Pide más tobillo: si el talón se despega, usa cuña, sube los pies o alarga el paso.' },
+    },
     porFamilia: {
       rodilla: ['Una cuña baja (1–2 cm) bajo los talones o la versión con talones elevados.', 'Si el talón se despega, ensancha un poco la base o abre algo las puntas.'],
       impacto: ['Aterriza con el pie entero; si el talón no apoya, reduce la altura.'],
@@ -265,6 +301,9 @@ export const CONDICIONES: Condicion[] = [
     id: 'hombro', nombre: 'Hombro sensible (pinzamiento)',
     breve: 'Molestia en la parte alta o delantera del hombro al elevar el brazo.',
     general: ['Evita los tramos que duelen por encima de la cabeza; trabaja por debajo de ellos.', 'Agarre neutro y brazos en el plano del omóplato (un poco por delante).'],
+    porEfecto: {
+      'agarre-neutro': { tipo: 'recomendado', texto: 'Más cómodo para el hombro: menos riesgo de pinzamiento.' },
+    },
     porFamilia: {
       empuje: ['Codos a 30–60° del tronco y baja hasta donde el hombro no se adelanta.'],
       'empuje-vertical': ['Prueba el press inclinado o con agarre neutro antes que el press vertical completo.'],
@@ -373,3 +412,20 @@ export function ajusteAnimacionDe(cond: Condicion, e: Pick<Ejercicio, 'id' | 'pa
   if (propio !== undefined) return propio;
   return cond.animacion?.[familiaDe(e)] ?? null;
 }
+
+/**
+ * Nota de una condición para una colocación: la propia de la colocación (si no se repite en otras) o la del catálogo
+ * según sus efectos. Si hay varias, manda la precaución.
+ */
+export function notaDe(
+  e: { efectos?: EfectoEnfoque[]; condiciones?: Partial<Record<CondicionId, NotaCondicion>> }, id: CondicionId,
+): NotaCondicion | undefined {
+  const propia = e.condiciones?.[id];
+  if (propia) return propia;
+  const porEfecto = condicionDe(id)?.porEfecto;
+  const notas = (e.efectos ?? []).flatMap((ef) => (porEfecto?.[ef] ? [porEfecto[ef]!] : []));
+  return notas.find((n) => n.tipo === 'precaucion') ?? notas[0];
+}
+
+/** Condiciones que tienen alguna nota para una colocación. */
+export const condicionesDeEnfoque = (e: Parameters<typeof notaDe>[0]): CondicionId[] => CONDICIONES.filter((c) => notaDe(e, c.id)).map((c) => c.id);

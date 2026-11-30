@@ -517,6 +517,11 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .adapta-enfoques { display: grid; gap: .3rem; }
 .adapta-enf { text-align: left; font-size: .86rem; min-height: 40px; padding: .4rem .6rem; border-radius: 10px; }
 .adapta-enf.recomendado { background: var(--hecho-suave); color: var(--hecho); border-color: transparent; }
+.adaptable-aviso { display: grid; gap: .4rem; font-size: .88rem; margin: .5rem 0; }
+.adaptable-aviso p { margin: 0; line-height: 1.7; }
+.adaptable-chip { display: inline-block; border: 1px solid var(--linea); border-radius: 999px; padding: 0 .55rem; margin: 0 .25rem .2rem 0; font-size: .8rem; color: var(--suave); }
+.adaptable-chip.on { background: var(--alerta-fondo); color: var(--alerta); border-color: transparent; font-weight: 600; }
+.adaptable-aviso .secundario { justify-self: start; min-height: 40px; }
 .adapta-enf.precaucion { background: var(--alerta-fondo); color: var(--alerta); border-color: transparent; }
 .adapta-antes { font-weight: 600; font-size: .85rem; color: var(--suave); }
 
