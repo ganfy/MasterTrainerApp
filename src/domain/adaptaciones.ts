@@ -26,7 +26,15 @@ export interface CambioVista { guias?: Guia[]; props?: Prop[]; claves?: string[]
 export interface AjusteAnimacion {
   /** Flexión de rodilla que se dibuja, [mínima, máxima] en grados (0 = estirada): se acorta el recorrido. */
   flexion?: [number, number];
-  /** Posición profunda con la cadera más atrás (cm) y el tronco más inclinado (°): la rodilla avanza menos. Solo con la cadera como referencia. */
+  /**
+   * Acorta el recorrido: la posición `extremo` (0 = primera, 1 = última) se acerca a la otra, de modo que se conserva la
+   * fracción `k` (0–1) del movimiento.
+   */
+  recorrido?: { extremo: 0 | 1; k: number };
+  /**
+   * Posición profunda con la cadera más atrás —como fracción del largo del muslo, así escala con la persona— y el
+   * tronco más inclinado (°): la rodilla avanza menos. Solo si la pose se da por la cadera.
+   */
   caderaAtras?: number;
   inclina?: number;
   /** Cuña bajo los talones (cm). */
@@ -170,7 +178,7 @@ export const CONDICIONES: Condicion[] = [
       'ej-puente-gluteo': ['Si la rodilla molesta, aleja un poco los pies: el cuádriceps trabaja menos.'],
     },
     animacion: {
-      rodilla: { flexion: [0, 60], caderaAtras: 6, inclina: 8, claves: ['Recorrido parcial: la rodilla se dobla hasta ≈60°', 'Cadera algo atrás: la rodilla avanza menos'] },
+      rodilla: { flexion: [0, 60], caderaAtras: 0.13, inclina: 8, claves: ['Recorrido parcial: la rodilla se dobla hasta ≈60°', 'Cadera algo atrás: la rodilla avanza menos'] },
     },
     animacionPorEjercicio: {
       // En la prensa la espalda va fija al respaldo: solo se acorta el recorrido.
@@ -193,6 +201,12 @@ export const CONDICIONES: Condicion[] = [
       brazo: ['Elevaciones laterales hasta la altura de los hombros y un poco por delante del cuerpo (≈30°, el plano del omóplato).'],
       core: ['En plancha, omóplatos ni hundidos ni despegados: empuja el suelo.'],
     },
+    animacion: {
+      traccion: {
+        fases: ['Brazos estirados, con los omóplatos abajo y atrás', 'Tira con los codos, pausa 1 s atrás y vuelve despacio'],
+        claves: ['Empieza el tirón con los omóplatos, después doblas los codos', 'Hombros lejos de las orejas en todo el recorrido'],
+      },
+    },
     prehab: ['mov-serrato-pared', 'mov-retraccion-escapular-banda', 'mov-rotacion-externa-banda', 'mov-deslizamientos-pared'],
   }),
   c({
@@ -209,6 +223,17 @@ export const CONDICIONES: Condicion[] = [
       'ej-hip-thrust': ['Mentón recogido y mirada a las rodillas; arriba, costillas abajo: la cadera se extiende, la lumbar no.'],
       ...para(PRENSAS, ['Con pies altos la pelvis se despega antes: baja menos.']),
     },
+    animacion: {
+      bisagra: {
+        recorrido: { extremo: 1, k: 0.75 },
+        lateral: {
+          guias: [{ t: 'linea', de: 'cadera', a: 'hombro', mas: 6 }],
+          claves: ['Baja hasta donde la espalda sigue neutra: ahí termina tu recorrido', 'Arriba, termina con el glúteo, sin echar el tronco atrás'],
+        },
+      },
+    },
+    // En el hip thrust y los puentes la lumbar se cuida arriba, no con el recorrido: se queda en texto.
+    animacionPorEjercicio: { ...para(['ej-hip-thrust', 'ej-hip-thrust-unilateral', 'ej-puente-gluteo', 'ej-puente-una-pierna'], null) },
     prehab: ['mov-respiracion-diafragmatica', 'mov-dead-bug-suave', 'mov-bird-dog', 'mov-gato-camello'],
   }),
   c({
@@ -237,6 +262,16 @@ export const CONDICIONES: Condicion[] = [
       brazo: ['Elevaciones laterales con el pulgar ligeramente hacia arriba y sin pasar la altura del hombro.'],
       traccion: ['Jalón por delante, nunca tras la nuca.'],
     },
+    animacion: {
+      empuje: {
+        recorrido: { extremo: 0, k: 0.8 },
+        lateral: { claves: ['Baja hasta donde el hombro no se adelanta', 'Codos a 30–60° del tronco (visto desde arriba)'] },
+      },
+      'empuje-vertical': {
+        recorrido: { extremo: 1, k: 0.85 },
+        lateral: { claves: ['Sube hasta donde no molesta, sin llegar al tope por encima de la cabeza', 'Agarre neutro o press inclinado, si molesta'] },
+      },
+    },
     prehab: ['mov-isometrico-hombro-pared', 'mov-rotacion-externa-banda', 'mov-toracica-rodillo'],
   }),
   c({
@@ -259,6 +294,15 @@ export const CONDICIONES: Condicion[] = [
       ...para(['ej-aduccion-maquina', 'ej-aduccion-polea'], ['El grácil es parte de la inserción: empieza ligero, sin pasar de lo que controlas, y sube solo si la cara interna de la rodilla no responde.']),
       'ej-elevacion-piernas': ['Los flexores de cadera incluyen al sartorio, que forma parte de la inserción: empieza ligero y sin rotar la pierna hacia fuera.'],
     },
+    animacion: {
+      bisagra: {
+        lateral: {
+          guias: [{ t: 'angulo', vertice: 'rodilla.0', a: 'cadera', b: 'tobillo.0' }],
+          claves: ['Rodillas con una flexión suave y fija', 'Baja lento y sin soltar el peso de golpe'],
+        },
+      },
+    },
+    animacionPorEjercicio: { ...para(['ej-hip-thrust', 'ej-hip-thrust-unilateral', 'ej-puente-gluteo', 'ej-puente-una-pierna'], null) },
     prehab: ['mov-isometrico-isquios', 'mov-aduccion-isometrica', 'mov-puente-gluteo-pausa'],
   }),
   c({

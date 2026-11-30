@@ -3,7 +3,7 @@ import ejercicios from '../seed/ejercicios.json';
 import { animacionAdaptada, ejecucionConAdaptacion, flexionRodilla } from './adaptacionAnimada';
 import { CONDICIONES, condicionDe, type CondicionId } from './adaptaciones';
 import { ejecucionDe } from './ejecucion';
-import { calcular, todosLosPuntos } from './figura';
+import { LARGO, calcular, todosLosPuntos } from './figura';
 import type { Ejercicio } from './types';
 
 const EJ = ejercicios as unknown as Ejercicio[];
@@ -53,9 +53,9 @@ describe('ejecucionConAdaptacion', () => {
   it('cadera atrás e inclinación se aplican a la posición profunda', () => {
     const e = ej('ej-sentadilla-bulgara');
     const b = base(e.id);
-    const solo = { ...cond('condromalacia'), animacion: { rodilla: { caderaAtras: 6, inclina: 8 } }, animacionPorEjercicio: undefined };
+    const solo = { ...cond('condromalacia'), animacion: { rodilla: { caderaAtras: 0.13, inclina: 8 } }, animacionPorEjercicio: undefined };
     const a = ejecucionConAdaptacion(b, solo, e);
-    expect(a.poses[1].h![0]).toBe(b.poses[1].h![0] - 6);
+    expect(a.poses[1].h![0]).toBeCloseTo(b.poses[1].h![0] - 0.13 * LARGO.muslo, 6);
     expect(a.poses[1].T).toBe(b.poses[1].T - 8);
     expect(a.poses[0]).toEqual(b.poses[0]);
   });
@@ -91,6 +91,37 @@ describe('ejecucionConAdaptacion', () => {
     if (!generico) return;
     const c = CONDICIONES.find((x) => animacionAdaptada(ejecucionDe(generico), x, generico))!;
     expect(animacionAdaptada(ejecucionDe(generico), c, generico)!.generica).toBe(true);
+  });
+
+  it('lumbar en la bisagra: recorrido al 75 % y guía de la espalda; en el hip thrust no hay animación', () => {
+    const e = ej('ej-peso-muerto-rumano');
+    const b = base(e.id);
+    const a = ejecucionConAdaptacion(b, cond('lumbar'), e);
+    expect(a.poses[0]).toEqual(b.poses[0]);
+    expect(a.poses[1].T).toBeCloseTo(b.poses[0].T + (b.poses[1].T - b.poses[0].T) * 0.75, 6);
+    expect(a.guias!.length).toBe((b.guias?.length ?? 0) + 1);
+    const ht = ej('ej-hip-thrust');
+    expect(animacionAdaptada(base(ht.id), cond('lumbar'), ht)).toBeNull();
+  });
+
+  it('hombro en el press: no baja del 80 % del recorrido; en el press vertical no sube al tope', () => {
+    const e = ej('ej-press-banca-mancuernas');
+    const b = base(e.id);
+    const a = ejecucionConAdaptacion(b, cond('hombro'), e);
+    expect(a.poses[1]).toEqual(b.poses[1]);
+    expect(a.poses[0].B1.m![0]).toBeCloseTo(b.poses[0].B1.m![0] + (b.poses[1].B1.m![0] - b.poses[0].B1.m![0]) * 0.2, 6);
+    const v = ej('ej-press-hombro');
+    const bv = base(v.id);
+    expect(ejecucionConAdaptacion(bv, cond('hombro'), v).poses[1].B1.m![1]).toBeLessThan(bv.poses[1].B1.m![1]);
+  });
+
+  it('discinesia escapular en la tracción: cambian las fases y las claves, no las poses', () => {
+    const e = ej('ej-remo-polea');
+    const b = base(e.id);
+    const a = ejecucionConAdaptacion(b, cond('discinesia-escapular'), e);
+    expect(a.poses).toEqual(b.poses);
+    expect(a.fases[1]).toMatch(/pausa 1 s/);
+    expect(a).not.toBe(b);
   });
 
   it('todas las animaciones adaptadas se calculan sin huecos y con la flexión dentro de su rango', () => {

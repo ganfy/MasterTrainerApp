@@ -1,6 +1,6 @@
 import { ajusteAnimacionDe, type AjusteAnimacion, type CambioVista, type Condicion } from './adaptaciones';
 import type { Ejecucion, VistaControl } from './ejecucion';
-import { calcular, type Pose } from './figura';
+import { LARGO, calcular, type Pose } from './figura';
 import type { Ejercicio } from './types';
 
 /**
@@ -107,15 +107,23 @@ export function ejecucionConAdaptacion(base: Ejecucion, cond: Condicion, ejercic
 function aplicar(base: Ejecucion, a: AjusteAnimacion): Ejecucion {
   let e: Ejecucion = base;
   let cambia = false;
+  if (a.recorrido) {
+    const { extremo, k } = a.recorrido;
+    const poses: [Pose, Pose] = [e.poses[0], e.poses[1]];
+    poses[extremo] = mezcla(poses[extremo], poses[1 - extremo], 1 - k);
+    e = { ...e, poses };
+    cambia = true;
+  }
   if (a.flexion || a.caderaAtras || a.inclina) {
     let poses = e.poses;
-    if (a.caderaAtras || a.inclina) poses = atrasarCadera(poses, a.caderaAtras ?? 0, a.inclina ?? 0);
+    if (a.caderaAtras || a.inclina) poses = atrasarCadera(poses, (a.caderaAtras ?? 0) * LARGO.muslo, a.inclina ?? 0);
     if (a.flexion) poses = limitarFlexion(poses, a.flexion);
     cambia = true;
     e = { ...e, poses };
   }
   if (a.cuna && !e.estatico) { e = conCuna(e, a.cuna); cambia = true; }
   if (a.lateral) { e = conCambios(e, a.lateral); cambia = true; }
+  if (a.fases || a.claves) cambia = true;
   if (e.control && cambiaFrente(e.control, a.frente)) { e = { ...e, control: conCambios(e.control, a.frente) }; cambia = true; }
   if (!cambia) return base;
   return { ...e, fases: a.fases ?? e.fases, claves: a.claves ?? e.claves, titulo: e.titulo };
