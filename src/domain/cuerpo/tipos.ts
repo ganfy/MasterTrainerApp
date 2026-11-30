@@ -21,8 +21,8 @@ export interface Pieza {
   id: string;
   /** Músculo de la app (de `REGIONES` en silueta.ts) que se marca cuando el ejercicio lo trabaja. */
   m?: string;
-  /** Músculo (con relieve), tendón o fascia (claros) o línea suelta (fibras, pliegues). */
-  t: 'm' | 't' | 'l';
+  /** Músculo (con relieve), tendón, fascia o hueso (claros), línea suelta (fibras, pliegues) o rasgo de la cara (línea gris). */
+  t: 'm' | 't' | 'l' | 'r';
   h: Anclaje;
   p: readonly PuntoArte[];
   sis?: Sistema;

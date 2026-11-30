@@ -39,3 +39,14 @@ export function trazo(pts: Vec[], esquinas: boolean[], cerrado: boolean): string
   }
   return d + (cerrado ? 'Z' : '');
 }
+
+/** Una pieza redondeada («almohadilla») entre dos alturas y dos lados de un tile: vientre de abdominal, nudillo, etc. */
+export function almohadilla(u0: number, u1: number, s0: number, s1: number, bulto = 0, corte = 0.28): PuntoArte[] {
+  const du = u1 - u0, ds = s1 - s0, um = (u0 + u1) / 2, sm = (s0 + s1) / 2;
+  return [
+    [u0 + du * corte, s0 + ds * 0.02], [um, s0 - bulto * ds], [u1 - du * corte, s0 + ds * 0.02],
+    [u1 - du * 0.02, s0 + ds * corte], [u1 + bulto * du, sm], [u1 - du * 0.02, s1 - ds * corte],
+    [u1 - du * corte, s1 - ds * 0.02], [um, s1 + bulto * ds], [u0 + du * corte, s1 - ds * 0.02],
+    [u0 + du * 0.02, s1 - ds * corte], [u0 - bulto * du, sm], [u0 + du * 0.02, s0 + ds * corte],
+  ];
+}

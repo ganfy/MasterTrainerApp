@@ -7,12 +7,13 @@ import { trazo, type PuntoArte } from './geometria';
 import { ANCHO, REF, armarRig, peso, type Hueso, type Rig, type Transformacion } from './rig';
 import { LATERAL } from './lateral';
 import { FRONTAL } from './frontal';
+import { DORSAL } from './dorsal';
 import type { Pieza } from './tipos';
 
 /** Una forma lista para dibujar. */
 export interface FormaCuerpo {
   id: string;
-  t: 'm' | 't' | 'l';
+  t: 'm' | 't' | 'l' | 'r';
   d: string;
   /** Músculo de la app y su nivel, si la pieza se marca en este ejercicio. */
   m?: string;
@@ -26,6 +27,14 @@ export interface GrupoCuerpo {
   base: string[];
   lineasBase: string[];
   piezas: FormaCuerpo[];
+}
+
+/** Músculos de la app que incluyen a otros: marcar «deltoides» marca sus tres haces. */
+const PADRE: Record<string, string> = { 'deltoides anterior': 'deltoides', 'deltoides medio': 'deltoides', 'deltoides posterior': 'deltoides' };
+
+function nivelDe(res: Record<string, NivelMusculo>, m: string): NivelMusculo | undefined {
+  const a = res[m], b = res[PADRE[m] ?? ''];
+  return a === 'principal' || b === 'principal' ? 'principal' : a ?? b;
 }
 
 const huesoDeGrupo = (id: string): Hueso[] =>
@@ -61,7 +70,14 @@ const PERFILES: Record<'lateral' | 'frontal', Perfiles> = {
 };
 
 /** Un punto `(u, s)` de un hueso, a la pose de referencia en cm (lado derecho de la pantalla en vista frontal). */
+const CUELLO_L = [[-0.4, 4.6, 4.6], [0.4, 3.2, 3.4], [1, 3.2, 3.4]] as const;
+const CUELLO_F = [[-0.4, 4.8, 4.8], [0.4, 3.1, 3.1], [1, 3.0, 3.0]] as const;
+
 export function tileACm(h: Hueso, vista: 'lateral' | 'frontal', u: number, s: number): Vec {
+  if (h === 'cuello') {
+    const t = vista === 'frontal' ? CUELLO_F : CUELLO_L;
+    return [s * anchoEn(t, u, s >= 0 ? 1 : 2), REF.tronco + u * REF.cuello];
+  }
   if (h === 'torso') {
     const x = vista === 'frontal' ? s * anchoEn(TRONCO_FRENTE, u) : s >= 0 ? s * anchoEn(TRONCO_DELANTE, u) : -s * anchoEn(TRONCO_DETRAS, u);
     return [x, u * REF.tronco];
@@ -83,7 +99,7 @@ export function armarCuerpo(e: Esqueleto, resaltados: Record<string, NivelMuscul
   const rig = armarRig(e);
   const base = silueta(e, {}, espalda).grupos;
   const frontal = e.vista === 'frontal';
-  const arte: Pieza[] = frontal ? FRONTAL : LATERAL;
+  const arte: Pieza[] = frontal ? (espalda ? DORSAL : FRONTAL) : LATERAL;
   return base.map((g: GrupoBase): GrupoCuerpo => {
     const huesos = huesoDeGrupo(g.id);
     const lado: 0 | 1 = g.id.endsWith('1') ? 1 : 0;
@@ -99,8 +115,8 @@ export function armarCuerpo(e: Esqueleto, resaltados: Record<string, NivelMuscul
           return espejo ? [-c[0], c[1]] : c;
         };
         piezas.push({
-          id: `${pz.id}${l}`, t: pz.t, d: forma(transformar(rig, pz.h, l), pz.p, pz.t === 'l' && !!pz.abierta, aCm),
-          ...(pz.m ? { m: pz.m, nivel: resaltados[pz.m] } : {}),
+          id: `${pz.id}${l}`, t: pz.t, d: forma(transformar(rig, pz.h, l), pz.p, (pz.t === 'l' || pz.t === 'r') && !!pz.abierta, aCm),
+          ...(pz.m ? { m: pz.m, nivel: nivelDe(resaltados, pz.m) } : {}),
         });
       }
     }

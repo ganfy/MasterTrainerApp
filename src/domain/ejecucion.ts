@@ -69,6 +69,8 @@ export interface VistaControl {
 
 export interface Ejecucion {
   vista: Vista;
+  /** La vista principal es de frente pero desde atrás (cambian los músculos que se ven). */
+  espalda?: boolean;
   /** Nombre de la vista principal («Vista lateral»). */
   titulo?: string;
   guias?: Guia[];
@@ -350,6 +352,8 @@ const PROPIAS: Record<string, Ejecucion> = {
   'ej-press-pecho-maquina': PRESS_PECHO_MAQUINA,
   'ej-aperturas-posteriores': {
     vista: 'frontal',
+    espalda: true,
+    titulo: 'Vista posterior',
     fases: ['Brazos al frente, manos a la anchura de los hombros', 'Abre los brazos hacia los lados juntando las escápulas'],
     props: [{ t: 'banco', x: [-20, 20], h: 45 }, { t: 'asa', r: 3.4 }],
     poses: [
@@ -589,6 +593,38 @@ const controlSentadilla = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>, props
       ],
       guias: [{ t: 'linea', de: 'rodilla.0', a: 'tobillo.0', mas: 8 }, { t: 'nivel', de: 'cadera.1', a: 'cadera.0' }],
       claves: ['Trípode del pie de apoyo', 'Pelvis nivelada y tronco quieto'],
+    },
+  };
+}
+
+// Vista posterior de los tirones: se ve cómo bajan y se juntan las escápulas y cómo trabajan el dorsal y el trapecio.
+{
+  const sentadoAtras = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>): Pose => sentF(56, 12, 52, brazos);
+  const asiento: Prop = { t: 'banco', x: [-16, 16], h: 48 };
+  const jalon = PROPIAS['ej-jalon'];
+  PROPIAS['ej-jalon'] = {
+    ...jalon, titulo: 'Vista lateral',
+    control: {
+      titulo: 'Vista posterior: escápulas', vista: 'frontal', espalda: true,
+      props: [asiento, { t: 'disco', en: 'mano', r: 3 }],
+      poses: [
+        sentadoAtras((h) => ({ B1: { m: [27, h + 104], codo: [31, h + 80] }, B2: { m: [-27, h + 104], codo: [-31, h + 80] } })),
+        sentadoAtras((h) => ({ B1: { m: [24, h + 44], codo: [31, h + 32] }, B2: { m: [-24, h + 44], codo: [-31, h + 32] } })),
+      ],
+      claves: ['Escápulas hacia abajo y atrás al tirar', 'Hombros lejos de las orejas'],
+    },
+  };
+  const remo = PROPIAS['ej-remo-polea'];
+  PROPIAS['ej-remo-polea'] = {
+    ...remo, titulo: 'Vista lateral',
+    control: {
+      titulo: 'Vista posterior: escápulas', vista: 'frontal', espalda: true,
+      props: [asiento, { t: 'disco', en: 'mano', r: 3 }],
+      poses: [
+        sentadoAtras((h) => ({ B1: { m: [10, h + 48], codo: [14, h + 50] }, B2: { m: [-10, h + 48], codo: [-14, h + 50] } })),
+        sentadoAtras((h) => ({ B1: { m: [11, h + 42], codo: [28, h + 50] }, B2: { m: [-11, h + 42], codo: [-28, h + 50] } })),
+      ],
+      claves: ['Escápulas juntas al final del tirón', 'Hombros abajo, sin encogerlos'],
     },
   };
 }

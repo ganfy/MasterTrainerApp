@@ -231,7 +231,7 @@ export function Muneco({ e, zonas, musculos = {}, espalda = false, agarra = fals
   vectorial?: boolean;
 }) {
   const marcas = marcasDeZonas(e, zonas);
-  if (vectorial ?? esTrenInferior(musculos)) {
+  if (vectorial ?? true) {
     return (
       <g className="fig-cuerpo">
         <CuerpoVectorial e={e} musculos={musculos} espalda={espalda} />
@@ -486,7 +486,7 @@ export function EjecucionAnimada({ ejecucion, zonas, titulo, mapa, musculos, con
       <div className={'vistas-fig' + (c ? ' dos' : '')}>
         <figure className="vista-fig">
           {c && <figcaption>{ejecucion.titulo ?? (ejecucion.vista === 'lateral' ? 'Vista lateral' : 'Vista frontal')}</figcaption>}
-          <Figura ejecucion={ejecucion} k={kv} zonas={zonas} titulo={titulo} musculos={res} />
+          <Figura ejecucion={ejecucion} k={kv} zonas={zonas} titulo={titulo} musculos={res} espalda={ejecucion.espalda} />
           <Claves claves={ejecucion.claves} />
         </figure>
         {c && (

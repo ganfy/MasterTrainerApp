@@ -25,9 +25,8 @@ export function CuerpoVectorial({ e, musculos = {}, espalda = false }: { e: Esqu
           {/* Piel: un solo contorno para todo el plano. Primero los trazos de cada forma (cuerpo y músculos, para que rodee también lo que sobresale)
               y encima sus rellenos, que tapan los trazos interiores: donde dos formas se superponen (cuello y hombros, por ejemplo) la silueta se funde. */}
           <g className="cu-piel">
-            {plano.flatMap((g) => [...g.base, ...g.piezas.filter((p) => p.t !== 'l').map((p) => p.d)].map((d, k) => <path key={`${g.id}b${k}`} d={d} className="sil-borde" />))}
-            {plano.flatMap((g) => [...g.base, ...g.piezas.filter((p) => p.t !== 'l').map((p) => p.d)].map((d, k) => <path key={`${g.id}r${k}`} d={d} className={'sil-relleno' + (g.lejano ? ' lejano' : '')} />))}
-            {plano.flatMap((g) => g.lineasBase.map((d, k) => <path key={`${g.id}l${k}`} d={d} className="sil-linea" />))}
+            {plano.flatMap((g) => [...g.base, ...g.piezas.filter((p) => p.t !== 'l' && p.t !== 'r').map((p) => p.d)].map((d, k) => <path key={`${g.id}b${k}`} d={d} className="sil-borde" />))}
+            {plano.flatMap((g) => [...g.base, ...g.piezas.filter((p) => p.t !== 'l' && p.t !== 'r').map((p) => p.d)].map((d, k) => <path key={`${g.id}r${k}`} d={d} className={'sil-relleno' + (g.lejano ? ' lejano' : '')} />))}
           </g>
           {plano.map((g) => (
             <g key={g.id} className={'sil-grupo cu-grupo' + (g.lejano ? ' lejano' : '')}>

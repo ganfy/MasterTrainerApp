@@ -4,6 +4,7 @@ import { calcular, mezclar } from '../figura';
 import { ejecucionDe } from '../ejecucion';
 import { REGIONES } from '../silueta';
 import { armarCuerpo, tileACm } from './armar';
+import { DORSAL } from './dorsal';
 import { FRONTAL } from './frontal';
 import { LATERAL } from './lateral';
 import { puntos, trazo } from './geometria';
@@ -40,11 +41,26 @@ describe('muñeco vectorial', () => {
 
   it('cada músculo que nombran las piezas existe en el mapa de regiones de la app', () => {
     const conocidos = new Set(Object.keys(REGIONES));
-    for (const pz of [...LATERAL, ...FRONTAL]) if (pz.m) expect(conocidos.has(pz.m), `${pz.id}: ${pz.m}`).toBe(true);
+    for (const pz of [...LATERAL, ...FRONTAL, ...DORSAL]) if (pz.m) expect(conocidos.has(pz.m), `${pz.id}: ${pz.m}`).toBe(true);
+  });
+
+  it('cada músculo del mapa de regiones se dibuja en las vistas donde la app lo marca (salvo los que no tienen pieza propia)', () => {
+    const PADRES: Record<string, string[]> = { deltoides: ['deltoides anterior', 'deltoides medio', 'deltoides posterior'] };
+    const vistas = { L: LATERAL, F: FRONTAL, D: DORSAL } as const;
+    // Sin pieza propia en esa vista: o quedan tapados por otros músculos o son profundos.
+    const SIN_PIEZA = new Set(['glúteo menor', 'flexores de cadera', 'tibial anterior@D']);
+    const faltan: string[] = [];
+    for (const [musculo, v] of Object.entries(REGIONES)) {
+      for (const clave of Object.keys(v) as Array<keyof typeof vistas>) {
+        const nombres = new Set([musculo, ...(PADRES[musculo] ?? [])]);
+        if (!vistas[clave].some((p) => p.m && nombres.has(p.m)) && !SIN_PIEZA.has(musculo) && !SIN_PIEZA.has(`${musculo}@${clave}`)) faltan.push(`${musculo} (${clave})`);
+      }
+    }
+    expect(faltan).toEqual([]);
   });
 
   it('los identificadores de pieza no se repiten dentro de una vista', () => {
-    for (const arte of [LATERAL, FRONTAL]) {
+    for (const arte of [LATERAL, FRONTAL, DORSAL]) {
       const ids = arte.map((p) => p.id);
       expect(new Set(ids).size).toBe(ids.length);
     }
@@ -55,12 +71,12 @@ describe('muñeco vectorial', () => {
     for (const e of ejercicios as Array<{ id: string; patron: string; musculosPrimarios: string[] }>) {
       const ej = ejecucionDe(e);
       if (!ej) continue;
-      const vistas = [{ vista: ej.vista, poses: ej.poses }, ...(ej.control ? [{ vista: ej.control.vista, poses: ej.control.poses }] : [])];
+      const vistas = [{ vista: ej.vista, poses: ej.poses, espalda: ej.espalda }, ...(ej.control ? [{ vista: ej.control.vista, poses: ej.control.poses, espalda: ej.control.espalda }] : [])];
       for (const v of vistas) {
         for (const k of [0, 0.5, 1]) {
           const esq = calcular(mezclar(v.poses[0], v.poses[1], k), v.vista);
           const res = Object.fromEntries(e.musculosPrimarios.map((m) => [m, 'principal' as const]));
-          const grupos = armarCuerpo(esq, res);
+          const grupos = armarCuerpo(esq, res, !!(v as { espalda?: boolean }).espalda);
           expect(grupos.length, e.id).toBeGreaterThan(0);
           for (const g of grupos) {
             for (const pz of g.piezas) {

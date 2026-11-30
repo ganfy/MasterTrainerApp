@@ -110,6 +110,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .cu-m { fill: var(--cu-grad, #eba9a3); stroke: #f6efef; stroke-width: .5; stroke-linejoin: round; }
 .cu-t { fill: #f7f0ea; stroke: #e2d3cb; stroke-width: .3; stroke-linejoin: round; }
 .cu-l { fill: none; stroke: #d98f89; stroke-width: .3; stroke-linecap: round; }
+.cu-r { fill: none; stroke: #9d8f93; stroke-width: .3; stroke-linecap: round; stroke-linejoin: round; }
 .cu-trab { fill: #d11f2a; stroke: none; }
 .cu-trab.principal { fill-opacity: calc(.5 + .45 * var(--esfuerzo, 1)); }
 .cu-trab.secundario { fill-opacity: calc(.22 + .26 * var(--esfuerzo, 1)); }
