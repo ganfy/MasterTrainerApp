@@ -1,4 +1,5 @@
 import { TRAZA } from './tecnica/base';
+import type { Guia, Prop } from './ejecucion';
 import type { Ejercicio, Trazabilidad } from './types';
 
 /**
@@ -15,6 +16,29 @@ export type CondicionId =
 /** Familia de ejercicio a efectos de los consejos. */
 export type Familia = 'rodilla' | 'bisagra' | 'impacto' | 'pierna' | 'pantorrilla' | 'empuje' | 'empuje-vertical' | 'traccion' | 'brazo' | 'core';
 
+/** Cambios sobre una vista del dibujo: se suman a lo que ya trae. */
+export interface CambioVista { guias?: Guia[]; props?: Prop[]; claves?: string[] }
+
+/**
+ * Ajuste de la animación por condición: un cambio relativo sobre la `Ejecucion` base, nunca poses nuevas. Ver
+ * `ejecucionConAdaptacion`.
+ */
+export interface AjusteAnimacion {
+  /** Flexión de rodilla que se dibuja, [mínima, máxima] en grados (0 = estirada): se acorta el recorrido. */
+  flexion?: [number, number];
+  /** Posición profunda con la cadera más atrás (cm) y el tronco más inclinado (°): la rodilla avanza menos. Solo con la cadera como referencia. */
+  caderaAtras?: number;
+  inclina?: number;
+  /** Cuña bajo los talones (cm). */
+  cuna?: number;
+  /** Cambios en la vista principal y en la de frente (solo si el ejercicio ya tiene vista de frente). */
+  lateral?: CambioVista;
+  frente?: CambioVista;
+  /** Sustituyen a las de la base. */
+  fases?: [string, string];
+  claves?: string[];
+}
+
 export interface Condicion extends Trazabilidad {
   id: CondicionId;
   nombre: string;
@@ -24,6 +48,10 @@ export interface Condicion extends Trazabilidad {
   general: string[];
   porFamilia: Partial<Record<Familia, string[]>>;
   porEjercicio?: Record<string, string[]>;
+  /** Cambio visible en la animación, por familia. */
+  animacion?: Partial<Record<Familia, AjusteAnimacion>>;
+  /** Excepciones por ejercicio; `null` = esa familia no lleva cambio en este ejercicio. */
+  animacionPorEjercicio?: Record<string, AjusteAnimacion | null>;
   /** Entradas de prehab que suelen ayudar antes de entrenar. */
   prehab: string[];
 }
@@ -55,7 +83,7 @@ const PRENSAS = ['ej-prensa-piernas', 'ej-prensa-trineo', 'ej-prensa-unilateral'
 const SENTADILLAS = ['ej-sentadilla-goblet', 'ej-sentadilla-barra', 'ej-sentadilla-caja', 'ej-sentadilla-smith'];
 const DIVIDIDAS = ['ej-sentadilla-bulgara', 'ej-sentadilla-dividida', 'ej-zancada-atras', 'ej-zancada-caminando'];
 const EXTENSIONES = ['ej-extension-cuadriceps', 'ej-extension-cuadriceps-unilateral'];
-const para = (ids: string[], consejos: string[]) => Object.fromEntries(ids.map((id) => [id, consejos]));
+const para = <T>(ids: string[], valor: T): Record<string, T> => Object.fromEntries(ids.map((id) => [id, valor]));
 
 export const CONDICIONES: Condicion[] = [
   c({
@@ -75,6 +103,15 @@ export const CONDICIONES: Condicion[] = [
     porEjercicio: {
       ...para(DIVIDIDAS, ['Separa los pies a lo ancho, como sobre dos rieles: una base estrecha hace que la rodilla se cierre.', 'Empieza con apoyo de una mano y recorrido corto.']),
       ...para(PRENSAS, ['Evita los pies muy juntos o muy abiertos hasta que controles la rodilla: empieza al centro.']),
+    },
+    animacion: {
+      rodilla: {
+        frente: {
+          guias: [{ t: 'vertical', por: 'tobillo.0', alto: 60 }, { t: 'vertical', por: 'tobillo.1', alto: 60 }],
+          props: [{ t: 'banda', de: 'rodilla.0', a: 'rodilla.1' }],
+          claves: ['La rodilla sigue la línea del 2.º–3.er dedo', 'Empuja suave contra la banda: no se cierra'],
+        },
+      },
     },
     prehab: ['mov-caminata-lateral-banda', 'mov-isometrico-gluteo-medio', 'mov-puente-banda-clamshell'],
   }),
@@ -132,6 +169,14 @@ export const CONDICIONES: Condicion[] = [
       'ej-hip-thrust': ['Si la rodilla molesta, aleja un poco los pies: el cuádriceps trabaja menos.'],
       'ej-puente-gluteo': ['Si la rodilla molesta, aleja un poco los pies: el cuádriceps trabaja menos.'],
     },
+    animacion: {
+      rodilla: { flexion: [0, 60], caderaAtras: 6, inclina: 8, claves: ['Recorrido parcial: la rodilla se dobla hasta ≈60°', 'Cadera algo atrás: la rodilla avanza menos'] },
+    },
+    animacionPorEjercicio: {
+      // En la prensa la espalda va fija al respaldo: solo se acorta el recorrido.
+      ...para(PRENSAS, { flexion: [0, 60], claves: ['Recorrido parcial: la rodilla se dobla hasta ≈60°', 'Pies al centro o un poco altos'] }),
+      ...para(EXTENSIONES, { flexion: [45, 90], claves: ['Trabaja de 90° a unos 45°, sin estirar del todo', 'Baja lento'] }),
+    },
     prehab: ['mov-isometrico-cuadriceps', 'mov-isometrico-gluteo-medio', 'mov-cuadriceps-de-pie'],
   }),
   c({
@@ -175,6 +220,11 @@ export const CONDICIONES: Condicion[] = [
       impacto: ['Aterriza con el pie entero; si el talón no apoya, reduce la altura.'],
     },
     porEjercicio: { ...para(PRENSAS, ['Sube un poco los pies en la plataforma si los talones se despegan abajo.']) },
+    animacion: {
+      rodilla: { cuna: 1.5, claves: ['Talones apoyados sobre la cuña (1–2 cm)', 'Los talones no se despegan'] },
+    },
+    // En la prensa los pies van sobre una plataforma inclinada: no hay cuña, se suben los pies (ver el texto).
+    animacionPorEjercicio: { ...Object.fromEntries(PRENSAS.map((id) => [id, null])) },
     prehab: ['mov-tobillo-pared', 'mov-gemelos-pared'],
   }),
   c({
@@ -244,3 +294,10 @@ export function consejosPara(cond: Condicion, e: Pick<Ejercicio, 'id' | 'patron'
 /** Condiciones con algún consejo para este ejercicio. */
 export const condicionesPara = (e: Pick<Ejercicio, 'id' | 'patron' | 'musculosPrimarios'>) =>
   CONDICIONES.filter((cond) => consejosPara(cond, e).length > 0);
+
+/** Ajuste de animación de una condición para un ejercicio: el propio del ejercicio (o `null`) o el de su familia. */
+export function ajusteAnimacionDe(cond: Condicion, e: Pick<Ejercicio, 'id' | 'patron' | 'musculosPrimarios'>): AjusteAnimacion | null {
+  const propio = cond.animacionPorEjercicio?.[e.id];
+  if (propio !== undefined) return propio;
+  return cond.animacion?.[familiaDe(e)] ?? null;
+}

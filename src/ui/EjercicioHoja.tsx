@@ -12,6 +12,7 @@ import { baseDe, ejecucionConEnfoque, escenaDe, grupoEnfoquesDe } from '../domai
 import { VISTAS } from '../domain/vistas3d';
 import { Adaptaciones } from './Adaptaciones';
 import { SelectorEnfoque } from './Enfoques';
+import { ConAdaptacion } from './ConAdaptacion';
 import { PasosEjecucion } from './Instrucciones';
 import { Pestanas, type Pestana } from './Pestanas';
 import { PrimeraPersona } from './PrimeraPersona';
@@ -116,6 +117,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
             <p className="suave">Todavía no hay dibujo para este ejercicio.</p>
           )}
           {ej && <PasosEjecucion ejecucion={ej} ejercicioId={ejercicio.id} enfoque={enfoque?.id} conFiguraAgarre={(escena !== undefined && VISTAS[escena].tipo === 'agarre') || (ej.agarre !== undefined && ej.agarre.con !== 'asas')} />}
+          {ej && <ConAdaptacion ejercicio={ejercicio} base={ej} condiciones={condiciones} />}
           {biblio && <PasosBiblioteca e={biblio} />}
         </>
       ),
@@ -142,7 +144,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
   pestanas.push(
     {
       id: 'adapta', titulo: 'Adapta',
-      contenido: <Adaptaciones ejercicio={ejercicio} grupo={grupo} condiciones={condiciones} onCambiar={setCondiciones} onEnfoque={setEnfoque} />,
+      contenido: <Adaptaciones ejercicio={ejercicio} ejecucion={ej} grupo={grupo} condiciones={condiciones} onCambiar={setCondiciones} onEnfoque={setEnfoque} />,
     },
     {
       id: 'musculos', titulo: 'Músculos',

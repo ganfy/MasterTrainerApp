@@ -2,14 +2,17 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { db } from '../db/db';
 import { CONDICIONES, condicionesPara, consejosPara, type CondicionId } from '../domain/adaptaciones';
+import { animacionAdaptada } from '../domain/adaptacionAnimada';
+import type { Ejecucion } from '../domain/ejecucion';
 import type { GrupoEnfoques } from '../domain/enfoques';
 import type { Ejercicio, Movilidad } from '../domain/types';
 import { ChipsMultiples } from './Chips';
+import { AnimacionAdaptada } from './ConAdaptacion';
 import { MovilidadHoja } from './EjercicioHoja';
 
 /** Consejos para adaptar el ejercicio a las condiciones que elijas (se recuerdan en este dispositivo). */
-export function Adaptaciones({ ejercicio, grupo, condiciones, onCambiar, onEnfoque }: {
-  ejercicio: Ejercicio; grupo?: GrupoEnfoques; condiciones: CondicionId[]; onCambiar: (c: CondicionId[]) => void;
+export function Adaptaciones({ ejercicio, ejecucion, grupo, condiciones, onCambiar, onEnfoque }: {
+  ejercicio: Ejercicio; ejecucion: Ejecucion | null; grupo?: GrupoEnfoques; condiciones: CondicionId[]; onCambiar: (c: CondicionId[]) => void;
   onEnfoque: (id: string) => void;
 }) {
   const movilidades = useLiveQuery(() => db.movilidades.toArray(), [], [] as Movilidad[]);
@@ -50,6 +53,7 @@ export function Adaptaciones({ ejercicio, grupo, condiciones, onCambiar, onEnfoq
                 ))}
               </div>
             )}
+            {(() => { const anim = animacionAdaptada(ejecucion, c, ejercicio); return anim ? <AnimacionAdaptada ejecucion={anim} condicion={c} ejercicio={ejercicio} /> : null; })()}
             {consejosPara(c, ejercicio).length > 0 && <ul className="claves-si">{consejosPara(c, ejercicio).map((t) => <li key={t}>{t}</li>)}</ul>}
             {prehab.length > 0 && (
               <>
