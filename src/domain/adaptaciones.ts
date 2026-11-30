@@ -9,7 +9,8 @@ import type { Ejercicio, Trazabilidad } from './types';
  */
 
 export type CondicionId =
-  | 'valgo' | 'pie-plano' | 'hiperlaxitud' | 'condromalacia' | 'discinesia-escapular' | 'lumbar' | 'tobillo-rigido' | 'hombro';
+  | 'valgo' | 'pie-plano' | 'hiperlaxitud' | 'condromalacia' | 'discinesia-escapular' | 'lumbar' | 'tobillo-rigido' | 'hombro'
+  | 'pata-de-ganso' | 'ligamento-medial';
 
 /** Familia de ejercicio a efectos de los consejos. */
 export type Familia = 'rodilla' | 'bisagra' | 'impacto' | 'pierna' | 'pantorrilla' | 'empuje' | 'empuje-vertical' | 'traccion' | 'brazo' | 'core';
@@ -187,6 +188,46 @@ export const CONDICIONES: Condicion[] = [
       traccion: ['Jalón por delante, nunca tras la nuca.'],
     },
     prehab: ['mov-isometrico-hombro-pared', 'mov-rotacion-externa-banda', 'mov-toracica-rodillo'],
+  }),
+  c({
+    id: 'pata-de-ganso', nombre: 'Tendinopatía de la pata de ganso',
+    breve: 'Molestia en la cara interna de la rodilla, justo debajo de la articulación, donde se insertan el sartorio, el grácil (aductores) y el semitendinoso (isquios).',
+    general: [
+      'Sube la carga de a poco: no aumentes peso y series a la vez, y deja unas 48 h entre las sesiones que cargan fuerte isquios o aductores.',
+      'Trabaja lento y controlado: el tendón tolera mejor la carga lenta que la rápida.',
+      'Una molestia que aparece al cargar pero vuelve a tu nivel de base en 24 h es razonable; si al día siguiente estás peor, baja carga o volumen la próxima vez.',
+    ],
+    porFamilia: {
+      bisagra: ['El peso muerto rumano carga el semitendinoso: rodillas con una flexión suave y fija, pies sin girar hacia dentro y una carga que controles de principio a fin.'],
+      rodilla: ['Búlgaras, prensa y zancadas: la rodilla sigue la línea del 2.º–3.er dedo sin cerrarse; recorta el recorrido si la cara interna molesta.'],
+      pierna: ['En máquinas de pierna, rodilla alineada con el pie, sin balanceo y sin soltar el peso de golpe.'],
+      impacto: ['El tendón responde peor a las cargas rápidas: empieza con saltos bajos y pocas repeticiones, y sube solo si el día siguiente queda en tu base.'],
+    },
+    porEjercicio: {
+      'ej-curl-femoral': ['Los isquios tiran del tendón: recorrido controlado, bajada lenta y pies en posición neutra. No lo juntes el mismo día con otro ejercicio fuerte de isquios.'],
+      'ej-curl-isquios-deslizante': ['Los isquios tiran del tendón: baja lento y sube la dificultad poco a poco.'],
+      ...para(['ej-aduccion-maquina', 'ej-aduccion-polea'], ['El grácil es parte de la inserción: empieza ligero, sin pasar de lo que controlas, y sube solo si la cara interna de la rodilla no responde.']),
+      'ej-elevacion-piernas': ['Los flexores de cadera incluyen al sartorio, que forma parte de la inserción: empieza ligero y sin rotar la pierna hacia fuera.'],
+    },
+    prehab: ['mov-isometrico-isquios', 'mov-aduccion-isometrica', 'mov-puente-gluteo-pausa'],
+  }),
+  c({
+    id: 'ligamento-medial', nombre: 'Ligamento medial de la rodilla',
+    breve: 'Molestia en el lado interno de la rodilla que sube cuando la rodilla se va hacia dentro o gira con el pie fijo.',
+    general: [
+      'Evita que la rodilla se cierre hacia dentro y los giros bruscos con el pie apoyado.',
+      'Trabaja en rangos sin dolor y sube la carga de a poco.',
+    ],
+    porFamilia: {
+      rodilla: ['Pies bien apoyados y rodilla sobre la línea del 2.º–3.er dedo; en búlgaras y zancadas, base ancha, como sobre dos rieles.'],
+      impacto: ['Aterriza con las rodillas sobre los pies; evita saltos con giro y cambios de dirección hasta que los controles.'],
+      pierna: ['En máquinas, ajusta el asiento para que la rodilla no se desvíe, y evita soltar el peso de golpe.'],
+    },
+    porEjercicio: {
+      'ej-zancada-lateral': ['La zancada lateral carga la cara interna de la rodilla: acorta el paso y baja la carga hasta que la controles.'],
+      'ej-salto-lateral': ['Cambia de dirección con la rodilla sobre el pie; empieza con saltos pequeños.'],
+    },
+    prehab: ['mov-caminata-lateral-banda', 'mov-isometrico-gluteo-medio', 'mov-puente-banda-clamshell'],
   }),
 ];
 

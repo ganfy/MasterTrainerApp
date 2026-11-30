@@ -7,11 +7,13 @@ import {
   lunesDe, marcarMovilidad, medidaDe, planEfectivo, planPorZona, prepararEjercicio, primerNumero, reemplazarEnRutina,
   diaEnPlural, resumenDia, seriesAnteriores, sustituirEjercicioDelDia, textoSerie, type ItemEfectivo,
 } from '../db/semana';
-import type { Ejercicio, ItemPlan, Movilidad, PlanDia, Serie, Sesion, Zona } from '../domain/types';
+import { aplicanA } from '../domain/consideraciones';
+import type { Consideracion, Ejercicio, ItemPlan, Movilidad, PlanDia, Serie, Sesion, Zona } from '../domain/types';
 import { Chips, Hoja } from './Chips';
 import { Cuerpo } from './Cuerpo';
 import { EditorDia } from './EditorDia';
 import { EjercicioHoja, MovilidadHoja } from './EjercicioHoja';
+import { NotasLinea } from './NotasLinea';
 import { BotonGuia, MusculosMini } from './Musculos';
 import { MolestiasEjercicio } from './MolestiasEjercicio';
 import { ReemplazarHoja, type Alcance } from './Reemplazar';
@@ -39,6 +41,7 @@ export function Semana() {
       ejercicios: await db.ejercicios.toArray(),
       movilidades: await db.movilidades.toArray(),
       zonas: await db.zonas.toArray(),
+      consideraciones: await db.consideraciones.toArray(),
       sesiones, series,
     };
   }, [fechas]);
@@ -113,7 +116,7 @@ export function Semana() {
           key={fecha}
           fecha={fecha} diaIdx={dia} plan={planDia} hoy={hoy}
           sesion={sesion} series={series}
-          ejercicios={calc.ejercicios} movilidades={calc.movilidades} zonas={datos.zonas}
+          ejercicios={calc.ejercicios} movilidades={calc.movilidades} zonas={datos.zonas} consideraciones={datos.consideraciones}
           semaforos={semaforo?.semaforos ?? null}
           onEditar={() => setEditando(true)}
         />
@@ -130,9 +133,9 @@ export function Semana() {
 
 // ---------- Un día ----------
 
-function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movilidades, zonas, semaforos, onEditar }: {
+function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movilidades, zonas, consideraciones, semaforos, onEditar }: {
   fecha: string; diaIdx: number; plan: PlanDia; hoy: string; sesion: Sesion | undefined; series: Serie[];
-  ejercicios: Map<string, Ejercicio>; movilidades: Map<string, Movilidad>; zonas: Zona[];
+  ejercicios: Map<string, Ejercicio>; movilidades: Map<string, Movilidad>; zonas: Zona[]; consideraciones: Consideracion[];
   semaforos: ReadonlyMap<string, ResultadoZona> | null; onEditar: () => void;
 }) {
   const [cerrando, setCerrando] = useState(false);
@@ -192,7 +195,7 @@ function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movili
                 {e ? (
                   <ItemEjercicio key={`${fecha}-${it.id}-${e.id}`} item={it} ejercicio={e} fecha={fecha} sesion={sesion}
                     series={series.filter((s) => s.ejercicioId === e.id).sort((a, b) => a.orden - b.orden)}
-                    zonas={zonas} bloqueado={futuro} semaforos={semaforos}
+                    zonas={zonas} bloqueado={futuro} semaforos={semaforos} consideraciones={aplicanA(e, consideraciones)}
                     original={it.sustituidoDe ? ejercicios.get(it.sustituidoDe.refId) : undefined}
                     excluirIds={delDia.items.filter((x) => x.tipo === 'ejercicio' && x.id !== it.id).map((x) => x.refId)}
                     planId={plan.id} dia={diaIdx} esHoy={fecha === hoy} />
@@ -288,9 +291,9 @@ function ItemMovilidad({ item, movilidad, fecha, sesion, bloqueado, semaforos, z
 
 interface Borrador { kg: string; reps: string }
 
-function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloqueado, semaforos, original, excluirIds, planId, dia, esHoy }: {
+function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloqueado, semaforos, consideraciones, original, excluirIds, planId, dia, esHoy }: {
   item: ItemEfectivo; ejercicio: Ejercicio; fecha: string; sesion: Sesion | undefined; series: Serie[]; zonas: Zona[]; bloqueado: boolean;
-  semaforos: ReadonlyMap<string, ResultadoZona> | null;
+  semaforos: ReadonlyMap<string, ResultadoZona> | null; consideraciones: Consideracion[];
   /** El ejercicio de la rutina, cuando hoy se hace otro en su lugar. */
   original: Ejercicio | undefined; excluirIds: string[]; planId: string; dia: number; esHoy: boolean;
 }) {
@@ -384,6 +387,8 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
           </div>
         </div>
       </header>
+
+      <NotasLinea nota={item.nota} consideraciones={consideraciones} />
 
       {semaforos && (
         <AvisoEjercicio ejercicio={ejercicio} semaforos={semaforos} zonas={zonas}

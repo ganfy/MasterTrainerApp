@@ -1,6 +1,6 @@
 import type {
   AplicaA, CategoriaPrehab, Confianza, Cualidad, Estado, EstadoHipotesis, GrupoPrehab, Lado, LadoSerie, Momento,
-  Medida, MomentoPrehab, Origen, OrigenDato, Patron, Senal, TipoArista, TipoCarga, TipoItemPlan, TipoRegla,
+  Medida, MomentoPrehab, Origen, OrigenDato, Patron, Senal, TipoArista, TipoCarga, TipoConsideracion, TipoItemPlan, TipoRegla,
 } from './listas';
 
 export interface Trazabilidad {
@@ -183,6 +183,8 @@ export interface ItemPlan {
   series: number; // 0 en las movilidades
   repeticiones: string; // objetivo en texto: "12-16", "30-45 s", "8 por lado"
   carga: string; // referencia en texto: "40 kg por lado"
+  /** Indicación propia de la línea («arco 90°→45°, sin bloquear»). Ausente en las rutinas anteriores. */
+  nota?: string;
 }
 
 /** Rutina de un día de la semana (0 = lunes … 6 = domingo). */
@@ -191,6 +193,35 @@ export interface PlanDia {
   dia: number;
   titulo: string;
   items: ItemPlan[];
+}
+
+/** Rutina guardada: una plantilla de día (ejercicios, series y notas) que se puede poner en cualquier día de la semana. */
+export interface Rutina {
+  id: string;
+  nombre: string;
+  /** En qué se centra («Pierna: glúteo y cuádriceps»). Puede ir vacío. */
+  enfoque: string;
+  items: ItemPlan[];
+  creada: string; // ISO
+}
+
+/**
+ * Algo que el entrenamiento debe tener en cuenta y que ella misma registra: una condición, un ejercicio que no hace
+ * por ahora, un rango de movimiento o un principio de progresión. Es una nota personal, no un diagnóstico.
+ */
+export interface Consideracion {
+  id: string;
+  tipo: TipoConsideracion;
+  titulo: string;
+  texto: string;
+  /** Condición del catálogo de adaptaciones a la que se asocia (para ver sus consejos). */
+  condicionId: string | null;
+  /** Ejercicios a los que afecta. Vacío = general (o por zona, si hay zonas). */
+  ejercicioIds: string[];
+  /** Zonas a las que afecta; solo cuenta cuando no se nombran ejercicios. */
+  zonaIds: string[];
+  activa: boolean;
+  creada: string; // ISO
 }
 
 export interface Meta {

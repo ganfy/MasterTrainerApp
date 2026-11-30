@@ -65,18 +65,24 @@ export function filasDeItem(item: Pick<ItemPlan, 'series'>, unilateral: boolean)
 
 // ---------- Plan ----------
 
-function validarPlanDia(d: PlanDia) {
-  if (!Number.isInteger(d.dia) || d.dia < 0 || d.dia > 6) throw new Error('Día inválido');
-  if (!d.titulo.trim()) throw new Error('El día necesita un nombre');
+/** Comprueba las líneas de una rutina (de un día o guardada): ids únicos, series válidas y de qué catálogo vienen. */
+export function validarItems(items: ItemPlan[]) {
   const vistos = new Set<string>();
-  for (const it of d.items) {
+  for (const it of items) {
     if (vistos.has(it.id)) throw new Error('Hay un ejercicio repetido en la rutina');
     vistos.add(it.id);
     if (!it.refId) throw new Error('Cada línea debe venir del catálogo');
     if (!Number.isInteger(it.series) || it.series < 0 || it.series > 12) throw new Error('Series inválidas');
     if (it.tipo === 'ejercicio' && it.series < 1) throw new Error('Un ejercicio necesita al menos una serie');
     if (it.tipo === 'movilidad' && it.series !== 0) throw new Error('Una movilidad solo se marca como hecha');
+    if (it.nota !== undefined && typeof it.nota !== 'string') throw new Error('La nota de una línea debe ser texto');
   }
+}
+
+function validarPlanDia(d: PlanDia) {
+  if (!Number.isInteger(d.dia) || d.dia < 0 || d.dia > 6) throw new Error('Día inválido');
+  if (!d.titulo.trim()) throw new Error('El día necesita un nombre');
+  validarItems(d.items);
 }
 
 /** Guarda la rutina de un día y la marca para subir. */
@@ -173,12 +179,15 @@ export interface ItemEfectivo extends ItemPlan {
   sustituidoDe?: ItemPlan;
 }
 
+/** La nota de una línea es del ejercicio que había: al poner otro no se arrastra. */
+export const sinNota = { nota: undefined } as const;
+
 /** Las líneas de la rutina de un día aplicando los reemplazos que hay en su sesión. Se puede aplicar dos veces sin cambiar nada. */
 export function itemsEfectivos(plan: PlanDia | undefined, sesion: Sesion | undefined): ItemEfectivo[] {
   const reemplazos = sesion?.sustituciones ?? {};
   return (plan?.items ?? []).map((it: ItemEfectivo) => {
     const r = it.tipo === 'ejercicio' && !it.sustituidoDe ? reemplazos[it.id] : undefined;
-    return r ? { ...it, ...r, sustituidoDe: it } : it;
+    return r ? { ...it, ...r, ...sinNota, sustituidoDe: it } : it;
   });
 }
 
@@ -192,7 +201,7 @@ export function planEfectivo(plan: PlanDia, sesion: Sesion | undefined): PlanEfe
 
 /**
  * Lo que cambia en una línea de la rutina al poner otro ejercicio: el nombre y, como la carga de referencia es
- * de cada ejercicio, se borra; las repeticiones se conservan salvo que cambie la unidad (repeticiones ↔ segundos).
+ * de cada ejercicio, se borra (la nota de la línea también: ver `sinNota`); las repeticiones se conservan salvo que cambie la unidad (repeticiones ↔ segundos).
  */
 export function lineaConEjercicio(item: Pick<ItemPlan, 'repeticiones'>, anterior: Ejercicio | undefined, nuevo: Ejercicio): Sustitucion {
   const mismaMedida = medidaDe(anterior) === medidaDe(nuevo);
@@ -244,7 +253,7 @@ export async function reemplazarEnRutina(db: MasterTrainerDB, planId: string, it
     if (!plan || !item) throw new Error('Esa línea ya no está en la rutina de este día.');
     if (plan.items.some((i) => i.tipo === 'ejercicio' && i.id !== itemId && i.refId === nuevo.id)) throw new Error('Ese ejercicio ya está en la rutina de este día.');
     const linea = lineaConEjercicio(item, await db.ejercicios.get(item.refId), nuevo);
-    const nuevoPlan: PlanDia = { ...plan, items: plan.items.map((i) => (i.id === itemId ? { ...i, ...linea } : i)) };
+    const nuevoPlan: PlanDia = { ...plan, items: plan.items.map((i) => (i.id === itemId ? { ...i, ...linea, ...sinNota } : i)) };
     validarPlanDia(nuevoPlan);
     await db.planDias.put(nuevoPlan);
     await marcarSucio(db, 'planDias', plan.id);

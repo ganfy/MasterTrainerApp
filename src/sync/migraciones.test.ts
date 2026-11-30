@@ -13,7 +13,7 @@ import tests from '../seed/tests.json';
 import {
   ACCIONES_SEMAFORO, APLICA_A, CATEGORIAS_PREHAB, CONFIANZAS, CUALIDADES, ESTADOS, ESTADOS_HIPOTESIS, GRUPOS_PREHAB,
   LADOS, LADOS_SERIE, MEDIDAS, MOMENTOS, MOMENTOS_PREHAB, ORIGEN_DATO, ORIGENES, PATRONES, SENALES_ALARMA,
-  TIPOS_ARISTA, TIPOS_CARGA, TIPOS_REGLA,
+  TIPOS_ARISTA, TIPOS_CARGA, TIPOS_CONSIDERACION, TIPOS_REGLA,
 } from '../domain/listas';
 
 // Las listas cerradas viven en dos sitios: src/domain/listas.ts (la app) y los CHECK de las migraciones (la nube).
@@ -147,5 +147,31 @@ describe('migración 006: seguimiento de molestias', () => {
     expect(sql006).toMatch(/add column if not exists previa_id uuid;/);
     expect(sql006).toMatch(/add column if not exists tras_hacer text\[\] default '\{\}';/);
     expect(sql006).not.toMatch(/not null/);
+  });
+});
+
+describe('migración 007: rutinas guardadas y consideraciones', () => {
+  it('crea las dos tablas con RLS, política por usuaria, trigger de actualización y sin acceso anónimo', async () => {
+    const { default: sql007 } = await import('../../supabase/migrations/007_rutinas_y_consideraciones.sql?raw');
+    for (const t of ['rutinas', 'consideraciones']) {
+      expect(sql007).toMatch(new RegExp(`create table if not exists public\\.${t} \\(`));
+      expect(sql007).toMatch(new RegExp(`alter table public\\.${t} enable row level security`));
+      expect(sql007).toMatch(new RegExp(`revoke all on table public\\.${t} from anon`));
+      expect(sql007).toMatch(new RegExp(`create policy ${t}_propias on public\\.${t} for all to authenticated`));
+      expect(sql007).toMatch(new RegExp(`create trigger ${t}_actualizado before insert or update on public\\.${t}`));
+    }
+    expect(sql007).toMatch(/user_id uuid not null default auth\.uid\(\) references auth\.users\(id\) on delete cascade/);
+  });
+
+  it('el CHECK del tipo de consideración coincide con la lista cerrada de la app', async () => {
+    const { default: sql007 } = await import('../../supabase/migrations/007_rutinas_y_consideraciones.sql?raw');
+    esperaLista('tipo', TIPOS_CONSIDERACION, sql007);
+  });
+
+  it('las columnas coinciden con los campos que sube la app (snake_case)', async () => {
+    const { default: sql007 } = await import('../../supabase/migrations/007_rutinas_y_consideraciones.sql?raw');
+    for (const col of ['nombre', 'enfoque', 'items', 'creada', 'tipo', 'titulo', 'texto', 'condicion_id', 'ejercicio_ids', 'zona_ids', 'activa']) {
+      expect(sql007, col).toMatch(new RegExp(`\\b${col}\\b`));
+    }
   });
 });

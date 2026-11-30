@@ -1,10 +1,14 @@
 import { useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
-import { DIAS, diaEnPlural, guardarPlanDia, lineaConEjercicio, nuevoItem } from '../db/semana';
+import { guardarRutina } from '../db/rutinas';
+import { DIAS, diaEnPlural, guardarPlanDia, lineaConEjercicio, nuevoItem, sinNota } from '../db/semana';
+import { aplicanA } from '../domain/consideraciones';
 import { rutinaInicial } from '../seed/importar';
 import { ETIQUETA_CATEGORIA, categoriaDe } from '../domain/prehab';
-import type { Ejercicio, ItemPlan, Movilidad, PlanDia } from '../domain/types';
+import type { Consideracion, Ejercicio, ItemPlan, Movilidad, PlanDia, Rutina } from '../domain/types';
 import { Hoja } from './Chips';
+import { NotasLinea } from './NotasLinea';
 import { ReemplazarHoja } from './Reemplazar';
 
 interface Opcion { id: string; nombre: string; sub: string }
@@ -31,15 +35,22 @@ function Selector({ titulo, opciones, onElegir, onCerrar }: { titulo: string; op
   );
 }
 
-/** Edita la rutina de un día de la semana (vale para ese día de todas las semanas). */
-export function EditorDia({ dia, ejercicios, movilidades, onCerrar }: {
-  dia: PlanDia; ejercicios: Ejercicio[]; movilidades: Movilidad[]; onCerrar: () => void;
+/** Lo que edita el editor de líneas: un nombre, (si procede) un enfoque y las líneas. */
+export interface Borrador { titulo: string; enfoque: string; items: ItemPlan[] }
+
+/** Editor de líneas común al día de la semana y a las rutinas guardadas. */
+function EditorLineas({ titulo: tituloHoja, aviso, etiquetaNombre, inicial, conEnfoque, onRestaurar, onGuardar, ejercicios, movilidades, onCerrar }: {
+  titulo: string; aviso: string; etiquetaNombre: string; inicial: Borrador; conEnfoque?: boolean;
+  onRestaurar?: () => Borrador | null; onGuardar: (b: Borrador) => Promise<void>;
+  ejercicios: Ejercicio[]; movilidades: Movilidad[]; onCerrar: () => void;
 }) {
-  const [titulo, setTitulo] = useState(dia.titulo);
-  const [items, setItems] = useState<ItemPlan[]>(() => dia.items.map((i) => ({ ...i })));
+  const [titulo, setTitulo] = useState(inicial.titulo);
+  const [enfoque, setEnfoque] = useState(inicial.enfoque);
+  const [items, setItems] = useState<ItemPlan[]>(() => inicial.items.map((i) => ({ ...i })));
   const [selector, setSelector] = useState<{ tipo: ItemPlan['tipo']; cambiar?: string } | null>(null);
   const [quitar, setQuitar] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const consideraciones = useLiveQuery(() => db.consideraciones.toArray(), [], [] as Consideracion[]);
 
   const cambiar = (id: string, parche: Partial<ItemPlan>) => setItems(items.map((i) => (i.id === id ? { ...i, ...parche } : i)));
   const mover = (idx: number, d: -1 | 1) => {
@@ -52,13 +63,13 @@ export function EditorDia({ dia, ejercicios, movilidades, onCerrar }: {
 
   async function guardar() {
     try {
-      await guardarPlanDia(db, { ...dia, titulo: titulo.trim(), items: items.map((i) => ({ ...i, nombre: i.nombre.trim() || 'Sin nombre' })) });
+      await onGuardar({ titulo: titulo.trim(), enfoque: enfoque.trim(), items: items.map((i) => ({ ...i, nombre: i.nombre.trim() || 'Sin nombre' })) });
       onCerrar();
     } catch (e) { setError((e as Error).message); }
   }
 
   function restaurar() {
-    const base = rutinaInicial.find((d) => d.dia === dia.dia);
+    const base = onRestaurar?.();
     if (!base) return;
     setTitulo(base.titulo);
     setItems(base.items.map((i) => ({ ...i })));
@@ -76,7 +87,7 @@ export function EditorDia({ dia, ejercicios, movilidades, onCerrar }: {
   function elegir(o: Opcion) {
     if (!selector) return;
     if (selector.cambiar) {
-      cambiar(selector.cambiar, { refId: o.id, nombre: o.nombre });
+      cambiar(selector.cambiar, { refId: o.id, nombre: o.nombre, ...sinNota });
     } else {
       const ultimo = items[items.length - 1];
       setItems([...items, nuevoItem(selector.tipo, o.id, o.nombre, ultimo?.bloque ?? (selector.tipo === 'movilidad' ? 'Movilidad' : 'Ejercicios'))]);
@@ -85,55 +96,68 @@ export function EditorDia({ dia, ejercicios, movilidades, onCerrar }: {
   }
 
   return (
-    <Hoja titulo={`Rutina del ${DIAS[dia.dia].toLowerCase()}`} onCerrar={onCerrar}>
-      <p className="suave">Los cambios valen para todos los {diaEnPlural(dia.dia)}. Lo ya registrado no se modifica.</p>
-      <label className="formulario">Nombre del día
+    <Hoja titulo={tituloHoja} onCerrar={onCerrar}>
+      <p className="suave">{aviso}</p>
+      <label className="formulario">{etiquetaNombre}
         <input className="campo" value={titulo} onChange={(e) => setTitulo(e.target.value)} />
       </label>
+      {conEnfoque && (
+        <label className="formulario">Enfoque (opcional)
+          <input className="campo" value={enfoque} placeholder="Glúteo y cuádriceps" onChange={(e) => setEnfoque(e.target.value)} />
+        </label>
+      )}
 
-      {items.map((it, idx) => (
-        <article key={it.id} className="tarjeta editor-item">
-          <div className="fila-split">
-            <strong>{it.tipo === 'movilidad' ? 'Movilidad' : 'Ejercicio'}</strong>
-            <button type="button" className="ghost" onClick={() => setSelector({ tipo: it.tipo, cambiar: it.id })}>Cambiar del catálogo</button>
-          </div>
-          <label className="formulario">Nombre
-            <input className="campo" value={it.nombre} onChange={(e) => cambiar(it.id, { nombre: e.target.value })} />
-          </label>
-          <div className="editor-rejilla">
-            <label className="formulario">Bloque
-              <input className="campo" value={it.bloque} onChange={(e) => cambiar(it.id, { bloque: e.target.value })} />
+      {items.map((it, idx) => {
+        const ej = it.tipo === 'ejercicio' ? ejercicios.find((e) => e.id === it.refId) : undefined;
+        const afectan = ej ? aplicanA(ej, consideraciones) : [];
+        return (
+          <article key={it.id} className="tarjeta editor-item">
+            <div className="fila-split">
+              <strong>{it.tipo === 'movilidad' ? 'Movilidad' : 'Ejercicio'}</strong>
+              <button type="button" className="ghost" onClick={() => setSelector({ tipo: it.tipo, cambiar: it.id })}>Cambiar del catálogo</button>
+            </div>
+            <label className="formulario">Nombre
+              <input className="campo" value={it.nombre} onChange={(e) => cambiar(it.id, { nombre: e.target.value })} />
             </label>
+            <div className="editor-rejilla">
+              <label className="formulario">Bloque
+                <input className="campo" value={it.bloque} onChange={(e) => cambiar(it.id, { bloque: e.target.value })} />
+              </label>
+              {it.tipo === 'ejercicio' && (
+                <label className="formulario">Series
+                  <input className="campo" inputMode="numeric" value={String(it.series)}
+                    onChange={(e) => cambiar(it.id, { series: Math.min(12, Number(e.target.value.replace(/\D/g, '')) || 0) })} />
+                </label>
+              )}
+              <label className="formulario">{it.tipo === 'movilidad' ? 'Duración o repeticiones' : 'Repeticiones'}
+                <input className="campo" value={it.repeticiones} placeholder="12-16" onChange={(e) => cambiar(it.id, { repeticiones: e.target.value })} />
+              </label>
+            </div>
             {it.tipo === 'ejercicio' && (
-              <label className="formulario">Series
-                <input className="campo" inputMode="numeric" value={String(it.series)}
-                  onChange={(e) => cambiar(it.id, { series: Math.min(12, Number(e.target.value.replace(/\D/g, '')) || 0) })} />
+              <label className="formulario">Carga de referencia
+                <input className="campo" value={it.carga} placeholder="40 kg por lado" onChange={(e) => cambiar(it.id, { carga: e.target.value })} />
               </label>
             )}
-            <label className="formulario">{it.tipo === 'movilidad' ? 'Duración o repeticiones' : 'Repeticiones'}
-              <input className="campo" value={it.repeticiones} placeholder="12-16" onChange={(e) => cambiar(it.id, { repeticiones: e.target.value })} />
+            <label className="formulario">Nota (rango, agarre, tempo…)
+              <input className="campo" value={it.nota ?? ''} placeholder="Recorrido 90°→45°, bajada lenta" onChange={(e) => cambiar(it.id, { nota: e.target.value })} />
             </label>
-          </div>
-          {it.tipo === 'ejercicio' && (
-            <label className="formulario">Carga de referencia
-              <input className="campo" value={it.carga} placeholder="40 kg por lado" onChange={(e) => cambiar(it.id, { carga: e.target.value })} />
-            </label>
-          )}
-          <div className="fila">
-            <button type="button" disabled={idx === 0} aria-label={`Subir ${it.nombre}`} onClick={() => mover(idx, -1)}>↑</button>
-            <button type="button" disabled={idx === items.length - 1} aria-label={`Bajar ${it.nombre}`} onClick={() => mover(idx, 1)}>↓</button>
-            {quitar === it.id
-              ? <button type="button" className="peligro" onClick={() => { setItems(items.filter((x) => x.id !== it.id)); setQuitar(null); }}>Confirmar</button>
-              : <button type="button" className="peligro-suave" onClick={() => setQuitar(it.id)}>Quitar</button>}
-          </div>
-        </article>
-      ))}
+            {afectan.length > 0 && <NotasLinea consideraciones={afectan} />}
+            <div className="fila">
+              <button type="button" disabled={idx === 0} aria-label={`Subir ${it.nombre}`} onClick={() => mover(idx, -1)}>↑</button>
+              <button type="button" disabled={idx === items.length - 1} aria-label={`Bajar ${it.nombre}`} onClick={() => mover(idx, 1)}>↓</button>
+              {quitar === it.id
+                ? <button type="button" className="peligro" onClick={() => { setItems(items.filter((x) => x.id !== it.id)); setQuitar(null); }}>Confirmar</button>
+                : <button type="button" className="peligro-suave" onClick={() => setQuitar(it.id)}>Quitar</button>}
+            </div>
+          </article>
+        );
+      })}
 
       <div className="fila">
         <button type="button" className="secundario" onClick={() => setSelector({ tipo: 'ejercicio' })}>＋ Ejercicio</button>
         <button type="button" className="secundario" onClick={() => setSelector({ tipo: 'movilidad' })}>＋ Movilidad</button>
       </div>
-      <button type="button" className="peligro-suave" onClick={restaurar}>Volver a la rutina inicial de este día</button>
+      {onRestaurar && <button type="button" className="peligro-suave" onClick={restaurar}>Volver a la rutina inicial de este día</button>}
       {error && <p className="error" role="alert">{error}</p>}
       <button type="button" className="principal grande" onClick={() => void guardar()}>Guardar rutina</button>
 
@@ -143,9 +167,43 @@ export function EditorDia({ dia, ejercicios, movilidades, onCerrar }: {
       {cambiando && (
         <ReemplazarHoja base={cambiando.base} actual={cambiando.base}
           excluirIds={items.filter((i) => i.tipo === 'ejercicio' && i.id !== cambiando.linea.id).map((i) => i.refId)}
-          onElegir={(nuevo) => { cambiar(cambiando.linea.id, lineaConEjercicio(cambiando.linea, cambiando.base, nuevo)); setSelector(null); }}
+          onElegir={(nuevo) => { cambiar(cambiando.linea.id, { ...lineaConEjercicio(cambiando.linea, cambiando.base, nuevo), ...sinNota }); setSelector(null); }}
           onCerrar={() => setSelector(null)} />
       )}
     </Hoja>
+  );
+}
+
+/** Edita la rutina de un día de la semana (vale para ese día de todas las semanas). */
+export function EditorDia({ dia, ejercicios, movilidades, onCerrar }: {
+  dia: PlanDia; ejercicios: Ejercicio[]; movilidades: Movilidad[]; onCerrar: () => void;
+}) {
+  return (
+    <EditorLineas
+      titulo={`Rutina del ${DIAS[dia.dia].toLowerCase()}`}
+      aviso={`Los cambios valen para todos los ${diaEnPlural(dia.dia)}. Lo ya registrado no se modifica.`}
+      etiquetaNombre="Nombre del día"
+      inicial={{ titulo: dia.titulo, enfoque: '', items: dia.items }}
+      onRestaurar={() => {
+        const base = rutinaInicial.find((d) => d.dia === dia.dia);
+        return base ? { titulo: base.titulo, enfoque: '', items: base.items } : null;
+      }}
+      onGuardar={(b) => guardarPlanDia(db, { ...dia, titulo: b.titulo, items: b.items })}
+      ejercicios={ejercicios} movilidades={movilidades} onCerrar={onCerrar} />
+  );
+}
+
+/** Crea o edita una rutina guardada (una plantilla que luego se pone en cualquier día). */
+export function EditorRutina({ rutina, ejercicios, movilidades, onCerrar }: {
+  rutina: Rutina; ejercicios: Ejercicio[]; movilidades: Movilidad[]; onCerrar: () => void;
+}) {
+  return (
+    <EditorLineas
+      titulo={rutina.nombre ? 'Editar rutina guardada' : 'Nueva rutina guardada'}
+      aviso="Una rutina guardada no cambia ningún día hasta que la pongas en uno. Después se edita desde el propio día."
+      etiquetaNombre="Nombre de la rutina" conEnfoque
+      inicial={{ titulo: rutina.nombre, enfoque: rutina.enfoque, items: rutina.items }}
+      onGuardar={(b) => guardarRutina(db, { ...rutina, nombre: b.titulo, enfoque: b.enfoque, items: b.items })}
+      ejercicios={ejercicios} movilidades={movilidades} onCerrar={onCerrar} />
   );
 }

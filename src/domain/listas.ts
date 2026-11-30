@@ -121,3 +121,7 @@ export type Medida = (typeof MEDIDAS)[number];
 
 export const TIPOS_ITEM_PLAN = ['ejercicio', 'movilidad'] as const;
 export type TipoItemPlan = (typeof TIPOS_ITEM_PLAN)[number];
+
+/** Qué es una consideración especial: una condición que ya tienes, algo que no haces por ahora, un rango de movimiento o un principio de progresión. */
+export const TIPOS_CONSIDERACION = ['condicion', 'restriccion', 'rango', 'principio'] as const;
+export type TipoConsideracion = (typeof TIPOS_CONSIDERACION)[number];

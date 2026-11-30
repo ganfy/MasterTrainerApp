@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-export const PESTAÑAS_ENTRENAMIENTO = ['semana', 'libre', 'historial'] as const;
+export const PESTAÑAS_ENTRENAMIENTO = ['semana', 'rutinas', 'libre', 'historial'] as const;
 export type PestañaEntrenamiento = (typeof PESTAÑAS_ENTRENAMIENTO)[number];
 
 export const PESTAÑAS_PREHAB = ['rutinas', 'catalogo'] as const;
@@ -12,6 +12,7 @@ export type Ruta =
   | { zona: 'prehab'; pestaña: PestañaPrehab }
   | { zona: 'molestias' }
   | { zona: 'patrones' }
+  | { zona: 'consideraciones' }
   | { zona: 'datos' };
 
 /** Lee la ruta del hash (#/entrenamiento/libre). Lo desconocido lleva al menú. */
@@ -20,6 +21,7 @@ export function parseRuta(hash: string): Ruta {
   if (zona === 'datos') return { zona: 'datos' };
   if (zona === 'molestias') return { zona: 'molestias' };
   if (zona === 'patrones') return { zona: 'patrones' };
+  if (zona === 'consideraciones') return { zona: 'consideraciones' };
   if (zona === 'entrenamiento') {
     const p = PESTAÑAS_ENTRENAMIENTO.find((x) => x === pestaña);
     return { zona: 'entrenamiento', pestaña: p ?? 'semana' };
@@ -37,6 +39,7 @@ export function hashDe(ruta: Ruta): string {
     case 'datos': return '#/datos';
     case 'molestias': return '#/molestias';
     case 'patrones': return '#/patrones';
+    case 'consideraciones': return '#/consideraciones';
     case 'entrenamiento': return `#/entrenamiento/${ruta.pestaña}`;
     case 'prehab': return `#/prehab/${ruta.pestaña}`;
   }

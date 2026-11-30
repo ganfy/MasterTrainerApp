@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import type {
-  Arista, Ejercicio, Hipotesis, Meta, Molestia, Movilidad, PlanDia, Regla, ResultadoTest,
-  RutinaPrehab, Serie, Sesion, Test, Zona,
+  Arista, Consideracion, Ejercicio, Hipotesis, Meta, Molestia, Movilidad, PlanDia, Regla, ResultadoTest,
+  Rutina, RutinaPrehab, Serie, Sesion, Test, Zona,
 } from '../domain/types';
 
 export class MasterTrainerDB extends Dexie {
@@ -17,6 +17,8 @@ export class MasterTrainerDB extends Dexie {
   reglas!: EntityTable<Regla, 'id'>;
   hipotesis!: EntityTable<Hipotesis, 'id'>;
   planDias!: EntityTable<PlanDia, 'id'>;
+  rutinas!: EntityTable<Rutina, 'id'>;
+  consideraciones!: EntityTable<Consideracion, 'id'>;
   aristas!: EntityTable<Arista, 'id'>;
   meta!: EntityTable<Meta, 'clave'>;
   /** Cola de cambios locales pendientes de subir (un registro por tabla e id). */
@@ -51,6 +53,8 @@ export class MasterTrainerDB extends Dexie {
     this.version(5).stores({ rutinasPrehab: 'id, grupo' }).upgrade(async (tx) => {
       await tx.table('molestias').toCollection().modify((m: { senales?: string[] }) => { m.senales ??= []; });
     });
+    // Rutinas guardadas (plantillas de día) y consideraciones especiales: datos de la usuaria, se sincronizan.
+    this.version(6).stores({ rutinas: 'id, nombre', consideraciones: 'id, tipo' });
   }
 }
 
@@ -64,7 +68,7 @@ export interface Sucio {
 /** Tablas que se exportan, importan y borran por completo (la cola es interna). */
 export const TABLAS = [
   'zonas', 'ejercicios', 'sesiones', 'series', 'molestias', 'tests', 'resultadosTest',
-  'movilidades', 'rutinasPrehab', 'reglas', 'hipotesis', 'aristas', 'planDias', 'meta',
+  'movilidades', 'rutinasPrehab', 'reglas', 'hipotesis', 'aristas', 'planDias', 'rutinas', 'consideraciones', 'meta',
 ] as const;
 export type NombreTabla = (typeof TABLAS)[number];
 

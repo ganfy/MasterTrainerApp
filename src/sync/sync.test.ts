@@ -301,3 +301,40 @@ describe('reemplazos de ejercicio', () => {
     expect((await sesionDelDia(a, s.fecha))!.ejercicioIds).toEqual(['ej-sentadilla-bulgara']);
   });
 });
+
+describe('rutinas guardadas y consideraciones', () => {
+  it('suben y bajan a otro dispositivo; las líneas (jsonb) y la fecha de creación se conservan', async () => {
+    const { guardarRutina, nuevaRutina } = await import('../db/rutinas');
+    const { guardarConsideracion, nuevaConsideracion } = await import('../db/consideraciones');
+    const { nuevoItem } = await import('../db/semana');
+    const a = await nuevaDB(); const b = await nuevaDB();
+    const item = { ...nuevoItem('ejercicio', 'ej-extension-cuadriceps', 'Extensión', 'Pierna'), series: 3, repeticiones: '12-15', nota: 'Arco 90°→45°' };
+    const r = { ...nuevaRutina(new Date('2026-11-29T10:00:00Z')), nombre: 'Pierna A', enfoque: 'Glúteo', items: [item] };
+    await guardarRutina(a, r);
+    const c = { ...nuevaConsideracion('restriccion', new Date('2026-11-29T10:00:00Z')), titulo: 'Sin sentadilla por ahora', ejercicioIds: ['ej-sentadilla-goblet'], zonaIds: [] };
+    await guardarConsideracion(a, c);
+
+    await sincronizar(a, remoto);
+    expect(remoto.activas('rutinas')).toHaveLength(1);
+    expect(remoto.activas('rutinas')[0]).toMatchObject({ nombre: 'Pierna A', items: [{ nota: 'Arco 90°→45°', series: 3 }] });
+    expect(remoto.activas('consideraciones')[0]).toMatchObject({ tipo: 'restriccion', ejercicio_ids: ['ej-sentadilla-goblet'], zona_ids: [], condicion_id: null, activa: true });
+
+    await sincronizar(b, remoto);
+    expect(await b.rutinas.get(r.id)).toEqual({ ...r, items: [item] });
+    expect(await b.consideraciones.get(c.id)).toEqual(c);
+  });
+
+  it('borrar una rutina o una consideración en un dispositivo la quita en el otro', async () => {
+    const { guardarRutina, nuevaRutina, borrarRutina } = await import('../db/rutinas');
+    const { nuevoItem } = await import('../db/semana');
+    const a = await nuevaDB(); const b = await nuevaDB();
+    const r = { ...nuevaRutina(), nombre: 'Temporal', items: [nuevoItem('ejercicio', 'ej-hip-thrust', 'Hip thrust', 'Pierna')] };
+    await guardarRutina(a, r);
+    await sincronizar(a, remoto); await sincronizar(b, remoto);
+    expect(await b.rutinas.count()).toBe(1);
+    await borrarRutina(a, r.id);
+    await sincronizar(a, remoto); await sincronizar(b, remoto);
+    expect(remoto.activas('rutinas')).toHaveLength(0);
+    expect(await b.rutinas.count()).toBe(0);
+  });
+});

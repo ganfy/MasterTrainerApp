@@ -5,6 +5,7 @@ import { db } from '../db/db';
 import { cerrarSesionesAbandonadas } from '../db/repo';
 import { asegurarSemilla } from '../seed/importar';
 import { arrancarSync } from '../sync/cliente';
+import { Consideraciones } from './Consideraciones';
 import { Datos } from './Datos';
 import { Descargo } from './Descargo';
 import { Entrenar } from './Entrenar';
@@ -13,11 +14,13 @@ import { Menu } from './Menu';
 import { Molestias } from './Molestias';
 import { Patrones } from './Patrones';
 import { Prehab } from './Prehab';
+import { Rutinas } from './Rutinas';
 import { navegar, useRuta, type PestañaEntrenamiento, type PestañaPrehab } from './ruta';
 import { Semana } from './Semana';
 
 const PESTAÑAS: { id: PestañaEntrenamiento; texto: string }[] = [
   { id: 'semana', texto: 'Semana' },
+  { id: 'rutinas', texto: 'Rutinas' },
   { id: 'libre', texto: 'Libre' },
   { id: 'historial', texto: 'Historial' },
 ];
@@ -86,11 +89,18 @@ export function App() {
           <main className="contenedor"><Patrones /></main>
         </>
       )}
+      {ruta.zona === 'consideraciones' && (
+        <>
+          <BarraZona titulo="Consideraciones" />
+          <main className="contenedor"><Consideraciones /></main>
+        </>
+      )}
       {ruta.zona === 'entrenamiento' && (
         <>
           <BarraZona titulo="Entrenamiento" />
           <main className="contenedor">
             {ruta.pestaña === 'semana' && <Semana />}
+            {ruta.pestaña === 'rutinas' && <Rutinas />}
             {ruta.pestaña === 'libre' && <Entrenar />}
             {ruta.pestaña === 'historial' && <Historial />}
           </main>
