@@ -353,3 +353,31 @@ describe('criterio personal de un test', () => {
     expect((await b.tests.get(p.id))?.sustituyeId).toBe('te-rodilla-pared');
   });
 });
+
+describe('rutina de una fecha concreta', () => {
+  it('sube y baja a otro dispositivo, y quitarla también', async () => {
+    const { asegurarPlan } = await import('../seed/importar');
+    const { aplicarItemsAFecha, quitarPlanFecha } = await import('../db/rutinas');
+    const { nuevoItem } = await import('../db/semana');
+    const a = await nuevaDB(); const b = await nuevaDB();
+    await asegurarPlan(a); await asegurarPlan(b);
+    const linea = { ...nuevoItem('ejercicio', 'ej-hip-thrust', 'Hip thrust', 'Pump'), series: 3, repeticiones: '15' };
+    await aplicarItemsAFecha(a, 'Pump en casa', [linea], '2026-12-01', new Date(2026, 11, 1, 17, 30));
+    await sincronizar(a, remoto);
+    expect(remoto.activas('plan_fechas')).toHaveLength(1);
+    expect(remoto.activas('plan_fechas')[0]).toMatchObject({ fecha: '2026-12-01', titulo: 'Pump en casa' });
+    expect(remoto.activas('plan_dias')).toHaveLength(0); // la rutina semanal no se tocó
+
+    await sincronizar(b, remoto);
+    const enB = await b.planFechas.toArray();
+    expect(enB).toHaveLength(1);
+    expect(enB[0]).toMatchObject({ fecha: '2026-12-01', titulo: 'Pump en casa' });
+    expect(enB[0].items[0].refId).toBe('ej-hip-thrust');
+
+    await quitarPlanFecha(a, '2026-12-01');
+    await sincronizar(a, remoto);
+    expect(remoto.activas('plan_fechas')).toHaveLength(0);
+    await sincronizar(b, remoto);
+    expect(await b.planFechas.count()).toBe(0);
+  });
+});

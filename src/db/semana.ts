@@ -1,7 +1,7 @@
 import type { MasterTrainerDB } from './db';
 import { agregarEjercicio, fechaLocal, marcarSucio, uid } from './repo';
 import type { LadoSerie, Medida } from '../domain/listas';
-import type { Ejercicio, ItemPlan, PlanDia, Serie, Sesion, Sustitucion } from '../domain/types';
+import type { Ejercicio, ItemPlan, PlanDia, PlanFecha, Serie, Sesion, Sustitucion } from '../domain/types';
 
 export const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'] as const;
 export const DIAS_CORTOS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'] as const;
@@ -91,6 +91,55 @@ export async function guardarPlanDia(db: MasterTrainerDB, dia: PlanDia) {
   await db.transaction('rw', [db.planDias, db.cola], async () => {
     await db.planDias.put(dia);
     await marcarSucio(db, 'planDias', dia.id);
+  });
+}
+
+// ---------- Rutina de una fecha concreta ----------
+
+/** Entre varias rutinas de una misma fecha (dos dispositivos pudieron crearlas): la de menor id, igual en todos. */
+export function elegirPlanFecha(delDia: readonly PlanFecha[]): PlanFecha | undefined {
+  return [...delDia].sort((a, b) => a.id.localeCompare(b.id))[0];
+}
+
+/**
+ * La rutina que vale en una fecha: la propia de esa fecha si la hay, con el día de la semana al que pertenece, o si no
+ * la del día de la semana. Con rutina propia el `id` es el de esa rutina, así las operaciones sobre una línea saben dónde guardar.
+ */
+export function planDeFecha(base: PlanDia | undefined, propio: PlanFecha | undefined, fecha: string): PlanDia | undefined {
+  if (!propio) return base;
+  return { id: propio.id, dia: diaDeSemana(fecha), titulo: propio.titulo, items: propio.items };
+}
+
+export async function planFechaDe(db: MasterTrainerDB, fecha: string): Promise<PlanFecha | undefined> {
+  return elegirPlanFecha(await db.planFechas.where('fecha').equals(fecha).toArray());
+}
+
+/** La rutina que vale en esa fecha (la propia de la fecha o la del día de la semana). */
+export async function planDelDia(db: MasterTrainerDB, fecha: string): Promise<PlanDia | undefined> {
+  const [base, propio] = await Promise.all([db.planDias.where('dia').equals(diaDeSemana(fecha)).first(), planFechaDe(db, fecha)]);
+  return planDeFecha(base, propio, fecha);
+}
+
+/** Una rutina por su id, sea la de un día de la semana o la de una fecha; `fecha` es null en la primera. */
+async function planPorId(db: MasterTrainerDB, planId: string): Promise<{ plan: PlanDia; fecha: string | null } | undefined> {
+  const semanal = await db.planDias.get(planId);
+  if (semanal) return { plan: semanal, fecha: null };
+  const propio = await db.planFechas.get(planId);
+  return propio ? { plan: planDeFecha(undefined, propio, propio.fecha)!, fecha: propio.fecha } : undefined;
+}
+
+/** Guarda las líneas de una rutina que ya existe (en su tabla) y la marca para subir. */
+async function guardarLineas(db: MasterTrainerDB, ref: { plan: PlanDia; fecha: string | null }, items: ItemPlan[]) {
+  const nuevo: PlanDia = { ...ref.plan, items };
+  validarPlanDia(nuevo);
+  await db.transaction('rw', [db.planDias, db.planFechas, db.cola], async () => {
+    if (ref.fecha) {
+      await db.planFechas.update(ref.plan.id, { items });
+      await marcarSucio(db, 'planFechas', ref.plan.id);
+    } else {
+      await db.planDias.put(nuevo);
+      await marcarSucio(db, 'planDias', ref.plan.id);
+    }
   });
 }
 
@@ -202,18 +251,19 @@ export function ordenarLineas<T extends { id: string }>(items: readonly T[], ord
 /**
  * Cambia el orden de las líneas de un día. `ids` es el orden nuevo y debe traer exactamente las líneas de la rutina.
  * «hoy»: solo esa fecha (la rutina no cambia; si queda igual que la rutina, se quita el orden propio de la sesión).
- * «rutina»: el día de la semana, todas las semanas; esa fecha deja de llevar un orden propio porque se ve el que se acaba de elegir.
+ * «rutina»: el día de la semana, todas las semanas (o la rutina de esa fecha, si tiene una propia); esa fecha deja de llevar un orden propio porque se ve el que se acaba de elegir.
  */
 export async function ordenarDia(db: MasterTrainerDB, planId: string, ids: readonly string[], alcance: 'hoy' | 'rutina', fecha: string, ahora = new Date()) {
-  const plan = await db.planDias.get(planId);
-  if (!plan) throw new Error('Ese día ya no tiene rutina.');
+  const ref = await planPorId(db, planId);
+  if (!ref) throw new Error('Ese día ya no tiene rutina.');
+  const plan = ref.plan;
   const actuales = new Set(plan.items.map((i) => i.id));
   if (ids.length !== actuales.size || new Set(ids).size !== ids.length || ids.some((id) => !actuales.has(id))) {
     throw new Error('La rutina de este día cambió mientras reordenabas. Vuelve a abrirla.');
   }
   if (alcance === 'rutina') {
     const porId = new Map(plan.items.map((i) => [i.id, i]));
-    await guardarPlanDia(db, { ...plan, items: ids.map((id) => porId.get(id)!) });
+    await guardarLineas(db, ref, ids.map((id) => porId.get(id)!));
     const s = await sesionDelDia(db, fecha);
     if (s?.orden?.length) {
       await db.sesiones.update(s.id, { orden: [] });
@@ -254,7 +304,7 @@ export function lineaConEjercicio(item: Pick<ItemPlan, 'repeticiones'>, anterior
 export async function sustituirEjercicioDelDia(db: MasterTrainerDB, fecha: string, itemId: string, nuevoId: string, ahora = new Date()) {
   const nuevo = await db.ejercicios.get(nuevoId);
   if (!nuevo) throw new Error('Ese ejercicio no está en el catálogo.');
-  const plan = await db.planDias.where('dia').equals(diaDeSemana(fecha)).first();
+  const plan = await planDelDia(db, fecha);
   const item = plan?.items.find((i) => i.id === itemId && i.tipo === 'ejercicio');
   if (!plan || !item) throw new Error('Esa línea ya no está en la rutina de este día.');
   // Quitar un reemplazo que no existe no debe crear una sesión.
@@ -280,22 +330,21 @@ export async function sustituirEjercicioDelDia(db: MasterTrainerDB, fecha: strin
 }
 
 /**
- * Cambia el ejercicio de una línea en la rutina del día de la semana (vale para todas las semanas).
+ * Cambia el ejercicio de una línea en la rutina del día de la semana (vale para todas las semanas) o, si esa fecha tiene
+ * rutina propia, en la de esa fecha.
  * Con `fecha`, esa sesión deja de llevar un reemplazo propio de la línea: lo que se ve ese día es lo que se acaba de elegir.
  */
 export async function reemplazarEnRutina(db: MasterTrainerDB, planId: string, itemId: string, nuevoId: string, fecha?: string) {
-  await db.transaction('rw', [db.planDias, db.sesiones, db.ejercicios, db.cola], async () => {
+  await db.transaction('rw', [db.planDias, db.planFechas, db.sesiones, db.ejercicios, db.cola], async () => {
     const nuevo = await db.ejercicios.get(nuevoId);
     if (!nuevo) throw new Error('Ese ejercicio no está en el catálogo.');
-    const plan = await db.planDias.get(planId);
+    const ref = await planPorId(db, planId);
+    const plan = ref?.plan;
     const item = plan?.items.find((i) => i.id === itemId && i.tipo === 'ejercicio');
-    if (!plan || !item) throw new Error('Esa línea ya no está en la rutina de este día.');
+    if (!ref || !plan || !item) throw new Error('Esa línea ya no está en la rutina de este día.');
     if (plan.items.some((i) => i.tipo === 'ejercicio' && i.id !== itemId && i.refId === nuevo.id)) throw new Error('Ese ejercicio ya está en la rutina de este día.');
     const linea = lineaConEjercicio(item, await db.ejercicios.get(item.refId), nuevo);
-    const nuevoPlan: PlanDia = { ...plan, items: plan.items.map((i) => (i.id === itemId ? { ...i, ...linea, ...sinNota } : i)) };
-    validarPlanDia(nuevoPlan);
-    await db.planDias.put(nuevoPlan);
-    await marcarSucio(db, 'planDias', plan.id);
+    await guardarLineas(db, ref, plan.items.map((i) => (i.id === itemId ? { ...i, ...linea, ...sinNota } : i)));
     const s = fecha ? await sesionDelDia(db, fecha) : undefined;
     if (s?.sustituciones?.[itemId]) {
       const { [itemId]: _quitada, ...resto } = s.sustituciones;

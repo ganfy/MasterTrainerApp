@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import type {
-  Arista, Consideracion, Ejercicio, Hipotesis, Meta, Molestia, Movilidad, PlanDia, Regla, ResultadoTest,
+  Arista, Consideracion, Ejercicio, Hipotesis, Meta, Molestia, Movilidad, PlanDia, PlanFecha, Regla, ResultadoTest,
   Rutina, RutinaPrehab, Serie, Sesion, Test, Zona,
 } from '../domain/types';
 
@@ -17,6 +17,7 @@ export class MasterTrainerDB extends Dexie {
   reglas!: EntityTable<Regla, 'id'>;
   hipotesis!: EntityTable<Hipotesis, 'id'>;
   planDias!: EntityTable<PlanDia, 'id'>;
+  planFechas!: EntityTable<PlanFecha, 'id'>;
   rutinas!: EntityTable<Rutina, 'id'>;
   consideraciones!: EntityTable<Consideracion, 'id'>;
   aristas!: EntityTable<Arista, 'id'>;
@@ -57,6 +58,8 @@ export class MasterTrainerDB extends Dexie {
     this.version(6).stores({ rutinas: 'id, nombre', consideraciones: 'id, tipo' });
     // Tests: criterio personal que sustituye al general (fila personal del catálogo) y tomas que agrupan los lados.
     this.version(7).stores({ tests: 'id, evaluaId, sustituyeId', resultadosTest: 'id, testId, fecha, toma' });
+    // Rutina de una fecha concreta («solo esta fecha»): tabla nueva y aditiva, datos de la usuaria que se sincronizan.
+    this.version(8).stores({ planFechas: 'id, fecha' });
   }
 }
 
@@ -70,7 +73,7 @@ export interface Sucio {
 /** Tablas que se exportan, importan y borran por completo (la cola es interna). */
 export const TABLAS = [
   'zonas', 'ejercicios', 'sesiones', 'series', 'molestias', 'tests', 'resultadosTest',
-  'movilidades', 'rutinasPrehab', 'reglas', 'hipotesis', 'aristas', 'planDias', 'rutinas', 'consideraciones', 'meta',
+  'movilidades', 'rutinasPrehab', 'reglas', 'hipotesis', 'aristas', 'planDias', 'planFechas', 'rutinas', 'consideraciones', 'meta',
 ] as const;
 export type NombreTabla = (typeof TABLAS)[number];
 

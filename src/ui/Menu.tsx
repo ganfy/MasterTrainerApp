@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { fechaLocal } from '../db/repo';
-import { DIAS, diaDeSemana } from '../db/semana';
+import { DIAS, diaDeSemana, planDelDia } from '../db/semana';
 import { Icono, type IdIcono } from './Iconos';
 import { navegar, type Ruta } from './ruta';
 
@@ -26,9 +26,9 @@ export const ZONAS: Zona[] = [
 
 export function Menu() {
   const hoy = useLiveQuery(async () => {
-    const dia = diaDeSemana(fechaLocal());
-    const plan = await db.planDias.where('dia').equals(dia).first();
-    return { dia: DIAS[dia], titulo: plan?.titulo ?? null };
+    const fecha = fechaLocal();
+    const plan = await planDelDia(db, fecha);
+    return { dia: DIAS[diaDeSemana(fecha)], titulo: plan?.titulo ?? null };
   }, []);
 
   return (

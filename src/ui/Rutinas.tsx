@@ -3,10 +3,10 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { fechaLocal } from '../db/repo';
 import {
-  aplicarItems, borrarRutina, duplicarRutina, esDePrehab, exportarPaquete, importarPaquete, nuevaRutina, rutinaDesdeDia,
+  aplicarItems, aplicarItemsAFecha, borrarRutina, duplicarRutina, esDePrehab, exportarPaquete, importarPaquete, nuevaRutina, rutinaDesdeDia,
   type ModoAplicar, type ResultadoAplicar,
 } from '../db/rutinas';
-import { DIAS, diaEnPlural } from '../db/semana';
+import { DIAS, diaDeSemana, diaEnPlural } from '../db/semana';
 import { aplicanA } from '../domain/consideraciones';
 import type { Consideracion, Ejercicio, PlanDia, Rutina } from '../domain/types';
 import { Chips, ChipsMultiples, Hoja } from './Chips';
@@ -58,7 +58,7 @@ export function Rutinas() {
   return (
     <section>
       <h1>Rutinas</h1>
-      <p className="suave">Guarda una rutina y ponla en los días que quieras. Lo que pongas en un día se repite todas las semanas; lo ya registrado no se modifica.</p>
+      <p className="suave">Guarda una rutina y ponla en los días que quieras. Lo que pongas en un día de la semana se repite todas las semanas; también puedes ponerla solo en una fecha. Lo ya registrado no se modifica.</p>
       <div className="fila">
         <button type="button" className="principal" onClick={() => setEditando(nuevaRutina())}>＋ Nueva rutina</button>
         <button type="button" className="secundario" onClick={() => setGuardandoDia(true)}>Guardar un día como rutina</button>
@@ -126,6 +126,8 @@ export function Rutinas() {
 // ---------- Poner una rutina en uno o varios días ----------
 
 const MODOS: readonly ModoAplicar[] = ['inicio', 'anadir', 'reemplazar'];
+type DondeVale = 'semana' | 'fecha';
+const fmtFecha = (f: string) => new Date(`${f}T00:00:00`).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
 const ETIQUETA_MODO: Record<ModoAplicar, string> = { inicio: 'Al inicio del día', anadir: 'Añadir al final', reemplazar: 'Reemplazar el día' };
 
 /** Hoja para poner una rutina (guardada o del catálogo de prehab) en los días. El prehab va al inicio por defecto. */
@@ -137,12 +139,36 @@ export function UsarHoja({ rutina, plan, ejercicios, consideraciones, onCerrar }
   const [resultado, setResultado] = useState<ResultadoAplicar[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const avisos = afectadas(rutina, ejercicios, consideraciones);
+  // «Solo una fecha»: la rutina se ve en lugar de la del día de la semana ese día y nada más. Una rutina de prehab no: se suma al día.
+  const [donde, setDonde] = useState<DondeVale>('semana');
+  const hoy = fechaLocal();
+  const [fecha, setFecha] = useState(hoy);
+  const [puestaEnFecha, setPuestaEnFecha] = useState<string | null>(null);
+  const valida = /^\d{4}-\d{2}-\d{2}$/.test(fecha) && fecha >= hoy;
+  const base = valida ? plan.find((p) => p.dia === diaDeSemana(fecha)) : undefined;
 
   async function poner() {
     try {
       setResultado(await aplicarItems(db, rutina.nombre, rutina.items, dias.map(Number), modo));
       setError(null);
     } catch (e) { setError((e as Error).message); }
+  }
+
+  async function ponerEnFecha() {
+    try {
+      const r = await aplicarItemsAFecha(db, rutina.nombre, rutina.items, fecha);
+      setPuestaEnFecha(r.fecha);
+      setError(null);
+    } catch (e) { setError((e as Error).message); }
+  }
+
+  if (puestaEnFecha) {
+    return (
+      <Hoja titulo="Rutina puesta" onCerrar={onCerrar}>
+        <p className="ok-texto">Solo el {fmtFecha(puestaEnFecha)}: «{rutina.nombre}». La rutina de los {diaEnPlural(diaDeSemana(puestaEnFecha))} no cambió.</p>
+        <button type="button" className="principal grande" onClick={() => { onCerrar(); navegar({ zona: 'entrenamiento', pestaña: 'semana' }); }}>Ver mi semana</button>
+      </Hoja>
+    );
   }
 
   if (resultado) {
@@ -161,10 +187,32 @@ export function UsarHoja({ rutina, plan, ejercicios, consideraciones, onCerrar }
   }
   return (
     <Hoja titulo={`Usar «${rutina.nombre}»`} onCerrar={onCerrar}>
-      <p className="suave">Elige los días. Vale para ese día de todas las semanas; lo ya registrado no se modifica.</p>
-      <ChipsMultiples nombre="Días" opciones={['0', '1', '2', '3', '4', '5', '6']} valores={dias} onCambiar={setDias} etiqueta={(d) => DIAS[Number(d)]} />
-      <Chips nombre="Qué hacer con el día" opciones={esDePrehab(rutina) ? MODOS.filter((m) => m !== 'reemplazar') : MODOS} valor={modo} onElegir={setModo} etiqueta={(m) => ETIQUETA_MODO[m]} />
-      {dias.length > 0 && (
+      {!esDePrehab(rutina) && (
+        <Chips nombre="Dónde vale" opciones={['semana', 'fecha'] as const} valor={donde} onElegir={setDonde}
+          etiqueta={(d) => (d === 'semana' ? 'Todas las semanas' : 'Solo una fecha')} />
+      )}
+      {donde === 'fecha' ? (
+        <>
+          <p className="suave">Elige la fecha. Ese día verás esta rutina en lugar de la del día de la semana, que no cambia. Vale para hoy o para un día que todavía no llega.</p>
+          <label className="formulario">Fecha
+            <input className="campo" type="date" min={hoy} value={fecha} onChange={(e) => setFecha(e.target.value)} />
+          </label>
+          {valida && (
+            <p className="suave">
+              {base && base.items.length > 0
+                ? `El ${fmtFecha(fecha)} verás «${rutina.nombre}» en lugar de «${base.titulo}» (${base.items.length} líneas). Los demás ${diaEnPlural(diaDeSemana(fecha))} siguen igual.`
+                : `El ${fmtFecha(fecha)} verás «${rutina.nombre}». Los demás ${diaEnPlural(diaDeSemana(fecha))} siguen igual.`}
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <p className="suave">Elige los días. Vale para ese día de todas las semanas; lo ya registrado no se modifica.</p>
+          <ChipsMultiples nombre="Días" opciones={['0', '1', '2', '3', '4', '5', '6']} valores={dias} onCambiar={setDias} etiqueta={(d) => DIAS[Number(d)]} />
+          <Chips nombre="Qué hacer con el día" opciones={esDePrehab(rutina) ? MODOS.filter((m) => m !== 'reemplazar') : MODOS} valor={modo} onElegir={setModo} etiqueta={(m) => ETIQUETA_MODO[m]} />
+        </>
+      )}
+      {donde === 'semana' && dias.length > 0 && (
         <ul className="lista">
           {[...dias].sort().map((d) => {
             const p = plan.find((x) => x.dia === Number(d));
@@ -188,7 +236,9 @@ export function UsarHoja({ rutina, plan, ejercicios, consideraciones, onCerrar }
         </div>
       )}
       {error && <p className="error" role="alert">{error}</p>}
-      <button type="button" className="principal grande" disabled={dias.length === 0} onClick={() => void poner()}>Poner en {dias.length || 'los'} día{dias.length === 1 ? '' : 's'}</button>
+      {donde === 'fecha'
+        ? <button type="button" className="principal grande" disabled={!valida} onClick={() => void ponerEnFecha()}>{valida ? `Poner solo el ${fmtFecha(fecha)}` : 'Elige una fecha de hoy en adelante'}</button>
+        : <button type="button" className="principal grande" disabled={dias.length === 0} onClick={() => void poner()}>Poner en {dias.length || 'los'} día{dias.length === 1 ? '' : 's'}</button>}
     </Hoja>
   );
 }

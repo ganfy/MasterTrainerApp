@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { actualizarSerie, agregarSerie, cerrarDia, eliminarSerie, fechaLocal } from '../db/repo';
+import { quitarPlanFecha } from '../db/rutinas';
 import {
-  DIAS, DIAS_CORTOS, asegurarSesionDelDia, cargaPorZona, diaDeSemana, elegirSesion, fechasSemana, filasDeItem,
-  lunesDe, marcarMovilidad, medidaDe, planEfectivo, planPorZona, prepararEjercicio, primerNumero, reemplazarEnRutina,
+  DIAS, DIAS_CORTOS, asegurarSesionDelDia, cargaPorZona, diaDeSemana, elegirPlanFecha, elegirSesion, fechasSemana, filasDeItem,
+  lunesDe, marcarMovilidad, medidaDe, planDeFecha, planEfectivo, planPorZona, prepararEjercicio, primerNumero, reemplazarEnRutina,
   diaEnPlural, resumenDia, seriesAnteriores, sustituirEjercicioDelDia, textoSerie, type ItemEfectivo,
 } from '../db/semana';
 import { aplicanA } from '../domain/consideraciones';
@@ -39,6 +40,7 @@ export function Semana() {
     const series = sesiones.length ? await db.series.where('sesionId').anyOf(sesiones.map((s) => s.id)).toArray() : [];
     return {
       plan: (await db.planDias.toArray()).sort((a, b) => a.dia - b.dia),
+      planFechas: await db.planFechas.where('fecha').anyOf(fechas).toArray(),
       ejercicios: await db.ejercicios.toArray(),
       movilidades: await db.movilidades.toArray(),
       zonas: await db.zonas.toArray(),
@@ -55,17 +57,20 @@ export function Semana() {
     const movilidades = new Map(datos.movilidades.map((m) => [m.id, m]));
     const sesionDe = (f: string) => elegirSesion(datos.sesiones.filter((s) => s.fecha === f));
     const seriesDe = (s?: Sesion) => (s ? datos.series.filter((x) => x.sesionId === s.id) : []);
+    // Lo que vale cada fecha: su rutina propia («solo esta fecha») si la tiene, o la del día de la semana.
+    const propioDe = (f: string) => elegirPlanFecha(datos.planFechas.filter((p) => p.fecha === f));
+    const planDe = (i: number) => planDeFecha(datos.plan[i], propioDe(fechas[i]), fechas[i]);
     const resumenes = fechas.map((f, i) => {
       const s = sesionDe(f);
-      return resumenDia(f, datos.plan[i], ejercicios, s, seriesDe(s));
+      return resumenDia(f, planDe(i), ejercicios, s, seriesDe(s));
     });
-    return { ejercicios, movilidades, sesionDe, seriesDe, resumenes };
+    return { ejercicios, movilidades, sesionDe, seriesDe, resumenes, propioDe, planDe };
   }, [datos, fechas]);
 
   if (!datos || !calc) return <p className="suave">Cargando…</p>;
 
   const { resumenes } = calc;
-  const planDia = datos.plan[dia];
+  const planDia = calc.planDe(dia);
   const fecha = fechas[dia];
   const sesion = calc.sesionDe(fecha);
   const series = calc.seriesDe(sesion);
@@ -92,7 +97,7 @@ export function Semana() {
           const estado = r.conActividad ? (r.planificadas > 0 && r.hechas >= r.planificadas ? 'completo' : 'parcial') : r.planificadas > 0 ? 'previsto' : 'libre';
           return (
             <button key={f} type="button" className={'dia' + (esHoy ? ' hoy' : '')} aria-pressed={dia === i}
-              aria-label={`${DIAS[i]} ${Number(f.slice(8))}${esHoy ? ' (hoy)' : ''}: ${datos.plan[i]?.titulo ?? ''}, ${r.hechas} de ${r.planificadas} hechas`}
+              aria-label={`${DIAS[i]} ${Number(f.slice(8))}${esHoy ? ' (hoy)' : ''}: ${calc.planDe(i)?.titulo ?? ''}, ${r.hechas} de ${r.planificadas} hechas`}
               onClick={() => setDia(i)}>
               <span className="dl">{DIAS_CORTOS[i]}</span>
               <span className="dn">{Number(f.slice(8))}</span>
@@ -115,7 +120,7 @@ export function Semana() {
       {planDia && (
         <DiaVista
           key={fecha}
-          fecha={fecha} diaIdx={dia} plan={planDia} hoy={hoy}
+          fecha={fecha} diaIdx={dia} plan={planDia} soloFecha={!!calc.propioDe(fecha)} hoy={hoy}
           sesion={sesion} series={series}
           ejercicios={calc.ejercicios} movilidades={calc.movilidades} zonas={datos.zonas} consideraciones={datos.consideraciones}
           semaforos={semaforo?.semaforos ?? null}
@@ -123,10 +128,10 @@ export function Semana() {
         />
       )}
 
-      <ZonasSemana plan={datos.plan.map((p, i) => planEfectivo(p, calc.sesionDe(fechas[i])))} series={datos.series} ejercicios={calc.ejercicios} zonas={datos.zonas} />
+      <ZonasSemana plan={datos.plan.map((p, i) => planEfectivo(calc.planDe(i) ?? p, calc.sesionDe(fechas[i])))} series={datos.series} ejercicios={calc.ejercicios} zonas={datos.zonas} />
 
-      {editando && planDia && (
-        <EditorDia dia={planDia} ejercicios={datos.ejercicios} movilidades={datos.movilidades} onCerrar={() => setEditando(false)} />
+      {editando && datos.plan[dia] && (
+        <EditorDia dia={datos.plan[dia]} ejercicios={datos.ejercicios} movilidades={datos.movilidades} onCerrar={() => setEditando(false)} />
       )}
     </section>
   );
@@ -134,13 +139,15 @@ export function Semana() {
 
 // ---------- Un día ----------
 
-function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movilidades, zonas, consideraciones, semaforos, onEditar }: {
-  fecha: string; diaIdx: number; plan: PlanDia; hoy: string; sesion: Sesion | undefined; series: Serie[];
+function DiaVista({ fecha, diaIdx, plan, soloFecha, hoy, sesion, series, ejercicios, movilidades, zonas, consideraciones, semaforos, onEditar }: {
+  fecha: string; diaIdx: number; plan: PlanDia; /** La rutina es solo de esta fecha, no la del día de la semana. */ soloFecha: boolean;
+  hoy: string; sesion: Sesion | undefined; series: Serie[];
   ejercicios: Map<string, Ejercicio>; movilidades: Map<string, Movilidad>; zonas: Zona[]; consideraciones: Consideracion[];
   semaforos: ReadonlyMap<string, ResultadoZona> | null; onEditar: () => void;
 }) {
   const [cerrando, setCerrando] = useState(false);
   const [reordenando, setReordenando] = useState(false);
+  const [errorFecha, setErrorFecha] = useState<string | null>(null);
   const futuro = fecha > hoy;
   const r = resumenDia(fecha, plan, ejercicios, sesion, series);
   const pct = r.planificadas ? Math.min(100, Math.round((r.hechas / r.planificadas) * 100)) : 0;
@@ -154,6 +161,11 @@ function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movili
   for (const [z, n] of previsto) { planificado[z] = 1; valores[z] = Math.min(1, (hecho.get(z) ?? 0) / n); }
   for (const [z] of hecho) if (!(z in valores)) { valores[z] = 1; planificado[z] = 0; }
 
+  async function volverALaSemanal() {
+    try { await quitarPlanFecha(db, fecha); setErrorFecha(null); }
+    catch (e) { setErrorFecha((e as Error).message); }
+  }
+
   let bloqueAnterior: string | null = null;
   return (
     <>
@@ -164,9 +176,15 @@ function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movili
         </div>
         <div className="fila">
           {plan.items.length > 1 && <button type="button" className="secundario" onClick={() => setReordenando(true)}>Reordenar</button>}
-          <button type="button" className="secundario" onClick={onEditar}>Editar rutina</button>
+          {soloFecha
+            ? <button type="button" className="secundario" onClick={() => void volverALaSemanal()}>Quitar</button>
+            : <button type="button" className="secundario" onClick={onEditar}>Editar rutina</button>}
         </div>
       </div>
+      {soloFecha && (
+        <p className="suave"><span className="etiqueta">Solo esta fecha</span> La rutina de los {diaEnPlural(diaIdx)} no cambió. «Quitar» vuelve a ella.</p>
+      )}
+      {errorFecha && <p className="error" role="alert">{errorFecha}</p>}
 
       {plan.items.length === 0 ? (
         <article className="tarjeta">
@@ -203,7 +221,7 @@ function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movili
                     zonas={zonas} bloqueado={futuro} semaforos={semaforos} consideraciones={aplicanA(e, consideraciones)}
                     original={it.sustituidoDe ? ejercicios.get(it.sustituidoDe.refId) : undefined}
                     excluirIds={delDia.items.filter((x) => x.tipo === 'ejercicio' && x.id !== it.id).map((x) => x.refId)}
-                    planId={plan.id} dia={diaIdx} esHoy={fecha === hoy} />
+                    planId={plan.id} dia={diaIdx} esHoy={fecha === hoy} soloFecha={soloFecha} />
                 ) : (
                   <article className="tarjeta"><strong>{it.nombre}</strong><p className="error">Este ejercicio ya no está en el catálogo. Cámbialo en «Editar rutina».</p></article>
                 )}
@@ -230,7 +248,7 @@ function DiaVista({ fecha, diaIdx, plan, hoy, sesion, series, ejercicios, movili
           )}
         </>
       )}
-      {reordenando && <ReordenarDiaHoja planId={plan.id} fecha={fecha} nombreDia={DIAS[diaIdx]} lineas={delDia.items} futuro={futuro} onCerrar={() => setReordenando(false)} />}
+      {reordenando && <ReordenarDiaHoja planId={plan.id} fecha={fecha} nombreDia={DIAS[diaIdx]} lineas={delDia.items} futuro={futuro} soloFecha={soloFecha} onCerrar={() => setReordenando(false)} />}
       {cerrando && <CerrarDiaHoja fecha={fecha} sesion={sesion} onCerrar={() => setCerrando(false)} />}
     </>
   );
@@ -297,11 +315,11 @@ function ItemMovilidad({ item, movilidad, fecha, sesion, bloqueado, semaforos, z
 
 interface Borrador { kg: string; reps: string }
 
-function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloqueado, semaforos, consideraciones, original, excluirIds, planId, dia, esHoy }: {
+function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloqueado, semaforos, consideraciones, original, excluirIds, planId, dia, esHoy, soloFecha }: {
   item: ItemEfectivo; ejercicio: Ejercicio; fecha: string; sesion: Sesion | undefined; series: Serie[]; zonas: Zona[]; bloqueado: boolean;
   semaforos: ReadonlyMap<string, ResultadoZona> | null; consideraciones: Consideracion[];
   /** El ejercicio de la rutina, cuando hoy se hace otro en su lugar. */
-  original: Ejercicio | undefined; excluirIds: string[]; planId: string; dia: number; esHoy: boolean;
+  original: Ejercicio | undefined; excluirIds: string[]; planId: string; dia: number; esHoy: boolean; soloFecha: boolean;
 }) {
   const medida = medidaDe(ejercicio);
   const anteriores = useLiveQuery(() => seriesAnteriores(db, ejercicio.id, sesion?.id), [ejercicio.id, sesion?.id]);
@@ -455,9 +473,11 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
         <ReemplazarHoja base={original ?? ejercicio} actual={ejercicio} excluirIds={excluirIds}
           alcances={{
             hoy: esHoy ? 'Solo hoy' : `Solo el ${fmtCorto(fecha)}`,
-            rutina: `En la rutina (todos los ${diaTexto})`,
+            rutina: soloFecha ? 'En la rutina de esta fecha' : `En la rutina (todos los ${diaTexto})`,
             ayudaHoy: `${esHoy ? 'Hoy' : 'Ese día'} haces el nuevo ejercicio; tu rutina no cambia. Se conservan las series y repeticiones previstas, y se borra la carga de referencia, que es de cada ejercicio.`,
-            ayudaRutina: `El cambio queda en la rutina de todos los ${diaTexto}, también los próximos. Lo ya registrado no se modifica. Se borra la carga de referencia, que es de cada ejercicio.`,
+            ayudaRutina: soloFecha
+              ? 'El cambio queda en la rutina de esta fecha, no en la de los ' + diaTexto + '. Lo ya registrado no se modifica. Se borra la carga de referencia, que es de cada ejercicio.'
+              : `El cambio queda en la rutina de todos los ${diaTexto}, también los próximos. Lo ya registrado no se modifica. Se borra la carga de referencia, que es de cada ejercicio.`,
           }}
           onElegir={reemplazar} onCerrar={() => setReemplazando(false)} />
       )}

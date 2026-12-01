@@ -1,6 +1,6 @@
 import type { MasterTrainerDB } from './db';
-import { marcarSucio, uid } from './repo';
-import { guardarPlanDia, validarItems } from './semana';
+import { fechaLocal, marcarSucio, uid } from './repo';
+import { guardarPlanDia, sesionDelDia, validarItems } from './semana';
 import { TIPOS_CONSIDERACION } from '../domain/listas';
 import { validarConsideracion } from '../domain/consideraciones';
 import { ETIQUETA_CATEGORIA } from '../domain/prehab';
@@ -108,6 +108,69 @@ export async function aplicarRutina(db: MasterTrainerDB, rutinaId: string, dias:
   const rutina = await db.rutinas.get(rutinaId);
   if (!rutina) throw new Error('Esa rutina ya no existe.');
   return aplicarItems(db, rutina.nombre, rutina.items, dias, modo);
+}
+
+const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Deja sin orden ni reemplazos propios la sesión de esa fecha: se referían a las líneas de la rutina anterior. */
+async function limpiarCambiosDelDia(db: MasterTrainerDB, sesion: { id: string; orden?: string[]; sustituciones?: Record<string, unknown> } | undefined) {
+  if (!sesion || (!sesion.orden?.length && !Object.keys(sesion.sustituciones ?? {}).length)) return;
+  await db.sesiones.update(sesion.id, { orden: [], sustituciones: {} });
+  await marcarSucio(db, 'sesiones', sesion.id);
+}
+
+/**
+ * Pone una lista de líneas como la rutina de una fecha concreta: se ve en lugar de la del día de la semana solo ese día,
+ * y esa rutina semanal no cambia. Vale para hoy o para una fecha que todavía no llega, y solo si ese día aún no tiene
+ * series registradas (lo ya hecho no cambia de rutina). Si la fecha ya tenía rutina propia, la reemplaza.
+ */
+export async function aplicarItemsAFecha(db: MasterTrainerDB, nombre: string, items: readonly ItemPlan[], fecha: string, ahora = new Date()): Promise<{ fecha: string; puestas: number }> {
+  if (!FECHA.test(fecha) || Number.isNaN(new Date(`${fecha}T00:00:00`).getTime())) throw new Error('Fecha inválida.');
+  if (fecha < fechaLocal(ahora)) throw new Error('Solo se puede poner la rutina de hoy o de una fecha que todavía no llega.');
+  const lineas = copiarItems(items);
+  if (lineas.length === 0) throw new Error('La rutina no tiene líneas.');
+  validarRutina({ id: uid(), nombre: nombre.trim() || 'x', enfoque: '', items: lineas, creada: ahora.toISOString() });
+  const titulo = nombre.trim();
+  if (!titulo) throw new Error('La rutina necesita un nombre.');
+  await db.transaction('rw', [db.planFechas, db.sesiones, db.series, db.cola], async () => {
+    const sesion = await sesionDelDia(db, fecha);
+    if (sesion && (await db.series.where('sesionId').equals(sesion.id).count()) > 0) {
+      throw new Error('Ese día ya tiene series registradas: su rutina ya no se cambia.');
+    }
+    const existentes = (await db.planFechas.where('fecha').equals(fecha).toArray()).sort((a, b) => a.id.localeCompare(b.id));
+    const id = existentes[0]?.id ?? uid();
+    for (const extra of existentes.slice(1)) {
+      await db.planFechas.delete(extra.id);
+      await marcarSucio(db, 'planFechas', extra.id);
+    }
+    await db.planFechas.put({ id, fecha, titulo, items: lineas });
+    await marcarSucio(db, 'planFechas', id);
+    await limpiarCambiosDelDia(db, sesion);
+  });
+  return { fecha, puestas: lineas.length };
+}
+
+export async function aplicarRutinaAFecha(db: MasterTrainerDB, rutinaId: string, fecha: string, ahora = new Date()) {
+  const rutina = await db.rutinas.get(rutinaId);
+  if (!rutina) throw new Error('Esa rutina ya no existe.');
+  return aplicarItemsAFecha(db, rutina.nombre, rutina.items, fecha, ahora);
+}
+
+/** Quita la rutina propia de una fecha: vuelve a verse la del día de la semana. No se puede si ese día ya tiene series registradas. */
+export async function quitarPlanFecha(db: MasterTrainerDB, fecha: string): Promise<void> {
+  await db.transaction('rw', [db.planFechas, db.sesiones, db.series, db.cola], async () => {
+    const propias = await db.planFechas.where('fecha').equals(fecha).toArray();
+    if (propias.length === 0) return;
+    const sesion = await sesionDelDia(db, fecha);
+    if (sesion && (await db.series.where('sesionId').equals(sesion.id).count()) > 0) {
+      throw new Error('Ese día ya tiene series registradas: su rutina ya no se cambia.');
+    }
+    for (const p of propias) {
+      await db.planFechas.delete(p.id);
+      await marcarSucio(db, 'planFechas', p.id);
+    }
+    await limpiarCambiosDelDia(db, sesion);
+  });
 }
 
 /** Una rutina de prehab es la que solo tiene movilidades: se pone al inicio del día. */

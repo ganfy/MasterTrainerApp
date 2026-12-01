@@ -11,8 +11,10 @@ type Alcance = 'hoy' | 'rutina';
  * «En la rutina» cambia el orden de ese día de la semana, todas las semanas. Un día que todavía no llega solo admite lo segundo
  * (la sesión de una fecha futura no existe).
  */
-export function ReordenarDiaHoja({ planId, fecha, nombreDia, lineas, futuro, onCerrar }: {
-  planId: string; fecha: string; nombreDia: string; lineas: readonly ItemPlan[]; futuro: boolean; onCerrar: () => void;
+export function ReordenarDiaHoja({ planId, fecha, nombreDia, lineas, futuro, soloFecha = false, onCerrar }: {
+  planId: string; fecha: string; nombreDia: string; lineas: readonly ItemPlan[]; futuro: boolean;
+  /** La rutina es solo de esa fecha: «En la rutina» cambia esa y no la del día de la semana. */
+  soloFecha?: boolean; onCerrar: () => void;
 }) {
   const [orden, setOrden] = useState<ItemPlan[]>([...lineas]);
   const [alcance, setAlcance] = useState<Alcance>(futuro ? 'rutina' : 'hoy');
@@ -63,7 +65,9 @@ export function ReordenarDiaHoja({ planId, fecha, nombreDia, lineas, futuro, onC
       <p className="suave">
         {alcance === 'hoy'
           ? `Solo el ${nombreDia.toLowerCase()} de esta fecha. La rutina queda como estaba y la semana siguiente vuelve a su orden.`
-          : `Cambia el orden de todos los ${nombreDia.toLowerCase()} de aquí en adelante.`}
+          : soloFecha
+            ? 'Cambia el orden de la rutina de esta fecha. La de los ' + nombreDia.toLowerCase() + ' no cambia.'
+            : `Cambia el orden de todos los ${nombreDia.toLowerCase()} de aquí en adelante.`}
       </p>
       {error && <p className="error" role="alert">{error}</p>}
       <button type="button" className="principal grande" disabled={!cambio || guardando} onClick={() => void guardar()}>Guardar el orden</button>

@@ -218,6 +218,17 @@ export interface PlanDia {
   items: ItemPlan[];
 }
 
+/**
+ * Rutina de una fecha concreta: se ve en lugar de la del día de la semana solo ese día y no la modifica.
+ * Es de la usuaria y se sincroniza. No es una sesión: no cuenta como entrenamiento hasta que se registre algo.
+ */
+export interface PlanFecha {
+  id: string;
+  fecha: string; // YYYY-MM-DD (local)
+  titulo: string;
+  items: ItemPlan[];
+}
+
 /** Rutina guardada: una plantilla de día (ejercicios, series y notas) que se puede poner en cualquier día de la semana. */
 export interface Rutina {
   id: string;
