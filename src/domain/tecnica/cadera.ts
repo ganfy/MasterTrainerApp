@@ -215,6 +215,7 @@ export const HIP_THRUST_GUIA = guiaPuente({
     'Arriba, hombros, cadera y rodillas forman una línea: llega con la cadera, no con la espalda baja.',
     'Costillas abajo y mentón ligeramente recogido; la zona lumbar no se arquea al final.',
     'A una pierna: se ve la versión a dos pies; con un pie la alineación del pie de apoyo es la misma y la pelvis queda nivelada, sin girar hacia el lado libre.',
+    'Pierna estirada (a una pierna): la punta del pie al frente o al techo, sin dejar que se gire hacia dentro.',
   ],
   props: HIP_THRUST,
   pose: thrust,
@@ -232,7 +233,7 @@ const puente = (arriba: boolean, pie: number, extra: Partial<Pose> = {}): Pose =
 export const PUENTE_GLUTEO = guiaPuente({
   id: 'tec-puente-gluteo',
   nombre: 'Puente de glúteo',
-  ejercicioIds: ['ej-puente-gluteo', 'ej-puente-una-pierna'],
+  ejercicioIds: ['ej-puente-gluteo', 'ej-puente-una-pierna', 'ej-puente-isometrico-una-pierna'],
   claves: [
     'Pies a una distancia a la que, arriba, las espinillas quedan verticales.',
     'Arriba, hombros, cadera y rodillas forman una línea: sube con la cadera, no arqueando la espalda baja.',

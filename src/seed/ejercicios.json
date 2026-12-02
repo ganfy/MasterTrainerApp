@@ -624,6 +624,45 @@
     "medida": "repeticiones"
   },
   {
+    "id": "ej-puente-isometrico-una-pierna",
+    "nombre": "Puente de glúteo isométrico a una pierna",
+    "patron": "bisagra de cadera",
+    "musculosPrimarios": [
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "isquiotibiales"
+    ],
+    "zonasCargadas": [
+      "z-cadera"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-puente-una-pierna"
+    ],
+    "regresion": [
+      "ej-puente-gluteo"
+    ],
+    "sustitutos": [
+      "ej-puente-una-pierna"
+    ],
+    "unilateral": true,
+    "instrucciones": "Sube a la posición de puente con un pie levantado y mantén la posición el tiempo indicado, con la pelvis nivelada y sin girar el tronco. Vigila la pierna estirada: la punta del pie apunta al frente o al techo, sin girarse hacia dentro.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "segundos"
+  },
+  {
     "id": "ej-peso-muerto-rumano",
     "nombre": "Peso muerto rumano",
     "patron": "bisagra de cadera",

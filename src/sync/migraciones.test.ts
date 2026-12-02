@@ -136,8 +136,8 @@ describe('migración 010: está al día con la semilla', () => {
   }
 
   it('las cantidades que dicen la documentación y la app son las de la nube', () => {
-    expect(ejercicios.length).toBe(103);
-    expect(ejercicios.filter((e) => (e as { unilateral: boolean }).unilateral).length).toBe(42);
+    expect(ejercicios.length).toBe(104);
+    expect(ejercicios.filter((e) => (e as { unilateral: boolean }).unilateral).length).toBe(43);
     expect(movilidades.length).toBe(59);
     expect(rutinasPrehab.length).toBe(22);
     expect(reglas.length).toBe(16);
