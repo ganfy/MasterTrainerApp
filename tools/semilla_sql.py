@@ -167,7 +167,7 @@ def main():
     cmd = sys.argv[1]
     if cmd == 'completo':
         cab = ('-- 010: catálogo semilla v4 (generado desde src/seed/*.json; requiere la 009).\n'
-               '-- 103 ejercicios (42 unilaterales), 59 entradas de prehab, 22 rutinas de prehab, 16 reglas y 8 tests con criterio estructurado.\n'
+               '-- 121 ejercicios (45 unilaterales), 59 entradas de prehab, 22 rutinas de prehab, 16 reglas y 8 tests con criterio estructurado.\n'
                '-- Todo el contenido es borrador generado por un modelo (fuente «por completar»): pendiente de fuentes y revisión profesional.\n'
                '-- Idempotente: no toca filas personales ni reescribe las que ya son iguales. Generado con tools/semilla_sql.py.\n\n')
         trozos = [upsert(t, cargar(TABLAS[t][0])) for t in ('ejercicios', 'movilidades', 'rutinas_prehab', 'reglas', 'aristas', 'tests')]

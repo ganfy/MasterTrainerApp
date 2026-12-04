@@ -1,5 +1,5 @@
 -- 010: catálogo semilla v4 (generado desde src/seed/*.json; requiere la 009).
--- 103 ejercicios (42 unilaterales), 59 entradas de prehab, 22 rutinas de prehab, 16 reglas y 8 tests con criterio estructurado.
+-- 121 ejercicios (45 unilaterales), 59 entradas de prehab, 22 rutinas de prehab, 16 reglas y 8 tests con criterio estructurado.
 -- Todo el contenido es borrador generado por un modelo (fuente «por completar»): pendiente de fuentes y revisión profesional.
 -- Idempotente: no toca filas personales ni reescribe las que ya son iguales. Generado con tools/semilla_sql.py.
 
