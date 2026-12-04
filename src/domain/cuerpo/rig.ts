@@ -1,4 +1,4 @@
-import { enColumna, pie, type Esqueleto, type Vec } from '../figura';
+import { conPelvis, enColumna, pie, type Esqueleto, type Vec } from '../figura';
 
 /**
  * Huesos del muñeco vectorial. Cada pieza dibujada se escribe sobre una pose de REFERENCIA (de pie, brazos caídos,
@@ -51,7 +51,7 @@ function troncoLateral(e: Esqueleto): Transformacion {
     const kc = Math.min(1, Math.max(0, k));
     const t = tangente(kc);
     const delante: Vec = [t[1], -t[0]];
-    return suma(suma(enColumna(e, kc), esc(t, (k - kc) * L)), esc(delante, x));
+    return conPelvis(e, suma(suma(enColumna(e, kc), esc(t, (k - kc) * L)), esc(delante, x)), y);
   };
 }
 

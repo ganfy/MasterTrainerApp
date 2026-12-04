@@ -1,4 +1,4 @@
-import { enColumna, pie, type Esqueleto, type Vec } from './figura';
+import { LARGO, conPelvis, enColumna, pie, type Esqueleto, type Vec } from './figura';
 
 /**
  * Silueta anatómica del muñeco: en vez de cápsulas, cada segmento se dibuja con un perfil de anchos (muslo con el
@@ -75,7 +75,7 @@ function marcoTronco(e: Esqueleto, positivo: 'izq' | 'der' | Vec): Marco {
       let n = izq(tangente(k));
       if (positivo === 'der') n = esc(n, -1);
       else if (positivo !== 'izq' && n[0] * positivo[0] + n[1] * positivo[1] < 0) n = esc(n, -1);
-      return suma(base, esc(n, v));
+      return conPelvis(e, suma(base, esc(n, v)), u * LARGO.tronco);
     },
   };
 }

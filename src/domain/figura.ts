@@ -40,8 +40,14 @@ export interface Brazo {
 export interface Pose {
   /** Posición de la cadera… */
   h?: Vec;
-  /** …o del hombro (cuando el hombro está apoyado y manda). */
+  /** …o del hombro (cuando el hombro está apoyado y manda)… */
   s?: Vec;
+  /**
+   * …o del tobillo de apoyo (de rodillas o de pie, cuando el cuerpo gira sobre los pies o las rodillas): la cadera se
+   * calcula subiendo desde él con los ángulos de la pierna (`P1.s`) y del muslo (`P1.t`). Así, al animar, el apoyo no se
+   * mueve y los huesos conservan su largo (con `h` la cadera iría en línea recta y la rodilla se desplazaría).
+   */
+  apoyo?: Vec;
   /** Ángulo del tronco: cadera→hombro. */
   T: number;
   /** Inclinación extra de la cabeza. */
@@ -51,6 +57,12 @@ export interface Pose {
    * negativo = espalda arqueada (extensión). La cadera y el hombro quedan donde dicen `T` y `h`/`s`.
    */
   R?: number;
+  /**
+   * Inclinación de la pelvis en vista lateral, en grados: positivo = retroversión (pelvis metida: la parte de arriba de
+   * la pelvis va hacia atrás y el pubis hacia delante, la zona lumbar se aplana), negativo = anteversión. Gira la pelvis
+   * sobre la articulación de la cadera y se reparte por la zona lumbar; no mueve el esqueleto (cadera, hombro, piernas).
+   */
+  pv?: number;
   /** Pierna cercana (vista lateral) o derecha de la figura (frontal). */
   P1: Pierna;
   P2?: Pierna;
@@ -97,6 +109,8 @@ export interface Esqueleto {
   curva: number;
   /** Columna como curva cuadrática: cadera, punto de control y hombro. Con curva 0 el punto de control es el medio. */
   columna: [Vec, Vec, Vec];
+  /** Inclinación de la pelvis (grados; + retroversión). Solo en vista lateral. */
+  pelvis?: number;
   /** Altura del talón (cm) de cada pierna, cuando el pie pivota sobre la punta. */
   taloneAltura: number[];
   /** Altura de la punta (cm) de cada pierna, cuando el pie pivota sobre el talón. */
@@ -131,6 +145,10 @@ export function calcular(pose: Pose, vista: Vista): Esqueleto {
   if (pose.s) {
     hombro = pose.s;
     cadera = suma(hombro, esc(eje, -LARGO.tronco));
+  } else if (pose.apoyo) {
+    const rodilla = suma(pose.apoyo, esc(dir(pose.P1.s ?? -90), -LARGO.pierna));
+    cadera = suma(rodilla, esc(dir(pose.P1.t ?? -90), -LARGO.muslo));
+    hombro = suma(cadera, esc(eje, LARGO.tronco));
   } else {
     cadera = pose.h ?? [0, 98];
     hombro = suma(cadera, esc(eje, LARGO.tronco));
@@ -155,6 +173,7 @@ export function calcular(pose: Pose, vista: Vista): Esqueleto {
     lejano: frontal ? [false, false] : [false, true],
     curva,
     columna: columnaDe(cadera, hombro, curva),
+    pelvis: frontal ? 0 : pose.pv ?? 0,
     taloneAltura: [pose.P1.ta ?? 0, p2.ta ?? 0],
     puntaAltura: [pose.P1.pu ?? 0, p2.pu ?? 0],
   };
@@ -175,6 +194,27 @@ function columnaDe(cadera: Vec, hombro: Vec, curva: number): [Vec, Vec, Vec] {
   const ny = cx / l;
   const medio: Vec = [(cadera[0] + hombro[0]) / 2, (cadera[1] + hombro[1]) / 2];
   return [cadera, [medio[0] + nx * 2 * flecha * lado, medio[1] + ny * 2 * flecha * lado], hombro];
+}
+
+/** Hasta qué altura del tronco (cm sobre la cadera) gira entera la pelvis y desde cuál ya no gira nada (zona lumbar). */
+export const PELVIS_ALTO = 6;
+export const LUMBAR_ALTO = 24;
+
+/**
+ * Lleva un punto del tronco (ya colocado en el mundo) a la pelvis inclinada: lo gira alrededor de la cadera según su
+ * altura `y` en el tronco (cm sobre la cadera en la pose de referencia). La pelvis y lo que cuelga de ella (glúteos)
+ * giran entero; la zona lumbar, cada vez menos, y del tórax para arriba nada. Positivo = antihorario mirando a la
+ * derecha, que lleva la parte alta de la pelvis hacia atrás (retroversión) en cualquier orientación del cuerpo.
+ */
+export function conPelvis(e: Pick<Esqueleto, 'pelvis' | 'cadera'>, p: Vec, y: number): Vec {
+  const g = e.pelvis ?? 0;
+  if (!g) return p;
+  const t = Math.min(1, Math.max(0, (LUMBAR_ALTO - y) / (LUMBAR_ALTO - PELVIS_ALTO)));
+  const a = rad(g * t * t * (3 - 2 * t));
+  if (!a) return p;
+  const c = e.cadera[0];
+  const dx = p[0] - c[0], dy = p[1] - c[1];
+  return [c[0] + dx * Math.cos(a) - dy * Math.sin(a), c[1] + dx * Math.sin(a) + dy * Math.cos(a)];
 }
 
 /** Punto de la columna (0 = cadera, 1 = hombro): sigue la curvatura, a diferencia de `enTronco`. */
