@@ -7,6 +7,7 @@ import { db } from '../db/db';
 import { leerPatrones } from '../db/patrones';
 import type { Ejercicio, Zona } from '../domain/types';
 import { Chips, Hoja } from './Chips';
+import { CrearEjercicioHoja } from './CrearEjercicio';
 import { MusculosMini } from './Musculos';
 import { nombreDe, useSemaforo } from './Semaforo';
 
@@ -94,6 +95,7 @@ export function ReemplazarHoja({ base, actual, excluirIds, alcances, onElegir, o
   const [verTodos, setVerTodos] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [creando, setCreando] = useState(false);
 
   const todos: Candidato[] = useMemo(() => {
     const parecidos = ordenarPorSimilitud(base, catalogo, { excluir: [actual.id, ...excluirIds], molestias, zonas, alertas });
@@ -130,7 +132,7 @@ export function ReemplazarHoja({ base, actual, excluirIds, alcances, onElegir, o
     : [];
   const grupos = gruposPrincipales(base);
 
-  async function elegir(c: Candidato) {
+  async function elegir(c: Pick<Candidato, 'ejercicio'>) {
     setOcupado(true);
     setError(null);
     try {
@@ -180,7 +182,8 @@ export function ReemplazarHoja({ base, actual, excluirIds, alcances, onElegir, o
       ) : buscando ? (
         <>
           <h3>Resultados</h3>
-          {encontrados.length ? lista(encontrados) : <p className="suave">No hay ejercicios que coincidan.</p>}
+          {encontrados.length ? lista(encontrados) : <p className="suave">No está en el catálogo.</p>}
+          <button type="button" className="secundario crear-ej" onClick={() => setCreando(true)}>＋ Crear «{q.trim()}»</button>
         </>
       ) : (
         <>
@@ -241,6 +244,10 @@ export function ReemplazarHoja({ base, actual, excluirIds, alcances, onElegir, o
           Es una advertencia de las reglas, no un diagnóstico. Los datos del catálogo están en borrador, sin revisión profesional.
         </p>
       </details>
+      {creando && (
+        <CrearEjercicioHoja nombreInicial={q.trim()} onCerrar={() => setCreando(false)}
+          onListo={(e) => { setCreando(false); void elegir({ ejercicio: e }); }} />
+      )}
     </Hoja>
   );
 }

@@ -1952,10 +1952,12 @@
     ],
     "contraindicadoEn": [],
     "progresion": [
-      "ej-plancha-lateral"
+      "ej-plancha-lateral",
+      "ej-rueda-abdominal-rodillas"
     ],
     "regresion": [
-      "ej-bird-dog"
+      "ej-bird-dog",
+      "ej-plancha-rodillas"
     ],
     "sustitutos": [
       "ej-dead-bug",
@@ -1998,7 +2000,8 @@
       "ej-plancha-copenhague"
     ],
     "regresion": [
-      "ej-bird-dog"
+      "ej-bird-dog",
+      "ej-plancha-lateral-rodillas"
     ],
     "sustitutos": [
       "ej-dead-bug"
@@ -4216,5 +4219,731 @@
     "fechaRevision": null,
     "generadoPorModelo": true,
     "medida": "segundos"
+  },
+  {
+    "id": "ej-rueda-abdominal-rodillas",
+    "nombre": "Rueda abdominal arrodillada",
+    "patron": "core",
+    "musculosPrimarios": [
+      "abdominales"
+    ],
+    "musculosSecundarios": [
+      "oblicuos",
+      "dorsal ancho",
+      "flexores de cadera"
+    ],
+    "zonasCargadas": [
+      "z-lumbar",
+      "z-hombro"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "rueda abdominal",
+      "colchoneta"
+    ],
+    "contraindicadoEn": [
+      "z-lumbar"
+    ],
+    "progresion": [
+      "ej-rueda-abdominal-pie"
+    ],
+    "regresion": [
+      "ej-plancha",
+      "ej-dead-bug"
+    ],
+    "sustitutos": [
+      "ej-plancha",
+      "ej-hollow-hold"
+    ],
+    "unilateral": false,
+    "instrucciones": "De rodillas, con las manos en la rueda bajo los hombros, aprieta el abdomen y lleva la pelvis un poco hacia dentro. Rueda hacia delante solo hasta donde mantienes la zona lumbar sin arquear y vuelve tirando desde el abdomen.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-rueda-abdominal-pie",
+    "nombre": "Rueda abdominal de pie",
+    "patron": "core",
+    "musculosPrimarios": [
+      "abdominales"
+    ],
+    "musculosSecundarios": [
+      "oblicuos",
+      "dorsal ancho",
+      "flexores de cadera",
+      "tríceps"
+    ],
+    "zonasCargadas": [
+      "z-lumbar",
+      "z-hombro"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "rueda abdominal"
+    ],
+    "contraindicadoEn": [
+      "z-lumbar",
+      "z-hombro"
+    ],
+    "progresion": [],
+    "regresion": [
+      "ej-rueda-abdominal-rodillas"
+    ],
+    "sustitutos": [
+      "ej-hollow-hold"
+    ],
+    "unilateral": false,
+    "instrucciones": "Desde de pie, con las manos en la rueda, rueda hacia delante con el abdomen firme y la pelvis metida, solo hasta donde la zona lumbar no se arquea. Es la versión avanzada de la rueda arrodillada.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-plancha-rodillas",
+    "nombre": "Plancha con rodillas apoyadas",
+    "patron": "core",
+    "musculosPrimarios": [
+      "abdominales"
+    ],
+    "musculosSecundarios": [
+      "oblicuos",
+      "glúteo mayor"
+    ],
+    "zonasCargadas": [
+      "z-lumbar",
+      "z-hombro"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-plancha"
+    ],
+    "regresion": [],
+    "sustitutos": [
+      "ej-dead-bug"
+    ],
+    "unilateral": false,
+    "instrucciones": "Antebrazos bajo los hombros y rodillas apoyadas, con el cuerpo en línea de la cabeza a las rodillas. Aprieta abdomen y glúteos sin dejar caer la cadera.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "segundos"
+  },
+  {
+    "id": "ej-plancha-lateral-rodillas",
+    "nombre": "Plancha lateral con rodillas apoyadas",
+    "patron": "core",
+    "musculosPrimarios": [
+      "oblicuos"
+    ],
+    "musculosSecundarios": [
+      "glúteo medio",
+      "abdominales"
+    ],
+    "zonasCargadas": [
+      "z-lumbar",
+      "z-hombro",
+      "z-cadera"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-plancha-lateral"
+    ],
+    "regresion": [],
+    "sustitutos": [
+      "ej-pallof"
+    ],
+    "unilateral": true,
+    "instrucciones": "De lado, con el codo bajo el hombro y las rodillas dobladas y apoyadas, sube la cadera hasta alinear hombro, cadera y rodilla. Mantén sin girar el tronco.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "segundos"
+  },
+  {
+    "id": "ej-crunch",
+    "nombre": "Crunch abdominal en el suelo",
+    "patron": "core",
+    "musculosPrimarios": [
+      "abdominales"
+    ],
+    "musculosSecundarios": [
+      "oblicuos"
+    ],
+    "zonasCargadas": [
+      "z-lumbar",
+      "z-cervical"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-dead-bug"
+    ],
+    "sustitutos": [
+      "ej-crunch-polea",
+      "ej-dead-bug"
+    ],
+    "unilateral": false,
+    "instrucciones": "Tumbada boca arriba con las rodillas dobladas, despega los omóplatos del suelo enrollando el tronco y baja despacio. Las manos sostienen la cabeza sin tirar del cuello.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-crunch-inverso",
+    "nombre": "Crunch inverso",
+    "patron": "core",
+    "musculosPrimarios": [
+      "abdominales"
+    ],
+    "musculosSecundarios": [
+      "flexores de cadera",
+      "oblicuos"
+    ],
+    "zonasCargadas": [
+      "z-lumbar"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-elevacion-piernas"
+    ],
+    "regresion": [
+      "ej-dead-bug"
+    ],
+    "sustitutos": [
+      "ej-elevacion-piernas-suelo"
+    ],
+    "unilateral": false,
+    "instrucciones": "Tumbada boca arriba con las rodillas dobladas a 90°, lleva las rodillas hacia el pecho despegando un poco la pelvis del suelo, sin impulso, y baja despacio.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-elevacion-piernas-suelo",
+    "nombre": "Elevación de piernas tumbada",
+    "patron": "core",
+    "musculosPrimarios": [
+      "abdominales",
+      "flexores de cadera"
+    ],
+    "musculosSecundarios": [
+      "oblicuos"
+    ],
+    "zonasCargadas": [
+      "z-lumbar",
+      "z-cadera"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [
+      "z-lumbar"
+    ],
+    "progresion": [
+      "ej-elevacion-piernas"
+    ],
+    "regresion": [
+      "ej-crunch-inverso",
+      "ej-dead-bug"
+    ],
+    "sustitutos": [
+      "ej-hollow-hold"
+    ],
+    "unilateral": false,
+    "instrucciones": "Tumbada boca arriba, con la zona lumbar pegada al suelo, sube las piernas casi rectas hasta la vertical y bájalas solo hasta donde la lumbar no se despega.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-toques-talon",
+    "nombre": "Toques de talón tumbada",
+    "patron": "core",
+    "musculosPrimarios": [
+      "oblicuos"
+    ],
+    "musculosSecundarios": [
+      "abdominales"
+    ],
+    "zonasCargadas": [
+      "z-lumbar",
+      "z-cervical"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [
+      "ej-plancha-lateral",
+      "ej-pallof"
+    ],
+    "unilateral": false,
+    "instrucciones": "Tumbada con las rodillas dobladas y los omóplatos un poco despegados, inclina el tronco a un lado y al otro para tocar cada talón con la mano.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-crunch-bicicleta",
+    "nombre": "Crunch bicicleta",
+    "patron": "core",
+    "musculosPrimarios": [
+      "oblicuos",
+      "abdominales"
+    ],
+    "musculosSecundarios": [
+      "flexores de cadera"
+    ],
+    "zonasCargadas": [
+      "z-lumbar",
+      "z-cervical"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-dead-bug"
+    ],
+    "sustitutos": [
+      "ej-toques-talon",
+      "ej-pallof"
+    ],
+    "unilateral": false,
+    "instrucciones": "Tumbada, lleva un codo hacia la rodilla contraria mientras estiras la otra pierna, y alterna sin tirar del cuello y sin prisa.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-giro-ruso",
+    "nombre": "Giro ruso",
+    "patron": "core",
+    "musculosPrimarios": [
+      "oblicuos"
+    ],
+    "musculosSecundarios": [
+      "abdominales",
+      "flexores de cadera"
+    ],
+    "zonasCargadas": [
+      "z-lumbar"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta",
+      "disco o mancuerna opcional"
+    ],
+    "contraindicadoEn": [
+      "z-lumbar"
+    ],
+    "progresion": [],
+    "regresion": [
+      "ej-pallof"
+    ],
+    "sustitutos": [
+      "ej-pallof",
+      "ej-lenador-polea"
+    ],
+    "unilateral": false,
+    "instrucciones": "Sentada con el tronco inclinado hacia atrás y la espalda larga, gira los hombros a un lado y al otro. Los talones pueden quedar apoyados para que sea más fácil.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-escaladores",
+    "nombre": "Escaladores",
+    "patron": "core",
+    "musculosPrimarios": [
+      "abdominales"
+    ],
+    "musculosSecundarios": [
+      "flexores de cadera",
+      "deltoides anterior",
+      "cuádriceps"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-muneca",
+      "z-cadera",
+      "z-lumbar"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-plancha"
+    ],
+    "sustitutos": [
+      "ej-dead-bug"
+    ],
+    "unilateral": false,
+    "instrucciones": "En plancha alta, con las manos bajo los hombros, lleva una rodilla y otra hacia el pecho alternando, sin subir la cadera.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-plancha-toque-hombro",
+    "nombre": "Plancha con toque de hombro",
+    "patron": "core",
+    "musculosPrimarios": [
+      "abdominales",
+      "oblicuos"
+    ],
+    "musculosSecundarios": [
+      "deltoides anterior",
+      "glúteo medio"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-muneca",
+      "z-lumbar"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-plancha"
+    ],
+    "sustitutos": [
+      "ej-pallof",
+      "ej-bird-dog"
+    ],
+    "unilateral": false,
+    "instrucciones": "En plancha alta con los pies algo separados, toca un hombro con la mano contraria y alterna, sin que la cadera se balancee.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-superman",
+    "nombre": "Superman",
+    "patron": "core",
+    "musculosPrimarios": [
+      "erectores espinales"
+    ],
+    "musculosSecundarios": [
+      "glúteo mayor",
+      "trapecio inferior"
+    ],
+    "zonasCargadas": [
+      "z-lumbar"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [
+      "ej-bird-dog"
+    ],
+    "sustitutos": [
+      "ej-bird-dog",
+      "ej-hiperextension"
+    ],
+    "unilateral": false,
+    "instrucciones": "Boca abajo, despega a la vez brazos y piernas unos centímetros, con la mirada al suelo, mantén un instante y baja. Sin forzar el arco lumbar.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-patada-gluteo-cuadrupedia",
+    "nombre": "Patada de glúteo en cuadrupedia",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "isquiotibiales",
+      "erectores espinales"
+    ],
+    "zonasCargadas": [
+      "z-cadera",
+      "z-lumbar"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "colchoneta",
+      "tobillera opcional"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [
+      "ej-patada-gluteo"
+    ],
+    "regresion": [],
+    "sustitutos": [
+      "ej-puente-una-pierna",
+      "ej-patada-gluteo"
+    ],
+    "unilateral": true,
+    "instrucciones": "En cuatro apoyos, con la rodilla doblada, empuja el talón hacia el techo hasta alinear el muslo con el tronco, sin arquear la zona lumbar ni girar la cadera.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-abduccion-banda-sentada",
+    "nombre": "Abducción de cadera sentada con banda",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "glúteo medio"
+    ],
+    "musculosSecundarios": [
+      "glúteo menor",
+      "tensor de la fascia lata"
+    ],
+    "zonasCargadas": [
+      "z-cadera"
+    ],
+    "tipoCarga": "banda",
+    "equipo": [
+      "banda elástica"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [
+      "ej-abduccion-maquina",
+      "ej-caminata-banda",
+      "ej-clamshell"
+    ],
+    "unilateral": false,
+    "instrucciones": "Sentada en el borde de un banco con la banda sobre las rodillas, abre las rodillas hacia fuera y vuelve despacio, sin dejar que la banda te cierre.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-elevacion-frontal",
+    "nombre": "Elevación frontal con mancuernas",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "deltoides anterior"
+    ],
+    "musculosSecundarios": [
+      "trapecio superior",
+      "pectoral mayor"
+    ],
+    "zonasCargadas": [
+      "z-hombro"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "mancuernas"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [
+      "ej-press-hombro",
+      "ej-elevaciones-laterales"
+    ],
+    "unilateral": false,
+    "instrucciones": "De pie, sube las mancuernas por delante hasta la altura de los hombros, con los codos ligeramente doblados, y baja despacio sin balancear el tronco.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-patada-triceps",
+    "nombre": "Patada de tríceps con mancuerna",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "tríceps"
+    ],
+    "musculosSecundarios": [
+      "deltoides posterior"
+    ],
+    "zonasCargadas": [
+      "z-codo",
+      "z-hombro"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "mancuerna",
+      "banco"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [
+      "ej-triceps-polea-unilateral",
+      "ej-triceps-polea"
+    ],
+    "unilateral": true,
+    "instrucciones": "Con el tronco inclinado y el codo pegado al costado, estira el brazo hacia atrás hasta extender el codo y vuelve despacio, sin mover el hombro.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
+  },
+  {
+    "id": "ej-fondos-banco",
+    "nombre": "Fondos de tríceps en banco",
+    "patron": "empuje vertical",
+    "musculosPrimarios": [
+      "tríceps"
+    ],
+    "musculosSecundarios": [
+      "deltoides anterior",
+      "pectoral mayor"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-codo",
+      "z-muneca"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "banco"
+    ],
+    "contraindicadoEn": [
+      "z-hombro"
+    ],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [
+      "ej-triceps-polea",
+      "ej-flexiones-rodillas"
+    ],
+    "unilateral": false,
+    "instrucciones": "Con las manos en el borde de un banco detrás de ti y las piernas dobladas, baja doblando los codos hacia atrás solo hasta donde el hombro no molesta, y sube.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   }
 ]

@@ -9,10 +9,10 @@ let n = 0;
 const nuevaDB = () => new MasterTrainerDB(`test-seed-${++n}`);
 
 describe('semilla mínima', () => {
-  it('tiene de 80 a 120 ejercicios, unas 15 zonas y la batería de 8 tests', () => {
+  it('tiene de 80 a 150 ejercicios, unas 15 zonas y la batería de 8 tests', () => {
     const n = semillaIncluida.ejercicios.length;
     expect(n).toBeGreaterThanOrEqual(80);
-    expect(n).toBeLessThanOrEqual(120);
+    expect(n).toBeLessThanOrEqual(150);
     expect(semillaIncluida.zonas).toHaveLength(15);
     expect(semillaIncluida.tests).toHaveLength(8);
   });

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-export const PESTAÑAS_ENTRENAMIENTO = ['semana', 'rutinas', 'libre', 'historial'] as const;
+/** «libre» ya no es una pestaña: entrenar fuera de la rutina se hace con «Añadir ejercicio» en el día. Su enlace lleva a la semana. */
+export const PESTAÑAS_ENTRENAMIENTO = ['semana', 'rutinas', 'historial'] as const;
 export type PestañaEntrenamiento = (typeof PESTAÑAS_ENTRENAMIENTO)[number];
 
 export const PESTAÑAS_PREHAB = ['rutinas', 'catalogo'] as const;
@@ -16,7 +17,7 @@ export type Ruta =
   | { zona: 'tests'; testId: string | null }
   | { zona: 'datos' };
 
-/** Lee la ruta del hash (#/entrenamiento/libre). Lo desconocido lleva al menú. */
+/** Lee la ruta del hash (#/entrenamiento/rutinas). Lo desconocido lleva al menú. */
 export function parseRuta(hash: string): Ruta {
   const [zona, pestaña] = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (zona === 'datos') return { zona: 'datos' };

@@ -10,6 +10,7 @@ import type { Consideracion, Ejercicio, ItemPlan, Movilidad, PlanDia, Rutina } f
 import { Hoja } from './Chips';
 import { NotasLinea } from './NotasLinea';
 import { ReemplazarHoja } from './Reemplazar';
+import { ElegirEjercicioHoja } from './ElegirEjercicio';
 
 interface Opcion { id: string; nombre: string; sub: string }
 
@@ -161,8 +162,13 @@ function EditorLineas({ titulo: tituloHoja, aviso, etiquetaNombre, inicial, conE
       {error && <p className="error" role="alert">{error}</p>}
       <button type="button" className="principal grande" onClick={() => void guardar()}>Guardar rutina</button>
 
-      {selector && !cambiando && (
-        <Selector titulo={selector.tipo === 'movilidad' ? 'Elegir movilidad' : 'Elegir ejercicio'} opciones={opciones} onElegir={elegir} onCerrar={() => setSelector(null)} />
+      {selector && !cambiando && selector.tipo === 'movilidad' && (
+        <Selector titulo="Elegir movilidad" opciones={opciones} onElegir={elegir} onCerrar={() => setSelector(null)} />
+      )}
+      {selector && !cambiando && selector.tipo === 'ejercicio' && (
+        <ElegirEjercicioHoja titulo="Elegir ejercicio"
+          excluirIds={items.filter((i) => i.tipo === 'ejercicio' && i.id !== selector.cambiar).map((i) => i.refId)}
+          onElegir={(e) => elegir({ id: e.id, nombre: e.nombre, sub: e.patron })} onCerrar={() => setSelector(null)} />
       )}
       {cambiando && (
         <ReemplazarHoja base={cambiando.base} actual={cambiando.base}

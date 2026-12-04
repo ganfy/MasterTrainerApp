@@ -15,13 +15,15 @@ describe('rutas', () => {
     expect(parseRuta('#/entrenamiento')).toEqual({ zona: 'entrenamiento', pestaña: 'semana' });
     expect(parseRuta('#/entrenamiento/historial')).toEqual({ zona: 'entrenamiento', pestaña: 'historial' });
     expect(parseRuta('#/entrenamiento/otra')).toEqual({ zona: 'entrenamiento', pestaña: 'semana' });
+    // La antigua pestaña «Libre» lleva a la semana, donde ahora se añaden ejercicios a cualquier día.
+    expect(parseRuta('#/entrenamiento/libre')).toEqual({ zona: 'entrenamiento', pestaña: 'semana' });
     expect(parseRuta('#/prehab')).toEqual({ zona: 'prehab', pestaña: 'rutinas' });
     expect(parseRuta('#/prehab/catalogo')).toEqual({ zona: 'prehab', pestaña: 'catalogo' });
     expect(parseRuta('#/prehab/otra')).toEqual({ zona: 'prehab', pestaña: 'rutinas' });
   });
 
   it('ida y vuelta entre ruta y hash', () => {
-    for (const r of [{ zona: 'menu' }, { zona: 'datos' }, { zona: 'molestias' }, { zona: 'entrenamiento', pestaña: 'libre' }, { zona: 'entrenamiento', pestaña: 'rutinas' }, { zona: 'consideraciones' }, { zona: 'prehab', pestaña: 'rutinas' }, { zona: 'prehab', pestaña: 'catalogo' }] as const) {
+    for (const r of [{ zona: 'menu' }, { zona: 'datos' }, { zona: 'molestias' }, { zona: 'entrenamiento', pestaña: 'rutinas' }, { zona: 'consideraciones' }, { zona: 'prehab', pestaña: 'rutinas' }, { zona: 'prehab', pestaña: 'catalogo' }] as const) {
       expect(parseRuta(hashDe(r))).toEqual(r);
     }
   });

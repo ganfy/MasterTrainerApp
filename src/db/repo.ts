@@ -383,6 +383,10 @@ export async function importarTodo(db: MasterTrainerDB, datos: unknown) {
     for (const t of TABLAS_USUARIO) {
       for (const id of await db.table(t).toCollection().primaryKeys()) await marcarSucio(db, t, String(id));
     }
+    // Las filas personales del catálogo (ejercicios propios, criterio propio de un test) también son de la usuaria.
+    for (const t of ['ejercicios', 'tests'] as const) {
+      for (const id of await db.table(t).filter((f: { aplicaA?: string }) => f.aplicaA === 'personal').primaryKeys()) await marcarSucio(db, t, String(id));
+    }
   });
 }
 

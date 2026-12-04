@@ -20,10 +20,11 @@ export const TABLAS_CATALOGO: ConfigTabla[] = [
 
 /**
  * Tablas del catálogo donde la usuaria también escribe filas personales (`aplicaA: 'personal'`): su criterio propio de
- * un test. Esas filas suben como los datos; las generales nunca entran en la cola. Van antes que los datos (los
- * resultados pueden apuntar a un test personal).
+ * un test y los ejercicios que crea. Esas filas suben como los datos; las generales nunca entran en la cola. Van antes
+ * que los datos (los resultados pueden apuntar a un test personal y las series, a un ejercicio propio).
  */
 export const TABLAS_PERSONALES: ConfigTabla[] = [
+  { local: 'ejercicios', remota: 'ejercicios', tiempos: [] },
   { local: 'tests', remota: 'tests', tiempos: [] },
 ];
 

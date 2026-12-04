@@ -16,7 +16,7 @@ import reglas from './reglas.json';
 import rutina from './rutina.json';
 
 /** Súbela cuando cambie el contenido de la semilla; la app la reimporta al iniciar. */
-export const VERSION_SEMILLA = 9;
+export const VERSION_SEMILLA = 10;
 
 export interface Semilla {
   zonas: Zona[];

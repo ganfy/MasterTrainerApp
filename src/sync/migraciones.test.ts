@@ -136,8 +136,8 @@ describe('migración 010: está al día con la semilla', () => {
   }
 
   it('las cantidades que dicen la documentación y la app son las de la nube', () => {
-    expect(ejercicios.length).toBe(103);
-    expect(ejercicios.filter((e) => (e as { unilateral: boolean }).unilateral).length).toBe(42);
+    expect(ejercicios.length).toBe(121);
+    expect(ejercicios.filter((e) => (e as { unilateral: boolean }).unilateral).length).toBe(45);
     expect(movilidades.length).toBe(59);
     expect(rutinasPrehab.length).toBe(22);
     expect(reglas.length).toBe(16);
@@ -214,5 +214,12 @@ describe('migración 008 (orden del día)', () => {
     expect(sql008).toMatch(/alter table public\.sesiones/i);
     expect(sql008).toMatch(/add column if not exists orden jsonb not null default '\[\]'::jsonb/i);
     expect(sql008).toMatch(/jsonb_typeof\(orden\) = 'array'/i);
+  });
+});
+
+describe('migración 012 (ejercicios propios)', () => {
+  it('el ejercicio propio se sube sin enviar la usuaria: user_id toma auth.uid() por defecto', async () => {
+    const { default: sql012 } = await import('../../supabase/migrations/012_ejercicios_propios.sql?raw');
+    expect(sql012).toMatch(/alter table public\.ejercicios alter column user_id set default auth\.uid\(\)/);
   });
 });

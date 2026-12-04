@@ -1,71 +1,105 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { fechaLocal } from '../db/repo';
-import { DIAS, diaDeSemana, planDelDia } from '../db/semana';
+import { DIAS, diaDeSemana, planDelDia, resumenDia, sesionDelDia } from '../db/semana';
+import { zonasEnAlerta } from '../domain/semaforo';
 import { Icono, type IdIcono } from './Iconos';
 import { navegar, type Ruta } from './ruta';
+import { useSemaforo } from './Semaforo';
 
 interface Zona {
   id: IdIcono;
   titulo: string;
   texto: string;
-  /** Sin ruta: la zona todavía no existe. */
+  /** Sin ruta: la zona todavía no existe (no se muestra en el menú). */
   ruta?: Ruta;
+  /** Las de uso diario van grandes; el resto, en «Más». */
+  principal?: boolean;
 }
 
 export const ZONAS: Zona[] = [
-  { id: 'entrenamiento', titulo: 'Entrenamiento', texto: 'Tu semana de rutina, rutinas guardadas, sesión libre e historial.', ruta: { zona: 'entrenamiento', pestaña: 'semana' } },
-  { id: 'prehab', titulo: 'Prehab', texto: 'Calentamiento, movilidad, activación y rehabilitación suave, con rutinas por grupo muscular.', ruta: { zona: 'prehab', pestaña: 'rutinas' } },
-  { id: 'molestias', titulo: 'Análisis de molestias', texto: 'Semáforo de seguridad y seguimiento de lo que registras.', ruta: { zona: 'molestias' } },
-  { id: 'patrones', titulo: 'Patrones', texto: 'Qué ejercicios y cargas coinciden con tus molestias, y qué prehab hacer antes.', ruta: { zona: 'patrones' } },
-  { id: 'consideraciones', titulo: 'Consideraciones', texto: 'Condiciones, rangos y ejercicios que no haces por ahora: se ven junto a cada ejercicio.', ruta: { zona: 'consideraciones' } },
+  { id: 'entrenamiento', titulo: 'Entrenamiento', texto: 'Semana, rutinas e historial', ruta: { zona: 'entrenamiento', pestaña: 'semana' }, principal: true },
+  { id: 'prehab', titulo: 'Prehab', texto: 'Calentar, movilidad y activación', ruta: { zona: 'prehab', pestaña: 'rutinas' }, principal: true },
+  { id: 'molestias', titulo: 'Molestias', texto: 'Semáforo y seguimiento', ruta: { zona: 'molestias' }, principal: true },
+  { id: 'patrones', titulo: 'Patrones', texto: 'Qué coincide con tus molestias', ruta: { zona: 'patrones' } },
+  { id: 'consideraciones', titulo: 'Consideraciones', texto: 'Condiciones y límites', ruta: { zona: 'consideraciones' } },
   { id: 'hipotesis', titulo: 'Hipótesis', texto: 'Ideas que la app propone y tú confirmas o descartas.' },
-  { id: 'tests', titulo: 'Tests', texto: 'Pruebas por lado para ver cómo estás respecto a ti misma y qué te falta.', ruta: { zona: 'tests', testId: null } },
-  { id: 'datos', titulo: 'Mis datos', texto: 'Exportar, importar, cuenta y sincronización.', ruta: { zona: 'datos' } },
+  { id: 'tests', titulo: 'Tests', texto: 'Pruebas por lado', ruta: { zona: 'tests', testId: null } },
+  { id: 'datos', titulo: 'Mis datos', texto: 'Cuenta, exportar e importar', ruta: { zona: 'datos' } },
 ];
 
-export function Menu() {
+/** Lo de hoy en una tarjeta: qué toca y cuánto llevas. Un toque y estás registrando. */
+function Hoy() {
   const hoy = useLiveQuery(async () => {
     const fecha = fechaLocal();
     const plan = await planDelDia(db, fecha);
-    return { dia: DIAS[diaDeSemana(fecha)], titulo: plan?.titulo ?? null };
+    const sesion = await sesionDelDia(db, fecha);
+    const series = sesion ? await db.series.where('sesionId').equals(sesion.id).toArray() : [];
+    const ejercicios = new Map((await db.ejercicios.toArray()).map((e) => [e.id, e]));
+    const r = resumenDia(fecha, plan, ejercicios, sesion, series);
+    return { dia: DIAS[diaDeSemana(fecha)], titulo: plan?.titulo ?? '', hechas: r.hechas, planificadas: r.planificadas, cerrado: !!sesion?.fin };
   }, []);
+  if (!hoy) return <div className="hoy-tarjeta" aria-hidden="true" />;
+  const descanso = hoy.planificadas === 0;
+  const estado = hoy.cerrado ? 'Día cerrado' : descanso ? (hoy.hechas ? `${hoy.hechas} series` : 'Sin rutina') : `${Math.min(hoy.hechas, hoy.planificadas)}/${hoy.planificadas}`;
+  return (
+    <button type="button" className="hoy-tarjeta" onClick={() => navegar({ zona: 'entrenamiento', pestaña: 'semana' })}>
+      <span className="hoy-texto">
+        <span className="suave cap">Hoy · {hoy.dia.toLowerCase()}</span>
+        <strong className="hoy-titulo">{hoy.titulo || 'Sin rutina'}</strong>
+        <span className="suave">{estado}</span>
+      </span>
+      <span className="hoy-ir">{hoy.hechas > 0 || descanso ? 'Abrir' : 'Empezar'} ›</span>
+    </button>
+  );
+}
+
+export function Menu() {
+  const { lectura } = useSemaforo();
+  const alertas = lectura ? zonasEnAlerta(lectura.semaforos) : [];
+  const hayRojo = alertas.some((a) => a.estado === 'rojo');
+  const principales = ZONAS.filter((z) => z.ruta && z.principal);
+  const mas = ZONAS.filter((z) => z.ruta && !z.principal);
 
   return (
     <section className="menu">
-      <header className="menu-cab">
-        <h1>Master Trainer</h1>
-        <p className="suave">Entrenamiento, prehab y fisio con reglas claras: cada recomendación se puede explicar.</p>
-      </header>
+      <h1 className="menu-titulo">Master Trainer</h1>
+      <Hoy />
 
       <ul className="zonas">
-        {ZONAS.map((z) => {
-          const activa = !!z.ruta;
-          const contenido = (
-            <>
+        {principales.map((z) => (
+          <li key={z.id}>
+            <button type="button" className="zona activa" onClick={() => navegar(z.ruta!)}>
               <span className="zona-icono"><Icono id={z.id} /></span>
               <span className="zona-texto">
-                <span className="zona-titulo">
-                  <strong>{z.titulo}</strong>
-                  {!activa && <span className="obra">En construcción</span>}
-                </span>
+                <strong>{z.titulo}</strong>
                 <span className="suave">{z.texto}</span>
-                {z.id === 'entrenamiento' && hoy?.titulo && <span className="zona-hoy">Hoy, {hoy.dia.toLowerCase()}: {hoy.titulo}</span>}
+                {z.id === 'molestias' && alertas.length > 0 && (
+                  <span className={'zona-alerta ' + (hayRojo ? 'rojo' : 'amarillo')}>
+                    {hayRojo ? '■' : '▲'} {alertas.length} {alertas.length === 1 ? 'zona' : 'zonas'} en {hayRojo ? 'rojo o amarillo' : 'amarillo'}
+                  </span>
+                )}
               </span>
-              {activa && <span className="zona-flecha" aria-hidden="true">›</span>}
-            </>
-          );
-          return (
-            <li key={z.id}>
-              {activa
-                ? <button type="button" className="zona activa" onClick={() => navegar(z.ruta!)}>{contenido}</button>
-                : <div className="zona en-obra">{contenido}</div>}
-            </li>
-          );
-        })}
+              <span className="zona-flecha" aria-hidden="true">›</span>
+            </button>
+          </li>
+        ))}
       </ul>
 
-      <p className="suave nota-menu">Master Trainer es un apoyo para llevar el entrenamiento: no diagnostica ni trata. Si algo te duele de verdad, consulta a un profesional.</p>
+      <h2 className="menu-mas">Más</h2>
+      <ul className="zonas-mas">
+        {mas.map((z) => (
+          <li key={z.id}>
+            <button type="button" className="zona-chica" onClick={() => navegar(z.ruta!)}>
+              <span className="zona-icono"><Icono id={z.id} /></span>
+              <strong>{z.titulo}</strong>
+              <span className="suave">{z.texto}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <p className="suave nota-menu">Un apoyo para entrenar: no diagnostica ni trata. Si algo te duele de verdad, consulta a un profesional.</p>
     </section>
   );
 }

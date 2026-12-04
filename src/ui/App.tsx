@@ -8,7 +8,6 @@ import { arrancarSync } from '../sync/cliente';
 import { Consideraciones } from './Consideraciones';
 import { Datos } from './Datos';
 import { Descargo } from './Descargo';
-import { Entrenar } from './Entrenar';
 import { Historial } from './Historial';
 import { Menu } from './Menu';
 import { Molestias } from './Molestias';
@@ -22,7 +21,6 @@ import { Tests } from './Tests';
 const PESTAÑAS: { id: PestañaEntrenamiento; texto: string }[] = [
   { id: 'semana', texto: 'Semana' },
   { id: 'rutinas', texto: 'Rutinas' },
-  { id: 'libre', texto: 'Libre' },
   { id: 'historial', texto: 'Historial' },
 ];
 
@@ -80,7 +78,7 @@ export function App() {
       )}
       {ruta.zona === 'molestias' && (
         <>
-          <BarraZona titulo="Análisis de molestias" />
+          <BarraZona titulo="Molestias" />
           <main className="contenedor"><Molestias /></main>
         </>
       )}
@@ -108,7 +106,6 @@ export function App() {
           <main className="contenedor">
             {ruta.pestaña === 'semana' && <Semana />}
             {ruta.pestaña === 'rutinas' && <Rutinas />}
-            {ruta.pestaña === 'libre' && <Entrenar />}
             {ruta.pestaña === 'historial' && <Historial />}
           </main>
           <nav className="pestañas" aria-label="Secciones de entrenamiento">

@@ -354,6 +354,28 @@ describe('criterio personal de un test', () => {
   });
 });
 
+describe('ejercicio propio', () => {
+  it('sube antes que sus series, como fila personal, y baja en otro dispositivo', async () => {
+    const { crearEjercicioPropio } = await import('../db/ejerciciosPropios');
+    const { añadirEjercicioAlDia } = await import('../db/semana');
+    const a = await nuevaDB();
+    const e = await crearEjercicioPropio(a, {
+      nombre: 'Abdominales en fitball', musculosPrimarios: ['abdominales'], zonasCargadas: ['z-lumbar'], patron: 'core',
+      tipoCarga: 'peso corporal', unilateral: false, medida: 'repeticiones', instrucciones: '',
+    });
+    const s = await añadirEjercicioAlDia(a, '2026-12-03', e.id, new Date(2026, 11, 4, 15, 0));
+    await agregarSerie(a, { sesionId: s.id, ejercicioId: e.id, lado: 'ambos', carga: 0, repeticiones: 15, rpe: null });
+    await sincronizar(a, remoto);
+    const subidos = remoto.activas('ejercicios');
+    expect(subidos.map((f) => f.id)).toEqual([e.id]); // el catálogo general nunca sube
+    expect(subidos[0]).toMatchObject({ aplica_a: 'personal', zonas_cargadas: ['z-lumbar'] });
+    expect(remoto.activas('series').map((f) => f.ejercicio_id)).toEqual([e.id]);
+    const b = await nuevaDB();
+    await traer(b, remoto);
+    expect((await b.ejercicios.get(e.id))?.nombre).toBe('Abdominales en fitball');
+  });
+});
+
 describe('rutina de una fecha concreta', () => {
   it('sube y baja a otro dispositivo, y quitarla también', async () => {
     const { asegurarPlan } = await import('../seed/importar');

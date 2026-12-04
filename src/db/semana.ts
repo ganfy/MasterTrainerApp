@@ -410,3 +410,39 @@ export function planPorZona(dias: PlanDia[], ejercicios: Map<string, Ejercicio>)
   }
   return r;
 }
+
+// ---------- Ejercicios añadidos a un día (fuera de su rutina) ----------
+
+/**
+ * Ejercicios que se hicieron ese día y no están en su rutina (ni como reemplazo): los que se añadieron con
+ * «Añadir ejercicio», o uno que salió de la rutina después de registrarlo. Así lo registrado siempre se ve.
+ */
+export function extrasDelDia(plan: PlanDia | undefined, sesion: Sesion | undefined, series: readonly Serie[] = []): string[] {
+  if (!sesion) return [];
+  const enRutina = new Set(itemsEfectivos(plan, sesion).filter((i) => i.tipo === 'ejercicio').map((i) => i.refId));
+  const ids = [...sesion.ejercicioIds, ...series.filter((s) => s.sesionId === sesion.id).map((s) => s.ejercicioId)];
+  return [...new Set(ids)].filter((id) => !enRutina.has(id));
+}
+
+/** Añade un ejercicio solo a ese día (hoy o un día pasado). La rutina no cambia. */
+export async function añadirEjercicioAlDia(db: MasterTrainerDB, fecha: string, ejercicioId: string, ahora = new Date()): Promise<Sesion> {
+  if (fecha > fechaLocal(ahora)) throw new Error('Ese día todavía no llega: para planearlo, edita la rutina.');
+  if (!(await db.ejercicios.get(ejercicioId))) throw new Error('Ese ejercicio no está en el catálogo.');
+  const plan = await planDelDia(db, fecha);
+  const s = await sesionDelDia(db, fecha);
+  if (itemsEfectivos(plan, s).some((i) => i.tipo === 'ejercicio' && i.refId === ejercicioId)) throw new Error('Ese ejercicio ya está en este día.');
+  return prepararEjercicio(db, fecha, ejercicioId, ahora);
+}
+
+/** Quita de ese día un ejercicio añadido. Solo si no tiene series ni molestias: lo registrado no se borra por aquí. */
+export async function quitarEjercicioDelDia(db: MasterTrainerDB, sesionId: string, ejercicioId: string) {
+  await db.transaction('rw', [db.sesiones, db.series, db.molestias, db.cola], async () => {
+    const s = await db.sesiones.get(sesionId);
+    if (!s) throw new Error('Sesión no encontrada');
+    const clave: [string, string] = [sesionId, ejercicioId];
+    if ((await db.series.where('[sesionId+ejercicioId]').equals(clave).count()) > 0) throw new Error('Quita primero sus series.');
+    if ((await db.molestias.where('[sesionId+ejercicioId]').equals(clave).count()) > 0) throw new Error('Quita primero lo que registraste de molestias.');
+    await db.sesiones.update(sesionId, { ejercicioIds: s.ejercicioIds.filter((id) => id !== ejercicioId) });
+    await marcarSucio(db, 'sesiones', sesionId);
+  });
+}
