@@ -104,9 +104,11 @@ export async function agregarSerie(db: MasterTrainerDB, d: DatosSerie): Promise<
   if (!Number.isInteger(d.repeticiones) || d.repeticiones < 1) throw new Error('Repeticiones inválidas');
   if (!Number.isFinite(d.carga) || d.carga < 0) throw new Error('Carga inválida');
   if (d.rpe !== null && (!Number.isInteger(d.rpe) || d.rpe < 1 || d.rpe > 10)) throw new Error('RPE inválido');
-  return db.transaction('rw', [db.series, db.cola], async () => {
+  return db.transaction('rw', [db.series, db.formasCarga, db.cola], async () => {
     const previas = await db.series.where('[sesionId+ejercicioId]').equals([d.sesionId, d.ejercicioId]).count();
-    const serie: Serie = { id: uid(), orden: previas + 1, ...d };
+    // La serie guarda cómo se anotó: si luego cambia la forma del ejercicio, lo ya registrado no se reinterpreta solo.
+    const f = await db.formasCarga.where('ejercicioId').equals(d.ejercicioId).first();
+    const serie: Serie = { id: uid(), orden: previas + 1, ...d, ...(f ? { forma: { modo: f.modo, cuantas: f.cuantas, base: f.base } } : {}) };
     await db.series.add(serie);
     await marcarSucio(db, 'series', serie.id);
     return serie;
@@ -331,7 +333,8 @@ export const PREFIJO_LOCAL = 'local:';
 export const PREFIJO_CURSOR = `${PREFIJO_LOCAL}cursor:`;
 
 /** Tablas con datos de la usuaria que se sincronizan con la nube. */
-export const TABLAS_USUARIO = ['sesiones', 'series', 'molestias', 'resultadosTest', 'hipotesis', 'planDias', 'planFechas', 'rutinas', 'consideraciones'] as const;
+export const TABLAS_USUARIO = ['sesiones', 'series', 'molestias', 'resultadosTest', 'hipotesis', 'planDias', 'planFechas', 'rutinas', 'consideraciones',
+  'formasCarga', 'ajustesDieta', 'registrosDieta', 'pesosCorporales'] as const;
 
 export const FORMATO_EXPORTACION = 'master-trainer/exportacion';
 export const VERSION_EXPORTACION = 1;

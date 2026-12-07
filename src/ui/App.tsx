@@ -8,6 +8,7 @@ import { arrancarSync } from '../sync/cliente';
 import { Consideraciones } from './Consideraciones';
 import { Datos } from './Datos';
 import { Descargo } from './Descargo';
+import { Dieta } from './Dieta';
 import { Historial } from './Historial';
 import { Menu } from './Menu';
 import { Molestias } from './Molestias';
@@ -74,6 +75,12 @@ export function App() {
               </button>
             ))}
           </nav>
+        </>
+      )}
+      {ruta.zona === 'dieta' && (
+        <>
+          <BarraZona titulo="Dieta" />
+          <main className="contenedor"><Dieta /></main>
         </>
       )}
       {ruta.zona === 'molestias' && (

@@ -3,6 +3,7 @@
 // «rec-historial-personal» (src/seed/reglas.json); si falta, se usan los mismos valores por defecto.
 // Cada ajuste deja su razón o su aviso: nada cambia el orden sin explicarlo.
 
+import { kgTotales } from './carga';
 import type { NivelPatron, Patron } from './patrones';
 import { DIA_MS } from './semaforo';
 import { etiquetaDe, type Candidato } from './similitud';
@@ -118,7 +119,7 @@ export function historialPorEjercicio(sesiones: Sesion[], series: Serie[], ahora
       h.ultima = s.inicio;
       const sus = series.filter((x) => x.sesionId === s.id && x.ejercicioId === id);
       if (sus.length) {
-        const mejor = sus.reduce((m, x) => (x.carga * x.repeticiones > m.carga * m.repeticiones ? x : m));
+        const mejor = sus.reduce((m, x) => (kgTotales(x) * x.repeticiones > kgTotales(m) * m.repeticiones ? x : m));
         h.ultimaSerie = { carga: mejor.carga, repeticiones: mejor.repeticiones };
       }
       r.set(id, h);

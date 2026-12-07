@@ -21,6 +21,7 @@ export const ZONAS: Zona[] = [
   { id: 'entrenamiento', titulo: 'Entrenamiento', texto: 'Semana, rutinas e historial', ruta: { zona: 'entrenamiento', pestaña: 'semana' }, principal: true },
   { id: 'prehab', titulo: 'Prehab', texto: 'Calentar, movilidad y activación', ruta: { zona: 'prehab', pestaña: 'rutinas' }, principal: true },
   { id: 'molestias', titulo: 'Molestias', texto: 'Semáforo y seguimiento', ruta: { zona: 'molestias' }, principal: true },
+  { id: 'dieta', titulo: 'Dieta', texto: 'Zigzag de calorías y peso corporal', ruta: { zona: 'dieta' }, principal: true },
   { id: 'patrones', titulo: 'Patrones', texto: 'Qué coincide con tus molestias', ruta: { zona: 'patrones' } },
   { id: 'consideraciones', titulo: 'Consideraciones', texto: 'Condiciones y límites', ruta: { zona: 'consideraciones' } },
   { id: 'hipotesis', titulo: 'Hipótesis', texto: 'Ideas que la app propone y tú confirmas o descartas.' },

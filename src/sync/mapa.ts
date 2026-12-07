@@ -39,6 +39,10 @@ export const TABLAS_DATOS: ConfigTabla[] = [
   { local: 'planFechas', remota: 'plan_fechas', tiempos: [] },
   { local: 'rutinas', remota: 'rutinas', tiempos: ['creada'] },
   { local: 'consideraciones', remota: 'consideraciones', tiempos: ['creada'] },
+  { local: 'formasCarga', remota: 'formas_carga', tiempos: [] },
+  { local: 'ajustesDieta', remota: 'ajustes_dieta', tiempos: [] },
+  { local: 'registrosDieta', remota: 'registros_dieta', tiempos: ['creada'] },
+  { local: 'pesosCorporales', remota: 'pesos_corporales', tiempos: [] },
 ];
 
 /** Columnas que solo existen en el servidor. */

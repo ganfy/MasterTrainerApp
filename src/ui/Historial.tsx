@@ -1,3 +1,4 @@
+import { kgTotales } from '../domain/carga';
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
@@ -58,7 +59,7 @@ function TarjetaSesion({ sesion, series, molestias, ejercicios, zonas, movilidad
   sesion: Sesion; series: Serie[]; molestias: Molestia[]; ejercicios: Ejercicio[]; zonas: Zona[]; movilidades: Movilidad[];
 }) {
   const [confirmar, setConfirmar] = useState(false);
-  const volumen = series.reduce((t, s) => t + s.carga * s.repeticiones, 0);
+  const volumen = series.reduce((t, s) => t + kgTotales(s) * s.repeticiones, 0);
   return (
     <article className="tarjeta">
       <header className="tarjeta-cab">

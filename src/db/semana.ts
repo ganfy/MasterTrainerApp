@@ -1,4 +1,5 @@
 import type { MasterTrainerDB } from './db';
+import { sufijoKg, type FormaCarga } from '../domain/carga';
 import { agregarEjercicio, fechaLocal, marcarSucio, uid } from './repo';
 import type { LadoSerie, Medida } from '../domain/listas';
 import type { Ejercicio, ItemPlan, PlanDia, PlanFecha, Serie, Sesion, Sustitucion } from '../domain/types';
@@ -190,10 +191,10 @@ export async function prepararEjercicio(db: MasterTrainerDB, fecha: string, ejer
   return (await db.sesiones.get(s.id)) ?? s;
 }
 
-/** "22.5 kg × 10", "12 reps" (sin carga) o "30 s". */
-export function textoSerie(s: Pick<Serie, 'carga' | 'repeticiones'>, medida: Medida): string {
+/** "22.5 kg × 10", "40 kg/lado × 10" (lo anotado, con cómo se anotó), "12 reps" (sin carga) o "30 s". */
+export function textoSerie(s: Pick<Serie, 'carga' | 'repeticiones'> & { forma?: FormaCarga | null }, medida: Medida): string {
   const valor = medida === 'segundos' ? `${s.repeticiones} s` : String(s.repeticiones);
-  if (s.carga > 0) return `${s.carga} kg × ${valor}`;
+  if (s.carga > 0) return `${s.carga} ${sufijoKg(s.forma)} × ${valor}`;
   return medida === 'segundos' ? valor : `${s.repeticiones} reps`;
 }
 

@@ -12,6 +12,9 @@ import {
 import { aplicanA } from '../domain/consideraciones';
 import type { Consideracion, Ejercicio, ItemPlan, Molestia, Movilidad, PlanDia, Serie, Sesion, Zona } from '../domain/types';
 import { Chips, Hoja } from './Chips';
+import { FormaCargaHoja } from './FormaCarga';
+import { formaDe } from '../db/formas';
+import { FORMA_TOTAL, encabezadoKg, etiquetaForma, factorDe, kgTotales, totalDe, type FormaCarga } from '../domain/carga';
 import { Cuerpo } from './Cuerpo';
 import { EditorDia } from './EditorDia';
 import { ElegirEjercicioHoja } from './ElegirEjercicio';
@@ -31,7 +34,7 @@ const fmtLargo = (f: string) =>
   new Date(`${f}T00:00:00`).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
 
 /** «3 × 40 kg × 12» si todas las series son iguales; si no, cada una («40 kg × 12 · 35 kg × 10»). */
-export function resumenSeries(series: Pick<Serie, 'carga' | 'repeticiones'>[], medida: 'repeticiones' | 'segundos'): string {
+export function resumenSeries(series: Pick<Serie, 'carga' | 'repeticiones' | 'forma'>[], medida: 'repeticiones' | 'segundos'): string {
   if (!series.length) return '';
   const textos = series.map((s) => textoSerie(s, medida));
   return textos.every((t) => t === textos[0]) ? `${series.length} × ${textos[0]}` : textos.join(' · ');
@@ -391,6 +394,9 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
   /** null: se pliega sola al terminar; true/false: la usuaria la abrió o la plegó. */
   const [abierta, setAbierta] = useState<boolean | null>(null);
   const [kgAMano, setKgAMano] = useState(false);
+  const [ajustandoForma, setAjustandoForma] = useState(false);
+  const formaGuardada = useLiveQuery(() => formaDe(db, ejercicio.id), [ejercicio.id]);
+  const forma = formaGuardada ?? FORMA_TOTAL;
 
   const planeadas = filasDeItem(item, ejercicio.unilateral);
   const total = Math.max(planeadas.length + adicionales, series.length);
@@ -517,7 +523,7 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
         <p className="suave">{planeadas.length} series previstas.</p>
       ) : (
         <div className={'filas-serie' + (conKg ? '' : ' sin-kg')}>
-          <span className="h" aria-hidden="true" />{conKg && <span className="h">kg</span>}<span className="h">{medida === 'segundos' ? 'seg' : 'reps'}</span><span className="h" aria-hidden="true" />
+          <span className="h" aria-hidden="true" />{conKg && <span className="h">{encabezadoKg(forma)}</span>}<span className="h">{medida === 'segundos' ? 'seg' : 'reps'}</span><span className="h" aria-hidden="true" />
           {Array.from({ length: total }, (_, i) => {
             const s = series[i];
             const lado = s?.lado ?? ladoDe(i);
@@ -546,6 +552,7 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
           })}
         </div>
       )}
+      {!bloqueado && conKg && <LineaTotal series={series} forma={forma} />}
       {error && <p className="error" role="alert">{error}</p>}
 
       {!bloqueado && (
@@ -553,6 +560,7 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
           <div className="acciones">
             <button type="button" className="ghost" onClick={() => setAdicionales(adicionales + (ejercicio.unilateral ? 2 : 1))}>＋ Serie</button>
             {!conKg && <button type="button" className="ghost" onClick={() => setKgAMano(true)}>＋ Peso</button>}
+            {conKg && <button type="button" className="ghost" onClick={() => setAjustandoForma(true)} aria-label={`Cómo anotas el peso: ${etiquetaForma(forma)}`}>⚖ {etiquetaForma(forma)}</button>}
             {/* Con series registradas el ejercicio ya no se cambia: lo hecho no se mueve a otro ejercicio. */}
             {sinSeries && <button type="button" className="ghost" onClick={() => setReemplazando(true)}>⇄ Cambiar</button>}
             {sinSeries && item.sustituidoDe && <button type="button" className="ghost" onClick={() => void volverAlOriginal()}>Volver al de la rutina</button>}
@@ -564,6 +572,10 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
         </div>
       )}
       {detalle && <EjercicioHoja ejercicio={ejercicio} onCerrar={() => setDetalle(false)} />}
+      {ajustandoForma && (
+        <FormaCargaHoja ejercicio={ejercicio} nombre={item.nombre} forma={forma} guardada={!!formaGuardada} onCerrar={() => setAjustandoForma(false)}
+          ejemplo={series.at(-1)?.carga ?? anteriores?.series.at(-1)?.carga ?? refKg} />
+      )}
       {reemplazando && (
         <ReemplazarHoja base={original ?? ejercicio} actual={ejercicio} excluirIds={excluirIds}
           alcances={extra ? undefined : {
@@ -578,6 +590,30 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
       )}
     </article>
   );
+}
+
+/**
+ * Total movido en cada serie hecha, cuando lo anotado no es el total (por lado, por mancuerna o con base).
+ * Sin series, recuerda la cuenta que se hará.
+ */
+function LineaTotal({ series, forma }: { series: Serie[]; forma: FormaCarga }) {
+  const conCuenta = (f: FormaCarga | null | undefined) => !!f && (factorDe(f) !== 1 || f.base !== 0);
+  const hechas = series.filter((s) => s.carga > 0 && conCuenta(s.forma));
+  if (hechas.length) {
+    const totales = hechas.map((s) => kgTotales(s));
+    const iguales = totales.every((t) => t === totales[0]);
+    const falta = hechas.some((s) => totalDe(s.carga, s.forma!).faltaBase);
+    return (
+      <p className="linea-total">
+        Total {iguales ? `${totales[0]} kg${hechas.length > 1 ? ' por serie' : ''}` : `${totales.join(' · ')} kg`}
+        {falta && <span className="suave"> + base sin anotar</span>}
+      </p>
+    );
+  }
+  if (!conCuenta(forma)) return null;
+  const factor = factorDe(forma);
+  const partes = [forma.base ? `${forma.base} de base` : null, factor === 1 ? null : `${factor} × lo anotado`].filter(Boolean).join(' + ');
+  return <p className="linea-total suave">Total = {partes || 'lo anotado'}{forma.base === null && forma.modo === 'lado' ? ' + base (sin anotar)' : ''}</p>;
 }
 
 function FilaHecha({ rotulo, serie, medida, conKg, kg, reps, onCambiar, onConfirmar, onQuitar }: {

@@ -2,6 +2,7 @@ import type {
   AplicaA, CategoriaPrehab, Confianza, Cualidad, Estado, EstadoHipotesis, GrupoPrehab, Lado, LadoSerie, Momento,
   Medida, MomentoPrehab, Origen, OrigenDato, Patron, Senal, TipoArista, TipoCarga, TipoConsideracion, TipoItemPlan, TipoRegla, UnidadTest,
 } from './listas';
+import type { FormaCarga } from './carga';
 
 export interface Trazabilidad {
   fuente: string; // URL, "terapia personal" o "por completar" (solo en borrador)
@@ -73,8 +74,11 @@ export interface Serie {
   orden: number;
   lado: LadoSerie;
   repeticiones: number;
-  carga: number; // kg
+  /** Lo anotado (kg). Cuánto es en total depende de `forma`. */
+  carga: number;
   rpe: number | null;
+  /** Cómo se anotó la carga (por lado, por mancuerna…). Ausente en las series anteriores = el total. */
+  forma?: FormaCarga | null;
 }
 
 export interface Molestia {

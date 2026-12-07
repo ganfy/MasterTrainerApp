@@ -3,6 +3,8 @@ import type {
   Arista, Consideracion, Ejercicio, Hipotesis, Meta, Molestia, Movilidad, PlanDia, PlanFecha, Regla, ResultadoTest,
   Rutina, RutinaPrehab, Serie, Sesion, Test, Zona,
 } from '../domain/types';
+import type { FormaEjercicio } from '../domain/carga';
+import type { AjustesDieta, PesoCorporal, RegistroDieta } from '../domain/dieta';
 
 export class MasterTrainerDB extends Dexie {
   zonas!: EntityTable<Zona, 'id'>;
@@ -21,6 +23,10 @@ export class MasterTrainerDB extends Dexie {
   rutinas!: EntityTable<Rutina, 'id'>;
   consideraciones!: EntityTable<Consideracion, 'id'>;
   aristas!: EntityTable<Arista, 'id'>;
+  formasCarga!: EntityTable<FormaEjercicio, 'id'>;
+  ajustesDieta!: EntityTable<AjustesDieta, 'id'>;
+  registrosDieta!: EntityTable<RegistroDieta, 'id'>;
+  pesosCorporales!: EntityTable<PesoCorporal, 'id'>;
   meta!: EntityTable<Meta, 'clave'>;
   /** Cola de cambios locales pendientes de subir (un registro por tabla e id). */
   cola!: Table<Sucio, [string, string]>;
@@ -60,6 +66,8 @@ export class MasterTrainerDB extends Dexie {
     this.version(7).stores({ tests: 'id, evaluaId, sustituyeId', resultadosTest: 'id, testId, fecha, toma' });
     // Rutina de una fecha concreta («solo esta fecha»): tabla nueva y aditiva, datos de la usuaria que se sincronizan.
     this.version(8).stores({ planFechas: 'id, fecha' });
+    // Cómo se anota el peso de cada ejercicio, y la dieta (ajustes del zigzag, lo comido y el peso corporal). Tablas nuevas y aditivas.
+    this.version(9).stores({ formasCarga: 'id, ejercicioId', ajustesDieta: 'id', registrosDieta: 'id, fecha', pesosCorporales: 'id, fecha' });
   }
 }
 
@@ -73,7 +81,8 @@ export interface Sucio {
 /** Tablas que se exportan, importan y borran por completo (la cola es interna). */
 export const TABLAS = [
   'zonas', 'ejercicios', 'sesiones', 'series', 'molestias', 'tests', 'resultadosTest',
-  'movilidades', 'rutinasPrehab', 'reglas', 'hipotesis', 'aristas', 'planDias', 'planFechas', 'rutinas', 'consideraciones', 'meta',
+  'movilidades', 'rutinasPrehab', 'reglas', 'hipotesis', 'aristas', 'planDias', 'planFechas', 'rutinas', 'consideraciones',
+  'formasCarga', 'ajustesDieta', 'registrosDieta', 'pesosCorporales', 'meta',
 ] as const;
 export type NombreTabla = (typeof TABLAS)[number];
 
