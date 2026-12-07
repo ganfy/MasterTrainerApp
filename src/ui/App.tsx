@@ -9,6 +9,7 @@ import { Consideraciones } from './Consideraciones';
 import { Datos } from './Datos';
 import { Descargo } from './Descargo';
 import { Dieta } from './Dieta';
+import { Social } from './Social';
 import { Historial } from './Historial';
 import { Menu } from './Menu';
 import { Molestias } from './Molestias';
@@ -81,6 +82,12 @@ export function App() {
         <>
           <BarraZona titulo="Dieta" />
           <main className="contenedor"><Dieta /></main>
+        </>
+      )}
+      {ruta.zona === 'social' && (
+        <>
+          <BarraZona titulo="Social" />
+          <main className="contenedor"><Social /></main>
         </>
       )}
       {ruta.zona === 'molestias' && (

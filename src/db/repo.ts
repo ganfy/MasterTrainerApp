@@ -334,7 +334,7 @@ export const PREFIJO_CURSOR = `${PREFIJO_LOCAL}cursor:`;
 
 /** Tablas con datos de la usuaria que se sincronizan con la nube. */
 export const TABLAS_USUARIO = ['sesiones', 'series', 'molestias', 'resultadosTest', 'hipotesis', 'planDias', 'planFechas', 'rutinas', 'consideraciones',
-  'formasCarga', 'ajustesDieta', 'registrosDieta', 'pesosCorporales'] as const;
+  'formasCarga', 'ajustesDieta', 'registrosDieta', 'pesosCorporales', 'perfiles', 'nivelesFuerza'] as const;
 
 export const FORMATO_EXPORTACION = 'master-trainer/exportacion';
 export const VERSION_EXPORTACION = 1;

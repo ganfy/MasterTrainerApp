@@ -10,6 +10,7 @@ describe('rutas', () => {
     expect(parseRuta('#/patrones')).toEqual({ zona: 'patrones' });
     expect(parseRuta('#/datos')).toEqual({ zona: 'datos' });
     expect(parseRuta('#/dieta')).toEqual({ zona: 'dieta' });
+    expect(parseRuta('#/social')).toEqual({ zona: 'social' });
     expect(parseRuta('#/consideraciones')).toEqual({ zona: 'consideraciones' });
     expect(parseRuta('#/entrenamiento/rutinas')).toEqual({ zona: 'entrenamiento', pestaña: 'rutinas' });
     expect(parseRuta('#/molestias')).toEqual({ zona: 'molestias' });
@@ -33,7 +34,7 @@ describe('rutas', () => {
 describe('menú', () => {
   it('las zonas activas llevan a una ruta y las demás quedan en construcción', () => {
     const activas = ZONAS.filter((z) => z.ruta).map((z) => z.id);
-    expect(activas).toEqual(['entrenamiento', 'prehab', 'molestias', 'dieta', 'patrones', 'consideraciones', 'tests', 'datos']);
+    expect(activas).toEqual(['entrenamiento', 'prehab', 'molestias', 'dieta', 'social', 'patrones', 'consideraciones', 'tests', 'datos']);
     expect(ZONAS.filter((z) => !z.ruta).map((z) => z.titulo)).toEqual(['Hipótesis']);
     expect(new Set(ZONAS.map((z) => z.id)).size).toBe(ZONAS.length);
   });

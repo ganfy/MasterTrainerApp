@@ -5,6 +5,7 @@ import type {
 } from '../domain/types';
 import type { FormaEjercicio } from '../domain/carga';
 import type { AjustesDieta, PesoCorporal, RegistroDieta } from '../domain/dieta';
+import type { NivelFuerza, Perfil } from '../domain/fuerza';
 
 export class MasterTrainerDB extends Dexie {
   zonas!: EntityTable<Zona, 'id'>;
@@ -27,6 +28,8 @@ export class MasterTrainerDB extends Dexie {
   ajustesDieta!: EntityTable<AjustesDieta, 'id'>;
   registrosDieta!: EntityTable<RegistroDieta, 'id'>;
   pesosCorporales!: EntityTable<PesoCorporal, 'id'>;
+  perfiles!: EntityTable<Perfil, 'id'>;
+  nivelesFuerza!: EntityTable<NivelFuerza, 'id'>;
   meta!: EntityTable<Meta, 'clave'>;
   /** Cola de cambios locales pendientes de subir (un registro por tabla e id). */
   cola!: Table<Sucio, [string, string]>;
@@ -66,8 +69,12 @@ export class MasterTrainerDB extends Dexie {
     this.version(7).stores({ tests: 'id, evaluaId, sustituyeId', resultadosTest: 'id, testId, fecha, toma' });
     // Rutina de una fecha concreta («solo esta fecha»): tabla nueva y aditiva, datos de la usuaria que se sincronizan.
     this.version(8).stores({ planFechas: 'id, fecha' });
-    // Cómo se anota el peso de cada ejercicio, y la dieta (ajustes del zigzag, lo comido y el peso corporal). Tablas nuevas y aditivas.
-    this.version(9).stores({ formasCarga: 'id, ejercicioId', ajustesDieta: 'id', registrosDieta: 'id, fecha', pesosCorporales: 'id, fecha' });
+    // Cómo se anota el peso de cada ejercicio; la dieta (ajustes del zigzag, lo comido y el peso corporal); y Social
+    // (el perfil y los niveles que la usuaria anota de Strength Level). Tablas nuevas y aditivas.
+    this.version(9).stores({
+      formasCarga: 'id, ejercicioId', ajustesDieta: 'id', registrosDieta: 'id, fecha', pesosCorporales: 'id, fecha',
+      perfiles: 'id', nivelesFuerza: 'id, ejercicioId, fecha',
+    });
   }
 }
 
@@ -82,7 +89,7 @@ export interface Sucio {
 export const TABLAS = [
   'zonas', 'ejercicios', 'sesiones', 'series', 'molestias', 'tests', 'resultadosTest',
   'movilidades', 'rutinasPrehab', 'reglas', 'hipotesis', 'aristas', 'planDias', 'planFechas', 'rutinas', 'consideraciones',
-  'formasCarga', 'ajustesDieta', 'registrosDieta', 'pesosCorporales', 'meta',
+  'formasCarga', 'ajustesDieta', 'registrosDieta', 'pesosCorporales', 'perfiles', 'nivelesFuerza', 'meta',
 ] as const;
 export type NombreTabla = (typeof TABLAS)[number];
 

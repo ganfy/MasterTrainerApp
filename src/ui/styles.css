@@ -761,3 +761,27 @@ textarea.campo { resize: vertical; line-height: 1.4; }
 .tipos-dia { display: grid; gap: .4rem; }
 .tipo-dia { display: grid; grid-template-columns: 1fr 11rem; gap: .5rem; align-items: center; font-size: .9rem; }
 @media (max-width: 400px) { .tipo-dia { grid-template-columns: 1fr; } }
+
+/* ---------- Social ---------- */
+.segmentos { display: flex; border-bottom: 1px solid var(--linea); margin-bottom: .4rem; }
+.segmentos button { flex: 1; border: none; border-radius: 0; background: transparent; color: var(--suave); min-height: 44px; }
+.segmentos button.on { color: var(--acento); font-weight: 700; box-shadow: inset 0 -3px 0 var(--acento); }
+.nivel-ej { gap: .45rem; }
+.nivel-nombre { font-size: 1.05rem; }
+.escala-nivel { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+.escala-nivel span { height: 8px; border-radius: 4px; background: var(--linea); }
+.escala-nivel span.on { background: var(--acento); }
+.mejor-serie { margin: 0; font-size: .92rem; }
+.datos-consulta { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.credito-sl { margin-top: 1.2rem; font-size: .8rem; text-align: center; }
+.vacio-social { padding: 1rem 0; }
+.interruptor { gap: .8rem; font-size: .92rem; min-height: 44px; }
+.interruptor input { width: 22px; height: 22px; accent-color: var(--acento); flex: none; }
+.codigo-propio { display: flex; align-items: center; gap: .7rem; background: var(--fondo); border-radius: 12px; padding: .5rem .8rem; }
+.codigo-propio strong { font-family: var(--display); font-size: 1.6rem; letter-spacing: .12em; }
+.ranking { list-style: none; margin: 0; padding: 0; display: grid; }
+.ranking li { display: grid; grid-template-columns: 1.6rem 1fr auto; gap: .6rem; align-items: center; min-height: 52px; border-bottom: 1px solid var(--linea); }
+.ranking li:last-child { border-bottom: none; }
+.ranking li.yo .quien strong { color: var(--acento); }
+.ranking .pos { color: var(--suave); font-weight: 700; text-align: center; }
+.ranking .quien { display: grid; }
