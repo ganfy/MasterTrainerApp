@@ -1,6 +1,6 @@
 import type { MasterTrainerDB } from './db';
 import { marcarSucio, uid } from './repo';
-import { esFormaValida, mismaForma, type FormaCarga, type FormaEjercicio } from '../domain/carga';
+import { esFormaValida, formaLimpia, mismaForma, type FormaCarga, type FormaEjercicio } from '../domain/carga';
 import type { Serie } from '../domain/types';
 
 /** A qué series ya registradas se aplica una forma nueva. */
@@ -30,7 +30,7 @@ export async function seriesAfectadas(db: MasterTrainerDB, ejercicioId: string, 
  */
 export async function guardarForma(db: MasterTrainerDB, ejercicioId: string, forma: FormaCarga, alcance: AlcanceForma, desde: string): Promise<number> {
   if (!esFormaValida(forma)) throw new Error('La forma de anotar no es válida.');
-  const limpia: FormaCarga = { modo: forma.modo, cuantas: forma.modo === 'unidad' ? forma.cuantas : 1, base: forma.base };
+  const limpia = formaLimpia(forma);
   return db.transaction('rw', [db.formasCarga, db.series, db.sesiones, db.cola], async () => {
     const actual = await formaDe(db, ejercicioId);
     const fila: FormaEjercicio = { id: actual?.id ?? uid(), ejercicioId, ...limpia };

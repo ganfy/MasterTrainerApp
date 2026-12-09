@@ -23,7 +23,7 @@ describe('forma de anotar el peso', () => {
   it('las series nuevas guardan la forma del ejercicio', async () => {
     await guardarForma(db, EJ, { modo: 'lado', cuantas: 1, base: 20 }, 'desde', '2026-12-07');
     const s = await agregarSerie(db, { sesionId: await sesion('2026-12-07'), ejercicioId: EJ, lado: 'ambos', carga: 40, repeticiones: 10, rpe: null });
-    expect(s.forma).toEqual({ modo: 'lado', cuantas: 1, base: 20 });
+    expect(s.forma).toEqual({ modo: 'lado', cuantas: 1, base: 20, unidad: 'kg' });
     expect(kgTotales(s)).toBe(100);
   });
 

@@ -16,7 +16,7 @@ import reglas from './reglas.json';
 import rutina from './rutina.json';
 
 /** Súbela cuando cambie el contenido de la semilla; la app la reimporta al iniciar. */
-export const VERSION_SEMILLA = 10;
+export const VERSION_SEMILLA = 11;
 
 export interface Semilla {
   zonas: Zona[];
@@ -74,6 +74,21 @@ export function validarSemilla(s: Semilla): string[] {
   // El prehab: categorías y grupos de listas cerradas, zonas que existen y rutinas con entradas del catálogo.
   errores.push(...validarPrehab(s.movilidades, s.rutinasPrehab, s.zonas.map((z) => z.id)));
   errores.push(...validarTests(s));
+  errores.push(...validarEjecuciones(s.ejercicios));
+  return errores;
+}
+
+/** Ejecuciones alternativas: apuntan a un ejercicio que existe y que es el principal de su familia (un solo nivel). */
+export function validarEjecuciones(ejercicios: readonly Ejercicio[]): string[] {
+  const porId = new Map(ejercicios.map((e) => [e.id, e]));
+  const errores: string[] = [];
+  for (const e of ejercicios) {
+    if (!e.ejecucionDe) continue;
+    const principal = porId.get(e.ejecucionDe);
+    if (!principal) errores.push(`ejercicio ${e.id}: es ejecución de ${e.ejecucionDe}, que no existe`);
+    else if (principal.ejecucionDe) errores.push(`ejercicio ${e.id}: ${e.ejecucionDe} ya es ejecución de otro; apunta al principal`);
+    else if (e.id === e.ejecucionDe) errores.push(`ejercicio ${e.id}: no puede ser ejecución de sí mismo`);
+  }
   return errores;
 }
 

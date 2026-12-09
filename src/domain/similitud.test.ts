@@ -83,7 +83,11 @@ describe('ordenar por similitud', () => {
 
   it('empuje de cadera: primero los de glúteo mayor y bisagra de cadera', () => {
     const r = ordenarPorSimilitud(ej('hip-thrust'), catalogo);
-    const primeros = r.slice(0, 5);
+    // Sus otras ejecuciones (Smith, máquina, mancuerna) están entre los más cercanos; la hoja de «Cambiar» las pone aparte, primero.
+    const familia = r.filter((c) => c.ejercicio.ejecucionDe === 'ej-hip-thrust');
+    expect(familia.length).toBe(3);
+    for (const c of familia) expect(r.indexOf(c), c.ejercicio.id).toBeLessThan(6);
+    const primeros = r.filter((c) => c.ejercicio.ejecucionDe !== 'ej-hip-thrust').slice(0, 5);
     // Todos trabajan el glúteo mayor como músculo principal o son bisagras de cadera, y los dos más cercanos están entre ellos.
     for (const c of primeros) {
       expect(c.ejercicio.musculosPrimarios.includes('glúteo mayor') || c.ejercicio.patron === 'bisagra de cadera', c.ejercicio.id).toBe(true);
@@ -146,7 +150,8 @@ describe('ordenar por similitud', () => {
   });
 
   it('el comienzo de la lista no incluye otros grupos solo por compartir un músculo secundario', () => {
-    const r = masSimilares(ordenarPorSimilitud(ej('curl-femoral'), catalogo));
+    // Sin contar sus otras ejecuciones (tumbado, fitball, deslizante), el más cercano es el curl nórdico.
+    const r = masSimilares(ordenarPorSimilitud(ej('curl-femoral'), catalogo)).filter((c) => c.ejercicio.ejecucionDe !== 'ej-curl-femoral');
     expect(ids(r)[0]).toBe('curl-nordico');
     expect(r.length).toBeGreaterThanOrEqual(3);
     // Todos tienen los isquiotibiales como músculo principal: ninguno entra por compartir un secundario (los gemelos del curl).

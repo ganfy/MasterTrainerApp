@@ -2,7 +2,7 @@ import type {
   AplicaA, CategoriaPrehab, Confianza, Cualidad, Estado, EstadoHipotesis, GrupoPrehab, Lado, LadoSerie, Momento,
   Medida, MomentoPrehab, Origen, OrigenDato, Patron, Senal, TipoArista, TipoCarga, TipoConsideracion, TipoItemPlan, TipoRegla, UnidadTest,
 } from './listas';
-import type { FormaCarga } from './carga';
+import type { Drop, FormaCarga } from './carga';
 
 export interface Trazabilidad {
   fuente: string; // URL, "terapia personal" o "por completar" (solo en borrador)
@@ -41,6 +41,12 @@ export interface Ejercicio extends Trazabilidad {
   /** Cómo se mide una serie: repeticiones o segundos (plancha, isométricos). Ausente en datos antiguos = repeticiones. */
   medida: Medida;
   instrucciones: string; // redactadas con palabras propias
+  /**
+   * Otra forma de hacer el mismo ejercicio (con otro equipo: mancuernas en vez de máquina, Smith en vez de barra):
+   * el id del ejercicio principal de su familia. Ausente o null = es el principal (o no tiene otras ejecuciones).
+   * Cada ejecución lleva su propio historial, porque los pesos no se comparan entre equipos.
+   */
+  ejecucionDe?: string | null;
 }
 
 /** Ejercicio que se hace en lugar del que dice la rutina, solo en la fecha de la sesión. Guarda lo que se muestra, así no depende del catálogo. */
@@ -79,6 +85,8 @@ export interface Serie {
   rpe: number | null;
   /** Cómo se anotó la carga (por lado, por mancuerna…). Ausente en las series anteriores = el total. */
   forma?: FormaCarga | null;
+  /** Dropset: tramos que siguieron sin descanso, con menos peso (misma forma). Ausente o vacío = serie normal. */
+  drops?: Drop[] | null;
 }
 
 export interface Molestia {

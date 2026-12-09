@@ -125,7 +125,8 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-sentadilla-barra"
   },
   {
     "id": "ej-sentadilla-caja",
@@ -500,11 +501,12 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-prensa-trineo"
   },
   {
     "id": "ej-hip-thrust",
-    "nombre": "Hip thrust",
+    "nombre": "Hip thrust con barra",
     "patron": "bisagra de cadera",
     "musculosPrimarios": [
       "glúteo mayor"
@@ -519,7 +521,7 @@
     "tipoCarga": "externa libre",
     "equipo": [
       "banco",
-      "barra o mancuerna"
+      "barra"
     ],
     "contraindicadoEn": [],
     "progresion": [
@@ -625,7 +627,7 @@
   },
   {
     "id": "ej-peso-muerto-rumano",
-    "nombre": "Peso muerto rumano",
+    "nombre": "Peso muerto rumano con barra",
     "patron": "bisagra de cadera",
     "musculosPrimarios": [
       "isquiotibiales",
@@ -641,7 +643,7 @@
     ],
     "tipoCarga": "externa libre",
     "equipo": [
-      "barra o mancuernas"
+      "barra"
     ],
     "contraindicadoEn": [
       "z-lumbar"
@@ -752,7 +754,8 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-peso-muerto-rumano"
   },
   {
     "id": "ej-curl-femoral",
@@ -1475,7 +1478,8 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-press-pecho-maquina"
   },
   {
     "id": "ej-press-pecho-maquina",
@@ -1765,7 +1769,8 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-remo-polea"
   },
   {
     "id": "ej-dominada-asistida",
@@ -1811,11 +1816,12 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-jalon"
   },
   {
     "id": "ej-aperturas-posteriores",
-    "nombre": "Aperturas posteriores",
+    "nombre": "Aperturas posteriores en máquina",
     "patron": "tracción horizontal",
     "musculosPrimarios": [
       "deltoides posterior"
@@ -1830,7 +1836,7 @@
     ],
     "tipoCarga": "máquina o polea",
     "equipo": [
-      "máquina de aperturas o mancuernas"
+      "máquina de aperturas (contractora)"
     ],
     "contraindicadoEn": [],
     "progresion": [
@@ -2161,7 +2167,6 @@
     "regresion": [],
     "sustitutos": [],
     "unilateral": true,
-    "medida": "segundos",
     "instrucciones": "De pie sobre una pierna, con la rodilla apenas flexionada y la pelvis nivelada, mantén el equilibrio el tiempo indicado y luego cambia de pierna.",
     "fuente": "por completar",
     "origen": "investigación",
@@ -2170,7 +2175,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "segundos"
   },
   {
     "id": "ej-elevacion-piernas",
@@ -2199,7 +2205,6 @@
       "ej-hollow-hold"
     ],
     "unilateral": false,
-    "medida": "repeticiones",
     "instrucciones": "Colgada o apoyada en antebrazos, sube rodillas o piernas hacia el pecho sin balancearte, curvando ligeramente la pelvis, y baja con control.",
     "fuente": "por completar",
     "origen": "investigación",
@@ -2208,7 +2213,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-crunch-polea",
@@ -2235,7 +2241,6 @@
       "ej-pallof"
     ],
     "unilateral": false,
-    "medida": "repeticiones",
     "instrucciones": "De rodillas frente a la polea alta, con la cuerda junto a la cabeza, enrolla el tronco llevando las costillas hacia la pelvis sin tirar con los brazos, y vuelve despacio.",
     "fuente": "por completar",
     "origen": "investigación",
@@ -2244,7 +2249,8 @@
     "aplicaA": "general",
     "revisadoPor": null,
     "fechaRevision": null,
-    "generadoPorModelo": true
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   },
   {
     "id": "ej-sentadilla-smith",
@@ -2284,7 +2290,8 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-sentadilla-barra"
   },
   {
     "id": "ej-zancada-caminando",
@@ -2871,7 +2878,8 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-press-hombro"
   },
   {
     "id": "ej-flexiones-pica",
@@ -2959,7 +2967,8 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-remo-polea"
   },
   {
     "id": "ej-remo-invertido",
@@ -3046,7 +3055,8 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-jalon"
   },
   {
     "id": "ej-pullover-polea",
@@ -3353,7 +3363,8 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-curl-femoral"
   },
   {
     "id": "ej-elevacion-y",
@@ -3767,7 +3778,8 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-aduccion-maquina"
   },
   {
     "id": "ej-abduccion-polea",
@@ -3807,7 +3819,8 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-abduccion-maquina"
   },
   {
     "id": "ej-press-pecho-unilateral",
@@ -4023,7 +4036,8 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-aperturas-posteriores"
   },
   {
     "id": "ej-elevacion-lateral-polea",
@@ -4061,7 +4075,8 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-elevaciones-laterales"
   },
   {
     "id": "ej-triceps-polea-unilateral",
@@ -4790,7 +4805,8 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-patada-gluteo"
   },
   {
     "id": "ej-abduccion-banda-sentada",
@@ -4828,7 +4844,8 @@
     "revisadoPor": null,
     "fechaRevision": null,
     "generadoPorModelo": true,
-    "medida": "repeticiones"
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-abduccion-maquina"
   },
   {
     "id": "ej-elevacion-frontal",
@@ -4945,5 +4962,739 @@
     "fechaRevision": null,
     "generadoPorModelo": true,
     "medida": "repeticiones"
+  },
+  {
+    "id": "ej-aperturas-posteriores-banco",
+    "nombre": "Aperturas posteriores con mancuernas en banco inclinado",
+    "patron": "tracción horizontal",
+    "musculosPrimarios": [
+      "deltoides posterior"
+    ],
+    "musculosSecundarios": [
+      "romboides",
+      "trapecio medio"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-escapula"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "banco inclinable",
+      "mancuernas"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Banco a unos 30-45°, pecho apoyado y brazos colgando con una mancuerna en cada mano. Abre los brazos hacia los lados, codos apenas flexionados, hasta la línea de los hombros; baja despacio.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-aperturas-posteriores"
+  },
+  {
+    "id": "ej-aperturas-posteriores-inclinada",
+    "nombre": "Aperturas posteriores con mancuernas inclinada de pie",
+    "patron": "tracción horizontal",
+    "musculosPrimarios": [
+      "deltoides posterior"
+    ],
+    "musculosSecundarios": [
+      "romboides",
+      "trapecio medio"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-escapula",
+      "z-lumbar"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "mancuernas"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "De pie, inclina el tronco hacia adelante desde la cadera con la espalda neutra y las rodillas algo flexionadas. Abre los brazos hacia los lados sin balancear el tronco y baja despacio.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-aperturas-posteriores"
+  },
+  {
+    "id": "ej-aperturas-posteriores-polea",
+    "nombre": "Aperturas posteriores en polea cruzada",
+    "patron": "tracción horizontal",
+    "musculosPrimarios": [
+      "deltoides posterior"
+    ],
+    "musculosSecundarios": [
+      "romboides",
+      "trapecio medio"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-escapula"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "dos poleas a la altura de los hombros"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Entre dos poleas a la altura de los hombros, cada mano toma el cable del lado contrario. Abre los brazos hacia atrás a la altura de los hombros, juntando las escápulas, y vuelve sin perder la tensión.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-aperturas-posteriores"
+  },
+  {
+    "id": "ej-hip-thrust-smith",
+    "nombre": "Hip thrust en máquina Smith",
+    "patron": "bisagra de cadera",
+    "musculosPrimarios": [
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "isquiotibiales",
+      "aductores"
+    ],
+    "zonasCargadas": [
+      "z-cadera"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "banco",
+      "máquina Smith"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Espalda alta en el banco y la barra de la Smith sobre la cadera, con almohadilla. Empuja con los talones hasta alinear tronco y muslos, con la pelvis metida arriba; la guía fija el recorrido.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-hip-thrust"
+  },
+  {
+    "id": "ej-hip-thrust-maquina",
+    "nombre": "Hip thrust en máquina",
+    "patron": "bisagra de cadera",
+    "musculosPrimarios": [
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "isquiotibiales",
+      "aductores"
+    ],
+    "zonasCargadas": [
+      "z-cadera"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "máquina de hip thrust"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Espalda en el respaldo y el cinturón o rodillo sobre la cadera. Empuja con los talones hasta alinear tronco y muslos, aprieta el glúteo arriba y baja controlando.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-hip-thrust"
+  },
+  {
+    "id": "ej-hip-thrust-mancuerna",
+    "nombre": "Hip thrust con mancuerna",
+    "patron": "bisagra de cadera",
+    "musculosPrimarios": [
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "isquiotibiales",
+      "aductores"
+    ],
+    "zonasCargadas": [
+      "z-cadera"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "banco",
+      "mancuerna"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Espalda alta en el banco y una mancuerna sujeta con las manos sobre la cadera. Empuja con los talones hasta alinear tronco y muslos, pelvis metida arriba, y baja controlando.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-hip-thrust"
+  },
+  {
+    "id": "ej-peso-muerto-rumano-mancuernas",
+    "nombre": "Peso muerto rumano con mancuernas",
+    "patron": "bisagra de cadera",
+    "musculosPrimarios": [
+      "isquiotibiales",
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "erectores espinales"
+    ],
+    "zonasCargadas": [
+      "z-cadera",
+      "z-lumbar",
+      "z-isquiotibial"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "mancuernas"
+    ],
+    "contraindicadoEn": [
+      "z-lumbar"
+    ],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "De pie con una mancuerna en cada mano delante de los muslos. Lleva la cadera atrás con la espalda neutra y las rodillas algo flexionadas, bajando las mancuernas pegadas a las piernas hasta notar los isquios; sube empujando la cadera adelante.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-peso-muerto-rumano"
+  },
+  {
+    "id": "ej-peso-muerto-rumano-smith",
+    "nombre": "Peso muerto rumano en máquina Smith",
+    "patron": "bisagra de cadera",
+    "musculosPrimarios": [
+      "isquiotibiales",
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "erectores espinales"
+    ],
+    "zonasCargadas": [
+      "z-cadera",
+      "z-lumbar",
+      "z-isquiotibial"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "máquina Smith"
+    ],
+    "contraindicadoEn": [
+      "z-lumbar"
+    ],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Barra de la Smith a la altura de los muslos. Lleva la cadera atrás con la espalda neutra y la barra pegada a las piernas; la guía fija el recorrido, así que colócate de modo que la barra baje vertical sobre la mitad del pie.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-peso-muerto-rumano"
+  },
+  {
+    "id": "ej-sentadilla-hack",
+    "nombre": "Sentadilla hack en máquina",
+    "patron": "dominante de rodilla",
+    "musculosPrimarios": [
+      "cuádriceps",
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "aductores",
+      "erectores espinales"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-cadera"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "máquina hack"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Espalda y hombros contra los respaldos, pies a la anchura de la cadera en la plataforma. Baja flexionando rodillas y cadera, con las rodillas siguiendo la línea de los pies, y sube empujando toda la planta.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-sentadilla-barra"
+  },
+  {
+    "id": "ej-sentadilla-bulgara-smith",
+    "nombre": "Sentadilla búlgara en máquina Smith",
+    "patron": "dominante de rodilla",
+    "musculosPrimarios": [
+      "cuádriceps",
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "aductores",
+      "isquiotibiales"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-cadera",
+      "z-tobillo"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "banco",
+      "máquina Smith"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": true,
+    "instrucciones": "Barra de la Smith sobre la espalda alta y el pie de atrás en un banco. Baja en vertical sobre la pierna de adelante y empuja el suelo para subir; la guía da estabilidad.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-sentadilla-bulgara"
+  },
+  {
+    "id": "ej-extension-cuadriceps-banda",
+    "nombre": "Extensión de rodilla sentada con banda",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "cuádriceps"
+    ],
+    "musculosSecundarios": [],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-rotula"
+    ],
+    "tipoCarga": "banda",
+    "equipo": [
+      "banda elástica",
+      "silla o banco"
+    ],
+    "contraindicadoEn": [
+      "z-rotula"
+    ],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": true,
+    "instrucciones": "Sentada, con la banda anclada detrás a la altura del tobillo. Extiende la rodilla hasta estirarla sin bloquear y vuelve despacio. Sirve cuando no hay máquina de extensión.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-extension-cuadriceps"
+  },
+  {
+    "id": "ej-curl-femoral-tumbado",
+    "nombre": "Curl femoral tumbado en máquina",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "isquiotibiales"
+    ],
+    "musculosSecundarios": [
+      "gemelos"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-isquiotibial"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "máquina de curl femoral tumbado"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Boca abajo, rodillas justo fuera del borde y el rodillo sobre los tobillos. Flexiona las rodillas sin despegar la cadera del banco y baja despacio.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-curl-femoral"
+  },
+  {
+    "id": "ej-curl-femoral-fitball",
+    "nombre": "Curl femoral en fitball",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "isquiotibiales"
+    ],
+    "musculosSecundarios": [
+      "gemelos"
+    ],
+    "zonasCargadas": [
+      "z-rodilla",
+      "z-isquiotibial"
+    ],
+    "tipoCarga": "peso corporal",
+    "equipo": [
+      "fitball",
+      "colchoneta"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Boca arriba, talones sobre el fitball y cadera elevada. Acerca el balón flexionando las rodillas sin bajar la cadera, y vuelve despacio.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-curl-femoral"
+  },
+  {
+    "id": "ej-press-banca-barra",
+    "nombre": "Press de banca con barra",
+    "patron": "empuje horizontal",
+    "musculosPrimarios": [
+      "pectoral mayor",
+      "tríceps"
+    ],
+    "musculosSecundarios": [
+      "deltoides anterior"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-codo"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "banco plano",
+      "barra",
+      "rack"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Tumbada en el banco con los pies firmes y las escápulas juntas. Baja la barra controlando hasta el pecho, con los codos algo por debajo de los hombros, y empuja hacia arriba. Con barra pesada, usa topes o alguien que te asista.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-press-pecho-maquina"
+  },
+  {
+    "id": "ej-press-banca-smith",
+    "nombre": "Press de banca en máquina Smith",
+    "patron": "empuje horizontal",
+    "musculosPrimarios": [
+      "pectoral mayor",
+      "tríceps"
+    ],
+    "musculosSecundarios": [
+      "deltoides anterior"
+    ],
+    "zonasCargadas": [
+      "z-hombro",
+      "z-codo"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "banco plano",
+      "máquina Smith"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Banco bajo la barra de la Smith, de modo que baje a la altura del pecho. Escápulas juntas, baja controlando y empuja; los seguros de la guía limitan el recorrido.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-press-pecho-maquina"
+  },
+  {
+    "id": "ej-remo-barra",
+    "nombre": "Remo con barra inclinada",
+    "patron": "tracción horizontal",
+    "musculosPrimarios": [
+      "dorsal ancho",
+      "romboides"
+    ],
+    "musculosSecundarios": [
+      "bíceps",
+      "trapecio medio"
+    ],
+    "zonasCargadas": [
+      "z-escapula",
+      "z-hombro",
+      "z-lumbar",
+      "z-lumbar"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "barra"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Tronco inclinado desde la cadera, espalda neutra y rodillas algo flexionadas. Lleva la barra hacia el ombligo juntando las escápulas y bájala sin perder la postura.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-remo-polea"
+  },
+  {
+    "id": "ej-remo-mancuernas-banco",
+    "nombre": "Remo con mancuernas en banco inclinado",
+    "patron": "tracción horizontal",
+    "musculosPrimarios": [
+      "dorsal ancho",
+      "romboides"
+    ],
+    "musculosSecundarios": [
+      "bíceps",
+      "trapecio medio"
+    ],
+    "zonasCargadas": [
+      "z-escapula",
+      "z-hombro",
+      "z-lumbar"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "banco inclinable",
+      "mancuernas"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Pecho apoyado en un banco inclinado, una mancuerna en cada mano. Lleva los codos hacia atrás juntando las escápulas y baja despacio. El apoyo descarga la zona lumbar.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-remo-polea"
+  },
+  {
+    "id": "ej-elevacion-lateral-maquina",
+    "nombre": "Elevaciones laterales en máquina",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "deltoides medio"
+    ],
+    "musculosSecundarios": [
+      "trapecio superior"
+    ],
+    "zonasCargadas": [
+      "z-hombro"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "máquina de elevaciones laterales"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "Sentada, con los brazos contra las almohadillas a los costados. Sube los brazos hasta la altura de los hombros sin encoger el cuello y baja despacio.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-elevaciones-laterales"
+  },
+  {
+    "id": "ej-curl-biceps-polea",
+    "nombre": "Curl de bíceps en polea",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "bíceps"
+    ],
+    "musculosSecundarios": [
+      "braquial"
+    ],
+    "zonasCargadas": [
+      "z-codo"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "polea baja",
+      "barra o cuerda"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": false,
+    "instrucciones": "De pie frente a la polea baja, codos pegados al cuerpo. Flexiona los codos sin moverlos hacia adelante y baja controlando.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-curl-biceps"
+  },
+  {
+    "id": "ej-patada-gluteo-maquina",
+    "nombre": "Patada de glúteo en máquina",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "glúteo mayor"
+    ],
+    "musculosSecundarios": [
+      "isquiotibiales"
+    ],
+    "zonasCargadas": [
+      "z-cadera"
+    ],
+    "tipoCarga": "máquina o polea",
+    "equipo": [
+      "máquina de patada de glúteo"
+    ],
+    "contraindicadoEn": [],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [],
+    "unilateral": true,
+    "instrucciones": "Apoyada en la máquina con la espalda neutra. Empuja la plataforma hacia atrás con el talón, extendiendo la cadera sin arquear la zona lumbar, y vuelve despacio.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones",
+    "ejecucionDe": "ej-patada-gluteo"
   }
 ]

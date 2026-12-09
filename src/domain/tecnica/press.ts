@@ -20,7 +20,7 @@ const tumbada = (arriba: boolean, extra: Partial<Pose> = {}): Pose => ({
 export const PRESS_PECHO: GuiaTecnica = {
   id: 'tec-press-pecho',
   nombre: 'Press de pecho',
-  ejercicioIds: ['ej-press-banca-mancuernas', 'ej-press-pecho-maquina', 'ej-press-pecho-unilateral', 'ej-press-inclinado-mancuernas'],
+  ejercicioIds: ['ej-press-banca-mancuernas', 'ej-press-pecho-maquina', 'ej-press-pecho-unilateral', 'ej-press-inclinado-mancuernas', 'ej-press-banca-barra', 'ej-press-banca-smith'],
   claves: [
     'Codos a unos 45–70° del tronco, como una flecha y no como una T.',
     'Con la barra o las asas en el pecho, el antebrazo queda vertical: la muñeca justo sobre el codo.',

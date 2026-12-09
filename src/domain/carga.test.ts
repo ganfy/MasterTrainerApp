@@ -7,12 +7,12 @@ const dos: FormaCarga = { modo: 'unidad', cuantas: 2, base: 0 };
 
 describe('total de una serie', () => {
   it('discos por lado con barra: 20 + 2 × 40 = 100', () => {
-    expect(totalDe(40, lado20)).toEqual({ kg: 100, faltaBase: false });
+    expect(totalDe(40, lado20)).toEqual({ kg: 100, enUnidad: 100, faltaBase: false });
     expect(cuentaDe(40, lado20)).toBe('20 + 2 × 40');
     expect(textoTotal(40, lado20)).toBe('100 kg');
   });
   it('por lado sin la base del trineo: avisa que falta', () => {
-    expect(totalDe(40, ladoSinBase)).toEqual({ kg: 80, faltaBase: true });
+    expect(totalDe(40, ladoSinBase)).toEqual({ kg: 80, enUnidad: 80, faltaBase: true });
     expect(textoTotal(40, ladoSinBase)).toBe('80 kg + base');
     expect(cuentaDe(40, ladoSinBase)).toBe('2 × 40 + base');
   });

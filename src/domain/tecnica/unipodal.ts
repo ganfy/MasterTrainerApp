@@ -18,7 +18,7 @@ const zanF = (h: Vec, kx: number, ky: number, rodAtras: Vec, T = 90): Pose => ({
 export const ZANCADA: GuiaTecnica = {
   id: 'tec-zancada',
   nombre: 'Zancada y sentadilla dividida',
-  ejercicioIds: ['ej-zancada-atras', 'ej-zancada-caminando', 'ej-sentadilla-dividida', 'ej-sentadilla-bulgara'],
+  ejercicioIds: ['ej-zancada-atras', 'ej-zancada-caminando', 'ej-sentadilla-dividida', 'ej-sentadilla-bulgara', 'ej-sentadilla-bulgara-smith'],
   claves: [
     'Paso lo bastante largo para que, abajo, la espinilla delantera quede casi vertical y el talón apoyado.',
     'Tronco erguido o con una ligera inclinación, con la espalda neutra.',

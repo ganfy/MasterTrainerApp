@@ -3,6 +3,7 @@
 // propio catálogo indica. Cada resultado trae las razones con las que se calculó (explicación obligatoria).
 
 import type { Ejercicio, Zona } from './types';
+import { mismaFamilia } from './ejecuciones';
 
 /** Un ejercicio que nombra "deltoides" a secas trabaja sus tres partes. */
 const PARTES_DELTOIDES = ['deltoides anterior', 'deltoides medio', 'deltoides posterior'];
@@ -225,8 +226,10 @@ export function comparar(base: Ejercicio, otro: Ejercicio, opc: OpcionesSimilitu
   const mismoPatron = base.patron === otro.patron && !PATRONES_SIN_SENAL.includes(base.patron);
   if (mismoPatron) razones.push(`Mismo patrón: ${base.patron}`);
 
-  const alternativa = base.sustitutos.includes(otro.id) || otro.sustitutos.includes(base.id);
-  if (alternativa) razones.push('Alternativa indicada en el catálogo');
+  const ejecucion = mismaFamilia(base, otro);
+  const alternativa = ejecucion || base.sustitutos.includes(otro.id) || otro.sustitutos.includes(base.id);
+  if (ejecucion) razones.push('Otra ejecución del mismo ejercicio');
+  else if (alternativa) razones.push('Alternativa indicada en el catálogo');
 
   const v = variante(base, otro);
   if (v) razones.push(`Versión ${v} del ejercicio`);

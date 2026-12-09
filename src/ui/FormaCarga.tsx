@@ -4,7 +4,8 @@ import { db } from '../db/db';
 import { guardarForma, seriesAfectadas, type AlcanceForma } from '../db/formas';
 import { fechaLocal } from '../db/repo';
 import {
-  AYUDA_MODO, BASES_FRECUENTES, ETIQUETA_MODO, MODOS_CARGA, cuentaDe, textoTotal, type FormaCarga, type ModoCarga,
+  AYUDA_MODO, BASES_FRECUENTES, BASES_FRECUENTES_LB, ETIQUETA_MODO, MODOS_CARGA, UNIDADES_PESO, cuentaDe, textoTotal, unidadDe,
+  type FormaCarga, type ModoCarga, type UnidadPeso,
 } from '../domain/carga';
 import type { Ejercicio } from '../domain/types';
 import { Hoja } from './Chips';
@@ -21,6 +22,8 @@ export function GuiaPeso() {
         <li><strong>Mancuernas y pesas rusas:</strong> el total de las que usas («Total»), o el peso de una y cuántas («Por mancuerna»).</li>
         <li><strong>Unilaterales:</strong> una serie por lado, con lo que mueve ese lado.</li>
         <li><strong>Peso corporal:</strong> solo el lastre. Sin lastre, deja los kilos vacíos.</li>
+        <li><strong>Libras:</strong> si el equipo marca lb, elige «lb» y anota lo que marca; la app lo pasa a kilos para el volumen y los niveles.</li>
+        <li><strong>Dropset:</strong> anota la serie y, sin descanso, «↘ Drop» con el peso más bajo y las repeticiones de cada tramo.</li>
       </ol>
       <p className="suave">Cada ejercicio recuerda su forma, y cada serie, cómo se anotó. El total sirve para el volumen y la progresión.</p>
     </details>
@@ -38,6 +41,7 @@ export function FormaCargaHoja({ ejercicio, nombre, forma, guardada, ejemplo, on
   const hoy = fechaLocal();
   const [modo, setModo] = useState<ModoCarga>(forma.modo);
   const [cuantas, setCuantas] = useState<1 | 2>(forma.cuantas);
+  const [unidad, setUnidad] = useState<UnidadPeso>(unidadDe(forma));
   const [baseTexto, setBaseTexto] = useState(!guardada || forma.base === null ? '' : String(forma.base));
   const [anotado, setAnotado] = useState(String(ejemplo ?? 40));
   const [alcance, setAlcance] = useState<AlcanceForma>('desde');
@@ -49,7 +53,9 @@ export function FormaCargaHoja({ ejercicio, nombre, forma, guardada, ejemplo, on
   const nueva: FormaCarga = {
     modo, cuantas: modo === 'unidad' ? cuantas : 1,
     base: baseValida ? (baseNum ?? (modo === 'lado' ? null : 0)) : 0,
+    unidad,
   };
+  const bases = unidad === 'lb' ? BASES_FRECUENTES_LB : BASES_FRECUENTES;
   const n = Number(anotado.replace(',', '.'));
   const ejemploValido = Number.isFinite(n) && n >= 0;
 
@@ -57,7 +63,7 @@ export function FormaCargaHoja({ ejercicio, nombre, forma, guardada, ejemplo, on
     const [desde, todo] = await Promise.all([
       seriesAfectadas(db, ejercicio.id, nueva, 'desde', hoy), seriesAfectadas(db, ejercicio.id, nueva, 'todo', hoy)]);
     return { desde: desde.length, todo: todo.length };
-  }, [ejercicio.id, nueva.modo, nueva.cuantas, nueva.base, hoy]);
+  }, [ejercicio.id, nueva.modo, nueva.cuantas, nueva.base, nueva.unidad, hoy]);
   const anteriores = afectadas ? afectadas.todo - afectadas.desde : 0;
 
   async function guardar() {
@@ -79,6 +85,15 @@ export function FormaCargaHoja({ ejercicio, nombre, forma, guardada, ejemplo, on
           ))}
         </div>
 
+        <span className="rotulo-campo">El equipo marca</span>
+        <div className="fila" role="radiogroup" aria-label="Unidad del equipo">
+          {UNIDADES_PESO.map((u) => (
+            <button key={u} type="button" role="radio" aria-checked={unidad === u} className={'chip' + (unidad === u ? ' on' : '')} onClick={() => setUnidad(u)}>
+              {u === 'kg' ? 'Kilos (kg)' : 'Libras (lb)'}
+            </button>
+          ))}
+        </div>
+
         {modo === 'unidad' && (
           <>
             <span className="rotulo-campo">¿Cuántas usas a la vez?</span>
@@ -94,17 +109,17 @@ export function FormaCargaHoja({ ejercicio, nombre, forma, guardada, ejemplo, on
 
         <span className="rotulo-campo">Peso base (se suma una vez)</span>
         <div className="chips">
-          {BASES_FRECUENTES.map((b) => (
+          {bases.map((b) => (
             <button key={b.kg} type="button" className={'chip' + (baseNum === b.kg ? ' on' : '')} onClick={() => setBaseTexto(String(b.kg))}>{b.texto}</button>
           ))}
         </div>
         <label>
-          Otra base, en kg{modo === 'lado' ? ' (vacía si aún no sabes cuánto pesa la barra o el trineo)' : ''}
+          Otra base, en {unidad}{modo === 'lado' ? ' (vacía si aún no sabes cuánto pesa la barra o el trineo)' : ''}
           <input className="campo" inputMode="decimal" value={baseTexto} placeholder={modo === 'lado' ? 'sin anotar' : '0'} onChange={(e) => setBaseTexto(e.target.value)} />
         </label>
 
         <div className="vista-total" aria-live="polite">
-          <label>Si anotas <input className="campo num" inputMode="decimal" value={anotado} aria-label="Peso de ejemplo" onChange={(e) => setAnotado(e.target.value)} /> kg</label>
+          <label>Si anotas <input className="campo num" inputMode="decimal" value={anotado} aria-label="Peso de ejemplo" onChange={(e) => setAnotado(e.target.value)} /> {unidad}</label>
           {ejemploValido && baseValida && (
             <>
               <strong>Total: {textoTotal(n, nueva)}</strong>

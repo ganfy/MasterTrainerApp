@@ -12,7 +12,7 @@
 //    las veces con molestia.
 // No diagnostica: un patrón es una coincidencia en tus registros («posible contribuyente»), no una causa.
 
-import { kgTotales } from './carga';
+import { repsConDrops, volumenSerie } from './carga';
 import { categoriaDe } from './prehab';
 import { DIA_MS, sugerirMovilidad, type ResultadoZona, type SugerenciaMovilidad } from './semaforo';
 import { CATEGORIAS_PREHAB, type CategoriaPrehab } from './listas';
@@ -171,7 +171,7 @@ function cargaZona(e: Ejercicio, z: string, porId: Map<string, Zona>): boolean {
 function volumenDe(series: Serie[]): number | null {
   if (series.length === 0) return null;
   const conCarga = series.some((s) => s.carga > 0);
-  return series.reduce((t, s) => t + s.repeticiones * (conCarga ? kgTotales(s) : 1), 0);
+  return series.reduce((t, s) => t + (conCarga ? volumenSerie(s) : repsConDrops(s)), 0);
 }
 
 function contar(xs: Exposicion[]): Conteo {

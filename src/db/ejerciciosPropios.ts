@@ -63,12 +63,14 @@ export interface DatosEjercicioPropio {
   unilateral: boolean;
   medida: Medida;
   instrucciones: string;
+  /** Es otra forma de hacer este ejercicio (id de cualquiera de su familia; se guarda el principal). */
+  ejecucionDe?: string | null;
 }
 
 export const sinAcentos = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
 /** Comprueba los datos; devuelve el primer problema en palabras, o null. */
-export function problemaDe(d: DatosEjercicioPropio, catalogo: readonly Pick<Ejercicio, 'id' | 'nombre'>[], idPropio?: string): string | null {
+export function problemaDe(d: DatosEjercicioPropio, catalogo: readonly Pick<Ejercicio, 'id' | 'nombre' | 'ejecucionDe'>[], idPropio?: string): string | null {
   const nombre = d.nombre.trim();
   if (!nombre) return 'Ponle un nombre.';
   if (nombre.length > 80) return 'El nombre es demasiado largo (máximo 80 caracteres).';
@@ -80,13 +82,24 @@ export function problemaDe(d: DatosEjercicioPropio, catalogo: readonly Pick<Ejer
   if (!PATRONES.includes(d.patron)) return 'El patrón no está en la lista.';
   if (!TIPOS_CARGA.includes(d.tipoCarga)) return 'El tipo de carga no está en la lista.';
   if (d.medida !== 'repeticiones' && d.medida !== 'segundos') return 'La medida no es válida.';
+  if (d.ejecucionDe) {
+    if (d.ejecucionDe === idPropio) return 'Un ejercicio no puede ser otra ejecución de sí mismo.';
+    if (!catalogo.some((e) => e.id === d.ejecucionDe)) return 'El ejercicio del que es otra ejecución ya no está en el catálogo.';
+  }
   return null;
+}
+
+/** El principal de la familia del ejercicio elegido (las ejecuciones apuntan siempre al principal). */
+function principalDe(id: string | null | undefined, catalogo: readonly Pick<Ejercicio, 'id' | 'ejecucionDe'>[]): string | null {
+  if (!id) return null;
+  return catalogo.find((e) => e.id === id)?.ejecucionDe || id;
 }
 
 /** «hip thrust en fitball» → «Hip thrust en fitball», como el resto del catálogo. */
 export const capitalizar = (t: string) => { const x = t.trim(); return x.charAt(0).toLocaleUpperCase('es') + x.slice(1); };
 
-function aEjercicio(id: string, d: DatosEjercicioPropio): Ejercicio {
+function aEjercicio(id: string, d: DatosEjercicioPropio, catalogo: readonly Pick<Ejercicio, 'id' | 'ejecucionDe'>[]): Ejercicio {
+  const principal = principalDe(d.ejecucionDe, catalogo);
   return {
     id,
     nombre: capitalizar(d.nombre),
@@ -112,6 +125,7 @@ function aEjercicio(id: string, d: DatosEjercicioPropio): Ejercicio {
     revisadoPor: null,
     fechaRevision: null,
     generadoPorModelo: false,
+    ejecucionDe: principal === id ? null : principal,
   };
 }
 
@@ -119,9 +133,10 @@ export const esPropio = (e: Pick<Ejercicio, 'aplicaA'>) => e.aplicaA === 'person
 
 /** Crea un ejercicio propio y lo deja listo para subir. */
 export async function crearEjercicioPropio(db: MasterTrainerDB, d: DatosEjercicioPropio): Promise<Ejercicio> {
-  const problema = problemaDe(d, await db.ejercicios.toArray());
+  const catalogo = await db.ejercicios.toArray();
+  const problema = problemaDe(d, catalogo);
   if (problema) throw new Error(problema);
-  const e = aEjercicio(`ej-propio-${uid()}`, d);
+  const e = aEjercicio(`ej-propio-${uid()}`, d, catalogo);
   await db.transaction('rw', [db.ejercicios, db.cola], async () => {
     await db.ejercicios.add(e);
     await marcarSucio(db, 'ejercicios', e.id);
@@ -134,9 +149,10 @@ export async function editarEjercicioPropio(db: MasterTrainerDB, id: string, d: 
   const actual = await db.ejercicios.get(id);
   if (!actual) throw new Error('Ese ejercicio ya no existe.');
   if (!esPropio(actual)) throw new Error('Solo se pueden editar los ejercicios que creaste tú.');
-  const problema = problemaDe(d, await db.ejercicios.toArray(), id);
+  const catalogo = await db.ejercicios.toArray();
+  const problema = problemaDe(d, catalogo, id);
   if (problema) throw new Error(problema);
-  const e = aEjercicio(id, d);
+  const e = aEjercicio(id, d, catalogo);
   await db.transaction('rw', [db.ejercicios, db.cola], async () => {
     await db.ejercicios.put(e);
     await marcarSucio(db, 'ejercicios', id);

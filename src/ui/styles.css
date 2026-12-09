@@ -785,3 +785,17 @@ textarea.campo { resize: vertical; line-height: 1.4; }
 .ranking li.yo .quien strong { color: var(--acento); }
 .ranking .pos { color: var(--suave); font-weight: 700; text-align: center; }
 .ranking .quien { display: grid; }
+
+/* Dropset: los tramos van debajo de su serie, un poco más discretos. */
+.filas-serie .n.drop { color: var(--acento, var(--suave)); font-size: 1.1rem; }
+.tick.quitar-drop { width: 48px; height: 40px; font-size: 1rem; color: var(--suave); border-style: dashed; }
+.lista-mover { list-style: none; padding: 0; margin: .5rem 0; display: grid; gap: .4rem; }
+.lista-mover .opcion:disabled { opacity: .5; }
+
+/* Social: progreso de una amistad */
+.amistad-nombre { text-align: left; padding-left: 0; }
+.progreso-ej { margin: .8rem 0 1rem; }
+.progreso-ej h3 { margin: 0 0 .35rem; text-transform: capitalize; }
+.linea-progreso { list-style: none; margin: 0; padding: 0 0 0 .9rem; border-left: 2px solid var(--linea); display: grid; gap: .45rem; }
+.linea-progreso li { display: flex; flex-wrap: wrap; gap: .2rem .6rem; align-items: baseline; position: relative; }
+.linea-progreso li::before { content: ''; position: absolute; left: calc(-.9rem - 5px); top: .45em; width: 8px; height: 8px; border-radius: 50%; background: var(--acento); }

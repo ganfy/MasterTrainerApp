@@ -74,7 +74,7 @@ const remo = (T: number, mano: Vec, extra: Partial<Pose> = {}): Pose => ({
 export const REMO_GUIA: GuiaTecnica = {
   id: 'tec-remo',
   nombre: 'Remo sentada y con apoyo',
-  ejercicioIds: ['ej-remo-polea', 'ej-remo-polea-unilateral', 'ej-remo-pecho-apoyado', 'ej-remo-mancuerna'],
+  ejercicioIds: ['ej-remo-polea', 'ej-remo-polea-unilateral', 'ej-remo-pecho-apoyado', 'ej-remo-mancuerna', 'ej-remo-barra', 'ej-remo-mancuernas-banco'],
   claves: [
     'Columna neutra de principio a fin: el pecho al frente, sin dejar caer la espalda al estirar los brazos.',
     'Tira con los codos hacia atrás y junta las escápulas; los hombros no se encogen hacia las orejas.',
@@ -178,7 +178,7 @@ const elev = (u: number, f: number, T = 90): Pose => ({
 export const ELEVACIONES: GuiaTecnica = {
   id: 'tec-elevaciones',
   nombre: 'Elevaciones laterales',
-  ejercicioIds: ['ej-elevaciones-laterales', 'ej-elevacion-lateral-polea'],
+  ejercicioIds: ['ej-elevaciones-laterales', 'ej-elevacion-lateral-polea', 'ej-elevacion-lateral-maquina'],
   claves: [
     'Sube los brazos hasta la altura de los hombros, no más arriba.',
     'Codos ligeramente flexionados y guiando el movimiento; la mano no pasa por encima del codo.',

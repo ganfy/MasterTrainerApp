@@ -34,7 +34,7 @@ TABLAS = {
         ('musculos_secundarios', 'musculosSecundarios', 'a'), ('zonas_cargadas', 'zonasCargadas', 'a'), ('tipo_carga', 'tipoCarga', 't'),
         ('equipo', 'equipo', 'a'), ('contraindicado_en', 'contraindicadoEn', 'a'), ('progresion', 'progresion', 'a'),
         ('regresion', 'regresion', 'a'), ('sustitutos', 'sustitutos', 'a'), ('unilateral', 'unilateral', 'b'),
-        ('medida', 'medida', 't'), ('instrucciones', 'instrucciones', 't')]),
+        ('medida', 'medida', 't'), ('instrucciones', 'instrucciones', 't'), ('ejecucion_de', 'ejecucionDe', 't')]),
     'movilidades': ('movilidades', 'movilidades', [
         ('nombre', 'nombre', 't'), ('categoria', 'categoria', 't'), ('zonas_que_trabaja', 'zonasQueTrabaja', 'a'),
         ('duracion', 'duracion', 't'), ('instrucciones', 'instrucciones', 't')]),
@@ -122,7 +122,7 @@ def sql_hash(tabla_clave, filas):
         elif t == 'n': partes.append(f"trim_scale({c})::text")
         elif t == 'i': partes.append(f"{c}::text")
         elif t == 'j': partes.append(f"{c}::text")
-        elif c in ('revisado_por', 'fecha_revision'): partes.append(f"coalesce({c}::text,'∅')")
+        elif c in ('revisado_por', 'fecha_revision', 'ejecucion_de'): partes.append(f"coalesce({c}::text,'∅')")
         else: partes.append(c)
     return f"select '{tabla}' t, id, left(md5(concat_ws('{SEP_COL}', {', '.join(partes)})), 8) h from public.{tabla} where user_id is null"
 
@@ -137,7 +137,7 @@ def py_hash(tabla_clave, fila):
         elif t == 'n': partes.append(num(v))
         elif t == 'i': partes.append(str(int(v)))
         elif t == 'j': partes.append(pg_jsonb(v))
-        elif c in ('revisado_por', 'fecha_revision'): partes.append('∅' if v is None else str(v))
+        elif c in ('revisado_por', 'fecha_revision', 'ejecucion_de'): partes.append('∅' if v is None else str(v))
         else: partes.append(str(v))
     return hashlib.md5(SEP_COL.join(partes).encode('utf-8')).hexdigest()[:8]
 
@@ -166,10 +166,13 @@ def pendientes(nube):
 def main():
     cmd = sys.argv[1]
     if cmd == 'completo':
-        cab = ('-- 010: catálogo semilla v4 (generado desde src/seed/*.json; requiere la 009).\n'
-               '-- 121 ejercicios (45 unilaterales), 59 entradas de prehab, 22 rutinas de prehab, 16 reglas y 8 tests con criterio estructurado.\n'
+        cab = ('-- 010: catálogo semilla v4, al día con la v11 (generado desde src/seed/*.json; requiere la 009).\n'
+               '-- 141 ejercicios (48 unilaterales), 59 entradas de prehab, 22 rutinas de prehab, 16 reglas y 8 tests con criterio estructurado.\n'
                '-- Todo el contenido es borrador generado por un modelo (fuente «por completar»): pendiente de fuentes y revisión profesional.\n'
-               '-- Idempotente: no toca filas personales ni reescribe las que ya son iguales. Generado con tools/semilla_sql.py.\n\n')
+               '-- Idempotente: no toca filas personales ni reescribe las que ya son iguales. Generado con tools/semilla_sql.py.\n\n'
+               '-- Columna de la 015 (ejecuciones alternativas): se añade aquí también para que la semilla se pueda aplicar\n'
+               '-- sobre una base nueva, en orden. En la nube ya existe y no cambia nada.\n'
+               'alter table public.ejercicios add column if not exists ejecucion_de text;\n\n')
         trozos = [upsert(t, cargar(TABLAS[t][0])) for t in ('ejercicios', 'movilidades', 'rutinas_prehab', 'reglas', 'aristas', 'tests')]
         with open(os.path.join(RAIZ, 'supabase', 'migrations', '010_semilla_catalogo_v4.sql'), 'w', encoding='utf-8') as f:
             f.write(cab + '\n'.join(trozos))

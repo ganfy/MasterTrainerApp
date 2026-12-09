@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { alertasDe, estadoDeEjercicio, sugerirSustitutos, type SugerenciaEjercicio } from '../domain/semaforo';
 import { etiquetaDe, gruposPrincipales, masSimilares, ordenarPorSimilitud, type Candidato } from '../domain/similitud';
 import { personalizar } from '../domain/recomendaciones';
+import { mismaFamilia } from '../domain/ejecuciones';
 import { db } from '../db/db';
 import { leerPatrones } from '../db/patrones';
 import type { Ejercicio, Zona } from '../domain/types';
@@ -121,8 +122,12 @@ export function ReemplazarHoja({ base, actual, excluirIds, alcances, onElegir, o
   }, [lectura, errorSemaforo, actual, catalogo, zonas, excluirIds]);
   const zonasEnAlertaDelActual = lectura ? estadoDeEjercicio(actual, lectura.semaforos).zonas : [];
 
-  const primeros = useMemo(() => masSimilares(todos).filter((c) => !paraMolestia.some((p) => p.ejercicio.id === c.ejercicio.id)), [todos, paraMolestia]);
-  const enPrimeros = new Set([...primeros, ...paraMolestia].map((c) => c.ejercicio.id));
+  // Otras ejecuciones del mismo ejercicio (otro equipo): primero, por si en este gimnasio no está la máquina.
+  const ejecuciones = useMemo(() => todos.filter((c) => (mismaFamilia(c.ejercicio, base) || mismaFamilia(c.ejercicio, actual))
+    && !paraMolestia.some((p) => p.ejercicio.id === c.ejercicio.id)), [todos, base, actual, paraMolestia]);
+  const primeros = useMemo(() => masSimilares(todos).filter((c) => !paraMolestia.some((p) => p.ejercicio.id === c.ejercicio.id)
+    && !ejecuciones.some((x) => x.ejercicio.id === c.ejercicio.id)), [todos, paraMolestia, ejecuciones]);
+  const enPrimeros = new Set([...primeros, ...paraMolestia, ...ejecuciones].map((c) => c.ejercicio.id));
   const resto = todos.filter((c) => !enPrimeros.has(c.ejercicio.id));
   const restoElegible = resto.filter((c) => !c.bloqueado);
   const restoBloqueado = resto.filter((c) => c.bloqueado);
@@ -204,6 +209,13 @@ export function ReemplazarHoja({ base, actual, excluirIds, alcances, onElegir, o
               {lista(paraMolestia)}
             </>
           )}
+          {ejecuciones.length > 0 && (
+            <>
+              <h3>Otras ejecuciones</h3>
+              <p className="suave">El mismo ejercicio con otro equipo. Cada una lleva su propio historial de pesos.</p>
+              {lista(ejecuciones)}
+            </>
+          )}
           <h3>Más parecidos</h3>
           {primeros.length ? lista(primeros) : <p className="suave">En el catálogo no hay otro ejercicio claramente parecido. Abajo ves todos, del más cercano al más lejano.</p>}
           {resto.length > 0 && (
@@ -245,7 +257,7 @@ export function ReemplazarHoja({ base, actual, excluirIds, alcances, onElegir, o
         </p>
       </details>
       {creando && (
-        <CrearEjercicioHoja nombreInicial={q.trim()} onCerrar={() => setCreando(false)}
+        <CrearEjercicioHoja nombreInicial={q.trim()} ejecucionDe={base} onCerrar={() => setCreando(false)}
           onListo={(e) => { setCreando(false); void elegir({ ejercicio: e }); }} />
       )}
     </Hoja>

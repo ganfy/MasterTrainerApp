@@ -1,6 +1,6 @@
 import type { MasterTrainerDB } from './db';
 import { fechaLocal, marcarSucio, uid } from './repo';
-import { guardarPlanDia, sesionDelDia, validarItems } from './semana';
+import { guardarPlanDia, planDelDia, sesionDelDia, validarItems } from './semana';
 import { TIPOS_CONSIDERACION } from '../domain/listas';
 import { validarConsideracion } from '../domain/consideraciones';
 import { ETIQUETA_CATEGORIA } from '../domain/prehab';
@@ -132,22 +132,70 @@ export async function aplicarItemsAFecha(db: MasterTrainerDB, nombre: string, it
   validarRutina({ id: uid(), nombre: nombre.trim() || 'x', enfoque: '', items: lineas, creada: ahora.toISOString() });
   const titulo = nombre.trim();
   if (!titulo) throw new Error('La rutina necesita un nombre.');
-  await db.transaction('rw', [db.planFechas, db.sesiones, db.series, db.cola], async () => {
-    const sesion = await sesionDelDia(db, fecha);
-    if (sesion && (await db.series.where('sesionId').equals(sesion.id).count()) > 0) {
-      throw new Error('Ese día ya tiene series registradas: su rutina ya no se cambia.');
-    }
-    const existentes = (await db.planFechas.where('fecha').equals(fecha).toArray()).sort((a, b) => a.id.localeCompare(b.id));
-    const id = existentes[0]?.id ?? uid();
-    for (const extra of existentes.slice(1)) {
-      await db.planFechas.delete(extra.id);
-      await marcarSucio(db, 'planFechas', extra.id);
-    }
-    await db.planFechas.put({ id, fecha, titulo, items: lineas });
-    await marcarSucio(db, 'planFechas', id);
-    await limpiarCambiosDelDia(db, sesion);
-  });
+  await db.transaction('rw', [db.planFechas, db.sesiones, db.series, db.cola], () => escribirPlanFecha(db, fecha, titulo, lineas));
   return { fecha, puestas: lineas.length };
+}
+
+/** Dentro de una transacción: deja `lineas` como la rutina propia de la fecha, si ese día no tiene series registradas. */
+async function escribirPlanFecha(db: MasterTrainerDB, fecha: string, titulo: string, lineas: ItemPlan[]) {
+  const sesion = await sesionDelDia(db, fecha);
+  if (sesion && (await db.series.where('sesionId').equals(sesion.id).count()) > 0) {
+    throw new Error('Ese día ya tiene series registradas: su rutina ya no se cambia.');
+  }
+  const existentes = (await db.planFechas.where('fecha').equals(fecha).toArray()).sort((a, b) => a.id.localeCompare(b.id));
+  const id = existentes[0]?.id ?? uid();
+  for (const extra of existentes.slice(1)) {
+    await db.planFechas.delete(extra.id);
+    await marcarSucio(db, 'planFechas', extra.id);
+  }
+  await db.planFechas.put({ id, fecha, titulo, items: lineas });
+  await marcarSucio(db, 'planFechas', id);
+  await limpiarCambiosDelDia(db, sesion);
+}
+
+const fechaCorta = (f: string) => new Date(`${f}T00:00:00`).toLocaleDateString('es', { weekday: 'long', day: 'numeric' });
+
+function comprobarFecha(fecha: string, ahora: Date) {
+  if (!FECHA.test(fecha) || Number.isNaN(new Date(`${fecha}T00:00:00`).getTime())) throw new Error('Fecha inválida.');
+  if (fecha < fechaLocal(ahora)) throw new Error('Solo se puede cambiar la rutina de hoy o de una fecha que todavía no llega.');
+}
+
+export const TITULO_DESCANSO = 'Descanso';
+
+/**
+ * Deja una fecha como descanso (un feriado, un viaje): solo ese día, sin tocar la rutina de su día de la semana.
+ * Se deshace con «Volver a la rutina» (`quitarPlanFecha`).
+ */
+export async function ponerDescanso(db: MasterTrainerDB, fecha: string, ahora = new Date()) {
+  comprobarFecha(fecha, ahora);
+  await db.transaction('rw', [db.planFechas, db.sesiones, db.series, db.cola], () => escribirPlanFecha(db, fecha, TITULO_DESCANSO, []));
+}
+
+/**
+ * Pasa la rutina de una fecha a otra (el viernes es feriado: lo del viernes se hace el sábado). La fecha de destino
+ * toma esa rutina, solo ese día, y la de origen queda como descanso. Las rutinas semanales no cambian. No se puede si
+ * alguna de las dos ya tiene series registradas. Devuelve el título que tenía el destino (lo que se reemplazó).
+ */
+export async function moverDia(db: MasterTrainerDB, desde: string, hasta: string, ahora = new Date()): Promise<{ reemplazado: string | null }> {
+  comprobarFecha(desde, ahora);
+  comprobarFecha(hasta, ahora);
+  if (desde === hasta) throw new Error('Elige otro día.');
+  const origen = await planDelDia(db, desde);
+  if (!origen || origen.items.length === 0) throw new Error('Ese día no tiene rutina que mover.');
+  const destino = await planDelDia(db, hasta);
+  for (const f of [desde, hasta]) {
+    const sesion = await sesionDelDia(db, f);
+    if (sesion && (await db.series.where('sesionId').equals(sesion.id).count()) > 0) {
+      throw new Error(`El ${fechaCorta(f)} ya tiene series registradas: su rutina ya no se cambia.`);
+    }
+  }
+  const lineas = copiarItems(origen.items);
+  validarItems(lineas);
+  await db.transaction('rw', [db.planFechas, db.sesiones, db.series, db.cola], async () => {
+    await escribirPlanFecha(db, hasta, origen.titulo, lineas);
+    await escribirPlanFecha(db, desde, TITULO_DESCANSO, []);
+  });
+  return { reemplazado: destino && destino.items.length > 0 ? destino.titulo : null };
 }
 
 export async function aplicarRutinaAFecha(db: MasterTrainerDB, rutinaId: string, fecha: string, ahora = new Date()) {

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { MasterTrainerDB } from '../db/db';
 import { validarTrazabilidad } from '../domain/trazabilidad';
 import { PATRONES, TIPOS_CARGA } from '../domain/listas';
+import type { Ejercicio } from '../domain/types';
 import { asegurarSemilla, importarSemilla, semillaIncluida, validarSemilla } from './importar';
 
 let n = 0;
@@ -144,5 +145,18 @@ describe('batería de tests', () => {
     const { validarTests } = await import('./importar');
     const malo = { ...semillaIncluida.tests[0], criterios: [{ tipo: 'simetria', minPct: 0 }], condicionIds: ['inventada'] } as never;
     expect(validarTests({ ...semillaIncluida, tests: [malo] }).length).toBe(2);
+  });
+});
+
+describe('ejecuciones alternativas del catálogo', () => {
+  it('cada ejecución apunta a un principal que existe y no es a su vez ejecución de otro', async () => {
+    const { validarEjecuciones } = await import('./importar');
+    const ejercicios = (await import('./ejercicios.json')).default as unknown as Ejercicio[];
+    expect(validarEjecuciones(ejercicios)).toEqual([]);
+    const familias = new Set(ejercicios.filter((e) => e.ejecucionDe).map((e) => e.ejecucionDe));
+    for (const id of ['ej-aperturas-posteriores', 'ej-hip-thrust', 'ej-peso-muerto-rumano', 'ej-press-pecho-maquina', 'ej-remo-polea']) {
+      expect(familias.has(id), id).toBe(true);
+    }
+    expect(validarEjecuciones([{ ...ejercicios[0], ejecucionDe: 'no-existe' }])).toHaveLength(1);
   });
 });

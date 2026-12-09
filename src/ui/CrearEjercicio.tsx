@@ -27,25 +27,35 @@ export const zonaCorta = (z: Pick<Zona, 'nombre'>) => z.nombre.replace(/\s*\(.*\
  * Crear (o editar) un ejercicio propio en una sola pantalla. Se piden cuatro cosas —nombre, qué trabaja, qué zonas
  * carga y cómo se mide—; el resto se propone a partir del grupo y queda en «Más detalles».
  */
-export function CrearEjercicioHoja({ editar, nombreInicial = '', onListo, onCerrar }: {
+export function CrearEjercicioHoja({ editar, nombreInicial = '', ejecucionDe, onListo, onCerrar }: {
   /** Ejercicio propio que se edita; sin él, se crea uno nuevo. */
   editar?: Ejercicio;
   nombreInicial?: string;
+  /** Ejercicio que se está cambiando: el nuevo se ofrece como otra forma de hacerlo (y parte de sus datos). */
+  ejecucionDe?: Ejercicio;
   onListo: (e: Ejercicio) => void;
   onCerrar: () => void;
 }) {
   const zonas = useLiveQuery(() => db.zonas.toArray(), [], [] as Zona[]);
+  // Al crear desde «Cambiar», el nuevo parte de lo que trabaja el ejercicio que se cambia.
+  const molde = editar ?? ejecucionDe;
+  // De qué ejercicio es otra ejecución: el que se cambia, o el que ya tenía el propio que se edita.
+  const familia = useLiveQuery(async () => {
+    const id = editar ? editar.ejecucionDe : ejecucionDe ? (ejecucionDe.ejecucionDe || ejecucionDe.id) : null;
+    return id ? (await db.ejercicios.get(id)) ?? null : null;
+  }, [editar?.ejecucionDe, ejecucionDe?.id], null);
+  const [esEjecucion, setEsEjecucion] = useState(editar ? !!editar.ejecucionDe : !!ejecucionDe);
   const [nombre, setNombre] = useState(editar?.nombre ?? nombreInicial);
-  const [grupos, setGrupos] = useState<GrupoEjercicio[]>(editar ? gruposDe(editar.musculosPrimarios) : []);
-  const [musculos, setMusculos] = useState<string[]>(editar?.musculosPrimarios ?? []);
-  const [zonasElegidas, setZonas] = useState<string[]>(editar?.zonasCargadas ?? []);
-  const [patron, setPatron] = useState<Patron>(editar?.patron ?? 'aislamiento');
-  const [medida, setMedida] = useState<Medida>(editar?.medida ?? 'repeticiones');
-  const [unilateral, setUnilateral] = useState(editar?.unilateral ?? false);
+  const [grupos, setGrupos] = useState<GrupoEjercicio[]>(molde ? gruposDe(molde.musculosPrimarios) : []);
+  const [musculos, setMusculos] = useState<string[]>(molde?.musculosPrimarios ?? []);
+  const [zonasElegidas, setZonas] = useState<string[]>(molde?.zonasCargadas ?? []);
+  const [patron, setPatron] = useState<Patron>(molde?.patron ?? 'aislamiento');
+  const [medida, setMedida] = useState<Medida>(molde?.medida ?? 'repeticiones');
+  const [unilateral, setUnilateral] = useState(molde?.unilateral ?? false);
   const [tipoCarga, setTipoCarga] = useState<TipoCarga>(editar?.tipoCarga ?? 'peso corporal');
   const [instrucciones, setInstrucciones] = useState(editar?.instrucciones ?? '');
   // Mientras no toque las zonas a mano, siguen al grupo elegido.
-  const [zonasAMano, setZonasAMano] = useState(!!editar);
+  const [zonasAMano, setZonasAMano] = useState(!!molde);
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
 
@@ -64,7 +74,10 @@ export function CrearEjercicioHoja({ editar, nombreInicial = '', onListo, onCerr
   async function guardar() {
     setError(null);
     setGuardando(true);
-    const d: DatosEjercicioPropio = { nombre, musculosPrimarios: musculos, zonasCargadas: zonasElegidas, patron, tipoCarga, unilateral, medida, instrucciones };
+    const d: DatosEjercicioPropio = {
+      nombre, musculosPrimarios: musculos, zonasCargadas: zonasElegidas, patron, tipoCarga, unilateral, medida, instrucciones,
+      ejecucionDe: esEjecucion && familia ? familia.id : null,
+    };
     try {
       const e = editar ? await editarEjercicioPropio(db, editar.id, d) : await crearEjercicioPropio(db, d);
       onListo(e);
@@ -82,6 +95,15 @@ export function CrearEjercicioHoja({ editar, nombreInicial = '', onListo, onCerr
         <input className="campo" value={nombre} autoFocus={!nombre} placeholder="Rueda abdominal arrodillada" maxLength={80}
           onChange={(e) => setNombre(e.target.value)} />
       </label>
+
+      {familia && familia.id !== editar?.id && (
+        <>
+          <h3>¿Es otra forma de hacer «{familia.nombre}»?</h3>
+          <Chips nombre="Otra ejecución" opciones={['sí', 'no'] as const} valor={esEjecucion ? 'sí' : 'no'} onElegir={(v) => setEsEjecucion(v === 'sí')}
+            etiqueta={(v) => (v === 'sí' ? 'Sí, con otro equipo' : 'No, es otro ejercicio')} />
+          <p className="suave ayuda">Si lo es, aparece entre sus «Otras ejecuciones» al cambiar. Lleva su propio historial.</p>
+        </>
+      )}
 
       <h3>¿Qué trabaja?</h3>
       <ChipsMultiples nombre="Grupo muscular" opciones={GRUPOS_EJERCICIO} valores={grupos} onCambiar={cambiarGrupos} etiqueta={etiquetaGrupo} />

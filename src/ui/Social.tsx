@@ -7,7 +7,7 @@ import {
   CREDITO_SL, NIVELES, URL_SL, camposConsultaSL, etiquetaNivel, leerResultadoPegado,
   type Nivel, type Perfil, type Sexo,
 } from '../domain/fuerza';
-import { amistades, dejarAmistad, unirseConCodigo, type Amistad } from '../sync/social';
+import { amistades, dejarAmistad, progresoDeAmistad, unirseConCodigo, type Amistad, type PasoProgreso } from '../sync/social';
 import { useEstadoSync } from '../sync/cliente';
 import { Hoja } from './Chips';
 import { navegar } from './ruta';
@@ -243,6 +243,7 @@ function Amigos({ perfil, fuerza }: { perfil: Perfil | null; fuerza: FuerzaEjerc
   const [aviso, setAviso] = useState<string | null>(null);
   const [nombre, setNombre] = useState(perfil?.nombre ?? '');
   const [quitando, setQuitando] = useState<string | null>(null);
+  const [viendo, setViendo] = useState<Amistad | null>(null);
 
   const cargar = useCallback(async () => {
     try { setLista(await amistades()); setError(null); } catch (e) { setError((e as Error).message); }
@@ -326,21 +327,84 @@ function Amigos({ perfil, fuerza }: { perfil: Perfil | null; fuerza: FuerzaEjerc
       {ejercicios.size > 0 && <p className="suave">El % es frente a gente de su mismo sexo y peso, según Strength Level: así se compara entre personas distintas.</p>}
 
       {lista && lista.length > 0 && (
-        <details className="tarjeta detalle">
-          <summary>Tus amistades ({lista.length})</summary>
+        <article className="tarjeta">
+          <h2>Tus amistades ({lista.length})</h2>
           <ul className="lista">
             {lista.map((a) => (
               <li key={a.id} className="fila-split">
-                <span>{a.nombre}</span>
+                <button type="button" className="ghost amistad-nombre" onClick={() => setViendo(a)}>{a.nombre} <span className="suave">· progreso ›</span></button>
                 {quitando === a.id
                   ? <span className="acciones"><button type="button" className="ghost peligro-texto" onClick={() => void dejarAmistad(a.id).then(cargar).then(() => setQuitando(null))}>Quitar</button><button type="button" className="ghost suave-btn" onClick={() => setQuitando(null)}>No</button></span>
                   : <button type="button" className="ghost suave-btn" onClick={() => setQuitando(a.id)}>Quitar…</button>}
               </li>
             ))}
           </ul>
-        </details>
+        </article>
       )}
+      {viendo && <ProgresoHoja amistad={viendo} fuerza={fuerza} sexoPropio={perfil?.sexo ?? null} onCerrar={() => setViendo(null)} />}
     </>
+  );
+}
+
+/** «Novato → Intermedio», «+8 %» o «igual»: cómo cambió desde el nivel anterior. */
+function cambioDe(antes: Pick<PasoProgreso, 'nivel' | 'percentil'> | undefined, ahora: Pick<PasoProgreso, 'nivel' | 'percentil'>, sexo: Sexo | null): { texto: string; sube: boolean | null } | null {
+  if (!antes) return null;
+  const d = NIVELES.indexOf(ahora.nivel) - NIVELES.indexOf(antes.nivel);
+  if (d !== 0) return { texto: `${etiquetaNivel(antes.nivel, sexo)} → ${etiquetaNivel(ahora.nivel, sexo)}`, sube: d > 0 };
+  if (antes.percentil !== null && ahora.percentil !== null && antes.percentil !== ahora.percentil) {
+    const dp = ahora.percentil - antes.percentil;
+    return { texto: `${dp > 0 ? '+' : ''}${dp} %`, sube: dp > 0 };
+  }
+  return { texto: 'igual', sube: null };
+}
+
+/** Todos los niveles que anotó una amistad, por ejercicio, con los tuyos al lado cuando los hay. */
+function ProgresoHoja({ amistad, fuerza, sexoPropio, onCerrar }: { amistad: Amistad; fuerza: FuerzaEjercicio[]; sexoPropio: Sexo | null; onCerrar: () => void }) {
+  const [pasos, setPasos] = useState<PasoProgreso[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let vivo = true;
+    progresoDeAmistad(amistad.id).then((p) => { if (vivo) setPasos(p); }, (e: Error) => { if (vivo) setError(e.message); });
+    return () => { vivo = false; };
+  }, [amistad.id]);
+
+  const porEjercicio = new Map<string, PasoProgreso[]>();
+  for (const p of pasos ?? []) porEjercicio.set(p.ejercicioId, [...(porEjercicio.get(p.ejercicioId) ?? []), p]);
+  const nombreDe = (id: string, slug: string) => fuerza.find((f) => f.ejercicioId === id)?.nombre ?? slug.replace(/-/g, ' ');
+
+  return (
+    <Hoja titulo={`Progreso de ${amistad.nombre}`} onCerrar={onCerrar}>
+      {error && <p className="error" role="alert">{error}</p>}
+      {!pasos && !error && <p className="suave">Cargando…</p>}
+      {pasos && pasos.length === 0 && <p className="suave">{amistad.nombre} todavía no anotó niveles.</p>}
+      {[...porEjercicio].map(([id, lista]) => {
+        const mios = (fuerza.find((f) => f.ejercicioId === id)?.niveles ?? []).slice().reverse();
+        return (
+          <section key={id} className="progreso-ej">
+            <h3>{nombreDe(id, lista[0].slug)}</h3>
+            <ol className="linea-progreso">
+              {lista.map((p, i) => {
+                const c = cambioDe(lista[i - 1], p, amistad.sexo);
+                return (
+                  <li key={`${p.fecha}-${i}`}>
+                    <span className="suave">{fmt(p.fecha)}</span>
+                    <strong>{etiquetaNivel(p.nivel, amistad.sexo)}{p.percentil !== null ? ` · ${p.percentil} %` : ''}</strong>
+                    {p.unoRm !== null && <span className="suave">1RM {kgTxt(p.unoRm)}</span>}
+                    {c && <span className={c.sube === true ? 'ok-texto' : c.sube === false ? 'alerta-texto' : 'suave'}>{c.sube === true ? '↑ ' : c.sube === false ? '↓ ' : ''}{c.texto}</span>}
+                  </li>
+                );
+              })}
+            </ol>
+            {mios.length > 0 && (
+              <p className="suave">
+                Tú: {mios.map((n) => `${etiquetaNivel(n.nivel, sexoPropio)}${n.percentil !== null ? ` ${n.percentil} %` : ''} (${fmt(n.fecha)})`).join(' → ')}
+              </p>
+            )}
+          </section>
+        );
+      })}
+      {pasos && pasos.length > 0 && <p className="suave">Solo se ve lo que cada persona anota de Strength Level; los kilos, si eligió compartirlos.</p>}
+    </Hoja>
   );
 }
 

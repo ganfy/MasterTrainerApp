@@ -70,7 +70,7 @@ export function unoRM(kg: number, reps: number): number | null {
 }
 
 /**
- * Ejercicios del catálogo con página en Strength Level (comprobadas el 2026-12-07). `mancuernas`: cuántas se usan;
+ * Ejercicios del catálogo con página en Strength Level (comprobadas el 2026-12-07 y el 2026-12-08). `mancuernas`: cuántas se usan;
  * Strength Level pide el peso de UNA, así que el total se divide. Los que no están, o son ambiguos (curl femoral
  * sentado o tumbado, prensa horizontal o inclinada), quedan fuera hasta elegir su equivalente.
  */
@@ -93,6 +93,13 @@ export const EJERCICIOS_SL: Record<string, { slug: string; mancuernas: 0 | 1 | 2
   'ej-elevacion-lateral-polea': { slug: 'cable-lateral-raise', mancuernas: 0 },
   'ej-triceps-polea': { slug: 'tricep-pushdown', mancuernas: 0 },
   'ej-jalon': { slug: 'lat-pulldown', mancuernas: 0 },
+  // Ejecuciones alternativas del catálogo v11 (páginas comprobadas el 2026-12-08).
+  'ej-curl-femoral-tumbado': { slug: 'lying-leg-curl', mancuernas: 0 },
+  'ej-press-banca-barra': { slug: 'bench-press', mancuernas: 0 },
+  'ej-press-banca-smith': { slug: 'smith-machine-bench-press', mancuernas: 0 },
+  'ej-peso-muerto-rumano-mancuernas': { slug: 'dumbbell-romanian-deadlift', mancuernas: 2 },
+  'ej-elevacion-lateral-maquina': { slug: 'machine-lateral-raise', mancuernas: 0 },
+  'ej-remo-barra': { slug: 'bent-over-row', mancuernas: 0 },
   'ej-remo-polea': { slug: 'seated-cable-row', mancuernas: 0 },
   'ej-remo-mancuerna': { slug: 'dumbbell-row', mancuernas: 1 },
   'ej-face-pull': { slug: 'face-pull', mancuernas: 0 },

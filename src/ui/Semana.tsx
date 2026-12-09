@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { actualizarSerie, agregarSerie, cerrarDia, eliminarSerie, fechaLocal, reemplazarEjercicioDeSesion } from '../db/repo';
-import { quitarPlanFecha } from '../db/rutinas';
+import { moverDia, ponerDescanso, quitarPlanFecha } from '../db/rutinas';
 import {
-  DIAS, DIAS_CORTOS, asegurarSesionDelDia, cargaPorZona, diaDeSemana, elegirPlanFecha, elegirSesion, fechasSemana, filasDeItem,
+  DIAS, DIAS_CORTOS, asegurarSesionDelDia, planDelDia, cargaPorZona, diaDeSemana, elegirPlanFecha, elegirSesion, fechasSemana, filasDeItem,
   lunesDe, marcarMovilidad, medidaDe, planDeFecha, planEfectivo, planPorZona, prepararEjercicio, primerNumero, reemplazarEnRutina,
   diaEnPlural, extrasDelDia, quitarEjercicioDelDia, resumenDia, seriesAnteriores, sustituirEjercicioDelDia, textoSerie,
   añadirEjercicioAlDia, type ItemEfectivo,
@@ -14,7 +14,7 @@ import type { Consideracion, Ejercicio, ItemPlan, Molestia, Movilidad, PlanDia, 
 import { Chips, Hoja } from './Chips';
 import { FormaCargaHoja } from './FormaCarga';
 import { formaDe } from '../db/formas';
-import { FORMA_TOTAL, encabezadoKg, etiquetaForma, factorDe, kgTotales, totalDe, type FormaCarga } from '../domain/carga';
+import { FORMA_TOTAL, encabezadoKg, etiquetaForma, factorDe, kgTotales, totalDe, unidadDe, type Drop, type FormaCarga } from '../domain/carga';
 import { Cuerpo } from './Cuerpo';
 import { EditorDia } from './EditorDia';
 import { ElegirEjercicioHoja } from './ElegirEjercicio';
@@ -152,7 +152,9 @@ function DiaVista({ fecha, diaIdx, plan, soloFecha, hoy, sesion, series, ejercic
   const [reordenando, setReordenando] = useState(false);
   const [opciones, setOpciones] = useState(false);
   const [añadiendo, setAñadiendo] = useState(false);
+  const [moviendo, setMoviendo] = useState(false);
   const [errorFecha, setErrorFecha] = useState<string | null>(null);
+  const [avisoFecha, setAvisoFecha] = useState<string | null>(null);
   const futuro = fecha > hoy;
   const esHoy = fecha === hoy;
   const r = resumenDia(fecha, plan, ejercicios, sesion, series);
@@ -166,9 +168,18 @@ function DiaVista({ fecha, diaIdx, plan, soloFecha, hoy, sesion, series, ejercic
   const conBloques = bloques.size > 1 || (bloques.size === 1 && ![...bloques][0].trim().toLowerCase().startsWith(plan.titulo.trim().toLowerCase()));
 
   async function volverALaSemanal() {
-    try { await quitarPlanFecha(db, fecha); setErrorFecha(null); }
+    try { await quitarPlanFecha(db, fecha); setErrorFecha(null); setAvisoFecha(null); }
     catch (e) { setErrorFecha((e as Error).message); }
   }
+
+  async function descansar() {
+    try { await ponerDescanso(db, fecha); setErrorFecha(null); setAvisoFecha(null); }
+    catch (e) { setErrorFecha((e as Error).message); }
+  }
+
+  // Se puede cambiar la rutina de esta fecha (descanso, mover) si es hoy o futura y aún no tiene series.
+  const cambiable = fecha >= hoy && series.length === 0;
+  const esDescanso = soloFecha && plan.items.length === 0;
 
   async function añadir(e: Ejercicio) {
     await añadirEjercicioAlDia(db, fecha, e.id);
@@ -195,6 +206,7 @@ function DiaVista({ fecha, diaIdx, plan, soloFecha, hoy, sesion, series, ejercic
         <button type="button" className="secundario chico" aria-haspopup="dialog" onClick={() => setOpciones(true)}>Editar</button>
       </div>
       {errorFecha && <p className="error" role="alert">{errorFecha}</p>}
+      {avisoFecha && <p className="ok-texto" role="status">{avisoFecha}</p>}
 
       {r.planificadas > 0 && (
         <div className="progreso en-linea" aria-label={`Avance del día: ${r.hechas} de ${r.planificadas}`}>
@@ -202,10 +214,14 @@ function DiaVista({ fecha, diaIdx, plan, soloFecha, hoy, sesion, series, ejercic
           <span className="suave">{Math.min(r.hechas, r.planificadas)}/{r.planificadas}</span>
         </div>
       )}
-      {futuro && <p className="suave">Vista previa: podrás registrar cuando llegue el día.</p>}
+      {futuro && !esDescanso && <p className="suave">Vista previa: podrás registrar cuando llegue el día.</p>}
 
       {plan.items.length === 0 && extras.length === 0 && (
-        <p className="suave vacio-dia">{futuro ? 'Día sin rutina.' : 'Día sin rutina. Si entrenaste igual, añade lo que hiciste.'}</p>
+        <p className="suave vacio-dia">
+          {esDescanso
+            ? `Descanso solo este día. La rutina de los ${diaEnPlural(diaIdx)} sigue igual; para recuperarla, «Editar» → «Volver a la rutina».`
+            : futuro ? 'Día sin rutina.' : 'Día sin rutina. Si entrenaste igual, añade lo que hiciste.'}
+        </p>
       )}
 
       {delDia.items.map((it) => {
@@ -262,6 +278,16 @@ function DiaVista({ fecha, diaIdx, plan, soloFecha, hoy, sesion, series, ejercic
               <strong>Reordenar</strong><span className="suave">Solo este día o en la rutina.</span>
             </button>
           )}
+          {cambiable && plan.items.length > 0 && (
+            <>
+              <button type="button" className="opcion" onClick={() => { setOpciones(false); setMoviendo(true); }}>
+                <strong>Mover a otro día</strong><span className="suave">Esta rutina pasa a otra fecha y este día queda de descanso. Solo esas dos fechas.</span>
+              </button>
+              <button type="button" className="opcion" onClick={() => { setOpciones(false); void descansar(); }}>
+                <strong>Descanso solo este día</strong><span className="suave">Un feriado o un viaje: no cambia la rutina de los {diaEnPlural(diaIdx)}.</span>
+              </button>
+            </>
+          )}
           {soloFecha ? (
             <button type="button" className="opcion" onClick={() => { setOpciones(false); void volverALaSemanal(); }}>
               <strong>Volver a la rutina de los {diaEnPlural(diaIdx)}</strong><span className="suave">Quita la rutina que pusiste solo para esta fecha.</span>
@@ -279,9 +305,59 @@ function DiaVista({ fecha, diaIdx, plan, soloFecha, hoy, sesion, series, ejercic
           ayuda="Solo para este día: tu rutina no cambia." excluirIds={idsDelDia}
           onElegir={añadir} onCerrar={() => setAñadiendo(false)} />
       )}
+      {moviendo && (
+        <MoverDiaHoja fecha={fecha} hoy={hoy} titulo={plan.titulo} onCerrar={() => setMoviendo(false)}
+          onMovido={(destino, reemplazado) => {
+            setMoviendo(false); setErrorFecha(null);
+            setAvisoFecha(`«${plan.titulo}» pasa al ${fmtLargo(destino)}${reemplazado ? ` (en lugar de «${reemplazado}»)` : ''}. Este día queda de descanso.`);
+          }} />
+      )}
       {reordenando && <ReordenarDiaHoja planId={plan.id} fecha={fecha} nombreDia={DIAS[diaIdx]} lineas={delDia.items} futuro={futuro} soloFecha={soloFecha} onCerrar={() => setReordenando(false)} />}
       {cerrando && <CerrarDiaHoja fecha={fecha} sesion={sesion} onCerrar={() => setCerrando(false)} />}
     </>
+  );
+}
+
+/** Elegir a qué fecha (de hoy a dos semanas) se pasa la rutina de un día. */
+function MoverDiaHoja({ fecha, hoy, titulo, onMovido, onCerrar }: {
+  fecha: string; hoy: string; titulo: string;
+  onMovido: (destino: string, reemplazado: string | null) => void; onCerrar: () => void;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const opciones = useLiveQuery(async () => {
+    const [a, m, d] = hoy.split('-').map(Number);
+    const fechas = Array.from({ length: 15 }, (_, i) => fechaLocal(new Date(a, m - 1, d + i))).filter((f) => f !== fecha);
+    return Promise.all(fechas.map(async (f) => {
+      const [p, s] = await Promise.all([planDelDia(db, f), db.sesiones.where('fecha').equals(f).toArray()]);
+      const conSeries = s.length ? (await db.series.where('sesionId').anyOf(s.map((x) => x.id)).count()) > 0 : false;
+      return { fecha: f, titulo: p && p.items.length ? p.titulo : null, conSeries };
+    }));
+  }, [fecha, hoy]);
+
+  async function mover(destino: string) {
+    setOcupado(true); setError(null);
+    try { const r = await moverDia(db, fecha, destino); onMovido(destino, r.reemplazado); }
+    catch (e) { setError((e as Error).message); setOcupado(false); }
+  }
+
+  return (
+    <Hoja titulo={`Mover «${titulo}»`} onCerrar={onCerrar}>
+      <p className="suave">El {fmtLargo(fecha)} queda de descanso y la rutina pasa al día que elijas, solo esa vez. Se deshace con «Volver a la rutina» en cada día.</p>
+      {error && <p className="error" role="alert">{error}</p>}
+      {!opciones ? <p className="suave">Cargando…</p> : (
+        <ul className="lista-mover">
+          {opciones.map((o) => (
+            <li key={o.fecha}>
+              <button type="button" className="opcion" disabled={ocupado || o.conSeries} onClick={() => void mover(o.fecha)}>
+                <strong className="cap">{fmtLargo(o.fecha)}</strong>
+                <span className="suave">{o.conSeries ? 'Ya tiene series registradas' : o.titulo ? `Tiene «${o.titulo}»: se reemplaza` : 'Libre'}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Hoja>
   );
 }
 
@@ -395,6 +471,10 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
   const [abierta, setAbierta] = useState<boolean | null>(null);
   const [kgAMano, setKgAMano] = useState(false);
   const [ajustandoForma, setAjustandoForma] = useState(false);
+  /** Serie a la que se le está anotando un drop nuevo (dropset). */
+  const [dropDe, setDropDe] = useState<string | null>(null);
+  const [dropBorrador, setDropBorrador] = useState<Borrador>({ kg: '', reps: '' });
+  const [edicionDrop, setEdicionDrop] = useState<Record<string, Borrador>>({});
   const formaGuardada = useLiveQuery(() => formaDe(db, ejercicio.id), [ejercicio.id]);
   const forma = formaGuardada ?? FORMA_TOTAL;
 
@@ -445,6 +525,45 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
     const reps = e.reps.trim() !== '' ? Number(e.reps) : s.repeticiones;
     if (carga === s.carga && reps === s.repeticiones) return;
     try { await actualizarSerie(db, s.id, { carga, repeticiones: reps }); setError(null); }
+    catch (err) { setError((err as Error).message); }
+  }
+
+  /** Peso sugerido para un drop: un 20 % menos que el tramo anterior, redondeado a 2.5 kg o 5 lb. */
+  function kgDrop(s: Serie): number | null {
+    const previo = s.drops?.at(-1)?.carga ?? s.carga;
+    if (previo <= 0) return null;
+    const paso = unidadDe(s.forma) === 'lb' ? 5 : 2.5;
+    return Math.max(0, Math.round((previo * 0.8) / paso) * paso);
+  }
+
+  async function marcarDrop(s: Serie) {
+    const sug = kgDrop(s);
+    const carga = dropBorrador.kg.trim() !== '' ? Number(dropBorrador.kg.replace(',', '.')) : sug;
+    const reps = Number(dropBorrador.reps);
+    if (carga === null || !Number.isFinite(carga) || carga < 0) { setError('Indica el peso del drop.'); return; }
+    if (!Number.isInteger(reps) || reps < 1) { setError(medida === 'segundos' ? 'Indica los segundos del drop.' : 'Indica las repeticiones del drop.'); return; }
+    try {
+      await actualizarSerie(db, s.id, { drops: [...(s.drops ?? []), { carga, repeticiones: reps }] });
+      setDropDe(null); setDropBorrador({ kg: '', reps: '' }); setError(null);
+    } catch (e) { setError((e as Error).message); }
+  }
+
+  async function cambiarDrop(s: Serie, j: number, quitar = false) {
+    const clave = `${s.id}:${j}`;
+    const e = edicionDrop[clave];
+    setEdicionDrop(({ [clave]: _q, ...resto }) => resto);
+    const drops = [...(s.drops ?? [])];
+    if (quitar) drops.splice(j, 1);
+    else {
+      if (!e) return;
+      const d: Drop = {
+        carga: e.kg.trim() !== '' ? Number(e.kg.replace(',', '.')) : drops[j].carga,
+        repeticiones: e.reps.trim() !== '' ? Number(e.reps) : drops[j].repeticiones,
+      };
+      if (d.carga === drops[j].carga && d.repeticiones === drops[j].repeticiones) return;
+      drops[j] = d;
+    }
+    try { await actualizarSerie(db, s.id, { drops }); setError(null); }
     catch (err) { setError((err as Error).message); }
   }
 
@@ -531,12 +650,31 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
             const rotulo = <span className="n">{numero}{etiquetaLado(lado) ? <small>{etiquetaLado(lado)}</small> : null}</span>;
             if (s) {
               const e = edicion[s.id];
+              const sugDrop = dropDe === s.id ? kgDrop(s) : null;
               return (
-                <FilaHecha key={s.id} rotulo={rotulo} serie={s} medida={medida} conKg={conKg}
-                  kg={e?.kg ?? String(s.carga)} reps={e?.reps ?? String(s.repeticiones)}
-                  onCambiar={(kg, reps) => setEdicion({ ...edicion, [s.id]: { kg, reps } })}
-                  onConfirmar={() => void confirmarEdicion(s)}
-                  onQuitar={() => void eliminarSerie(db, s.id)} />
+                <Fragment key={s.id}>
+                  <FilaHecha rotulo={rotulo} serie={s} medida={medida} conKg={conKg}
+                    kg={e?.kg ?? String(s.carga)} reps={e?.reps ?? String(s.repeticiones)}
+                    onCambiar={(kg, reps) => setEdicion({ ...edicion, [s.id]: { kg, reps } })}
+                    onConfirmar={() => void confirmarEdicion(s)}
+                    onQuitar={() => void eliminarSerie(db, s.id)} />
+                  {(s.drops ?? []).map((d, j) => {
+                    const ed = edicionDrop[`${s.id}:${j}`];
+                    return (
+                      <FilaDrop key={`${s.id}-d${j}`} n={j + 1} serie={s.orden} conKg={conKg}
+                        kg={ed?.kg ?? String(d.carga)} reps={ed?.reps ?? String(d.repeticiones)}
+                        onCambiar={(kg, reps) => setEdicionDrop({ ...edicionDrop, [`${s.id}:${j}`]: { kg, reps } })}
+                        onConfirmar={() => void cambiarDrop(s, j)} onQuitar={() => void cambiarDrop(s, j, true)} />
+                    );
+                  })}
+                  {dropDe === s.id && (
+                    <FilaPendiente rotulo={<span className="n drop" aria-hidden="true">↘</span>} kg={dropBorrador.kg} reps={dropBorrador.reps} turno conKg={conKg}
+                      phKg={sugDrop !== null ? String(sugDrop) : unidadDe(s.forma)} phReps={medida === 'segundos' ? 'seg' : 'reps'}
+                      nombre={`${item.nombre}, drop de la serie ${s.orden}`}
+                      onCambiar={(kg, reps) => setDropBorrador({ kg, reps })}
+                      onMarcar={() => void marcarDrop(s)} />
+                  )}
+                </Fragment>
               );
             }
             const sug = sugerido(i);
@@ -544,7 +682,7 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
             const turno = i === series.length; // las series se registran en orden
             return (
               <FilaPendiente key={`p${i}`} rotulo={rotulo} kg={b.kg} reps={b.reps} turno={turno} conKg={conKg}
-                phKg={sug.kg !== null ? String(sug.kg) : 'kg'} phReps={sug.reps !== null ? String(sug.reps) : medida === 'segundos' ? 'seg' : 'reps'}
+                phKg={sug.kg !== null ? String(sug.kg) : unidadDe(forma)} phReps={sug.reps !== null ? String(sug.reps) : medida === 'segundos' ? 'seg' : 'reps'}
                 nombre={`${item.nombre}, serie ${numero}${etiquetaLado(lado) ? ' ' + lado : ''}`}
                 onCambiar={(kg, reps) => setBorrador({ ...borrador, [i]: { kg, reps } })}
                 onMarcar={() => void marcar(i)} />
@@ -559,6 +697,11 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
         <div className="pie-ej">
           <div className="acciones">
             <button type="button" className="ghost" onClick={() => setAdicionales(adicionales + (ejercicio.unilateral ? 2 : 1))}>＋ Serie</button>
+            {conKg && series.length > 0 && dropDe === null && (
+              <button type="button" className="ghost" title="Dropset: baja el peso sin descansar y sigue"
+                onClick={() => { setDropDe(series[series.length - 1].id); setDropBorrador({ kg: '', reps: '' }); }}>↘ Drop</button>
+            )}
+            {dropDe !== null && <button type="button" className="ghost" onClick={() => setDropDe(null)}>Cancelar drop</button>}
             {!conKg && <button type="button" className="ghost" onClick={() => setKgAMano(true)}>＋ Peso</button>}
             {conKg && <button type="button" className="ghost" onClick={() => setAjustandoForma(true)} aria-label={`Cómo anotas el peso: ${etiquetaForma(forma)}`}>⚖ {etiquetaForma(forma)}</button>}
             {/* Con series registradas el ejercicio ya no se cambia: lo hecho no se mueve a otro ejercicio. */}
@@ -597,15 +740,18 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
  * Sin series, recuerda la cuenta que se hará.
  */
 function LineaTotal({ series, forma }: { series: Serie[]; forma: FormaCarga }) {
-  const conCuenta = (f: FormaCarga | null | undefined) => !!f && (factorDe(f) !== 1 || f.base !== 0);
+  const conCuenta = (f: FormaCarga | null | undefined) => !!f && (factorDe(f) !== 1 || f.base !== 0 || unidadDe(f) === 'lb');
   const hechas = series.filter((s) => s.carga > 0 && conCuenta(s.forma));
   if (hechas.length) {
     const totales = hechas.map((s) => kgTotales(s));
     const iguales = totales.every((t) => t === totales[0]);
     const falta = hechas.some((s) => totalDe(s.carga, s.forma!).faltaBase);
+    // En libras, el total en lb solo se muestra si todas se anotaron igual (si no, mezclaría unidades).
+    const lb = hechas.every((s) => unidadDe(s.forma) === 'lb') ? hechas.map((s) => totalDe(s.carga, s.forma!).enUnidad) : null;
+    const enLb = lb && (lb.every((t) => t === lb[0]) ? `${lb[0]} lb = ` : `${lb.join(' · ')} lb = `);
     return (
       <p className="linea-total">
-        Total {iguales ? `${totales[0]} kg${hechas.length > 1 ? ' por serie' : ''}` : `${totales.join(' · ')} kg`}
+        Total {iguales ? `${enLb ?? ''}${totales[0]} kg${hechas.length > 1 ? ' por serie' : ''}` : `${enLb ?? ''}${totales.join(' · ')} kg`}
         {falta && <span className="suave"> + base sin anotar</span>}
       </p>
     );
@@ -613,7 +759,8 @@ function LineaTotal({ series, forma }: { series: Serie[]; forma: FormaCarga }) {
   if (!conCuenta(forma)) return null;
   const factor = factorDe(forma);
   const partes = [forma.base ? `${forma.base} de base` : null, factor === 1 ? null : `${factor} × lo anotado`].filter(Boolean).join(' + ');
-  return <p className="linea-total suave">Total = {partes || 'lo anotado'}{forma.base === null && forma.modo === 'lado' ? ' + base (sin anotar)' : ''}</p>;
+  const enKg = unidadDe(forma) === 'lb' ? ', en lb (se pasa a kg)' : '';
+  return <p className="linea-total suave">Total = {partes || 'lo anotado'}{forma.base === null && forma.modo === 'lado' ? ' + base (sin anotar)' : ''}{enKg}</p>;
 }
 
 function FilaHecha({ rotulo, serie, medida, conKg, kg, reps, onCambiar, onConfirmar, onQuitar }: {
@@ -630,6 +777,25 @@ function FilaHecha({ rotulo, serie, medida, conKg, kg, reps, onCambiar, onConfir
       <input className="campo num" inputMode="numeric" value={reps} aria-label={`Serie ${serie.orden}, ${medida === 'segundos' ? 'segundos' : 'repeticiones'}`}
         onChange={(e) => onCambiar(kg, e.target.value.replace(/\D/g, ''))} onBlur={onConfirmar} />
       <button type="button" className="tick on" aria-pressed="true" aria-label={`Quitar la serie ${serie.orden}`} onClick={onQuitar}>✓</button>
+    </>
+  );
+}
+
+/** Un tramo de un dropset, debajo de su serie: se corrige igual que una serie, y ✕ lo quita. */
+function FilaDrop({ n, serie, conKg, kg, reps, onCambiar, onConfirmar, onQuitar }: {
+  n: number; serie: number; conKg: boolean; kg: string; reps: string;
+  onCambiar: (kg: string, reps: string) => void; onConfirmar: () => void; onQuitar: () => void;
+}) {
+  return (
+    <>
+      <span className="n drop" aria-hidden="true">↘</span>
+      {conKg && (
+        <input className="campo num" inputMode="decimal" value={kg} aria-label={`Serie ${serie}, drop ${n}, kilos`}
+          onChange={(e) => onCambiar(e.target.value, reps)} onBlur={onConfirmar} />
+      )}
+      <input className="campo num" inputMode="numeric" value={reps} aria-label={`Serie ${serie}, drop ${n}, repeticiones`}
+        onChange={(e) => onCambiar(kg, e.target.value.replace(/\D/g, ''))} onBlur={onConfirmar} />
+      <button type="button" className="tick quitar-drop" aria-label={`Quitar el drop ${n} de la serie ${serie}`} onClick={onQuitar}>✕</button>
     </>
   );
 }

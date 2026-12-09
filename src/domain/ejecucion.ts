@@ -427,7 +427,10 @@ const PROPIAS: Record<string, Ejecucion> = {
 };
 
 // Variantes que se dibujan igual que otro ejercicio. Las que solo se parecen se marcan como genéricas.
-const REUTILIZADAS = new Set(['ej-press-banca-mancuernas', 'ej-dominada-asistida', 'ej-remo-mancuerna']);
+const REUTILIZADAS = new Set(['ej-press-banca-mancuernas', 'ej-dominada-asistida', 'ej-remo-mancuerna',
+  // Ejecuciones con otro equipo del mismo recorrido: el dibujo del principal como guía general (sin las asas ni los rodillos).
+  'ej-aperturas-posteriores-banco', 'ej-hip-thrust-smith', 'ej-hip-thrust-maquina', 'ej-hip-thrust-mancuerna',
+  'ej-peso-muerto-rumano-mancuernas', 'ej-peso-muerto-rumano-smith', 'ej-sentadilla-bulgara-smith', 'ej-press-banca-barra', 'ej-press-banca-smith']);
 PROPIAS['ej-prensa-piernas'] = PROPIAS['ej-prensa-trineo'];
 PROPIAS['ej-press-banca-mancuernas'] = PRESS_PECHO;
 PROPIAS['ej-sentadilla-goblet'] = GOBLET;
@@ -436,6 +439,12 @@ PROPIAS['ej-sentadilla-caja'] = SENTADILLA;
 PROPIAS['ej-peso-muerto-rumano'] = BISAGRA;
 PROPIAS['ej-dominada-asistida'] = JALON;
 PROPIAS['ej-remo-mancuerna'] = REMO;
+// La apertura posterior en banco inclinado es la de la máquina, con el pecho en el banco y una mancuerna en cada mano.
+PROPIAS['ej-aperturas-posteriores-banco'] = PROPIAS['ej-aperturas-posteriores'];
+for (const id of ['ej-hip-thrust-smith', 'ej-hip-thrust-maquina', 'ej-hip-thrust-mancuerna']) PROPIAS[id] = PROPIAS['ej-hip-thrust'];
+for (const id of ['ej-peso-muerto-rumano-mancuernas', 'ej-peso-muerto-rumano-smith']) PROPIAS[id] = BISAGRA;
+PROPIAS['ej-sentadilla-bulgara-smith'] = PROPIAS['ej-sentadilla-bulgara'];
+for (const id of ['ej-press-banca-barra', 'ej-press-banca-smith']) PROPIAS[id] = PRESS_PECHO;
 // Hip thrust a una pierna: el mismo recorrido que el de dos pies, con la otra pierna recogida (rodilla a 90°, muslo casi vertical).
 {
   const HT = PROPIAS['ej-hip-thrust'];
@@ -982,7 +991,7 @@ export const SIN_DIBUJO = new Set([
   'ej-flexiones', 'ej-flexiones-inclinadas', 'ej-flexiones-rodillas', 'ej-flexiones-pica',
   // tracción horizontal: el patrón es un remo sentada o inclinada; este va con el cuerpo en horizontal bajo una barra
   // y las aperturas posteriores son con los brazos abiertos en un banco inclinado o en una máquina
-  'ej-remo-invertido', 'ej-aperturas-posteriores-unilateral',
+  'ej-remo-invertido', 'ej-aperturas-posteriores-unilateral', 'ej-aperturas-posteriores-inclinada', 'ej-aperturas-posteriores-polea',
   // core en el suelo o en plancha con movimiento que el dibujo de la plancha no enseña (pendientes de dibujo propio)
   'ej-toques-talon', 'ej-crunch-bicicleta', 'ej-giro-ruso', 'ej-escaladores', 'ej-plancha-toque-hombro', 'ej-superman',
   'ej-plancha-lateral-rodillas',

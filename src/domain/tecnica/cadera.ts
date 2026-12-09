@@ -21,7 +21,7 @@ const pronaConCaderaAlta = (shin: number, R: number): Pose => ({
 export const CURL_FEMORAL: GuiaTecnica = {
   id: 'tec-curl-femoral',
   nombre: 'Curl femoral',
-  ejercicioIds: ['ej-curl-femoral', 'ej-curl-femoral-unilateral'],
+  ejercicioIds: ['ej-curl-femoral', 'ej-curl-femoral-unilateral', 'ej-curl-femoral-tumbado'],
   claves: [
     'El eje de giro de la máquina queda alineado con las rodillas; el rodillo, sobre el tendón de Aquiles, justo encima de los talones.',
     'Cadera pegada al banco durante todo el recorrido: sube los talones sin levantarla.',
@@ -74,7 +74,7 @@ const bisagra = (hip: Vec, T: number, brazo: number, extra: Partial<Pose> = {}):
 export const BISAGRA: GuiaTecnica = {
   id: 'tec-bisagra',
   nombre: 'Bisagra de cadera',
-  ejercicioIds: ['ej-peso-muerto-rumano', 'ej-peso-muerto-unilateral', 'ej-peso-muerto-trap', 'ej-swing-kettlebell'],
+  ejercicioIds: ['ej-peso-muerto-rumano', 'ej-peso-muerto-unilateral', 'ej-peso-muerto-trap', 'ej-swing-kettlebell', 'ej-peso-muerto-rumano-mancuernas', 'ej-peso-muerto-rumano-smith'],
   claves: [
     'El movimiento nace en la cadera: llévala hacia atrás como si cerraras un cajón con ella.',
     'Rodillas sueltas (ligeramente flexionadas) y quietas; el tronco baja y la cadera se va atrás.',
@@ -209,7 +209,7 @@ const thrust = (arriba: boolean, pie: number, extra: Partial<Pose> = {}): Pose =
 export const HIP_THRUST_GUIA = guiaPuente({
   id: 'tec-hip-thrust',
   nombre: 'Hip thrust',
-  ejercicioIds: ['ej-hip-thrust', 'ej-hip-thrust-unilateral'],
+  ejercicioIds: ['ej-hip-thrust', 'ej-hip-thrust-unilateral', 'ej-hip-thrust-smith', 'ej-hip-thrust-maquina', 'ej-hip-thrust-mancuerna'],
   claves: [
     'Pies a una distancia a la que, arriba, las espinillas quedan verticales.',
     'Arriba, hombros, cadera y rodillas forman una línea: llega con la cadera, no con la espalda baja.',

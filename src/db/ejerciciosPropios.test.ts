@@ -130,3 +130,17 @@ describe('añadir un ejercicio a un día', () => {
     expect(extrasDelDia(plan, (await db.sesiones.get(s.id))!, series)).toEqual(['ej-crunch', 'ej-face-pull']);
   });
 });
+
+describe('ejecuciones alternativas', () => {
+  it('un ejercicio propio puede ser otra ejecución de uno del catálogo: se guarda el principal de su familia', async () => {
+    const db = new MasterTrainerDB(`test-ejecucion-propia-${Math.random()}`);
+    await importarSemilla(db);
+    // La apertura a un brazo en polea ya es ejecución de las aperturas posteriores en máquina.
+    const e = await crearEjercicioPropio(db, {
+      nombre: 'Aperturas posteriores con banda', musculosPrimarios: ['deltoides posterior'], zonasCargadas: ['z-hombro'],
+      patron: 'tracción horizontal', tipoCarga: 'banda', unilateral: false, medida: 'repeticiones', instrucciones: '',
+      ejecucionDe: 'ej-aperturas-posteriores-unilateral',
+    });
+    expect(e.ejecucionDe).toBe('ej-aperturas-posteriores');
+  });
+});

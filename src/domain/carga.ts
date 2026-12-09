@@ -9,12 +9,21 @@
 export const MODOS_CARGA = ['total', 'lado', 'unidad'] as const;
 export type ModoCarga = (typeof MODOS_CARGA)[number];
 
+/** En qué se lee el peso en el equipo. Las cuentas (volumen, 1RM, progresión) siempre van en kilos. */
+export const UNIDADES_PESO = ['kg', 'lb'] as const;
+export type UnidadPeso = (typeof UNIDADES_PESO)[number];
+
+/** Kilos de una libra (definición internacional). */
+export const KG_POR_LB = 0.45359237;
+
 export interface FormaCarga {
   modo: ModoCarga;
   /** Cuántas mancuernas o pesas rusas a la vez (solo en «unidad»). */
   cuantas: 1 | 2;
-  /** Peso que se suma una vez (barra, trineo vacío). null: todavía no se sabe. */
+  /** Peso que se suma una vez (barra, trineo vacío), en la misma unidad que lo anotado. null: todavía no se sabe. */
   base: number | null;
+  /** Unidad de lo anotado y de la base. Ausente en las formas y series anteriores = kilos. */
+  unidad?: UnidadPeso;
 }
 
 /** Forma de cada ejercicio, elegida por la usuaria. Se sincroniza. */
@@ -38,7 +47,7 @@ export const AYUDA_MODO: Record<ModoCarga, string> = {
   unidad: 'El peso de una: base + cuántas × lo anotado',
 };
 
-/** Pesos base frecuentes, para elegir con un toque. */
+/** Pesos base frecuentes, para elegir con un toque (en la unidad de la forma). */
 export const BASES_FRECUENTES: { texto: string; kg: number }[] = [
   { texto: 'Sin base', kg: 0 },
   { texto: 'Barra 20', kg: 20 },
@@ -46,10 +55,21 @@ export const BASES_FRECUENTES: { texto: string; kg: number }[] = [
   { texto: 'Barra corta 10', kg: 10 },
 ];
 
+/** Las mismas, en un gimnasio en libras. */
+export const BASES_FRECUENTES_LB: { texto: string; kg: number }[] = [
+  { texto: 'Sin base', kg: 0 },
+  { texto: 'Barra 45', kg: 45 },
+  { texto: 'Barra 35', kg: 35 },
+  { texto: 'Barra corta 25', kg: 25 },
+];
+
+export const unidadDe = (f: FormaCarga | null | undefined): UnidadPeso => f?.unidad ?? 'kg';
+
 export function esFormaValida(f: unknown): f is FormaCarga {
   const x = f as FormaCarga;
   return !!x && MODOS_CARGA.includes(x.modo) && (x.cuantas === 1 || x.cuantas === 2)
-    && (x.base === null || (typeof x.base === 'number' && Number.isFinite(x.base) && x.base >= 0));
+    && (x.base === null || (typeof x.base === 'number' && Number.isFinite(x.base) && x.base >= 0))
+    && (x.unidad === undefined || UNIDADES_PESO.includes(x.unidad));
 }
 
 /** Por cuánto se multiplica lo anotado. */
@@ -62,12 +82,19 @@ const r1 = (n: number) => Math.round(n * 10) / 10;
 export interface Total {
   /** Kilos movidos; sin la base cuando falta. */
   kg: number;
+  /** El total en la unidad de lo anotado (igual a `kg` cuando se anota en kilos). */
+  enUnidad: number;
   /** La forma pide una base (barra, trineo) que todavía no se anotó: el total se queda corto. */
   faltaBase: boolean;
 }
 
 export function totalDe(anotado: number, f: FormaCarga = FORMA_TOTAL): Total {
-  return { kg: r1((f.base ?? 0) + factorDe(f) * anotado), faltaBase: f.base === null && f.modo === 'lado' };
+  const enUnidad = (f.base ?? 0) + factorDe(f) * anotado;
+  return {
+    kg: r1(unidadDe(f) === 'lb' ? enUnidad * KG_POR_LB : enUnidad),
+    enUnidad: r1(enUnidad),
+    faltaBase: f.base === null && f.modo === 'lado',
+  };
 }
 
 /** Kilos totales de una serie (la base que falta cuenta como 0: sirve para comparar series del mismo ejercicio). */
@@ -85,34 +112,68 @@ export function cuentaDe(anotado: number, f: FormaCarga): string {
   return partes.join(' + ');
 }
 
-/** «100 kg» o «80 kg + base». */
+/** «100 kg», «80 kg + base» o, en libras, «100 lb (45.4 kg)». */
 export function textoTotal(anotado: number, f: FormaCarga): string {
   const t = totalDe(anotado, f);
-  return t.faltaBase ? `${t.kg} kg + base` : `${t.kg} kg`;
+  const mas = t.faltaBase ? ' + base' : '';
+  return unidadDe(f) === 'lb' ? `${t.enUnidad} lb${mas} (${t.kg} kg${mas})` : `${t.kg} kg${mas}`;
 }
 
 /** Cabecera de la columna de kilos: qué número se escribe ahí. */
 export function encabezadoKg(f: FormaCarga): string {
-  if (f.modo === 'lado') return 'kg/lado';
-  if (f.modo === 'unidad' && f.cuantas === 2) return 'kg c/u';
-  return 'kg';
+  const u = unidadDe(f);
+  if (f.modo === 'lado') return `${u}/lado`;
+  if (f.modo === 'unidad' && f.cuantas === 2) return `${u} c/u`;
+  return u;
 }
 
-/** Unidad junto al número anotado en los resúmenes («40 kg/lado × 10»). */
+/** Unidad junto al número anotado en los resúmenes («40 kg/lado × 10», «50 lb × 12»). */
 export function sufijoKg(f: FormaCarga | null | undefined): string {
-  if (!f || f.modo === 'total') return 'kg';
+  if (!f) return 'kg';
+  if (f.modo === 'total') return unidadDe(f);
   return encabezadoKg(f);
 }
 
 /** Resumen de la forma para el botón del ejercicio. */
 export function etiquetaForma(f: FormaCarga): string {
-  if (f.modo === 'total') return f.base ? `Total · base ${r1(f.base)}` : 'Total';
+  const lb = unidadDe(f) === 'lb' ? ' · lb' : '';
+  if (f.modo === 'total') return (f.base ? `Total · base ${r1(f.base)}` : 'Total') + lb;
   const cabeza = f.modo === 'lado' ? 'Por lado' : f.cuantas === 2 ? '2 mancuernas' : '1 mancuerna';
-  if (f.base === null) return f.modo === 'lado' ? `${cabeza} · falta la base` : cabeza;
-  return f.base ? `${cabeza} · base ${r1(f.base)}` : cabeza;
+  if (f.base === null) return (f.modo === 'lado' ? `${cabeza} · falta la base` : cabeza) + lb;
+  return (f.base ? `${cabeza} · base ${r1(f.base)}` : cabeza) + lb;
 }
 
 export function mismaForma(a: FormaCarga | null | undefined, b: FormaCarga | null | undefined): boolean {
   const x = a ?? FORMA_TOTAL, y = b ?? FORMA_TOTAL;
-  return x.modo === y.modo && x.cuantas === y.cuantas && x.base === y.base;
+  return x.modo === y.modo && x.cuantas === y.cuantas && x.base === y.base && unidadDe(x) === unidadDe(y);
+}
+
+/** Una forma tal como se guarda: «cuantas» solo cuenta por mancuerna y la unidad va siempre escrita. */
+export function formaLimpia(f: FormaCarga): FormaCarga {
+  return { modo: f.modo, cuantas: f.modo === 'unidad' ? f.cuantas : 1, base: f.base, unidad: unidadDe(f) };
+}
+
+// ---------- Dropsets ----------
+
+/** Un tramo de un dropset: se baja el peso sin descanso y se sigue. Se anota igual que la serie (misma forma). */
+export interface Drop {
+  carga: number;
+  repeticiones: number;
+}
+
+export function esDropValido(d: unknown): d is Drop {
+  const x = d as Drop;
+  return !!x && typeof x.carga === 'number' && Number.isFinite(x.carga) && x.carga >= 0
+    && Number.isInteger(x.repeticiones) && x.repeticiones >= 1;
+}
+
+/** Volumen de una serie (kg × reps), sumando sus drops con la misma forma. */
+export function volumenSerie(s: { carga: number; repeticiones: number; forma?: FormaCarga | null; drops?: Drop[] | null }): number {
+  const forma = s.forma ?? FORMA_TOTAL;
+  return [s, ...(s.drops ?? [])].reduce((t, x) => t + totalDe(x.carga, forma).kg * x.repeticiones, 0);
+}
+
+/** Repeticiones de una serie con sus drops. */
+export function repsConDrops(s: { repeticiones: number; drops?: Drop[] | null }): number {
+  return s.repeticiones + (s.drops ?? []).reduce((t, d) => t + d.repeticiones, 0);
 }

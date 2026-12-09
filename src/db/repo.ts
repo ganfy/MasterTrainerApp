@@ -1,4 +1,5 @@
 import { TABLAS, db as dbGlobal, type MasterTrainerDB } from './db';
+import { esDropValido, formaLimpia } from '../domain/carga';
 import { CUALIDADES, MOMENTOS, LADOS, LADOS_SERIE, SENALES_ALARMA } from '../domain/listas';
 import type { Cualidad, Lado, LadoSerie, Momento, Senal } from '../domain/listas';
 import type { Molestia, Serie, Sesion } from '../domain/types';
@@ -108,7 +109,7 @@ export async function agregarSerie(db: MasterTrainerDB, d: DatosSerie): Promise<
     const previas = await db.series.where('[sesionId+ejercicioId]').equals([d.sesionId, d.ejercicioId]).count();
     // La serie guarda cómo se anotó: si luego cambia la forma del ejercicio, lo ya registrado no se reinterpreta solo.
     const f = await db.formasCarga.where('ejercicioId').equals(d.ejercicioId).first();
-    const serie: Serie = { id: uid(), orden: previas + 1, ...d, ...(f ? { forma: { modo: f.modo, cuantas: f.cuantas, base: f.base } } : {}) };
+    const serie: Serie = { id: uid(), orden: previas + 1, ...d, ...(f ? { forma: formaLimpia(f) } : {}) };
     await db.series.add(serie);
     await marcarSucio(db, 'series', serie.id);
     return serie;
@@ -133,10 +134,11 @@ export async function eliminarSerie(db: MasterTrainerDB, id: string) {
   });
 }
 
-/** Corrige la carga, las repeticiones (o segundos) o el RPE de una serie ya registrada. */
+/** Corrige la carga, las repeticiones (o segundos), el RPE o los drops de una serie ya registrada. */
 export async function actualizarSerie(
-  db: MasterTrainerDB, id: string, cambios: Partial<Pick<Serie, 'carga' | 'repeticiones' | 'rpe'>>,
+  db: MasterTrainerDB, id: string, cambios: Partial<Pick<Serie, 'carga' | 'repeticiones' | 'rpe' | 'drops'>>,
 ) {
+  if (cambios.drops != null && (!Array.isArray(cambios.drops) || cambios.drops.length > 6 || !cambios.drops.every(esDropValido))) throw new Error('Drop inválido');
   if (cambios.repeticiones !== undefined && (!Number.isInteger(cambios.repeticiones) || cambios.repeticiones < 1)) throw new Error('Repeticiones inválidas');
   if (cambios.carga !== undefined && (!Number.isFinite(cambios.carga) || cambios.carga < 0)) throw new Error('Carga inválida');
   if (cambios.rpe != null && (!Number.isInteger(cambios.rpe) || cambios.rpe < 1 || cambios.rpe > 10)) throw new Error('RPE inválido');
