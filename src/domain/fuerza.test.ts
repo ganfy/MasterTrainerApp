@@ -62,3 +62,13 @@ describe('consulta y resultado', () => {
     expect(normalizarCodigo(' ab-c 12x ')).toBe('ABC12X');
   });
 });
+
+describe('prueba real de «Ver en Strength Level» (2026-12-08)', () => {
+  // Formulario enviado desde ganfy.github.io con hip-thrust, mujer, 60 kg corporal, 60 kg × 10, 30 años.
+  // Strength Level respondió «Novice», 1RM 80 kg y 33 %: el 1RM de la app coincide y el texto copiado se lee bien.
+  it('el 1RM coincide con el suyo y el texto que devuelve se lee', () => {
+    expect(unoRM(60, 10)).toBe(80);
+    const texto = "Your Strength Level for Hip Thrust is Novice\n★★★\n\nWe estimate that your one-rep max is 80 kg\n\nYou're stronger than\n\n33% of female lifters your age weighing 60 kg";
+    expect(leerResultadoPegado(texto)).toEqual({ nivel: 'novato', percentil: 33 });
+  });
+});
