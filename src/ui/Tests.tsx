@@ -14,6 +14,7 @@ import {
 import type { Arista, Criterio, Molestia, Test, Zona } from '../domain/types';
 import { Chips, Hoja } from './Chips';
 import { EjecucionAnimada } from './Figura';
+import { MedirHoja } from './Reloj';
 import { navegar } from './ruta';
 import { usePreferencia } from './preferencias';
 
@@ -331,6 +332,8 @@ function RegistroHoja({ test, vig, zonasTest, zonas, ultima, onCerrar }: {
   const [intensidad, setIntensidad] = useState<number | null>(null);
   const [cualidad, setCualidad] = useState<Cualidad | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [midiendo, setMidiendo] = useState<Lado | null>(null);
+  const minimo = vig.criterios.find((c) => c.tipo === 'minimo');
 
   const numeros: Valores = {};
   for (const l of lados) {
@@ -375,8 +378,16 @@ function RegistroHoja({ test, vig, zonasTest, zonas, ultima, onCerrar }: {
               <span className="suave">{test.unidad === 'repeticiones' ? 'rep.' : test.unidad === 'segundos' ? 's' : test.unidad}</span>
             </div>
           )}
+          {test.unidad === 'segundos' && (
+            <button type="button" className="secundario" onClick={() => setMidiendo(l)}>⏱ Medir{l === 'central' ? '' : ` lado ${l}`}</button>
+          )}
         </div>
       ))}
+      {midiendo && (
+        <MedirHoja titulo={`${test.nombre}${midiendo === 'central' ? '' : ` · lado ${midiendo}`}`}
+          objetivo={minimo && 'valor' in minimo ? minimo.valor : null} accion="Parar"
+          onListo={(s) => { setValores((v) => ({ ...v, [midiendo]: String(s) })); setMidiendo(null); }} onCerrar={() => setMidiendo(null)} />
+      )}
       {!siNo && ultima && <p className="suave">Viene escrito el valor de la última vez: cámbialo por el de hoy.</p>}
 
       <h3>¿Te dio molestia?</h3>

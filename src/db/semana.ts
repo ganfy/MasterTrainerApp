@@ -1,3 +1,4 @@
+import { DESCANSO_MAXIMO } from '../domain/reloj';
 import type { MasterTrainerDB } from './db';
 import { sufijoKg, type Drop, type FormaCarga } from '../domain/carga';
 import { agregarEjercicio, fechaLocal, marcarSucio, uid } from './repo';
@@ -77,6 +78,9 @@ export function validarItems(items: ItemPlan[]) {
     if (it.tipo === 'ejercicio' && it.series < 1) throw new Error('Un ejercicio necesita al menos una serie');
     if (it.tipo === 'movilidad' && it.series !== 0) throw new Error('Una movilidad solo se marca como hecha');
     if (it.nota !== undefined && typeof it.nota !== 'string') throw new Error('La nota de una línea debe ser texto');
+    if (it.descanso !== undefined && (!Number.isInteger(it.descanso) || it.descanso < 0 || it.descanso > DESCANSO_MAXIMO)) {
+      throw new Error(`El descanso va de 0 a ${DESCANSO_MAXIMO} segundos`);
+    }
   }
 }
 

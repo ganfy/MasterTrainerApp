@@ -4,6 +4,7 @@ import { fechaLocal } from '../db/repo';
 import { DIAS, diaDeSemana, planDelDia, resumenDia, sesionDelDia } from '../db/semana';
 import { zonasEnAlerta } from '../domain/semaforo';
 import { Icono, type IdIcono } from './Iconos';
+import { BotonReloj } from './Reloj';
 import { navegar, type Ruta } from './ruta';
 import { useSemaforo } from './Semaforo';
 
@@ -65,7 +66,10 @@ export function Menu() {
 
   return (
     <section className="menu">
-      <h1 className="menu-titulo">Master Trainer</h1>
+      <div className="fila-split">
+        <h1 className="menu-titulo">Master Trainer</h1>
+        <BotonReloj />
+      </div>
       <Hoy />
 
       <ul className="zonas">

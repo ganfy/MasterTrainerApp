@@ -220,6 +220,8 @@ export interface ItemPlan {
   carga: string; // referencia en texto: "40 kg por lado"
   /** Indicación propia de la línea («arco 90°→45°, sin bloquear»). Ausente en las rutinas anteriores. */
   nota?: string;
+  /** Descanso entre series, en segundos. Ausente = el general del reloj; 0 = sin descanso. */
+  descanso?: number;
 }
 
 /** Rutina de un día de la semana (0 = lunes … 6 = domingo). */

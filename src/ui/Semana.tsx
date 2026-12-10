@@ -12,6 +12,9 @@ import {
 import { aplicanA } from '../domain/consideraciones';
 import type { Consideracion, Ejercicio, ItemPlan, Molestia, Movilidad, PlanDia, Serie, Sesion, Zona } from '../domain/types';
 import { Chips, Hoja } from './Chips';
+import { descansoDe, formatoTiempo, segundosDeTexto, tocaDescanso } from '../domain/reloj';
+import { MedirHoja } from './Reloj';
+import { descansoGeneral, iniciarDescanso, useDescansoGeneral } from './relojStore';
 import { FormaCargaHoja } from './FormaCarga';
 import { formaDe } from '../db/formas';
 import { FORMA_TOTAL, encabezadoKg, etiquetaForma, factorDe, kgTotales, totalDe, unidadDe, type Drop, type FormaCarga } from '../domain/carga';
@@ -422,6 +425,8 @@ function ItemMovilidad({ item, movilidad, fecha, sesion, bloqueado, semaforos, z
   semaforos: ReadonlyMap<string, ResultadoZona> | null; zonas: Zona[];
 }) {
   const [ver, setVer] = useState(false);
+  const [contando, setContando] = useState(false);
+  const segundos = segundosDeTexto(item.repeticiones);
   const hecha = !!sesion?.movilidadIds?.includes(item.refId);
   async function alternar() {
     const s = sesion ?? await asegurarSesionDelDia(db, fecha);
@@ -436,7 +441,14 @@ function ItemMovilidad({ item, movilidad, fecha, sesion, bloqueado, semaforos, z
         <span className="suave">{item.repeticiones}</span>
         {movilidad && semaforos && <AvisoMovilidad movilidad={movilidad} categoria={categoriaDe(movilidad)} semaforos={semaforos} zonas={zonas} modo="linea" />}
       </div>
+      {segundos !== null && !bloqueado && (
+        <button type="button" className="icono" aria-label={`Temporizador de ${item.nombre}`} onClick={() => setContando(true)}>⏱</button>
+      )}
       {movilidad && <BotonGuia nombre={item.nombre} onClick={() => setVer(true)} />}
+      {contando && (
+        <MedirHoja titulo={item.nombre} objetivo={segundos} cuentaAtras accion="Cerrar"
+          onListo={() => setContando(false)} onCerrar={() => setContando(false)} />
+      )}
       {ver && movilidad && <MovilidadHoja movilidad={movilidad} onCerrar={() => setVer(false)} />}
     </div>
   );
@@ -471,6 +483,9 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
   const [abierta, setAbierta] = useState<boolean | null>(null);
   const [kgAMano, setKgAMano] = useState(false);
   const [ajustandoForma, setAjustandoForma] = useState(false);
+  const [midiendo, setMidiendo] = useState(false);
+  const general = useDescansoGeneral();
+  const descanso = descansoDe(item, general);
   /** Serie a la que se le está anotando un drop nuevo (dropset). */
   const [dropDe, setDropDe] = useState<string | null>(null);
   const [dropBorrador, setDropBorrador] = useState<Borrador>({ kg: '', reps: '' });
@@ -502,18 +517,24 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
     };
   }
 
-  async function marcar(i: number) {
+  /** Solo hoy: al anotar un día pasado no hay nada que descansar. */
+  const descansar = (seriesHechas: number) => {
+    if (esHoy && tocaDescanso(ejercicio.unilateral, seriesHechas)) iniciarDescanso(descansoDe(item, descansoGeneral()), item.nombre);
+  };
+
+  async function marcar(i: number, medido?: number) {
     setError(null);
     const b = borrador[i] ?? { kg: '', reps: '' };
     const sug = sugerido(i);
     const carga = b.kg.trim() !== '' ? Number(b.kg.replace(',', '.')) : (sug.kg ?? 0);
-    const reps = b.reps.trim() !== '' ? Number(b.reps) : sug.reps;
+    const reps = medido ?? (b.reps.trim() !== '' ? Number(b.reps) : sug.reps);
     if (reps === null || !Number.isInteger(reps) || reps < 1) { setError(medida === 'segundos' ? 'Indica los segundos.' : 'Indica las repeticiones.'); return; }
     if (!Number.isFinite(carga) || carga < 0) { setError('La carga no es válida.'); return; }
     try {
       const s = await prepararEjercicio(db, fecha, ejercicio.id);
       await agregarSerie(db, { sesionId: s.id, ejercicioId: ejercicio.id, lado: ladoDe(i), carga, repeticiones: reps, rpe: null });
       setBorrador(({ [i]: _quitada, ...resto }) => resto);
+      descansar(series.length + 1);
     } catch (e) { setError((e as Error).message); }
   }
 
@@ -544,7 +565,7 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
     if (!Number.isInteger(reps) || reps < 1) { setError(medida === 'segundos' ? 'Indica los segundos del drop.' : 'Indica las repeticiones del drop.'); return; }
     try {
       await actualizarSerie(db, s.id, { drops: [...(s.drops ?? []), { carga, repeticiones: reps }] });
-      setDropDe(null); setDropBorrador({ kg: '', reps: '' }); setError(null);
+      setDropDe(null); descansar(series.length); setDropBorrador({ kg: '', reps: '' }); setError(null);
     } catch (e) { setError((e as Error).message); }
   }
 
@@ -606,6 +627,10 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
   }
 
   const diaTexto = diaEnPlural(dia);
+  // La serie que toca, para medir su aguante (solo en lo que se mide en segundos).
+  const siguiente = series.length < total ? series.length : null;
+  const ladoSiguiente = siguiente !== null && ejercicio.unilateral ? ' ' + etiquetaLado(ladoDe(siguiente)) : '';
+  const numeroSiguiente = siguiente !== null ? (ejercicio.unilateral ? Math.floor(siguiente / 2) + 1 : siguiente + 1) : 0;
   const sinSeries = series.length === 0;
   const objetivo = extra
     ? (anteriores ? `${anteriores.series.length} series la última vez` : '')
@@ -621,6 +646,7 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
           </div>
           <span className="suave linea-obj">
             {objetivo && <strong className="objetivo">{objetivo}</strong>}
+            {descanso > 0 && item.descanso !== undefined && <> · descanso {formatoTiempo(descanso * 1000)}</>}
             {anteriores
               ? <> Antes ({fmtCorto(anteriores.fecha)}): {resumenSeries(anteriores.series, medida)}</>
               : item.carga ? <> Ref.: {item.carga}</> : !objetivo ? <> Primera vez</> : null}
@@ -691,6 +717,9 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
         </div>
       )}
       {!bloqueado && conKg && <LineaTotal series={series} forma={forma} />}
+      {!bloqueado && medida === 'segundos' && siguiente !== null && (
+        <button type="button" className="secundario" onClick={() => setMidiendo(true)}>⏱ Medir serie {numeroSiguiente}{ladoSiguiente}</button>
+      )}
       {error && <p className="error" role="alert">{error}</p>}
 
       {!bloqueado && (
@@ -713,6 +742,10 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
           <MolestiasEjercicio sesionId={sesion?.id ?? null} ejercicio={ejercicio} zonas={zonas} pedir={completo && !molestiaAnotada}
             asegurarSesion={async () => (await prepararEjercicio(db, fecha, ejercicio.id)).id} />
         </div>
+      )}
+      {midiendo && siguiente !== null && (
+        <MedirHoja titulo={`${item.nombre} · serie ${numeroSiguiente}${ladoSiguiente}`} objetivo={segundosDeTexto(item.repeticiones) ?? refReps}
+          onListo={(s) => { setMidiendo(false); void marcar(siguiente, s); }} onCerrar={() => setMidiendo(false)} />
       )}
       {detalle && <EjercicioHoja ejercicio={ejercicio} onCerrar={() => setDetalle(false)} />}
       {ajustandoForma && (

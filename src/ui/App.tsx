@@ -15,6 +15,7 @@ import { Menu } from './Menu';
 import { Molestias } from './Molestias';
 import { Patrones } from './Patrones';
 import { Prehab } from './Prehab';
+import { BotonReloj, RelojGlobal } from './Reloj';
 import { Rutinas } from './Rutinas';
 import { navegar, useRuta, type PestañaEntrenamiento, type PestañaPrehab } from './ruta';
 import { Semana } from './Semana';
@@ -36,6 +37,7 @@ function BarraZona({ titulo }: { titulo: string }) {
     <header className="barra-zona">
       <button type="button" className="atras" onClick={() => navegar({ zona: 'menu' })} aria-label="Volver al menú principal">‹ Menú</button>
       <span className="zona-nombre">{titulo}</span>
+      <BotonReloj />
     </header>
   );
 }
@@ -132,6 +134,7 @@ export function App() {
           </nav>
         </>
       )}
+      <RelojGlobal />
       {descargo === null && <Descargo onAceptar={() => undefined} />}
     </>
   );

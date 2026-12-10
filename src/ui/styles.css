@@ -799,3 +799,23 @@ textarea.campo { resize: vertical; line-height: 1.4; }
 .linea-progreso { list-style: none; margin: 0; padding: 0 0 0 .9rem; border-left: 2px solid var(--linea); display: grid; gap: .45rem; }
 .linea-progreso li { display: flex; flex-wrap: wrap; gap: .2rem .6rem; align-items: baseline; position: relative; }
 .linea-progreso li::before { content: ''; position: absolute; left: calc(-.9rem - 5px); top: .45em; width: 8px; height: 8px; border-radius: 50%; background: var(--acento); }
+
+/* ---------- Reloj (cronómetro, temporizador, descansos y aguantes) ---------- */
+.boton-reloj { margin-left: auto; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--acento); font-size: 1.35rem; }
+.barra-reloj { position: fixed; left: .6rem; right: .6rem; bottom: calc(64px + env(safe-area-inset-bottom)); max-width: 620px; margin: 0 auto; z-index: 15;
+  display: flex; align-items: center; gap: .3rem; padding: .3rem .4rem; background: var(--papel); border: 1px solid var(--acento); border-radius: var(--radio); box-shadow: 0 6px 20px rgba(0, 0, 0, .5); }
+.barra-reloj > button { min-width: 44px; padding: 0 .5rem; }
+.barra-reloj .reloj-abrir { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: .6rem; border: 0; background: none; text-align: left; }
+.reloj-abrir strong { font-family: var(--display); font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.reloj-abrir span { color: var(--suave); font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barra-reloj.fin { border-color: var(--hecho); background: var(--hecho-suave); }
+.barra-reloj.fin strong { color: var(--hecho); }
+.reloj-grande { font-family: var(--display); font-weight: 700; font-size: 5rem; line-height: 1; text-align: center; margin: .6rem 0 .2rem; font-variant-numeric: tabular-nums; }
+.reloj-grande.fin { color: var(--hecho); }
+.centrado { text-align: center; }
+.reloj-propio { display: grid; grid-template-columns: 1fr 1fr auto; gap: .4rem; margin-top: .4rem; }
+.velo.medir { z-index: 30; }
+.gigante { min-height: 96px; font-size: 1.3rem; }
+.registro-lado > .secundario { width: 100%; margin-top: .4rem; }
+.descanso-todos { display: grid; gap: .4rem; }
+body:has(.barra-reloj) .contenedor { padding-bottom: 9.5rem; }

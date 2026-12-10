@@ -340,6 +340,7 @@ export const CONDICIONES: Condicion[] = [
       'ej-curl-femoral': ['Los isquios tiran del tendón: recorrido controlado, bajada lenta y pies en posición neutra. No lo juntes el mismo día con otro ejercicio fuerte de isquios.'],
       'ej-curl-isquios-deslizante': ['Los isquios tiran del tendón: baja lento y sube la dificultad poco a poco.'],
       ...para(['ej-aduccion-maquina', 'ej-aduccion-polea'], ['El grácil es parte de la inserción: empieza ligero, sin pasar de lo que controlas, y sube solo si la cara interna de la rodilla no responde.']),
+      'ej-arrastre-zancada-lateral': ['Trabaja el grácil, parte de la inserción: peso ligero, arrastre lento y para si la cara interna de la rodilla responde.'],
       'ej-elevacion-piernas': ['Los flexores de cadera incluyen al sartorio, que forma parte de la inserción: empieza ligero y sin rotar la pierna hacia fuera.'],
     },
     animacion: {

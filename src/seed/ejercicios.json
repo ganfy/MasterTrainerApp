@@ -5695,5 +5695,47 @@
     "generadoPorModelo": true,
     "medida": "repeticiones",
     "ejecucionDe": "ej-patada-gluteo"
+  },
+  {
+    "id": "ej-arrastre-zancada-lateral",
+    "nombre": "Arrastre con el pie en zancada lateral",
+    "patron": "aislamiento",
+    "musculosPrimarios": [
+      "aductores"
+    ],
+    "musculosSecundarios": [
+      "cuádriceps",
+      "glúteo mayor"
+    ],
+    "zonasCargadas": [
+      "z-ingle",
+      "z-cadera",
+      "z-rodilla"
+    ],
+    "tipoCarga": "externa libre",
+    "equipo": [
+      "kettlebell o disco"
+    ],
+    "contraindicadoEn": [
+      "z-ingle"
+    ],
+    "progresion": [],
+    "regresion": [],
+    "sustitutos": [
+      "ej-aduccion-polea",
+      "ej-aduccion-maquina",
+      "ej-zancada-lateral"
+    ],
+    "unilateral": true,
+    "instrucciones": "En zancada lateral, con una pierna flexionada y la otra estirada, engancha la kettlebell o el disco con la cara interna del pie estirado. Arrástralo despacio por el suelo hacia ti, apretando la cara interna del muslo, sin mover la cadera ni dejar que la rodilla flexionada se cierre. Devuélvelo con control. Cuenta las repeticiones de la pierna que arrastra.",
+    "fuente": "por completar",
+    "origen": "investigación",
+    "estado": "borrador",
+    "confianza": "bajo",
+    "aplicaA": "general",
+    "revisadoPor": null,
+    "fechaRevision": null,
+    "generadoPorModelo": true,
+    "medida": "repeticiones"
   }
 ]

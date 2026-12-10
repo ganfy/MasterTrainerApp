@@ -7,6 +7,7 @@ import { aplicanA } from '../domain/consideraciones';
 import { rutinaInicial } from '../seed/importar';
 import { ETIQUETA_CATEGORIA, categoriaDe } from '../domain/prehab';
 import type { Consideracion, Ejercicio, ItemPlan, Movilidad, PlanDia, Rutina } from '../domain/types';
+import { DESCANSOS, DESCANSO_MAXIMO, formatoTiempo } from '../domain/reloj';
 import { Hoja } from './Chips';
 import { NotasLinea } from './NotasLinea';
 import { ReemplazarHoja } from './Reemplazar';
@@ -108,6 +109,21 @@ function EditorLineas({ titulo: tituloHoja, aviso, etiquetaNombre, inicial, conE
         </label>
       )}
 
+      {items.some((i) => i.tipo === 'ejercicio') && (
+        <div className="descanso-todos">
+          <span className="suave">Mismo descanso en todos los ejercicios:</span>
+          <div className="chips">
+            {DESCANSOS.map((s) => {
+              const puesto = items.every((i) => i.tipo !== 'ejercicio' || i.descanso === s);
+              return (
+                <button key={s} type="button" className={'chip' + (puesto ? ' on' : '')} aria-pressed={puesto}
+                  onClick={() => setItems(items.map((i) => (i.tipo === 'ejercicio' ? { ...i, descanso: s } : i)))}>{formatoTiempo(s * 1000)}</button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {items.map((it, idx) => {
         const ej = it.tipo === 'ejercicio' ? ejercicios.find((e) => e.id === it.refId) : undefined;
         const afectan = ej ? aplicanA(ej, consideraciones) : [];
@@ -134,6 +150,15 @@ function EditorLineas({ titulo: tituloHoja, aviso, etiquetaNombre, inicial, conE
                 <input className="campo" value={it.repeticiones} placeholder="12-16" onChange={(e) => cambiar(it.id, { repeticiones: e.target.value })} />
               </label>
             </div>
+            {it.tipo === 'ejercicio' && (
+              <label className="formulario">Descanso entre series (segundos)
+                <input className="campo" inputMode="numeric" value={it.descanso ?? ''} placeholder="El general del reloj"
+                  onChange={(e) => {
+                    const n = e.target.value.replace(/\D/g, '');
+                    cambiar(it.id, { descanso: n === '' ? undefined : Math.min(DESCANSO_MAXIMO, Number(n)) });
+                  }} />
+              </label>
+            )}
             {it.tipo === 'ejercicio' && (
               <label className="formulario">Carga de referencia
                 <input className="campo" value={it.carga} placeholder="40 kg por lado" onChange={(e) => cambiar(it.id, { carga: e.target.value })} />
