@@ -17,6 +17,7 @@ import { MedirHoja } from './Reloj';
 import { descansoGeneral, iniciarDescanso, useDescansoGeneral } from './relojStore';
 import { FormaCargaHoja } from './FormaCarga';
 import { formaDe } from '../db/formas';
+import { MAX_EXTRAS, TIPOS_EXTRA, textoExtra, type ExtraSerie, type TipoExtra } from '../domain/extras';
 import { FORMA_TOTAL, encabezadoKg, etiquetaForma, factorDe, kgTotales, totalDe, unidadDe, type Drop, type FormaCarga } from '../domain/carga';
 import { Cuerpo } from './Cuerpo';
 import { EditorDia } from './EditorDia';
@@ -37,7 +38,7 @@ const fmtLargo = (f: string) =>
   new Date(`${f}T00:00:00`).toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
 
 /** «3 × 40 kg × 12» si todas las series son iguales; si no, cada una («40 kg × 12 · 35 kg × 10»). */
-export function resumenSeries(series: Pick<Serie, 'carga' | 'repeticiones' | 'forma'>[], medida: 'repeticiones' | 'segundos'): string {
+export function resumenSeries(series: Pick<Serie, 'carga' | 'repeticiones' | 'forma' | 'drops' | 'extras'>[], medida: 'repeticiones' | 'segundos'): string {
   if (!series.length) return '';
   const textos = series.map((s) => textoSerie(s, medida));
   return textos.every((t) => t === textos[0]) ? `${series.length} × ${textos[0]}` : textos.join(' · ');
@@ -490,6 +491,11 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
   const [dropDe, setDropDe] = useState<string | null>(null);
   const [dropBorrador, setDropBorrador] = useState<Borrador>({ kg: '', reps: '' });
   const [edicionDrop, setEdicionDrop] = useState<Record<string, Borrador>>({});
+  /** Serie a la que se le están anotando pulsos o isométrico (extras). */
+  const [extraDe, setExtraDe] = useState<string | null>(null);
+  const [extraTipo, setExtraTipo] = useState<TipoExtra>('pulsos');
+  const [extraCant, setExtraCant] = useState('');
+  const [edicionExtra, setEdicionExtra] = useState<Record<string, string>>({});
   const formaGuardada = useLiveQuery(() => formaDe(db, ejercicio.id), [ejercicio.id]);
   const forma = formaGuardada ?? FORMA_TOTAL;
 
@@ -585,6 +591,32 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
       drops[j] = d;
     }
     try { await actualizarSerie(db, s.id, { drops }); setError(null); }
+    catch (err) { setError((err as Error).message); }
+  }
+
+  async function marcarExtra(s: Serie) {
+    const cantidad = Number(extraCant);
+    if (!Number.isInteger(cantidad) || cantidad < 1) { setError(extraTipo === 'pulsos' ? 'Indica cuántos pulsos.' : 'Indica los segundos del isométrico.'); return; }
+    if ((s.extras ?? []).length >= MAX_EXTRAS) { setError(`Máximo ${MAX_EXTRAS} extras por serie.`); return; }
+    try {
+      await actualizarSerie(db, s.id, { extras: [...(s.extras ?? []), { tipo: extraTipo, cantidad }] });
+      setExtraDe(null); setExtraCant(''); setError(null);
+    } catch (e) { setError((e as Error).message); }
+  }
+
+  async function cambiarExtra(s: Serie, j: number, quitar = false) {
+    const clave = `${s.id}:${j}`;
+    const e = edicionExtra[clave];
+    setEdicionExtra(({ [clave]: _q, ...resto }) => resto);
+    const extras: ExtraSerie[] = [...(s.extras ?? [])];
+    if (quitar) extras.splice(j, 1);
+    else {
+      if (e === undefined || e.trim() === '') return;
+      const cantidad = Number(e);
+      if (cantidad === extras[j].cantidad) return;
+      extras[j] = { ...extras[j], cantidad };
+    }
+    try { await actualizarSerie(db, s.id, { extras }); setError(null); }
     catch (err) { setError((err as Error).message); }
   }
 
@@ -693,6 +725,19 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
                         onConfirmar={() => void cambiarDrop(s, j)} onQuitar={() => void cambiarDrop(s, j, true)} />
                     );
                   })}
+                  {(s.extras ?? []).map((x, j) => {
+                    const ed = edicionExtra[`${s.id}:${j}`];
+                    return (
+                      <FilaExtra key={`${s.id}-x${j}`} extra={x} serie={s.orden} conKg={conKg}
+                        cantidad={ed ?? String(x.cantidad)}
+                        onCambiar={(c) => setEdicionExtra({ ...edicionExtra, [`${s.id}:${j}`]: c })}
+                        onConfirmar={() => void cambiarExtra(s, j)} onQuitar={() => void cambiarExtra(s, j, true)} />
+                    );
+                  })}
+                  {extraDe === s.id && (
+                    <FilaExtraNueva tipo={extraTipo} cantidad={extraCant} conKg={conKg} serie={s.orden}
+                      onTipo={setExtraTipo} onCambiar={setExtraCant} onMarcar={() => void marcarExtra(s)} />
+                  )}
                   {dropDe === s.id && (
                     <FilaPendiente rotulo={<span className="n drop" aria-hidden="true">↘</span>} kg={dropBorrador.kg} reps={dropBorrador.reps} turno conKg={conKg}
                       phKg={sugDrop !== null ? String(sugDrop) : unidadDe(s.forma)} phReps={medida === 'segundos' ? 'seg' : 'reps'}
@@ -728,9 +773,14 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
             <button type="button" className="ghost" onClick={() => setAdicionales(adicionales + (ejercicio.unilateral ? 2 : 1))}>＋ Serie</button>
             {conKg && series.length > 0 && dropDe === null && (
               <button type="button" className="ghost" title="Dropset: baja el peso sin descansar y sigue"
-                onClick={() => { setDropDe(series[series.length - 1].id); setDropBorrador({ kg: '', reps: '' }); }}>↘ Drop</button>
+                onClick={() => { setExtraDe(null); setDropDe(series[series.length - 1].id); setDropBorrador({ kg: '', reps: '' }); }}>↘ Drop</button>
             )}
             {dropDe !== null && <button type="button" className="ghost" onClick={() => setDropDe(null)}>Cancelar drop</button>}
+            {series.length > 0 && extraDe === null && (
+              <button type="button" className="ghost" title="Pulsos o isométrico al final de la serie, sin descansar"
+                onClick={() => { setDropDe(null); setExtraDe(series[series.length - 1].id); setExtraTipo('pulsos'); setExtraCant(''); }}>＋ Pulsos / isométrico</button>
+            )}
+            {extraDe !== null && <button type="button" className="ghost" onClick={() => setExtraDe(null)}>Cancelar extra</button>}
             {!conKg && <button type="button" className="ghost" onClick={() => setKgAMano(true)}>＋ Peso</button>}
             {conKg && <button type="button" className="ghost" onClick={() => setAjustandoForma(true)} aria-label={`Cómo anotas el peso: ${etiquetaForma(forma)}`}>⚖ {etiquetaForma(forma)}</button>}
             {/* Con series registradas el ejercicio ya no se cambia: lo hecho no se mueve a otro ejercicio. */}
@@ -739,6 +789,7 @@ function ItemEjercicio({ item, ejercicio, fecha, sesion, series, zonas, bloquead
             {extra && sinSeries && molestias.length === 0 && <button type="button" className="ghost peligro-texto" onClick={() => void quitar()}>Quitar</button>}
             {completo && <button type="button" className="ghost suave-btn" onClick={() => setAbierta(false)}>Plegar</button>}
           </div>
+          {series.length > 0 && <AyudaTiposDeSerie />}
           <MolestiasEjercicio sesionId={sesion?.id ?? null} ejercicio={ejercicio} zonas={zonas} pedir={completo && !molestiaAnotada}
             asegurarSesion={async () => (await prepararEjercicio(db, fecha, ejercicio.id)).id} />
         </div>
@@ -830,6 +881,65 @@ function FilaDrop({ n, serie, conKg, kg, reps, onCambiar, onConfirmar, onQuitar 
         onChange={(e) => onCambiar(kg, e.target.value.replace(/\D/g, ''))} onBlur={onConfirmar} />
       <button type="button" className="tick quitar-drop" aria-label={`Quitar el drop ${n} de la serie ${serie}`} onClick={onQuitar}>✕</button>
     </>
+  );
+}
+
+/** Un extra (pulsos o isométrico) debajo de su serie: se corrige la cantidad, y ✕ lo quita. */
+function FilaExtra({ extra, serie, conKg, cantidad, onCambiar, onConfirmar, onQuitar }: {
+  extra: ExtraSerie; serie: number; conKg: boolean; cantidad: string;
+  onCambiar: (c: string) => void; onConfirmar: () => void; onQuitar: () => void;
+}) {
+  const info = TIPOS_EXTRA.find((t) => t.tipo === extra.tipo)!;
+  return (
+    <>
+      <span className="n drop" aria-hidden="true">＋</span>
+      {conKg && <span className="etiqueta-extra">{info.nombre}</span>}
+      <input className="campo num" inputMode="numeric" value={cantidad} placeholder={info.unidad}
+        aria-label={`Serie ${serie}, ${textoExtra({ ...extra, cantidad: Number(cantidad) || extra.cantidad })}: ${extra.tipo === 'pulsos' ? 'pulsos' : 'segundos de isométrico'}`}
+        onChange={(e) => onCambiar(e.target.value.replace(/\D/g, ''))} onBlur={onConfirmar} />
+      <button type="button" className="tick quitar-drop" aria-label={`Quitar ${info.nombre.toLowerCase()} de la serie ${serie}`} onClick={onQuitar}>✕</button>
+    </>
+  );
+}
+
+/** Fila para anotar un extra nuevo: se elige el tipo (pulsos o isométrico) y la cantidad. */
+function FilaExtraNueva({ tipo, cantidad, conKg, serie, onTipo, onCambiar, onMarcar }: {
+  tipo: TipoExtra; cantidad: string; conKg: boolean; serie: number;
+  onTipo: (t: TipoExtra) => void; onCambiar: (c: string) => void; onMarcar: () => void;
+}) {
+  const info = TIPOS_EXTRA.find((t) => t.tipo === tipo)!;
+  return (
+    <>
+      <div className="selector-extra" role="group" aria-label={`Tipo de extra de la serie ${serie}`}>
+        {TIPOS_EXTRA.map((t) => (
+          <button key={t.tipo} type="button" className={'chip' + (t.tipo === tipo ? ' on' : '')} aria-pressed={t.tipo === tipo}
+            onClick={() => onTipo(t.tipo)}>{t.nombre}</button>
+        ))}
+        <span className="suave">{info.ayuda}</span>
+      </div>
+      <span className="n drop" aria-hidden="true">＋</span>
+      {conKg && <span className="etiqueta-extra">{tipo === 'pulsos' ? 'Pulsos' : 'Segundos'}</span>}
+      <input className="campo num" inputMode="numeric" value={cantidad} placeholder={tipo === 'pulsos' ? 'pulsos' : 'seg'}
+        aria-label={`Serie ${serie}, ${tipo === 'pulsos' ? 'cuántos pulsos' : 'segundos de isométrico'}`}
+        onChange={(e) => onCambiar(e.target.value.replace(/\D/g, ''))} />
+      <button type="button" className="tick turno" aria-pressed="false"
+        aria-label={`Anotar ${info.nombre.toLowerCase()} en la serie ${serie}`} onClick={onMarcar} />
+    </>
+  );
+}
+
+/** Cómo se anotan los dropsets, los pulsos y el isométrico. */
+function AyudaTiposDeSerie() {
+  return (
+    <details className="ayuda-series">
+      <summary>¿Cómo anoto dropsets, pulsos o isométrico?</summary>
+      <p><strong>↘ Drop (dropset).</strong> Terminas la serie, bajas el peso sin descansar y haces más repeticiones. Marca la serie normal, pulsa
+        «↘ Drop», anota el peso nuevo (te sugiero un 20 % menos) y las repeticiones. Puedes encadenar hasta 6 y se anotan debajo de la serie.</p>
+      <p><strong>＋ Pulsos / isométrico.</strong> Se hacen al final de las repeticiones, con el mismo peso y sin descansar. Marca la serie, pulsa
+        «＋ Pulsos / isométrico», elige el tipo y anota cuántos pulsos o cuántos segundos. Ejemplo: 10 reps + 10 pulsos + 10 s de isométrico es <em>una</em> serie.</p>
+      <p>Si en otra serie solo haces repeticiones + isométrico, o solo repeticiones, anótala sin los extras que no hiciste: cada serie lleva los suyos.
+        Los pulsos y el isométrico no suman al volumen (kg × repeticiones).</p>
+    </details>
   );
 }
 

@@ -1,5 +1,6 @@
 import { TABLAS, db as dbGlobal, type MasterTrainerDB } from './db';
 import { esDropValido, formaLimpia } from '../domain/carga';
+import { sonExtrasValidos } from '../domain/extras';
 import { CUALIDADES, MOMENTOS, LADOS, LADOS_SERIE, SENALES_ALARMA } from '../domain/listas';
 import type { Cualidad, Lado, LadoSerie, Momento, Senal } from '../domain/listas';
 import type { Molestia, Serie, Sesion } from '../domain/types';
@@ -134,11 +135,12 @@ export async function eliminarSerie(db: MasterTrainerDB, id: string) {
   });
 }
 
-/** Corrige la carga, las repeticiones (o segundos), el RPE o los drops de una serie ya registrada. */
+/** Corrige la carga, las repeticiones (o segundos), el RPE, los drops o los extras (pulsos, isométrico) de una serie ya registrada. */
 export async function actualizarSerie(
-  db: MasterTrainerDB, id: string, cambios: Partial<Pick<Serie, 'carga' | 'repeticiones' | 'rpe' | 'drops'>>,
+  db: MasterTrainerDB, id: string, cambios: Partial<Pick<Serie, 'carga' | 'repeticiones' | 'rpe' | 'drops' | 'extras'>>,
 ) {
   if (cambios.drops != null && (!Array.isArray(cambios.drops) || cambios.drops.length > 6 || !cambios.drops.every(esDropValido))) throw new Error('Drop inválido');
+  if (cambios.extras != null && !sonExtrasValidos(cambios.extras)) throw new Error('Extra inválido');
   if (cambios.repeticiones !== undefined && (!Number.isInteger(cambios.repeticiones) || cambios.repeticiones < 1)) throw new Error('Repeticiones inválidas');
   if (cambios.carga !== undefined && (!Number.isFinite(cambios.carga) || cambios.carga < 0)) throw new Error('Carga inválida');
   if (cambios.rpe != null && (!Number.isInteger(cambios.rpe) || cambios.rpe < 1 || cambios.rpe > 10)) throw new Error('RPE inválido');

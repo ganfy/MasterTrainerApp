@@ -3,6 +3,7 @@ import type {
   Medida, MomentoPrehab, Origen, OrigenDato, Patron, Senal, TipoArista, TipoCarga, TipoConsideracion, TipoItemPlan, TipoRegla, UnidadTest,
 } from './listas';
 import type { Drop, FormaCarga } from './carga';
+import type { ExtraSerie } from './extras';
 
 export interface Trazabilidad {
   fuente: string; // URL, "terapia personal" o "por completar" (solo en borrador)
@@ -87,6 +88,8 @@ export interface Serie {
   forma?: FormaCarga | null;
   /** Dropset: tramos que siguieron sin descanso, con menos peso (misma forma). Ausente o vacío = serie normal. */
   drops?: Drop[] | null;
+  /** Pulsos o isométrico al final de las repeticiones, con el mismo peso y sin descanso. Ausente o vacío = serie normal. */
+  extras?: ExtraSerie[] | null;
 }
 
 export interface Molestia {

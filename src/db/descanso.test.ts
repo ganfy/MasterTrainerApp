@@ -70,4 +70,19 @@ describe('descanso y mover un día', () => {
     expect((await db.series.get(serie.id))!.drops).toEqual([{ carga: 30, repeticiones: 8 }]);
     await expect(actualizarSerie(db, serie.id, { drops: [{ carga: 30, repeticiones: 0 }] })).rejects.toThrow('Drop inválido');
   });
+
+  it('los extras (pulsos, isométrico) se guardan en la serie, conviven con drops y se validan', async () => {
+    const s = await asegurarSesionDelDia(db, '2026-12-08', HOY);
+    const serie = await agregarSerie(db, { sesionId: s.id, ejercicioId: 'ej-extension-cuadriceps', lado: 'ambos', carga: 40, repeticiones: 10, rpe: null });
+    const extras = [{ tipo: 'pulsos' as const, cantidad: 10 }, { tipo: 'isometrico' as const, cantidad: 10 }];
+    await actualizarSerie(db, serie.id, { extras });
+    await actualizarSerie(db, serie.id, { drops: [{ carga: 30, repeticiones: 8 }] });
+    const guardada = (await db.series.get(serie.id))!;
+    expect(guardada.extras).toEqual(extras);
+    expect(guardada.drops).toEqual([{ carga: 30, repeticiones: 8 }]);
+    await actualizarSerie(db, serie.id, { extras: [extras[1]] });
+    expect((await db.series.get(serie.id))!.extras).toEqual([extras[1]]);
+    await expect(actualizarSerie(db, serie.id, { extras: [{ tipo: 'pulsos', cantidad: 0 }] })).rejects.toThrow('Extra inválido');
+    await expect(actualizarSerie(db, serie.id, { extras: [{ tipo: 'salto' as never, cantidad: 3 }] })).rejects.toThrow('Extra inválido');
+  });
 });

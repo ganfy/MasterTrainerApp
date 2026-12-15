@@ -1,6 +1,7 @@
 import { DESCANSO_MAXIMO } from '../domain/reloj';
 import type { MasterTrainerDB } from './db';
 import { sufijoKg, type Drop, type FormaCarga } from '../domain/carga';
+import { textoExtra, type ExtraSerie } from '../domain/extras';
 import { agregarEjercicio, fechaLocal, marcarSucio, uid } from './repo';
 import type { LadoSerie, Medida } from '../domain/listas';
 import type { Ejercicio, ItemPlan, PlanDia, PlanFecha, Serie, Sesion, Sustitucion } from '../domain/types';
@@ -197,12 +198,13 @@ export async function prepararEjercicio(db: MasterTrainerDB, fecha: string, ejer
 
 /**
  * "22.5 kg × 10", "40 kg/lado × 10" (lo anotado, con cómo se anotó), "12 reps" (sin carga) o "30 s".
- * Un dropset sigue con sus tramos: "40 kg × 10 ↘ 30 × 8 ↘ 20 × 6".
+ * Los extras se suman con «+»: "60 kg × 10 + 10 pulsos + 10 s isométrico". Un dropset sigue con sus tramos: "40 kg × 10 ↘ 30 × 8 ↘ 20 × 6".
  */
-export function textoSerie(s: Pick<Serie, 'carga' | 'repeticiones'> & { forma?: FormaCarga | null; drops?: Drop[] | null }, medida: Medida): string {
+export function textoSerie(s: Pick<Serie, 'carga' | 'repeticiones'> & { forma?: FormaCarga | null; drops?: Drop[] | null; extras?: ExtraSerie[] | null }, medida: Medida): string {
   const valor = medida === 'segundos' ? `${s.repeticiones} s` : String(s.repeticiones);
   const base = s.carga > 0 ? `${s.carga} ${sufijoKg(s.forma)} × ${valor}` : medida === 'segundos' ? valor : `${s.repeticiones} reps`;
-  return [base, ...(s.drops ?? []).map((d) => `${d.carga} × ${d.repeticiones}`)].join(' ↘ ');
+  const conExtras = [base, ...(s.extras ?? []).map(textoExtra)].join(' + ');
+  return [conExtras, ...(s.drops ?? []).map((d) => `${d.carga} × ${d.repeticiones}`)].join(' ↘ ');
 }
 
 export async function marcarMovilidad(db: MasterTrainerDB, sesionId: string, movilidadId: string, hecha: boolean) {

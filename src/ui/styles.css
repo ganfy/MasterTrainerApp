@@ -819,3 +819,11 @@ textarea.campo { resize: vertical; line-height: 1.4; }
 .registro-lado > .secundario { width: 100%; margin-top: .4rem; }
 .descanso-todos { display: grid; gap: .4rem; }
 body:has(.barra-reloj) .contenedor { padding-bottom: 9.5rem; }
+
+/* Extras de una serie (pulsos, isométrico) y ayuda de tipos de serie */
+.filas-serie .etiqueta-extra { font-size: .8rem; color: var(--suave); text-align: center; }
+.filas-serie .selector-extra { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.filas-serie .selector-extra .suave { flex-basis: 100%; font-size: .8rem; }
+.ayuda-series { font-size: .85rem; margin-top: .4rem; }
+.ayuda-series summary { cursor: pointer; color: var(--suave); }
+.ayuda-series p { margin: .4rem 0 0; line-height: 1.4; }
