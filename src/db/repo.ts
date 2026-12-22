@@ -1,7 +1,7 @@
 import { TABLAS, db as dbGlobal, type MasterTrainerDB } from './db';
 import { esDropValido, formaLimpia } from '../domain/carga';
 import { sonExtrasValidos } from '../domain/extras';
-import { CUALIDADES, MOMENTOS, LADOS, LADOS_SERIE, SENALES_ALARMA } from '../domain/listas';
+import { CUALIDADES, LARGO_CONTEXTO, MOMENTOS, LADOS, LADOS_SERIE, SENALES_ALARMA } from '../domain/listas';
 import type { Cualidad, Lado, LadoSerie, Momento, Senal } from '../domain/listas';
 import type { Molestia, Serie, Sesion } from '../domain/types';
 
@@ -232,6 +232,8 @@ export interface DatosMolestia {
   ejercicioId: string | null;
   /** Señales de alarma marcadas (solo valen con molestia: un 0 no las lleva). */
   senales?: Senal[];
+  /** Qué estabas haciendo (opcional, solo con molestia). */
+  contexto?: string | null;
 }
 
 export async function registrarMolestia(db: MasterTrainerDB, d: DatosMolestia, ahora = new Date()): Promise<Molestia> {
@@ -243,11 +245,14 @@ export async function registrarMolestia(db: MasterTrainerDB, d: DatosMolestia, a
     if (!d.momento || !MOMENTOS.includes(d.momento)) throw new Error('Falta el momento de la molestia');
   }
   for (const s of d.senales ?? []) if (!SENALES_ALARMA.includes(s)) throw new Error('Señal de alarma inválida');
+  const contexto = d.intensidad > 0 ? (d.contexto ?? '').trim() : '';
+  if (contexto.length > LARGO_CONTEXTO) throw new Error(`La nota de contexto admite hasta ${LARGO_CONTEXTO} caracteres`);
   const m: Molestia = {
     id: uid(), fecha: ahora.toISOString(), zonaId: d.zonaId, lado: d.lado, intensidad: d.intensidad,
     cualidad: d.intensidad > 0 ? d.cualidad : null, momento: d.intensidad > 0 ? d.momento : null,
     empeoraCon: [], aliviaCon: [], sesionId: d.sesionId, ejercicioId: d.ejercicioId,
     senales: d.intensidad > 0 ? [...new Set(d.senales ?? [])] : [],
+    contexto: contexto || null,
   };
   await db.transaction('rw', [db.molestias, db.cola], async () => {
     // Una molestia real reemplaza al "sin molestia" previo de la misma zona en ese ejercicio y sesión.

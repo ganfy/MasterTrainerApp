@@ -227,6 +227,7 @@ export function describirRegistro(m: Molestia, ahora: Date): string {
   if (m.intensidad === 0) return `${partes[0]} (sin molestia)`;
   if (m.momento) partes[0] += ` ${m.momento}`;
   if (m.cualidad) partes.push(m.cualidad);
+  if (m.contexto) partes.push(m.contexto);
   const lado = ETIQUETA_LADO[m.lado];
   return partes.join(', ') + (lado ? ` (${lado})` : '');
 }

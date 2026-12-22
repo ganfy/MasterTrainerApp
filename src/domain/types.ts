@@ -110,6 +110,8 @@ export interface Molestia {
   previaId?: string | null;
   /** Seguimiento: lo que hiciste desde el registro anterior (ids de prehab o de ejercicios). Vacío = nada en particular. */
   trasHacer?: string[] | null;
+  /** Qué estabas haciendo cuando apareció (en el auto, de pie mucho rato…). Opcional; ausente en registros anteriores. */
+  contexto?: string | null;
 }
 
 /** Criterio estructurado de un test (ver `src/domain/tests.ts`). */

@@ -97,6 +97,21 @@ describe('molestias', () => {
     expect(await db.molestias.count()).toBe(3); // cadera 0, tobillo 0, rodilla 5
   });
 
+  it('registra una molestia fuera del entrenamiento con su contexto, y el 0 no lo guarda', async () => {
+    const m = await registrarMolestia(db, {
+      zonaId: 'z-rodilla', lado: 'izquierdo', intensidad: 3, cualidad: 'tensión', momento: 'fuera del entrenamiento',
+      sesionId: null, ejercicioId: null, contexto: '  en el auto  ',
+    });
+    expect((await db.molestias.get(m.id))!.contexto).toBe('en el auto');
+    const cero = await registrarMolestia(db, {
+      zonaId: 'z-rodilla', lado: 'izquierdo', intensidad: 0, cualidad: null, momento: null, sesionId: null, ejercicioId: null, contexto: 'de pie',
+    });
+    expect((await db.molestias.get(cero.id))!.contexto).toBeNull();
+    await expect(registrarMolestia(db, {
+      zonaId: 'z-rodilla', lado: 'izquierdo', intensidad: 2, cualidad: 'tensión', momento: 'después', sesionId: null, ejercicioId: null, contexto: 'x'.repeat(121),
+    })).rejects.toThrow(/120/);
+  });
+
   it('exige cualidad y momento cuando hay molestia, pero no con 0', async () => {
     const base = { zonaId: 'z-rodilla', lado: 'izquierdo' as const, sesionId: null, ejercicioId: null };
     await expect(registrarMolestia(db, { ...base, intensidad: 3, cualidad: null, momento: null })).rejects.toThrow(/cualidad/);

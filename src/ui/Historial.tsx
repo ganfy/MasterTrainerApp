@@ -52,7 +52,7 @@ export function Historial() {
 function descMolestia(m: Molestia, zonas: Zona[]) {
   const z = zonas.find((x) => x.id === m.zonaId)?.nombre ?? m.zonaId;
   const lado = m.lado !== 'central' ? ` ${m.lado}` : '';
-  return m.intensidad === 0 ? `${z}${lado}: sin molestia` : `${z}${lado} ${m.intensidad}/10 · ${m.cualidad} · ${m.momento}`;
+  return m.intensidad === 0 ? `${z}${lado}: sin molestia` : `${z}${lado} ${m.intensidad}/10 · ${m.cualidad} · ${m.momento}${m.contexto ? ` · ${m.contexto}` : ''}`;
 }
 
 function TarjetaSesion({ sesion, series, molestias, ejercicios, zonas, movilidades }: {

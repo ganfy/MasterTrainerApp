@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
 import { registrarMolestia } from '../db/repo';
-import { CUALIDADES, INTENSIDADES, MOMENTOS, SENALES_ALARMA } from '../domain/listas';
+import { CUALIDADES, INTENSIDADES, LARGO_CONTEXTO, MOMENTOS, SENALES_ALARMA } from '../domain/listas';
 import type { Cualidad, Lado, Momento, Senal } from '../domain/listas';
 import type { Ejercicio } from '../domain/types';
 import { Chips, ChipsMultiples, Hoja } from './Chips';
@@ -33,6 +33,7 @@ export function MolestiaHoja({ sesionId, ejercicio, zonaInicial, momentoInicial,
   const [cualidad, setCualidad] = useState<Cualidad | null>(null);
   const [momento, setMomento] = useState<Momento | null>(momentoInicial ?? null);
   const [senales, setSenales] = useState<Senal[]>([]);
+  const [contexto, setContexto] = useState('');
   const [guardadaId, setGuardadaId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { lectura, error: errorSemaforo } = useSemaforo();
@@ -46,6 +47,7 @@ export function MolestiaHoja({ sesionId, ejercicio, zonaInicial, momentoInicial,
         zonaId: zonaId!, lado: lado!, intensidad: i,
         cualidad: i > 0 ? cualidad : null, momento: i > 0 ? momento : null,
         sesionId, ejercicioId: ejercicio?.id ?? null, senales: i > 0 ? senales : [],
+        contexto: i > 0 ? contexto : null,
       });
       if (i === 0) onCerrar();
       else { setGuardadaId(m.id); setPaso(4); }
@@ -93,6 +95,10 @@ export function MolestiaHoja({ sesionId, ejercicio, zonaInicial, momentoInicial,
           <Chips nombre="Cualidad" opciones={CUALIDADES} valor={cualidad} onElegir={setCualidad} />
           <h3>¿Cuándo aparece?</h3>
           <Chips nombre="Momento" opciones={MOMENTOS} valor={momento} onElegir={setMomento} />
+          <h3>¿Qué estabas haciendo? (opcional)</h3>
+          <input className="campo" value={contexto} maxLength={LARGO_CONTEXTO} aria-label="Qué estabas haciendo"
+            placeholder={momento === 'fuera del entrenamiento' ? 'En el auto, de pie mucho rato…' : 'Opcional'}
+            onChange={(e) => setContexto(e.target.value)} />
           <h3>¿Alguna señal de alarma? (si no hay, déjalo vacío)</h3>
           <ChipsMultiples nombre="Señales de alarma" opciones={SENALES_ALARMA} valores={senales} onCambiar={setSenales} />
           <div className="aviso" role="note">
@@ -108,7 +114,7 @@ export function MolestiaHoja({ sesionId, ejercicio, zonaInicial, momentoInicial,
 
       {paso === 4 && (
         <>
-          <p className="suave">Guardado: {nombreDe(zonas, zonaId!)} {lado !== 'central' ? lado : ''} · {intensidad}/10.</p>
+          <p className="suave">Guardado: {nombreDe(zonas, zonaId!)} {lado !== 'central' ? lado : ''} · {intensidad}/10{contexto.trim() ? ` · ${contexto.trim()}` : ''}.</p>
           {errorSemaforo && <p className="error" role="alert">No pude evaluar el semáforo: {errorSemaforo}. Ante cualquier señal de alarma, consulta a un profesional.</p>}
           {!errorSemaforo && !resultado && <p className="suave">Calculando…</p>}
           {resultado && lectura && <ExplicacionZona resultado={resultado} ahora={lectura.ahora} nombreZona={nombreDe(zonas, zonaId!)} />}

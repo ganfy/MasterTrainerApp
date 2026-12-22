@@ -11,7 +11,9 @@ export const CUALIDADES = [
 ] as const;
 export type Cualidad = (typeof CUALIDADES)[number];
 
-export const MOMENTOS = ['durante el ejercicio', 'después', 'a la mañana siguiente'] as const;
+export const MOMENTOS = ['durante el ejercicio', 'después', 'a la mañana siguiente', 'fuera del entrenamiento'] as const;
+/** Largo máximo de la nota de contexto de una molestia (igual que el CHECK de la migración 019). */
+export const LARGO_CONTEXTO = 120;
 export type Momento = (typeof MOMENTOS)[number];
 
 /**
