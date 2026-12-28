@@ -14,7 +14,7 @@ export interface EstructuraRX {
   nombre: string;
   /** Qué hace en este test, en una frase corta. */
   texto: string;
-  color: 'hueso' | 'cartilago' | 'tendon' | 'ligamento' | 'musculo' | 'menisco';
+  color: 'hueso' | 'cartilago' | 'tendon' | 'ligamento' | 'nervio' | 'musculo' | 'menisco';
   /** Dónde va su número, respecto del punto de foco en el mundo (cm); la línea llega al centro de la primera pieza. */
   d: Vec;
 }
@@ -34,6 +34,8 @@ export interface EstadoRX {
   procesos?: ProcesoRX[];
   /** Giros que no se ven en el esqueleto, según el momento (0–1). */
   contexto?: (k: number) => ContextoRX;
+  /** A qué ritmo se mueve, si no es parejo: dejar caer el peso se ve cayendo. */
+  ritmo?: (k: number) => number;
 }
 
 export interface TestRX {

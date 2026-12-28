@@ -17,6 +17,8 @@ import { SelectorEnfoque } from './Enfoques';
 import { ConAdaptacion } from './ConAdaptacion';
 import { PasosEjecucion } from './Instrucciones';
 import { Pestanas, type Pestana } from './Pestanas';
+import { erroresRXDe } from '../domain/erroresRX';
+import { ErroresComparados } from './ErroresComparados';
 import { PrimeraPersona } from './PrimeraPersona';
 import { usePreferencia } from './preferencias';
 import { TecnicaGuia } from './Alineacion';
@@ -93,6 +95,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
   const biblio = bibliotecaDe(ejercicio.id);
   const conGif = biblio && !dibujoRehecho(ejercicio.id);
   const rx = ejercicioRXDe(ejercicio.id, ejercicio.nombre);
+  const comparados = erroresRXDe(ejercicio.id, enfoque?.id);
   const escena = escenaDe(grupo, ejercicio.id);
   const clavesTecnica = guias.flatMap((g) => g.claves);
 
@@ -135,7 +138,8 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
   if (escena && enfoque) {
     pestanas.push({
       id: 'vista', titulo: VISTAS[escena].tipo === 'primera' ? 'Tu vista' : VISTAS[escena].tipo === 'frente' ? 'De frente' : 'Agarre',
-      contenido: <PrimeraPersona escena={escena} enfoque={enfoque.id} ejercicioId={ejercicio.id} musculos={musculos} nombre={ejercicio.nombre} agarre={VISTAS[escena].tipo === 'agarre' ? ej?.agarre ?? enfoque.agarre : undefined} />,
+      contenido: <PrimeraPersona escena={escena} enfoque={enfoque.id} ejercicioId={ejercicio.id} musculos={musculos} nombre={ejercicio.nombre} agarre={VISTAS[escena].tipo === 'agarre' ? ej?.agarre ?? enfoque.agarre : undefined}
+        onErrores={comparados.length ? () => setPestana('errores') : undefined} />,
     });
   }
   if (claves || clavesTecnica.length) {
@@ -144,10 +148,10 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
       contenido: claves ? <ClavesPanel claves={claves} titulo={false} /> : <ul className="claves-si">{clavesTecnica.map((c) => <li key={c}>{c}</li>)}</ul>,
     });
   }
-  if (guias.length) {
+  if (guias.length || comparados.length) {
     pestanas.push({
       id: 'errores', titulo: 'Errores',
-      contenido: <>{guias.map((g) => <TecnicaGuia key={g.id} guia={g} zonas={zonas} compacta />)}</>,
+      contenido: <>{comparados.length > 0 && <ErroresComparados key={comparados.map((x) => x.id).join()} lista={comparados} />}{guias.map((g) => <TecnicaGuia key={g.id} guia={g} zonas={zonas} compacta />)}</>,
     });
   }
   pestanas.push(

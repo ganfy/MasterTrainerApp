@@ -18,10 +18,12 @@ const suavizar = (k: number) => k * k * (3 - 2 * k);
  * (tren superior: manos y codos desde fuera). Cuerpo gris con relieve, músculos que trabajan en rojo y, en verde, las
  * referencias de alineación; debajo, lo que se mide y si está dentro de la referencia.
  */
-export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nombre, agarre }: {
+export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nombre, agarre, onErrores }: {
   escena: VistaId; enfoque: string; ejercicioId: string; musculos: Resaltados; nombre: string;
   /** Esquema del agarre del enfoque elegido (tren superior). */
   agarre?: Agarre;
+  /** Los errores ya se comparan lado a lado en su pestaña: aquí solo se enlaza a ella. */
+  onErrores?: () => void;
 }) {
   const vista = VISTAS[id];
   const [error, setError] = useState<string>('correcto');
@@ -46,7 +48,7 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
           <figcaption>Ilustración de referencia. Debajo, la animación con medidas.</figcaption>
         </figure>
       )}
-      {vista.errores.length > 0 && (
+      {vista.errores.length > 0 && !onErrores && (
         <Chips nombre="Qué ver" opciones={['correcto', ...vista.errores.map((e) => e.id)]} valor={error} onElegir={setError}
           etiqueta={(v) => (v === 'correcto' ? '✓ Bien' : `✗ ${vista.errores.find((e) => e.id === v)?.titulo ?? v}`)} />
       )}
@@ -100,6 +102,7 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
       ) : (
         <ul className="claves-si">{vista.queVer.map((t) => <li key={t}>{t}</li>)}</ul>
       )}
+      {onErrores && <button type="button" className="secundario" onClick={onErrores}>✗ Ver errores comunes, con rayos X</button>}
       {agarre && <EsquemaAgarre g={agarre} ejercicioId={ejercicioId} enfoque={enfoque} />}
       {ocultos.length > 0 && (
         <p className="suave">No se ven aquí: {ocultos.join(', ')} (ver «Músculos»).</p>

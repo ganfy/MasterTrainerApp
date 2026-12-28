@@ -78,7 +78,7 @@ export const SUPERIOR: Record<string, Ejecucion> = {
     },
   },
   'ej-curl-martillo': {
-    vista: 'lateral', titulo: 'Vista lateral',
+    vista: 'lateral', titulo: 'Vista lateral', cerca: [[-46, 72], [80, 190]],
     fases: ['Brazos largos, palmas enfrentadas', 'Dobla el codo sin que se vaya adelante y baja despacio'],
     props: [{ t: 'mancuerna', largo: true }],
     poses: [
@@ -89,9 +89,52 @@ export const SUPERIOR: Record<string, Ejecucion> = {
     claves: ['Codo quieto junto a las costillas', 'Muñeca recta y pulgar arriba', 'Sin echar el tronco atrás'],
     ajustes: [
       { texto: 'Mancuerna con agarre neutro: el pulgar mira al techo durante todo el recorrido.', ancla: { seg: 'antebrazo', k: 1.2 }, d: [24, 2] },
-      { texto: 'Rodillas sueltas y peso repartido en los dos pies.', ancla: { seg: 'pierna', k: 0, lado: 3 }, d: [24, 8] },
+      { texto: 'De pie, rodillas sueltas y abdomen firme: el tronco no se mueve.', ancla: { seg: 'tronco', k: 0.4, lado: -8 }, d: [-20, 4] },
     ],
     agarre: { orientacion: 'neutro', ancho: 'hombros', con: 'mancuernas', texto: 'Una en cada mano, palmas enfrentadas.' },
+  },
+  'ej-curl-biceps': {
+    vista: 'lateral', titulo: 'Vista lateral', cerca: [[-46, 72], [80, 190]],
+    fases: ['Brazos largos, palmas hacia delante', 'Dobla el codo sin que se vaya adelante y baja despacio'],
+    props: [{ t: 'mancuerna', hueca: true }],
+    poses: [
+      { h: [0, 98], T: 90, P1: { a: [0, 8], d: 1 }, B1: { u: -92, f: -78 } },
+      { h: [0, 98], T: 90, P1: { a: [0, 8], d: 1 }, B1: { u: -88, f: 52 } },
+    ],
+    guias: [{ t: 'vertical', por: 'codo.0', alto: 16 }, { t: 'angulo', vertice: 'codo.0', a: 'hombro.0', b: 'mano.0', r: 9 }],
+    claves: ['Codo quieto junto a las costillas', 'Los nudillos siguen la línea del antebrazo', 'Baja despacio, sin soltar el peso al final'],
+    ajustes: [
+      { texto: 'Mancuernas con la palma hacia arriba; agárralas por el centro.', ancla: { seg: 'antebrazo', k: 1.2 }, d: [24, 2] },
+      { texto: 'De pie, rodillas sueltas y abdomen firme: el tronco no se mueve.', ancla: { seg: 'tronco', k: 0.4, lado: -8 }, d: [-20, 4] },
+    ],
+    agarre: { orientacion: 'supino', ancho: 'hombros', con: 'mancuernas', texto: 'Una en cada mano, palmas hacia arriba.' },
+  },
+  'ej-curl-biceps-polea': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['Brazos largos, el cable tira hacia abajo y adelante', 'Dobla el codo sin que se vaya adelante y baja despacio'],
+    props: [{ t: 'torre', x: 74, polea: [60, 12], alto: 150 }, { t: 'cable', a: [60, 12] }, { t: 'agarre' }],
+    poses: [
+      { h: [0, 98], T: 92, P1: { a: [0, 8], d: 1 }, B1: { u: -92, f: -72 } },
+      { h: [0, 98], T: 93, P1: { a: [0, 8], d: 1 }, B1: { u: -88, f: 48 } },
+    ],
+    guias: [{ t: 'vertical', por: 'codo.0', alto: 16 }, { t: 'angulo', vertice: 'codo.0', a: 'hombro.0', b: 'mano.0', r: 9 }],
+    claves: ['Codo quieto junto a las costillas', 'Los nudillos siguen la línea del antebrazo', 'El cable tira también arriba: no sueltes la tensión'],
+    ajustes: [
+      { texto: 'Un paso atrás de la polea, para que el cable tire desde abajo y desde delante.', ancla: { seg: 'pierna', k: 0.6, lado: 3 }, d: [20, 8] },
+    ],
+    agarre: { orientacion: 'supino', ancho: 'hombros', con: 'barra', texto: 'Palmas hacia arriba, al ancho de los hombros.' },
+  },
+  'ej-curl-concentrado': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['Brazo largo, con el codo apoyado en la cara interna del muslo', 'Dobla el codo sin despegarlo del muslo y baja despacio'],
+    props: [{ t: 'banco', x: [-24, 14], h: 46 }, { t: 'mancuerna', hueca: true, i: 0 }],
+    poses: [
+      { h: [0, 54], T: 52, R: 10, Rc: 0.6, c: -10, P1: { a: [44, 8], d: 1 }, P2: { a: [36, 8], d: 1 }, B1: { u: -93, f: -80 }, B2: { m: [46, 60], e: -1 } },
+      { h: [0, 54], T: 52, R: 10, Rc: 0.6, c: -10, P1: { a: [44, 8], d: 1 }, P2: { a: [36, 8], d: 1 }, B1: { u: -93, f: 58 }, B2: { m: [46, 60], e: -1 } },
+    ],
+    guias: [{ t: 'angulo', vertice: 'codo.0', a: 'hombro.0', b: 'mano.0', r: 9 }],
+    claves: ['El codo no se despega del muslo', 'Los nudillos siguen la línea del antebrazo', 'El tronco se queda quieto'],
+    agarre: { orientacion: 'supino', ancho: 'estrecho', con: 'mancuernas', una: true, texto: 'Palma hacia arriba.' },
   },
   'ej-remo-polea': {
     vista: 'lateral', titulo: 'Vista lateral',

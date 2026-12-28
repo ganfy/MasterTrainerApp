@@ -1,6 +1,8 @@
 import { conPelvis, enColumna, type Esqueleto, type Vec } from '../figura';
-import { puntos as P, trazo, type PuntoArte } from '../cuerpo/geometria';
+import { puntos as P } from '../cuerpo/geometria';
 import type { FormaHueso } from './armar';
+import { ang, arco, campana, hueso, Lamina, marco, mundo, polar, RAD, S, tope, vuelta, type Marco } from './lamina';
+import { codoLado, munecaLado } from './brazoLado';
 
 /**
  * Regiones que se amplían con rayos X en los ejercicios: hombro de frente, rodilla de lado y de frente, y muñeca. Cada una
@@ -8,7 +10,7 @@ import type { FormaHueso } from './armar';
  * cada momento. Es una ilustración de la anatomía general, con medidas de un adulto medio: enseña qué cambia de una forma
  * de hacerlo a otra, no lo que pasa en una articulación concreta.
  */
-export type NombreRegion = 'hombro' | 'hombro-arriba' | 'rodilla' | 'cadera' | 'rodilla-frente' | 'muneca';
+export type NombreRegion = 'hombro' | 'hombro-arriba' | 'rodilla' | 'cadera' | 'rodilla-frente' | 'muneca' | 'muneca-lado' | 'codo';
 
 export interface Efecto {
   id: string;
@@ -43,39 +45,12 @@ export interface ContextoRX {
   cerrada?: boolean;
   /** Cuánto se separa el codo del costado (0–1). */
   separa?: number;
+  /** Muñeca de lado: 1 = palma hacia arriba con el antebrazo al frente, −1 = palma hacia abajo. */
+  palma?: 1 | -1;
+  /** Con qué brusquedad se frena el peso al estirar el codo (0–1). */
+  tiron?: number;
 }
 
-type Marco = (p: Vec) => Vec;
-const RAD = Math.PI / 180;
-const S = (v: number, a: number, b: number): number => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-const campana = (v: number, c: number, w: number): number => Math.exp(-(((v - c) / w) ** 2));
-const tope = (v: number): number => Math.min(1, Math.max(0, v));
-const ang = (a: Vec, b: Vec): number => Math.atan2(b[1] - a[1], b[0] - a[0]);
-const vuelta = (g: number): number => Math.atan2(Math.sin(g), Math.cos(g));
-/** Marco con origen en `o` y girado `g` radianes. */
-const marco = (o: Vec, g: number): Marco => { const c = Math.cos(g), s = Math.sin(g); return ([x, y]) => [o[0] + x * c - y * s, o[1] + x * s + y * c]; };
-const polar = (r: number, g: number): Vec => [r * Math.cos(g), r * Math.sin(g)];
-const arco = (r: number, de: number, a: number, n = 10, c: Vec = [0, 0]): Vec[] =>
-  Array.from({ length: n + 1 }, (_, i) => { const q = polar(r, (de + ((a - de) * i) / n) * RAD); return [c[0] + q[0], c[1] + q[1]]; });
-
-const ABIERTAS = new Set<FormaHueso['t']>(['linea', 'cartilago', 'ligamento', 'tendon', 'bolsa']);
-
-class Lamina {
-  formas: FormaHueso[] = [];
-  /** Añade una pieza: sus puntos, en cm del marco `F`. */
-  pon(id: string, t: FormaHueso['t'], F: Marco, p: string | ReadonlyArray<PuntoArte | Vec>, mas: { g?: number; tenue?: boolean } = {}): Vec[] {
-    const q = typeof p === 'string' ? P(p) : p;
-    const pts = q.map((x) => F([x[0], x[1]]));
-    const n = pts.length;
-    this.formas.push({
-      id, t, lado: 0, lejano: false, g: mas.g, tenue: mas.tenue, d: trazo(pts, q.map((x) => x.length === 3), !ABIERTAS.has(t), true),
-      centro: ABIERTAS.has(t) ? pts[n >> 1] : [pts.reduce((s, v) => s + v[0], 0) / n, pts.reduce((s, v) => s + v[1], 0) / n],
-    });
-    return pts;
-  }
-}
-
-const mundo: Marco = (p) => p;
 
 // ---------- Hombro, de frente ----------
 
@@ -405,12 +380,6 @@ export const desviacion = (e: Esqueleto): number => {
   return vuelta(e.manos[0].dir * RAD - ang(b.articulacion, b.extremo)) / RAD;
 };
 
-/** Metacarpiano o falange entre dos puntos: ancho en las cabezas y más fino en medio. */
-const hueso = (a: Vec, b: Vec, w: number): Vec[] => {
-  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), M = marco(a, ang(a, b));
-  return ([[0, 0.5], [0.12, 0.52], [0.4, 0.33], [0.72, 0.36], [0.9, 0.56], [1, 0.36], [1, -0.36], [0.9, -0.56], [0.72, -0.36], [0.4, -0.33], [0.12, -0.52], [0, -0.5]] as Vec[]).map(([u, v]) => M([u * l, v * w]));
-};
-
 function muneca(e: Esqueleto): Region {
   const L = new Lamina();
   const W = e.brazos[0].extremo, ga = ang(e.brazos[0].articulacion, W);
@@ -454,4 +423,4 @@ function muneca(e: Esqueleto): Region {
   return { formas: L.formas, efectos, camara: { c: C, g: ga, r: 9.5 }, piel: ['brazo0'] };
 }
 
-export const REGIONES_RX: Record<NombreRegion, (e: Esqueleto, x: ContextoRX) => Region> = { hombro, 'hombro-arriba': hombroArriba, rodilla, cadera: caderaLado, 'rodilla-frente': rodillaFrente, muneca };
+export const REGIONES_RX: Record<NombreRegion, (e: Esqueleto, x: ContextoRX) => Region> = { hombro, 'hombro-arriba': hombroArriba, rodilla, cadera: caderaLado, 'rodilla-frente': rodillaFrente, muneca, 'muneca-lado': munecaLado, codo: codoLado };

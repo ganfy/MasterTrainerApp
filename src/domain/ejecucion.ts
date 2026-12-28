@@ -18,9 +18,10 @@ export type Prop =
   | { t: 'placa'; ang: number; bola?: boolean }
   /**
    * Mancuerna en cada mano (o solo en la mano `i`). `largo`: se ve a lo largo (agarre neutro de lado, prono o supino de
-   * frente); sin él, se ve de punta. Va cruzada en el puño, perpendicular al antebrazo.
+   * frente); sin él, se ve de punta. Va cruzada en el puño, perpendicular al antebrazo. `hueca`: el disco de punta se
+   * transparenta para que se vea la mano.
    */
-  | { t: 'mancuerna'; largo?: boolean; i?: 0 | 1 | 'ambos'; r?: number }
+  | { t: 'mancuerna'; largo?: boolean; hueca?: boolean; i?: 0 | 1 | 'ambos'; r?: number }
   /** Kettlebell colgando de la mano `i` (o entre las dos): el asa en el puño y la bola en la dirección de la mano. */
   | { t: 'kettlebell'; i?: 0 | 1; r?: number }
   /** Barra o asa vista de punta en el puño, con el disco detrás si `disco` (radio en cm). */
@@ -117,6 +118,8 @@ export interface Ejecucion {
   poses: [Pose, Pose];
   /** Pose por la que pasa a mitad del recorrido, si no es la media de las otras dos (una curva que se deshace, por ejemplo). */
   media?: Pose;
+  /** Encuadre de cerca, cuando el resto del cuerpo no se mueve: [x, altura] de dos esquinas, en cm. */
+  cerca?: [Vec, Vec];
   fases: [string, string];
   props?: Prop[];
   /** Se mantiene la posición (plancha): no se anima. */

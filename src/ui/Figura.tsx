@@ -175,6 +175,7 @@ function Pesa({ p, e, k }: { p: Extract<Prop, { t: 'mancuerna' | 'agarre' | 'ket
     );
   }
   const r = p.r ?? 4.6;
+  if (p.hueca) return <g transform={giro}><circle className="fig-hierro hueca" r={r + 1.4} /><circle className="fig-acero" r={1.5} /></g>;
   if (!p.largo) return <g transform={giro}><circle className="fig-hierro" r={r} /><circle className="fig-hierro-luz" r={r * 0.6} /><circle className="fig-acero" r={1.4} /></g>;
   return (
     <g transform={giro}>
@@ -496,15 +497,24 @@ export function Guias({ guias, e }: { guias: Guia[]; e: Esqueleto }) {
   return <g className="fig-guias" aria-hidden="true">{guias.map((g, i) => <GuiaSVG key={i} g={g} p={p} />)}</g>;
 }
 
-export function Figura({ ejecucion, k, zonas, titulo, musculos, espalda = false, conMarcas = true, lupa }: {
-  ejecucion: Escena & { ajustes?: Ejecucion['ajustes'] }; k: number; zonas: string[]; titulo: string; musculos?: Resaltados;
+export function Figura({ ejecucion, k, zonas, titulo, musculos, espalda = false, conMarcas = true, lupa, marco: fijo, children }: {
+  ejecucion: Escena & { ajustes?: Ejecucion['ajustes']; cerca?: Ejecucion['cerca'] }; k: number; zonas: string[]; titulo: string; musculos?: Resaltados;
   espalda?: boolean;
   /** Insignias numeradas de colocación (solo en la vista principal). */
   conMarcas?: boolean;
   /** Zona que se amplía al lado: se marca con un recuadro. */
   lupa?: { x: number; y: number; w: number; h: number };
+  /** Encuadre propio, para mirar de cerca una parte. */
+  marco?: { x: number; y: number; w: number; h: number };
+  /** Marcas que van encima del dibujo. */
+  children?: ReactNode;
 }) {
-  const marco = useMemo(() => encuadre(ejecucion), [ejecucion]);
+  const entero = useMemo(() => {
+    if (!ejecucion.cerca) return encuadre(ejecucion);
+    const [[x0, h0], [x1, h1]] = ejecucion.cerca;
+    return { x: x0, y: -h1, w: x1 - x0, h: h1 - h0 };
+  }, [ejecucion]);
+  const marco = fijo ?? entero;
   const e = { ...calcular(poseEn(ejecucion, k), ejecucion.vista), apoyos: apoyosDe(ejecucion.props) };
   const props = ejecucion.props ?? [];
   return (
@@ -518,6 +528,7 @@ export function Figura({ ejecucion, k, zonas, titulo, musculos, espalda = false,
       <Guias guias={ejecucion.guias ?? []} e={e} />
       {conMarcas && <Marcas ejecucion={ejecucion as Ejecucion} e={e} />}
       {lupa && <rect className="fig-lupa" x={n1(lupa.x)} y={n1(lupa.y)} width={n1(lupa.w)} height={n1(lupa.h)} rx={3} />}
+      {children}
     </svg>
   );
 }

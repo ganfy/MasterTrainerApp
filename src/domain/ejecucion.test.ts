@@ -24,7 +24,7 @@ describe('ilustraciones de ejecución', () => {
 
   it('un ejercicio sin dibujo propio usa el patrón y lo declara genérico; el aislamiento sin dibujo no inventa uno', () => {
     expect(ejecucionDe(porId.get('ej-sentadilla-una-pierna-caja')!)?.generica).toBe(true);
-    expect(ejecucionDe(porId.get('ej-curl-biceps')!)).toBeNull();
+    expect(ejecucionDe(porId.get('ej-patada-triceps')!)).toBeNull();
     expect(ejecucionDe(porId.get('ej-dominada-asistida')!)?.generica).toBe(true);
     expect(ejecucionDe(porId.get('ej-sentadilla-goblet')!)?.generica).toBeFalsy();
   });

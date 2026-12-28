@@ -6,11 +6,11 @@ import type { PuntoArte } from '../cuerpo/geometria';
  * y hacia arriba; de lado mira a la derecha y se ve la cara externa). Es una ilustración de la anatomía general.
  * - `menisco`: almohadilla (menisco, fibrocartílago); `bolsa`: bolsa sinovial o grasa; `mango`: lo que se agarra.
  * - `hueso`: contorno cerrado; `linea`: borde o surco dentro del hueso; `cartilago`: superficie que roza en la articulación;
- *   `ligamento` y `tendon`: cintas; `musculo`: vientre de un músculo profundo o que interesa en ese test.
+ *   `ligamento`, `nervio` y `tendon`: cintas; `musculo`: vientre de un músculo profundo o que interesa en ese test.
  */
 export interface PiezaHueso {
   id: string;
-  t: 'hueso' | 'linea' | 'cartilago' | 'ligamento' | 'tendon' | 'musculo' | 'menisco' | 'bolsa' | 'mango';
+  t: 'hueso' | 'linea' | 'cartilago' | 'ligamento' | 'tendon' | 'nervio' | 'musculo' | 'menisco' | 'bolsa' | 'mango';
   h: Anclaje | 'rotula';
   p: readonly PuntoArte[];
   /** Tendón tenso entre dos huesos (`h` con dos): va recto del uno al otro aunque la articulación se doble. */

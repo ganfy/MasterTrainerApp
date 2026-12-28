@@ -18,11 +18,11 @@ const flecha = (p: Vec, g: number, l: number): string => {
 };
 
 /** Lo que aprieta (dos flechas que se juntan), lo que trabaja y se acorta (igual, en azul), lo que se estira (dos que se separan) y lo que roza (dos que se cruzan). */
-function EfectoSVG({ x, id }: { x: Efecto; id: string }) {
+function EfectoSVG({ x, id, mas = 1 }: { x: Efecto; id: string; mas?: number }) {
   const f = Math.min(1, Math.max(0, x.fuerza));
   if (f < 0.04) return null;
   const en = (a: number, b = 0): Vec => [x.en[0] + a * Math.cos(x.dir) - b * Math.sin(x.dir), x.en[1] + a * Math.sin(x.dir) + b * Math.cos(x.dir)];
-  const l = 0.8 + 1.1 * f;
+  const l = (0.8 + 1.1 * f) * mas;
   const sep = x.r * 0.55 + 0.35;
   return (
     <g className={`rx-ef ${x.t}`} style={{ opacity: r2(0.25 + 0.75 * f) }}>
@@ -35,14 +35,14 @@ function EfectoSVG({ x, id }: { x: Efecto; id: string }) {
 }
 
 /** El zoom: piel en transparencia, huesos y las estructuras que importan. */
-export function ZoomRX({ t, estado, k }: { t: TestRX; estado: EstadoRX; k: number }) {
+export function ZoomRX({ t, estado, k, grande = false }: { t: TestRX; estado: EstadoRX; k: number; /** Números y flechas más grandes, para verlo a media pantalla. */ grande?: boolean }) {
   const id = useId().replace(/:/g, '');
   const e: Esqueleto = esqueletoRX(t, estado, k);
   const reg = regionRX(t, estado, k);
   // La cámara de una región sigue a la articulación y puede girar con el hueso; la del pie está quieta.
   const cam = reg?.camara;
   const m = cam ? { x: -cam.r, y: -cam.r, w: 2 * cam.r, h: 2 * cam.r } : encuadreRX(t);
-  const u = m.w / 42;
+  const u = (m.w / 42) * (grande ? 1.5 : 1);
   const vista = (p: Vec): Vec => {
     if (!cam) return p;
     const x = p[0] - cam.c[0], y = p[1] - cam.c[1], c = Math.cos(-cam.g), s = Math.sin(-cam.g);
@@ -78,7 +78,7 @@ export function ZoomRX({ t, estado, k }: { t: TestRX; estado: EstadoRX; k: numbe
           if (h.t === 'musculo' || h.t === 'mango') return <path key={h.id} d={h.d} className={`rx-${h.t}`} />;
           return <path key={h.id} d={h.d} className={`rx-${h.t}${marca}`} strokeWidth={h.g} />;
         })}
-        {reg && reg.efectos.map((x) => <EfectoSVG key={x.id} x={x} id={id} />)}
+        {reg && reg.efectos.map((x) => <EfectoSVG key={x.id} x={x} id={id} mas={grande ? m.w / 15 : 1} />)}
       </g>
       {!reg && <MedidasPie t={t} estado={estado} e={e} />}
       <g className="rx-num">
@@ -168,8 +168,8 @@ export function CurvaRX({ t, estado, k }: { t: TestRX; estado: EstadoRX; k: numb
   );
 }
 
-const VERBO = { comprime: 'Se comprime', estira: 'Se estira', roza: 'Roza', tira: 'Trabaja' } as const;
-const NIVEL = { firme: 'Medido en estudios', parcial: 'Medido en parte', discutido: 'En discusión' } as const;
+export const VERBO = { comprime: 'Se comprime', estira: 'Se estira', roza: 'Roza', tira: 'Trabaja' } as const;
+export const NIVEL = { firme: 'Medido en estudios', parcial: 'Medido en parte', discutido: 'En discusión' } as const;
 
 /** Demostración de un test o un ejercicio: cuerpo entero con la lupa marcada, el zoom de rayos X y las dos formas de hacerlo. */
 export function DemostracionRX({ t }: { t: TestRX }) {
