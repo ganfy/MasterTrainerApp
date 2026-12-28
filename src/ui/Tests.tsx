@@ -1,3 +1,5 @@
+import { testRXDe } from '../domain/testsRX';
+import { DemostracionRX } from './RayosX';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
 import { db } from '../db/db';
@@ -180,6 +182,8 @@ function Demostracion({ test, zonas }: { test: Test; zonas: string[] }) {
     if (test.demoId.startsWith('mov-')) return ejecucionDeMovilidad(test.demoId);
     return ej ? ejecucionDe(ej) : null;
   }, [test.demoId, ej]);
+  const rx = testRXDe(test.id);
+  if (rx) return <DemostracionRX t={rx} />;
   if (!ejecucion) return null;
   return (
     <figure className="demo-test">

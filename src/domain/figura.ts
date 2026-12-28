@@ -23,6 +23,11 @@ export interface Pierna {
   ta?: number;
   /** Altura de la punta sobre el suelo (cm): el pie pivota sobre el talón (elevación de puntas). Solo con `a`. */
   pu?: number;
+  /**
+   * Flexión plantar del pie en el aire o arrodillada (grados): 0 = pie perpendicular a la pierna, positivo = punta
+   * estirada, negativo = punta hacia la espinilla. Sin darla, 0 en el aire y la punta estirada con la espinilla en el suelo.
+   */
+  fp?: number;
 }
 
 /** Brazo: mano fija (el codo se calcula) o ángulos hombro→codo y codo→muñeca. */
@@ -35,6 +40,16 @@ export interface Brazo {
   z?: number;
   /** Codo fijado (con `m`), tal como se proyecta; los largos dejan de cumplirse a propósito. */
   codo?: Vec;
+  /** Hacia dónde apunta la mano (grados), si no sigue al antebrazo (muñeca flexionada o extendida). */
+  mu?: number;
+  /** Palma apoyada en una superficie: hacia dónde apuntan los dedos (0 = suelo, 90 = pared de delante). Solo de lado. */
+  pa?: number;
+  /**
+   * Escápula, además de lo que sube sola al levantar el brazo (cm): `es` hacia la oreja (+) o hacia abajo (−);
+   * `re` hacia la columna (+, retracción) o hacia fuera y delante (−, protracción).
+   */
+  es?: number;
+  re?: number;
 }
 
 export interface Pose {
@@ -75,6 +90,20 @@ export const LARGO = { muslo: 46, pierna: 44, tronco: 56, brazo: 28, antebrazo: 
 const ANCHO_CADERA = 9;
 const ANCHO_HOMBROS = 17;
 
+/**
+ * El pie en cm, con el tobillo como origen y la planta 8 cm más abajo: detrás queda el talón y delante la base de los
+ * dedos (donde el pie se dobla al ponerse de puntillas) y la punta. Mide 25 cm, como el de un adulto de esta talla.
+ */
+export const PIE = { talon: 6, bola: 12, punta: 19, alto: 8 } as const;
+/** Largo de la mano abierta y distancia de la muñeca al centro de lo que agarra el puño (cm). */
+export const MANO = { largo: 17.3, puno: 6 } as const;
+
+/**
+ * Ritmo escapulohumeral: al subir el brazo, unos dos tercios del giro los pone el hombro y un tercio la escápula, que
+ * gira hacia arriba (unos 50° de media al subir del todo; McClure y otros, 2001) y lleva consigo la articulación. Los primeros 30° son casi solo del hombro.
+ */
+const RITMO = { desde: 30, hasta: 180, giro: 50, sube: 4.5, junta: 1.6 } as const;
+
 const rad = (g: number) => (g * Math.PI) / 180;
 const dir = (g: number): Vec => [Math.cos(rad(g)), Math.sin(rad(g))];
 const suma = (a: Vec, b: Vec): Vec => [a[0] + b[0], a[1] + b[1]];
@@ -95,10 +124,20 @@ export function dosHuesos(origen: Vec, objetivo: Vec, l1: number, l2: number, si
 
 export interface MiembroCalculado { articulacion: Vec; extremo: Vec }
 
+/** Posición de una escápula respecto de su reposo: giro hacia arriba (grados) y desplazamiento de la articulación (cm). */
+export interface Escapula { giro: number; sube: number; junta: number }
+
+export type ModoMano = 'libre' | 'apoyo';
+
 export interface Esqueleto {
   vista: Vista;
   cadera: Vec[]; // una por pierna (lateral: la misma)
   hombro: Vec[];
+  /** Centro de los hombros con las escápulas en reposo: donde acaba la columna. */
+  base: Vec;
+  escapula: Escapula[];
+  /** Hacia dónde apunta cada mano (grados) y si se apoya en el suelo. */
+  manos: Array<{ dir: number; modo: ModoMano }>;
   cuello: Vec;
   cabeza: Vec;
   piernas: MiembroCalculado[]; // rodilla y tobillo
@@ -115,6 +154,28 @@ export interface Esqueleto {
   taloneAltura: number[];
   /** Altura de la punta (cm) de cada pierna, cuando el pie pivota sobre el talón. */
   puntaAltura?: number[];
+  /** Flexión plantar pedida para cada pie (grados), cuando no está plano en el suelo. */
+  flexionPlantar?: Array<number | undefined>;
+}
+
+/** Cuánto está levantado el brazo (0 = pegado al tronco, 180 = por encima de la cabeza), también si apunta a quien mira. */
+export function elevacionBrazo(hombro: Vec, codo: Vec, ejeTronco: Vec): number {
+  const abajo = -((codo[0] - hombro[0]) * ejeTronco[0] + (codo[1] - hombro[1]) * ejeTronco[1]) / LARGO.brazo;
+  return (Math.acos(Math.min(1, Math.max(-1, abajo))) * 180) / Math.PI;
+}
+
+function escapulaDe(elevacion: number, b: Brazo): Escapula {
+  const f = Math.min(1, Math.max(0, (elevacion - RITMO.desde) / (RITMO.hasta - RITMO.desde)));
+  return { giro: RITMO.giro * f, sube: RITMO.sube * f + (b.es ?? 0), junta: RITMO.junta * f + (b.re ?? 0) };
+}
+
+/** La mano sigue al antebrazo, salvo que se pida otra cosa o que la muñeca esté junto al suelo con el brazo encima. */
+function manoDe(m: MiembroCalculado, b: Brazo, vista: Vista): { dir: number; modo: ModoMano } {
+  const dirBrazo = (Math.atan2(m.extremo[1] - m.articulacion[1], m.extremo[0] - m.articulacion[0]) * 180) / Math.PI;
+  if (b.pa !== undefined) return { dir: b.pa, modo: 'apoyo' };
+  if (b.mu !== undefined) return { dir: b.mu, modo: 'libre' };
+  if (vista === 'lateral' && m.extremo[1] <= 6.5 && dirBrazo < -35 && dirBrazo > -145) return { dir: 0, modo: 'apoyo' };
+  return { dir: dirBrazo, modo: 'libre' };
 }
 
 function calcPierna(cadera: Vec, p: Pierna): MiembroCalculado {
@@ -156,26 +217,39 @@ export function calcular(pose: Pose, vista: Vista): Esqueleto {
   const frontal = vista === 'frontal';
   const lado = (c: Vec, ang: number, w: number, sig: 1 | -1): Vec => (frontal ? suma(c, esc(dir(ang), w * sig)) : c);
   const caderas: Vec[] = [lado(cadera, pose.T - 90, ANCHO_CADERA, 1), lado(cadera, pose.T - 90, ANCHO_CADERA, -1)];
-  const hombros: Vec[] = [lado(hombro, pose.T - 90, ANCHO_HOMBROS, 1), lado(hombro, pose.T - 90, ANCHO_HOMBROS, -1)];
+  const reposo: Vec[] = [lado(hombro, pose.T - 90, ANCHO_HOMBROS, 1), lado(hombro, pose.T - 90, ANCHO_HOMBROS, -1)];
   const cuello = suma(hombro, esc(dir(pose.T + (pose.c ?? 0)), LARGO.cuello));
   const cabeza = suma(cuello, esc(dir(pose.T + (pose.c ?? 0)), LARGO.cabeza));
   const p2 = pose.P2 ?? pose.P1;
   const b2 = pose.B2 ?? pose.B1;
   const curva = frontal ? 0 : pose.R ?? 0;
+  // El brazo se coloca con el hombro en reposo, eso dice cuánto gira la escápula y con ella se mueve el hombro.
+  const escapula = [pose.B1, b2].map((b, i) => escapulaDe(elevacionBrazo(reposo[i], calcBrazo(reposo[i], b).articulacion, eje), b));
+  const hombros = reposo.map((h, i): Vec => {
+    const { sube, junta } = escapula[i];
+    // De frente «juntar» acerca el hombro al eje; de lado lo lleva hacia atrás, y solo si se pide.
+    const otro = esc(dir(pose.T - 90), frontal ? (i === 0 ? -junta : junta) : -((i === 0 ? pose.B1 : b2).re ?? 0));
+    return suma(suma(h, esc(eje, sube)), otro);
+  });
+  const brazos = [calcBrazo(hombros[0], pose.B1), calcBrazo(hombros[1], b2)];
   return {
     vista,
     cadera: caderas,
     hombro: hombros,
+    base: hombro,
+    escapula,
+    manos: [manoDe(brazos[0], pose.B1, vista), manoDe(brazos[1], b2, vista)],
     cuello,
     cabeza,
     piernas: [calcPierna(caderas[0], pose.P1), calcPierna(caderas[1], p2)],
-    brazos: [calcBrazo(hombros[0], pose.B1), calcBrazo(hombros[1], b2)],
+    brazos,
     lejano: frontal ? [false, false] : [false, true],
     curva,
     columna: columnaDe(cadera, hombro, curva),
     pelvis: frontal ? 0 : pose.pv ?? 0,
     taloneAltura: [pose.P1.ta ?? 0, p2.ta ?? 0],
     puntaAltura: [pose.P1.pu ?? 0, p2.pu ?? 0],
+    flexionPlantar: [pose.P1.fp, p2.fp],
   };
 }
 
@@ -224,31 +298,62 @@ export function enColumna(e: Esqueleto, k: number): Vec {
   return [u * u * a[0] + 2 * u * k * c[0] + k * k * b[0], u * u * a[1] + 2 * u * k * c[1] + k * k * b[1]];
 }
 
-/** Talón y punta de cada pie, en el mundo. En vista frontal solo importa dónde apoya cada uno. */
-export function pie(e: Esqueleto, i: number): { talon: Vec; punta: Vec } {
+/** Talón, base de los dedos y punta de cada pie, en el mundo. En vista frontal solo importa dónde apoya cada uno. */
+export function pie(e: Esqueleto, i: number): { talon: Vec; punta: Vec; bola: Vec } {
   const tob = e.piernas[i].extremo;
   const rod = e.piernas[i].articulacion;
   if (e.vista === 'frontal') {
     const lado = i === 0 ? 1 : -1;
-    return { talon: [tob[0], tob[1] - 0], punta: [tob[0] + 11 * lado, tob[1] - 7] };
+    return { talon: [tob[0], tob[1] - 0], bola: [tob[0] + 7 * lado, tob[1] - 7], punta: [tob[0] + 11 * lado, tob[1] - 7] };
   }
+  /** El pie rígido con la planta girada `g` grados (0 = plana, negativo = punta hacia abajo). */
+  const rigido = (g: number) => {
+    const f = dir(g);
+    const abajo = dir(g - 90);
+    const en = (x: number): Vec => suma(suma(tob, esc(f, x)), esc(abajo, PIE.alto));
+    return { talon: en(-PIE.talon), bola: en(PIE.bola), punta: en(PIE.punta) };
+  };
   const ta = e.taloneAltura[i] ?? 0;
   if (ta > 0) {
-    // El pie pivota sobre la punta: el talón sube y la punta sigue en el suelo.
-    const talon: Vec = [tob[0] - 4, ta];
-    return { talon, punta: [talon[0] + Math.sqrt(Math.max(17 * 17 - ta * ta, 1)), 0] };
+    // De puntillas: el pie se dobla por la base de los dedos, que siguen planos en el suelo. La altura del tobillo dice cuánto.
+    const l = Math.hypot(PIE.bola, PIE.alto);
+    const base = Math.atan2(PIE.alto, PIE.bola);
+    const giro = Math.max(0, Math.asin(Math.min(1, tob[1] / l)) - base);
+    const r = rigido((-Math.min(giro, rad(58)) * 180) / Math.PI);
+    return { ...r, punta: [r.bola[0] + PIE.punta - PIE.bola, r.bola[1]] };
   }
   const pu = e.puntaAltura?.[i] ?? 0;
-  if (pu > 0) {
-    // El pie pivota sobre el talón: el talón sigue en el suelo y la punta sube.
-    const talon: Vec = [tob[0] - 4, 0];
-    return { talon, punta: [talon[0] + Math.sqrt(Math.max(17 * 17 - pu * pu, 1)), pu] };
-  }
-  const apoyado = tob[1] <= 9;
-  if (apoyado) return { talon: [tob[0] - 4, tob[1] - 8], punta: [tob[0] + 13, tob[1] - 8] };
-  // En el aire el pie queda perpendicular a la pierna.
-  const ang = Math.atan2(tob[1] - rod[1], tob[0] - rod[0]) + Math.PI / 2;
-  return { talon: [tob[0], tob[1]], punta: [tob[0] + 13 * Math.cos(ang), tob[1] + 13 * Math.sin(ang)] };
+  // El pie pivota sobre el talón: el talón sigue en el suelo y la punta sube.
+  if (pu > 0) return rigido((Math.asin(Math.min(0.9, pu / (PIE.talon + PIE.punta))) * 180) / Math.PI);
+  const pierna = (Math.atan2(tob[1] - rod[1], tob[0] - rod[0]) * 180) / Math.PI;
+  const fp = e.flexionPlantar?.[i];
+  // La espinilla casi horizontal junto al suelo es estar de rodillas: el empeine descansa y la punta mira hacia atrás.
+  const tumbada = Math.abs(Math.cos(rad(pierna))) > 0.75;
+  if (fp === undefined && tob[1] <= 9 && !tumbada) return rigido(0);
+  return rigido(pierna + 90 - (fp ?? (tob[1] <= 9 && Math.cos(rad(pierna)) < 0 ? 78 : 0)));
+}
+
+/** Del pie en reposo (cm, tobillo en el origen, punta hacia +x) al mundo, doblando los dedos por su base. */
+export function marcoPie(e: Esqueleto, i: number): (p: Vec) => Vec {
+  const { talon, bola, punta } = pie(e, i);
+  const uni = (a: Vec, b: Vec): Vec => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const f = uni(talon, bola);
+  const g = uni(bola, punta);
+  const en = (o: Vec, u: Vec, x: number, h: number): Vec => [o[0] + u[0] * x - u[1] * h, o[1] + u[1] * x + u[0] * h];
+  return ([x, y]) => {
+    const h = y + PIE.alto;
+    const a = en(talon, f, x + PIE.talon, h);
+    if (x <= PIE.bola - 2) return a;
+    const b = en(bola, g, x - PIE.bola, h);
+    const t = Math.min(1, (x - PIE.bola + 2) / 4);
+    const w = t * t * (3 - 2 * t);
+    return [a[0] * (1 - w) + b[0] * w, a[1] * (1 - w) + b[1] * w];
+  };
+}
+
+/** Centro de lo que se agarra: con el puño cerrado queda en la palma, unos centímetros más allá de la muñeca. */
+export function centroMano(e: Esqueleto, i: number): Vec {
+  return suma(e.brazos[i].extremo, esc(dir(e.manos[i].dir), MANO.puno));
 }
 
 // ---------- Interpolación ----------
@@ -312,8 +417,7 @@ export function extremosDe(e: Esqueleto, seg: Segmento, i: 0 | 1 = 0): [Vec, Vec
     case 'antebrazo': return [e.brazos[i].articulacion, e.brazos[i].extremo];
     case 'tronco': {
       const c = e.cadera;
-      const h = e.hombro;
-      return [[(c[0][0] + c[1][0]) / 2, (c[0][1] + c[1][1]) / 2], [(h[0][0] + h[1][0]) / 2, (h[0][1] + h[1][1]) / 2]];
+      return [[(c[0][0] + c[1][0]) / 2, (c[0][1] + c[1][1]) / 2], e.base];
     }
   }
 }
@@ -340,8 +444,8 @@ export function puntoDeAncla(e: Esqueleto, a: Ancla): Vec {
 
 /** Punto a lo largo del tronco (0 = cadera, 1 = hombro). */
 export function enTronco(e: Esqueleto, k: number): Vec {
-  const c = e.cadera[0];
-  const h = e.hombro[0];
+  const c: Vec = [(e.cadera[0][0] + e.cadera[1][0]) / 2, (e.cadera[0][1] + e.cadera[1][1]) / 2];
+  const h = e.base;
   return [c[0] + (h[0] - c[0]) * k, c[1] + (h[1] - c[1]) * k];
 }
 
@@ -350,6 +454,6 @@ export function todosLosPuntos(e: Esqueleto): Vec[] {
   return [
     ...e.cadera, ...e.hombro, e.cuello, e.cabeza,
     ...e.piernas.flatMap((p) => [p.articulacion, p.extremo]),
-    ...e.brazos.flatMap((b) => [b.articulacion, b.extremo]),
+    ...e.brazos.flatMap((b, i) => [b.articulacion, b.extremo, suma(b.extremo, esc(dir(e.manos[i].dir), MANO.largo))]),
   ];
 }

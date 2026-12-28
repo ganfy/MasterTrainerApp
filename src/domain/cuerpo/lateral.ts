@@ -27,12 +27,16 @@ export const PIERNAS_L: Pieza[] = [
   { id: 'peroneo', m: 'estabilizadores del tobillo', t: 'm', h: 'pierna', p: P('0.08,0.1 0.14,0.35 0.4,0.45 0.7,0.35 0.88,0.2 0.95,0 0.8,-0.15 0.5,-0.1 0.25,-0.05') },
   { id: 'gemelo-lateral', m: 'gemelos', t: 'm', h: 'pierna', p: P('0,-0.55 0.06,-0.9 0.18,-0.98 0.3,-0.97 0.48,-0.8 0.68,-0.65 0.82,-0.45 0.76,-0.3 0.55,-0.25 0.35,-0.25 0.15,-0.3') },
   { id: 'tibial-anterior', m: 'tibial anterior', t: 'm', h: 'pierna', p: P('0.04,0.45 0.08,0.8 0.2,0.96 0.45,0.94 0.7,0.78 0.9,0.6 0.96,0.45 0.8,0.38 0.55,0.38 0.3,0.4') },
-  { id: 'tendon-aquiles', t: 't', sis: 'cm', h: ['pierna', 'pie', -86, -94], p: P('-2.1,-78 -3.7,-78 -3.4,-92 -3.9,-96.5 -2,-96.5 -1.9,-90') },
-  // ----- Pie -----
-  { id: 'maleolo', t: 't', sis: 'cm', h: 'pie', p: P('1.2,-91.5 0.2,-90 -1.4,-90.4 -1.8,-92.2 -0.6,-93.4 0.9,-93') },
-  { id: 'dorso-pie', t: 't', sis: 'cm', h: 'pie', p: P('2.6,-91 5.6,-93.4 9.6,-95.6 12.6,-96.6 12.4,-97.8 7.5,-97.2 2.5,-96.2 1.4,-93.6') },
-  { id: 'dedos', t: 'l', abierta: true, sis: 'cm', h: 'pie', p: P('11,-96.4 11.5,-97.9 12.8,-97.8') },
-  { id: 'tendon-tibial', t: 'l', abierta: true, sis: 'cm', h: 'pie', p: P('2.6,-86 4.2,-91 7,-95') },
+  { id: 'tendon-aquiles', t: 't', sis: 'cm', h: ['pierna', 'pie', -86, -94], p: P('-1.9,-76 -3.4,-76 -2.9,-86 -3.1,-90 -4.6,-93.6 -5.4,-95 -4.2,-94.8 -2.6,-92 -1.8,-88') },
+  // ----- Pie (tobillo en y = −90, planta en −98; talón a −6 y punta a 19) -----
+  { id: 'extensores-pie', t: 'l', abierta: true, sis: 'cm', h: 'pie', p: P('2.2,-89 5.2,-91.8 10,-94 14.6,-95.4') },
+  { id: 'extensores-pie-2', t: 'l', abierta: true, sis: 'cm', h: 'pie', p: P('2.4,-90.4 6,-93.4 11,-95.4') },
+  { id: 'dorso-pie', t: 't', sis: 'cm', h: 'pie', p: P('2.6,-89.6 5.8,-91.6 9.6,-93.6 13.4,-94.9 17.6,-96 18.4,-97 15,-96.9 10,-96.2 5,-95.4 2.4,-93.4') },
+  { id: 'peroneo-pie', t: 'l', abierta: true, sis: 'cm', h: 'pie', p: P('-1.6,-90 -0.6,-93.2 2.6,-95.2 6.4,-96') },
+  { id: 'maleolo', t: 't', sis: 'cm', h: 'pie', p: P('0.9,-88.4 1.3,-90.2 0.5,-92 -0.7,-92.2 -1.4,-90.6 -1,-88.6') },
+  { id: 'calcaneo', t: 'l', abierta: true, sis: 'cm', h: 'pie', p: P('-3.2,-93.6 -4.6,-95 -4.4,-96.8') },
+  { id: 'dedos', t: 'l', abierta: true, sis: 'cm', h: 'pie', p: P('14.4,-95.6 15,-96.6 14.6,-97.8') },
+  { id: 'dedos-2', t: 'l', abierta: true, sis: 'cm', h: 'pie', p: P('16.8,-96 17.4,-96.8 17,-97.8') },
 ];
 
 export const LATERAL: Pieza[] = [...PIERNAS_L, ...SUPERIOR_L];

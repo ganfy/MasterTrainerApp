@@ -58,8 +58,10 @@ describe('muñeco articulado: ampliaciones para las guías de técnica', () => {
     const e = calcular({ ...parado, P1: { a: [0, 14], d: 1, ta: 10 } }, 'lateral');
     expect(e.taloneAltura[0]).toBe(10);
     const f = pie(e, 0);
-    expect(f.talon[1]).toBe(10);
-    expect(f.punta[1]).toBe(0);
+    // El pie se dobla por la bola: el talón sube y los dedos siguen en el suelo.
+    expect(f.talon[1]).toBeGreaterThan(5);
+    expect(f.bola[1]).toBeCloseTo(0, 0);
+    expect(f.punta[1]).toBeCloseTo(0, 0);
     // Sin elevar, el talón apoya.
     expect(pie(calcular(parado, 'lateral'), 0).talon[1]).toBeCloseTo(0, 1);
   });

@@ -1,4 +1,6 @@
 import type { Ancla, Pose, Segmento, Vec, Vista } from './figura';
+import { CORE } from './dibujos/core';
+import { SUPERIOR } from './dibujos/superior';
 
 /** Elementos del escenario (banco, polea, rodillos…) en coordenadas del mundo: x, altura. */
 export type Prop =
@@ -6,12 +8,28 @@ export type Prop =
   | { t: 'linea'; de: Vec; a: Vec; ancho?: number; rol?: 'estructura' }
   | { t: 'disco'; en: 'cadera' | 'mano' | 'tobillo' | 'hombro' | 'rodilla'; r?: number; d?: Vec }
   /** Barra vista de frente sobre los hombros o en las manos; se mueve con el cuerpo. `ancho`: medio largo en cm. */
-  | { t: 'barra'; en: 'hombro' | 'mano'; ancho: number; dh?: number }
+  | { t: 'barra'; en: 'hombro' | 'mano'; ancho: number; dh?: number; /** Barra de polea, sin discos. */ lisa?: boolean; /** Queda al otro lado del cuerpo: se dibuja detrás. */ detras?: boolean }
   /** Banda elástica entre dos puntos del cuerpo (`rodilla.0`, `tobillo.1`…) o de un punto a un anclaje fijo. */
   | { t: 'banda'; de: string; a: string | Vec }
   /** Cable de polea desde la mano (o el tobillo cercano) hasta `a`. */
-  | { t: 'cable'; a: Vec; de?: 'mano' | 'tobillo' }
+  | { t: 'cable'; a: Vec; de?: 'mano' | 'tobillo' | 'barra'; i?: 0 | 1; detras?: boolean }
   | { t: 'placa'; ang: number }
+  /**
+   * Mancuerna en cada mano (o solo en la mano `i`). `largo`: se ve a lo largo (agarre neutro de lado, prono o supino de
+   * frente); sin él, se ve de punta. Va cruzada en el puño, perpendicular al antebrazo.
+   */
+  | { t: 'mancuerna'; largo?: boolean; i?: 0 | 1 | 'ambos'; r?: number }
+  /** Kettlebell colgando de la mano `i` (o entre las dos): el asa en el puño y la bola en la dirección de la mano. */
+  | { t: 'kettlebell'; i?: 0 | 1; r?: number }
+  /** Barra o asa vista de punta en el puño, con el disco detrás si `disco` (radio en cm). */
+  | { t: 'agarre'; disco?: number; i?: 0 | 1 | 'ambos'; /** Solo cierra las manos: lo agarrado ya está en el escenario. */ oculto?: boolean }
+  /** Pared o respaldo macizo: `x` es la cara que toca el cuerpo y `hacia` el lado donde está el muro (1 = derecha). */
+  | { t: 'pared'; x: number; hacia: 1 | -1; alto?: number }
+  /** Cajón o escalón macizo, del suelo a `h`. */
+  | { t: 'cajon'; x: [number, number]; h: number }
+  | { t: 'colchoneta'; x: [number, number] }
+  /** Torre de poleas: columna en `x` y polea en `polea`, de donde sale el cable. */
+  | { t: 'torre'; x: number; polea: Vec; alto?: number }
   /**
    * Rodillo o almohadilla de la máquina apoyado en una parte del cuerpo; se marca en color porque es donde hay que
    * colocarlo y se mueve con el cuerpo. `lado` lo separa del segmento (hacia la izquierda de base→punta); con `largo`
@@ -804,7 +822,7 @@ const controlSentadilla = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>, props
   };
   // De lado en el suelo, vista desde delante: caderas apiladas (la de arriba es la «0»), cabeza sobre el brazo.
   const tumbada = (P1: Pose['P1'], P2: Pose['P2']): Pose => ({
-    h: [0, 16], T: 180, c: 0, P1, P2, B1: { u: -10, f: -70 }, B2: { u: 180, f: 180 },
+    h: [0, 16], T: 180, c: 0, P1, P2, B1: { u: -10, f: -60, mu: -8 }, B2: { u: 180, f: 180 },
   });
   PROPIAS['ej-clamshell'] = {
     vista: 'frontal', titulo: 'Vista frontal (de lado en el suelo)',
@@ -951,6 +969,15 @@ const controlSentadilla = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>, props
   };
 }
 
+// ---------- Dibujos por familias (`dibujos/`) ----------
+
+/** Los de los ejercicios propios van por nombre: su id es de cada persona y no se escribe en el código. */
+const POR_NOMBRE: Record<string, Ejecucion> = {};
+for (const [clave, e] of Object.entries({ ...SUPERIOR, ...CORE })) {
+  if (clave.startsWith('ej-')) PROPIAS[clave] = e; else POR_NOMBRE[clave] = e;
+}
+const sinAcentos = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
 // ---------- Patrones (cuando no hay dibujo propio) ----------
 
 const POR_PATRON: Record<string, Ejecucion | undefined> = {
@@ -1003,7 +1030,9 @@ export const SIN_DIBUJO = new Set([
  * Dibujo de la ejecución de un ejercicio. Si no hay uno propio se usa el del patrón de movimiento
  * y se marca como genérico; los ejercicios de aislamiento sin dibujo, y los de `SIN_DIBUJO`, devuelven null.
  */
-export function ejecucionDe(e: { id: string; patron: string }): Ejecucion | null {
+export function ejecucionDe(e: { id: string; patron: string; nombre?: string }): Ejecucion | null {
+  const porNombre = e.nombre && !e.id.startsWith('ej-propio-') ? undefined : POR_NOMBRE[sinAcentos(e.nombre ?? '')];
+  if (porNombre) return porNombre;
   const propia = PROPIAS[e.id];
   if (propia) return DIRECTAS.has(e.id) || !REUTILIZADAS.has(e.id) ? propia : comoPatron(propia);
   if (SIN_DIBUJO.has(e.id)) return null;

@@ -55,7 +55,7 @@ const medio = (a: Vec, b: Vec): Vec => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 export function puntosDeEsqueleto(e: Esqueleto): Puntos {
   const p: Puntos = {
     cadera: medio(e.cadera[0], e.cadera[1]),
-    hombro: medio(e.hombro[0], e.hombro[1]),
+    hombro: e.base,
     cuello: e.cuello,
     cabeza: e.cabeza,
     columna: enColumna(e, 0.5),

@@ -19,23 +19,27 @@ export const espejar = (p: readonly PuntoArte[]): PuntoArte[] => p.map((q) => (q
 const n1 = (n: number) => Math.round(n * 10) / 10;
 /** Del mundo (altura hacia arriba) a la pantalla (y hacia abajo). */
 const P = (v: Vec) => `${n1(v[0])},${n1(-v[1])}`;
+/** Con más decimales, para lo que se ve ampliado (rayos X). */
+const n3 = (n: number) => Math.round(n * 1000) / 1000;
+const P3 = (v: Vec) => `${n3(v[0])},${n3(-v[1])}`;
 
 /**
  * Trazo suave por una lista de puntos (Catmull-Rom convertido a Bézier). Las esquinas no se suavizan: la curva llega
  * a ellas y sale en línea recta.
  */
-export function trazo(pts: Vec[], esquinas: boolean[], cerrado: boolean): string {
+export function trazo(pts: Vec[], esquinas: boolean[], cerrado: boolean, fino = false): string {
+  const Q = fino ? P3 : P;
   const n = pts.length;
   if (n < 2) return '';
   const g = (i: number) => (cerrado ? pts[(i + n) % n] : pts[Math.min(n - 1, Math.max(0, i))]);
   const esq = (i: number) => (cerrado ? esquinas[(i + n) % n] : esquinas[Math.min(n - 1, Math.max(0, i))]) || (!cerrado && (i <= 0 || i >= n - 1));
-  let d = `M${P(pts[0])}`;
+  let d = `M${Q(pts[0])}`;
   const tramos = cerrado ? n : n - 1;
   for (let i = 0; i < tramos; i++) {
     const p0 = g(i - 1), p1 = g(i), p2 = g(i + 1), p3 = g(i + 2);
     const c1: Vec = esq(i) ? p1 : [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
     const c2: Vec = esq(i + 1) ? p2 : [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-    d += `C${P(c1)} ${P(c2)} ${P(p2)}`;
+    d += `C${Q(c1)} ${Q(c2)} ${Q(p2)}`;
   }
   return d + (cerrado ? 'Z' : '');
 }

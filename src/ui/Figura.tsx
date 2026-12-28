@@ -8,7 +8,7 @@ import type { Capa } from '../domain/primeraPersona';
 import { silueta, type NivelMusculo } from '../domain/silueta';
 import { curvaVaiven } from './vaiven';
 import {
-  calcular, enTronco, extremosDe, mezclar, puntoDeAncla, puntos, sobreSegmento, todosLosPuntos,
+  centroMano, calcular, enTronco, extremosDe, mezclar, puntoDeAncla, puntos, sobreSegmento, todosLosPuntos,
   type Esqueleto, type Vec,
 } from '../domain/figura';
 
@@ -53,6 +53,9 @@ export function capsula(a: Vec, b: Vec, ra: number, rb = ra): string {
     + `L${q(ax - nx * ra, ay - ny * ra)}A${ra},${ra} 0 0 0 ${q(ax + nx * ra, ay + ny * ra)}Z`;
 }
 
+/** Con esto en escena las manos van cerradas. */
+const AGARRA = new Set<Prop['t']>(['barra', 'asa', 'cable', 'mancuerna', 'kettlebell', 'agarre']);
+
 /** Banco, respaldos y soportes fijos. */
 export function Escenario({ props }: { props: Prop[] }) {
   return (
@@ -64,6 +67,38 @@ export function Escenario({ props }: { props: Prop[] }) {
               <line className="fig-estructura" x1={p.x[0] + 6} y1={y(p.h) + 3} x2={p.x[0] + 6} y2={0} strokeWidth={4} />
               <line className="fig-estructura" x1={p.x[1] - 6} y1={y(p.h) + 3} x2={p.x[1] - 6} y2={0} strokeWidth={4} />
               <line className="fig-cojin" x1={p.x[0]} y1={y(p.h)} x2={p.x[1]} y2={y(p.h)} strokeWidth={7} />
+            </g>
+          );
+        }
+        if (p.t === 'pared') {
+          const alto = p.alto ?? 190;
+          const x0 = p.hacia === 1 ? p.x : p.x - 9;
+          return (
+            <g key={i}>
+              <rect className="fig-pared" x={x0} y={y(alto)} width={9} height={alto} />
+              <path className="fig-pared-trama" d={Array.from({ length: Math.floor(alto / 12) }, (_, k) => `M${x0},${-12 * k - 9}l9,-9`).join('')} />
+              <line className="fig-pared-cara" x1={p.x} y1={y(alto)} x2={p.x} y2={0} />
+            </g>
+          );
+        }
+        if (p.t === 'cajon') {
+          return (
+            <g key={i}>
+              <rect className="fig-cajon" x={p.x[0]} y={y(p.h)} width={p.x[1] - p.x[0]} height={p.h} rx={1.6} />
+              <rect className="fig-cajon-tapa" x={p.x[0]} y={y(p.h)} width={p.x[1] - p.x[0]} height={3} rx={1.5} />
+            </g>
+          );
+        }
+        if (p.t === 'colchoneta') return <rect key={i} className="fig-colchoneta" x={p.x[0]} y={-1.6} width={p.x[1] - p.x[0]} height={2.6} rx={1.3} />;
+        if (p.t === 'torre') {
+          const alto = p.alto ?? Math.max(p.polea[1] + 8, 60);
+          return (
+            <g key={i}>
+              <line className="fig-estructura" x1={p.x} y1={y(alto)} x2={p.x} y2={0} strokeWidth={5} />
+              <line className="fig-estructura" x1={p.x - 14} y1={-1.5} x2={p.x + 14} y2={-1.5} strokeWidth={4} />
+              <line className="fig-estructura" x1={p.x} y1={y(p.polea[1])} x2={p.polea[0]} y2={y(p.polea[1])} strokeWidth={3.4} />
+              <circle className="fig-polea" cx={p.polea[0]} cy={y(p.polea[1])} r={4.2} />
+              <circle className="fig-polea-eje" cx={p.polea[0]} cy={y(p.polea[1])} r={1.3} />
             </g>
           );
         }
@@ -79,7 +114,8 @@ export function Escenario({ props }: { props: Prop[] }) {
 const ladosDe = (p: { i?: 0 | 1 | 'ambos' }, e: Esqueleto): Array<0 | 1> =>
   p.i === 'ambos' || (p.i === undefined && e.vista === 'frontal') ? [0, 1] : [p.i ?? 0];
 
-const manos = (e: Esqueleto) => puntos(e, 'mano').slice(0, e.vista === 'frontal' ? 2 : 1);
+/** Centro del puño de cada mano visible: ahí va lo que se agarra. */
+const manos = (e: Esqueleto) => [0, 1].slice(0, e.vista === 'frontal' ? 2 : 1).map((i) => centroMano(e, i));
 
 /** Palancas de la máquina: van detrás del cuerpo. */
 export function Palancas({ props, e }: { props: Prop[]; e: Esqueleto }) {
@@ -113,24 +149,64 @@ export function Palancas({ props, e }: { props: Prop[]; e: Esqueleto }) {
   );
 }
 
+const medio = (a: Vec, b: Vec): Vec => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+
+/** Mancuerna, kettlebell o barra en el puño: gira con la mano. */
+function Pesa({ p, e, k }: { p: Extract<Prop, { t: 'mancuerna' | 'agarre' | 'kettlebell' }>; e: Esqueleto; k: 0 | 1 }) {
+  const c = centroMano(e, k);
+  const giro = `translate(${n1(c[0])} ${n1(y(c[1]))}) rotate(${n1(-e.manos[k].dir)})`;
+  if (p.t === 'agarre') {
+    if (p.oculto) return null;
+    return (
+      <g transform={giro}>
+        {p.disco ? <><circle className="fig-hierro" r={p.disco} /><circle className="fig-hierro-luz" r={p.disco * 0.62} /></> : null}
+        <circle className="fig-acero" r={1.9} />
+      </g>
+    );
+  }
+  if (p.t === 'kettlebell') {
+    const r = p.r ?? 8.5;
+    return (
+      <g transform={giro}>
+        <path className="fig-asa-kb" d={`M${r * 0.75},${-r * 0.55}C-1,${-r * 0.75} -2,${-r * 0.3} -1.6,0C-2,${r * 0.3} -1,${r * 0.75} ${r * 0.75},${r * 0.55}`} />
+        <circle className="fig-hierro" cx={r * 1.35} r={r} />
+        <path className="fig-hierro-luz" d={`M${r * 1.35 - r * 0.5},${-r * 0.55}a${r * 0.75},${r * 0.75} 0 0 1 ${r},0`} />
+      </g>
+    );
+  }
+  const r = p.r ?? 4.6;
+  if (!p.largo) return <g transform={giro}><circle className="fig-hierro" r={r} /><circle className="fig-hierro-luz" r={r * 0.6} /><circle className="fig-acero" r={1.4} /></g>;
+  return (
+    <g transform={giro}>
+      <rect className="fig-acero" x={-1.4} y={-7} width={2.8} height={14} rx={1.2} />
+      {[-1, 1].map((s) => (
+        <g key={s}>
+          <rect className="fig-hierro" x={-r} y={s === 1 ? 5 : -11} width={2 * r} height={6} rx={1.4} />
+          <rect className="fig-hierro" x={-r * 0.75} y={s === 1 ? 10.6 : -13.2} width={1.5 * r} height={2.6} rx={1} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
 /** Lo que se agarra o se apoya sobre el cuerpo: discos, cables, rodillos y asas. Va encima del muñeco. */
 export function Accesorios({ props, e }: { props: Prop[]; e: Esqueleto }) {
   return (
     <g className="fig-accesorios">
       {props.map((p, i) => {
         if (p.t === 'disco') {
-          const pts = p.en === 'cadera' ? puntos(e, 'cadera') : p.en === 'mano' ? puntos(e, 'mano') : p.en === 'hombro' ? puntos(e, 'hombro') : p.en === 'rodilla' ? puntos(e, 'rodilla') : puntos(e, 'tobillo');
+          const pts = p.en === 'cadera' ? puntos(e, 'cadera') : p.en === 'mano' ? [0, 1].map((k) => centroMano(e, k)) : p.en === 'hombro' ? puntos(e, 'hombro') : p.en === 'rodilla' ? puntos(e, 'rodilla') : puntos(e, 'tobillo');
           const d = p.d ?? [0, 0];
           return pts.slice(0, e.vista === 'frontal' ? 2 : 1).map((q, k) => <circle key={`${i}-${k}`} className="fig-disco" cx={q[0] + d[0]} cy={y(q[1] + d[1])} r={p.r ?? 5} />);
         }
         if (p.t === 'barra') {
-          const pts = p.en === 'hombro' ? e.hombro : puntos(e, 'mano');
+          const pts = p.en === 'hombro' ? e.hombro : [0, 1].map((k) => centroMano(e, k));
           const cx = (pts[0][0] + pts[pts.length - 1][0]) / 2;
           const h = (pts[0][1] + pts[pts.length - 1][1]) / 2 + (p.dh ?? 0);
           return (
             <g key={i}>
               <line className="fig-barra" x1={cx - p.ancho} y1={y(h)} x2={cx + p.ancho} y2={y(h)} strokeWidth={2.6} strokeLinecap="round" />
-              {[-1, 1].map((s) => <rect key={s} className="fig-disco" x={cx + s * (p.ancho - 6) - 2.5} y={y(h) - 11} width={5} height={22} rx={1.5} />)}
+              {!p.lisa && [-1, 1].map((s) => <rect key={s} className="fig-disco" x={cx + s * (p.ancho - 6) - 2.5} y={y(h) - 11} width={5} height={22} rx={1.5} />)}
             </g>
           );
         }
@@ -142,8 +218,12 @@ export function Accesorios({ props, e }: { props: Prop[]; e: Esqueleto }) {
           return <line key={i} className="fig-banda" x1={a[0]} y1={y(a[1])} x2={b[0]} y2={y(b[1])} strokeWidth={2.2} strokeLinecap="round" />;
         }
         if (p.t === 'cable') {
-          const m = p.de === 'tobillo' ? puntos(e, 'tobillo')[0] : puntos(e, 'mano')[0];
+          const m = p.de === 'barra' ? medio(centroMano(e, 0), centroMano(e, 1)) : p.de === 'tobillo' ? puntos(e, 'tobillo')[p.i ?? 0] : centroMano(e, p.i ?? 0);
           return <line key={i} x1={m[0]} y1={y(m[1])} x2={p.a[0]} y2={y(p.a[1])} strokeWidth={1.6} className="fig-cable" />;
+        }
+        if (p.t === 'mancuerna' || p.t === 'agarre' || p.t === 'kettlebell') {
+          const lados: Array<0 | 1> = p.i === 0 || p.i === 1 ? [p.i] : p.t !== 'kettlebell' && e.vista === 'frontal' ? [0, 1] : [0];
+          return lados.map((k) => <Pesa key={`${i}-${k}`} p={p} e={e} k={k} />);
         }
         if (p.t === 'placa') {
           const t = puntos(e, 'tobillo')[0];
@@ -184,11 +264,14 @@ export function Accesorios({ props, e }: { props: Prop[]; e: Esqueleto }) {
 
 export type Resaltados = Record<string, NivelMusculo>;
 
+/** Nombres de músculo que se escriben de otra forma en los ejercicios propios. */
+const ALIAS: Record<string, string> = { dorsales: 'dorsal ancho', antebrazos: 'antebrazo', 'glúteos': 'glúteo mayor' };
+
 /** Músculos principales y secundarios de un ejercicio, para marcarlos sobre el cuerpo. */
 export function resaltadosDe(primarios: string[] = [], secundarios: string[] = []): Resaltados {
   const r: Resaltados = {};
-  for (const m of secundarios) r[m] = 'secundario';
-  for (const m of primarios) r[m] = 'principal';
+  for (const m of secundarios) r[ALIAS[m] ?? m] = 'secundario';
+  for (const m of primarios) r[ALIAS[m] ?? m] = 'principal';
   return r;
 }
 
@@ -234,7 +317,7 @@ export function Muneco({ e, zonas, musculos = {}, espalda = false, agarra = fals
   if (vectorial ?? true) {
     return (
       <g className="fig-cuerpo">
-        <CuerpoVectorial e={e} musculos={musculos} espalda={espalda} />
+        <CuerpoVectorial e={e} musculos={musculos} espalda={espalda} agarra={agarra} />
         {marcas.map((m) => m.puntos.map((q, k) => (
           <circle key={`${m.id}-${k}`} cx={q[0]} cy={y(q[1])} r={m.id === 'z-rotula' || m.id === 'z-aquiles' ? 3.4 : 4.6} className="fig-zona" />
         )))}
@@ -308,6 +391,9 @@ export function encuadre(ej: Escena): { x: number; y: number; w: number; h: numb
   for (const p of ej.props ?? []) {
     if (p.t === 'banco') pts.push([p.x[0], p.h], [p.x[1], p.h]);
     if (p.t === 'linea') pts.push(p.de, p.a);
+    if (p.t === 'cajon') pts.push([p.x[0], p.h], [p.x[1], p.h]);
+    if (p.t === 'pared') pts.push([p.x + p.hacia * 6 - p.hacia * 22, 0]);
+    if (p.t === 'torre') pts.push([p.x, p.polea[1]], p.polea);
     if (p.t === 'banda' && typeof p.a !== 'string') pts.push(p.a);
   }
   for (const k of [0, 1]) {
@@ -331,6 +417,8 @@ export function encuadre(ej: Escena): { x: number; y: number; w: number; h: numb
   // El suelo queda abajo y el espacio que sobra va arriba.
   return { x: cx - w / 2, y: -(minH + h), w, h };
 }
+
+const detras = (p: Prop): boolean => 'detras' in p && !!p.detras;
 
 const n0 = (v: number) => Math.round(v * 10) / 10;
 
@@ -394,11 +482,13 @@ export function Guias({ guias, e }: { guias: Guia[]; e: Esqueleto }) {
   return <g className="fig-guias" aria-hidden="true">{guias.map((g, i) => <GuiaSVG key={i} g={g} p={p} />)}</g>;
 }
 
-export function Figura({ ejecucion, k, zonas, titulo, musculos, espalda = false, conMarcas = true }: {
+export function Figura({ ejecucion, k, zonas, titulo, musculos, espalda = false, conMarcas = true, lupa }: {
   ejecucion: Escena & { ajustes?: Ejecucion['ajustes'] }; k: number; zonas: string[]; titulo: string; musculos?: Resaltados;
   espalda?: boolean;
   /** Insignias numeradas de colocación (solo en la vista principal). */
   conMarcas?: boolean;
+  /** Zona que se amplía al lado: se marca con un recuadro. */
+  lupa?: { x: number; y: number; w: number; h: number };
 }) {
   const marco = useMemo(() => encuadre(ejecucion), [ejecucion]);
   const e = calcular(mezclar(ejecucion.poses[0], ejecucion.poses[1], k), ejecucion.vista);
@@ -408,10 +498,12 @@ export function Figura({ ejecucion, k, zonas, titulo, musculos, espalda = false,
       <line x1={marco.x} y1={0} x2={marco.x + marco.w} y2={0} className="fig-suelo" strokeWidth={2} />
       <Escenario props={props} />
       <Palancas props={props} e={e} />
-      <Muneco e={e} zonas={zonas} musculos={musculos} espalda={espalda} agarra={props.some((p) => p.t === 'barra' || p.t === 'asa' || p.t === 'cable' || (p.t === 'disco' && p.en === 'mano'))} />
-      <Accesorios props={props} e={e} />
+      <Accesorios props={props.filter(detras)} e={e} />
+      <Muneco e={e} zonas={zonas} musculos={musculos} espalda={espalda} agarra={props.some((p) => AGARRA.has(p.t) && (p.t !== 'cable' || p.de !== 'tobillo') || (p.t === 'disco' && p.en === 'mano'))} />
+      <Accesorios props={props.filter((p) => !detras(p))} e={e} />
       <Guias guias={ejecucion.guias ?? []} e={e} />
       {conMarcas && <Marcas ejecucion={ejecucion as Ejecucion} e={e} />}
+      {lupa && <rect className="fig-lupa" x={n1(lupa.x)} y={n1(lupa.y)} width={n1(lupa.w)} height={n1(lupa.h)} rx={3} />}
     </svg>
   );
 }

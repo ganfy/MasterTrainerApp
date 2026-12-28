@@ -1,15 +1,15 @@
-import { conPelvis, enColumna, pie, type Esqueleto, type Vec } from '../figura';
+import { MANO, conPelvis, enColumna, marcoPie, type Esqueleto, type Vec } from '../figura';
 
 /**
  * Huesos del muñeco vectorial. Cada pieza dibujada se escribe sobre una pose de REFERENCIA (de pie, brazos caídos,
  * cm, y hacia arriba, origen en la cadera) y cada hueso la lleva a la pose real con una transformación de dos puntos:
  * gira y se estira solo a lo largo del hueso, así el ancho de los músculos no cambia con el escorzo.
  */
-export type Hueso = 'torso' | 'muslo' | 'pierna' | 'pie' | 'brazo' | 'antebrazo' | 'mano' | 'cuello' | 'cabeza';
+export type Hueso = 'torso' | 'escapula' | 'hombro' | 'muslo' | 'pierna' | 'pie' | 'brazo' | 'antebrazo' | 'mano' | 'cuello' | 'cabeza';
 export type Transformacion = (p: Vec) => Vec;
 
 /** Largos de la referencia: los mismos del esqueleto 2D (`LARGO` de figura.ts). */
-export const REF = { muslo: 46, pierna: 44, tronco: 56, brazo: 28, antebrazo: 26, cuello: 8, cabeza: 10, tobillo: 8, mano: 7.5, pie: 17, talon: 4 } as const;
+export const REF = { muslo: 46, pierna: 44, tronco: 56, brazo: 28, antebrazo: 26, cuello: 8, cabeza: 10, tobillo: 8, mano: MANO.largo } as const;
 
 const unit = (a: Vec): Vec => { const l = Math.hypot(a[0], a[1]) || 1e-9; return [a[0] / l, a[1] / l]; };
 const dif = (a: Vec, b: Vec): Vec => [a[0] - b[0], a[1] - b[1]];
@@ -59,6 +59,10 @@ export interface Rig {
   vista: 'lateral' | 'frontal';
   /** Transformaciones por hueso. Las extremidades llevan un lado (0 = cercano o derecho de la pantalla, 1 = el otro). */
   torso: Transformacion;
+  /** Cada escápula: el tronco, más su giro hacia arriba y lo que se desplaza el hombro. */
+  escapula: [Transformacion, Transformacion];
+  /** El tronco desplazado con el hombro, sin girar: lo que se estira hacia el brazo (pectoral, dorsal, clavícula). */
+  hombro: [Transformacion, Transformacion];
   cuello: Transformacion;
   cabeza: Transformacion;
   muslo: [Transformacion, Transformacion];
@@ -89,7 +93,7 @@ export function armarRig(e: Esqueleto): Rig {
   const vista = frontal ? 'frontal' : 'lateral';
   const ref = [articulacionesRef(vista, 1), articulacionesRef(vista, -1)];
   const midCad: Vec = frontal ? [(e.cadera[0][0] + e.cadera[1][0]) / 2, (e.cadera[0][1] + e.cadera[1][1]) / 2] : e.cadera[0];
-  const midHom: Vec = frontal ? [(e.hombro[0][0] + e.hombro[1][0]) / 2, (e.hombro[0][1] + e.hombro[1][1]) / 2] : e.hombro[0];
+  const midHom: Vec = e.base;
 
   const torso = frontal ? dosPuntos([0, 0], [0, REF.tronco], midCad, midHom) : troncoLateral(e);
   const cuello = dosPuntos([0, REF.tronco], [0, REF.tronco + REF.cuello], midHom, e.cuello);
@@ -97,29 +101,41 @@ export function armarRig(e: Esqueleto): Rig {
 
   const porLado = <T,>(f: (i: 0 | 1) => T): [T, T] => [f(0), f(1)];
   const cad = (i: 0 | 1) => (frontal ? e.cadera[i] : e.cadera[0]);
-  const hom = (i: 0 | 1) => (frontal ? e.hombro[i] : e.hombro[0]);
-  void lado;
+  const hom = (i: 0 | 1) => e.hombro[i];
+  /** El tronco llevado con el hombro del lado `i`; `parte` del giro de la escápula que se ve en el plano del dibujo. */
+  const conHombro = (i: 0 | 1, parte: number): Transformacion => {
+    // De lado se ve poco de ese giro: la escápula se inclina hacia atrás, no rueda en el plano del dibujo.
+    const g = (e.escapula[i].giro * parte * (frontal ? lado(i) : 0.5) * Math.PI) / 180;
+    const c = Math.cos(g), s = Math.sin(g);
+    const eje = torso(ref[i].hombro);
+    return (p) => {
+      const q = torso(p);
+      const dx = q[0] - eje[0], dy = q[1] - eje[1];
+      return [e.hombro[i][0] + dx * c - dy * s, e.hombro[i][1] + dx * s + dy * c];
+    };
+  };
   return {
     vista, torso, cuello, cabeza,
+    escapula: porLado((i) => conHombro(i, 0.6)),
+    hombro: porLado((i) => conHombro(i, 0)),
     muslo: porLado((i) => dosPuntos(ref[i].cadera, ref[i].rodilla, cad(i), e.piernas[i].articulacion)),
     pierna: porLado((i) => dosPuntos(ref[i].rodilla, ref[i].tobillo, e.piernas[i].articulacion, e.piernas[i].extremo)),
     pie: porLado((i) => {
-      const f = pie(e, i);
+      const tob = ref[i].tobillo;
       if (frontal) {
         // De frente el pie es corto: del tobillo al suelo, con la punta un poco hacia fuera.
-        const tob = e.piernas[i].extremo;
-        const fuera = i === 0 ? 1 : -1;
-        const suelo = Math.min(f.punta[1], f.talon[1]);
-        return dosPuntos(ref[i].tobillo, [ref[i].tobillo[0] + fuera * 1.5, ref[i].tobillo[1] - REF.tobillo], tob, [tob[0] + fuera * 1.5, suelo]);
+        const real = e.piernas[i].extremo;
+        const fuera = lado(i);
+        return dosPuntos(tob, [tob[0] + fuera * 1.5, tob[1] - REF.tobillo], real, [real[0] + fuera * 1.5, real[1] - REF.tobillo]);
       }
-      // De lado: talón → punta; el eje «arriba» del pie es su normal izquierda.
-      return dosPuntos([-REF.talon, -REF.muslo - REF.pierna - REF.tobillo], [-REF.talon + REF.pie, -REF.muslo - REF.pierna - REF.tobillo], f.talon, f.punta);
+      const F = marcoPie(e, i);
+      return (p) => F([p[0] - tob[0], p[1] - tob[1]]);
     }),
     brazo: porLado((i) => dosPuntos(ref[i].hombro, ref[i].codo, hom(i), e.brazos[i].articulacion)),
     antebrazo: porLado((i) => dosPuntos(ref[i].codo, ref[i].muneca, e.brazos[i].articulacion, e.brazos[i].extremo)),
     mano: porLado((i) => {
-      const dir = unit(dif(e.brazos[i].extremo, e.brazos[i].articulacion));
-      return dosPuntos(ref[i].muneca, [ref[i].muneca[0], ref[i].muneca[1] - REF.mano], e.brazos[i].extremo, suma(e.brazos[i].extremo, esc(dir, REF.mano)));
+      const g = (e.manos[i].dir * Math.PI) / 180;
+      return dosPuntos(ref[i].muneca, [ref[i].muneca[0], ref[i].muneca[1] - REF.mano], e.brazos[i].extremo, suma(e.brazos[i].extremo, esc([Math.cos(g), Math.sin(g)], REF.mano)));
     }),
   };
 }

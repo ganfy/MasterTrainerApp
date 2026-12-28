@@ -1,4 +1,5 @@
 import { LARGO, conPelvis, enColumna, pie, type Esqueleto, type Vec } from './figura';
+import { contornoPie, dibujoMano } from './cuerpo/extremidades';
 
 /**
  * Silueta anatómica del muñeco: en vez de cápsulas, cada segmento se dibuja con un perfil de anchos (muslo con el
@@ -18,9 +19,8 @@ export const MUSLO_L: Perfil = [[0, 7.4, 8.2], [0.12, 7.9, 8.1], [0.3, 8.1, 7.5]
 export const PIERNA_L: Perfil = [[0, 4.5, 4.7], [0.1, 4.1, 5.8], [0.25, 3.7, 6.2], [0.42, 3.2, 5.0], [0.6, 2.8, 3.5], [0.8, 2.4, 2.5], [1, 2.5, 2.6]];
 export const BRAZO_L: Perfil = [[0, 5.0, 5.0], [0.18, 4.9, 4.8], [0.42, 3.8, 4.2], [0.66, 3.4, 3.6], [0.86, 2.9, 3.0], [1, 2.7, 2.8]];
 export const ANTEBRAZO_L: Perfil = [[0, 2.8, 2.9], [0.2, 3.3, 3.1], [0.45, 2.8, 2.6], [0.8, 2.0, 1.9], [1, 1.8, 1.7]];
-export const MANO: Perfil = [[0, 1.8, 1.7], [0.35, 2.3, 2.1], [0.75, 2.0, 1.7], [1, 1.1, 0.9]];
 // Vista frontal: el primer ancho es la cara externa (lateral) y el segundo la interna (medial).
-export const MUSLO_F: Perfil = [[0, 7.4, 6.6], [0.15, 7.5, 6.3], [0.35, 6.9, 5.5], [0.6, 5.9, 4.7], [0.85, 4.7, 4.3], [1, 4.5, 4.3]];
+export const MUSLO_F: Perfil = [[0, 5.4, 5.2], [0.06, 6.9, 6.3], [0.15, 7.5, 6.3], [0.35, 6.9, 5.5], [0.6, 5.9, 4.7], [0.85, 4.7, 4.3], [1, 4.5, 4.3]];
 export const PIERNA_F: Perfil = [[0, 4.3, 4.3], [0.12, 4.5, 5.1], [0.28, 4.3, 5.2], [0.5, 3.5, 3.8], [0.75, 2.5, 2.7], [1, 2.2, 2.4]];
 export const BRAZO_F: Perfil = [[0, 5.6, 4.0], [0.2, 4.9, 3.7], [0.5, 3.8, 3.4], [0.8, 3.1, 2.9], [1, 2.8, 2.7]];
 export const ANTEBRAZO_F: Perfil = [[0, 2.8, 2.7], [0.25, 3.2, 3.0], [0.6, 2.5, 2.3], [1, 1.8, 1.7]];
@@ -34,7 +34,7 @@ export const TRONCO_DETRAS: ReadonlyArray<readonly [number, number]> = [
 ];
 /** Tronco de frente: medio ancho (cm) a cada altura. */
 export const TRONCO_FRENTE: ReadonlyArray<readonly [number, number]> = [
-  [-0.1, 1.5], [-0.07, 10.2], [0.03, 14.0], [0.17, 12.6], [0.33, 10.2], [0.5, 10.8], [0.66, 12.2], [0.82, 13.0], [0.94, 14.2], [1.0, 13.0], [1.05, 6.0], [1.07, 3.6],
+  [-0.12, 0.8], [-0.085, 5.2], [-0.04, 11.6], [0.0, 15.4], [0.05, 15.9], [0.12, 15.0], [0.22, 12.2], [0.34, 10.4], [0.5, 10.9], [0.66, 12.2], [0.82, 13.0], [0.92, 13.6], [0.98, 12.2], [1.02, 8.6], [1.055, 5.2], [1.07, 3.9],
 ];
 
 // ---------- Geometría ----------
@@ -224,6 +224,8 @@ export interface Grupo {
   lejano: boolean;
   formas: string[];
   lineas: string[];
+  /** Líneas finas de la mano (dedos, nudillos), encima de todo. */
+  detalles?: string[];
   musculos: FormaMusculo[];
 }
 
@@ -256,25 +258,13 @@ function musculosDe(segs: Segmento[], vista: 'L' | 'F' | 'D', resaltados: Record
   return r;
 }
 
-/** Pie de lado: talón redondeado, planta, punta y empeine hasta el tobillo. */
-function pieLateral(tob: Vec, talon: Vec, punta: Vec): Vec[] {
-  const f = unidad(resta(punta, talon));
-  let arriba = izq(f);
-  if (arriba[0] * (tob[0] - talon[0]) + arriba[1] * (tob[1] - talon[1]) < 0) arriba = esc(arriba, -1);
-  const L = largo(resta(punta, talon));
-  const en = (k: number, h: number) => suma(suma(talon, esc(f, k * L)), esc(arriba, h));
-  return [
-    suma(tob, esc(f, -2.6)), en(-0.08, 2.6), en(-0.04, 0.6), en(0.25, 0), en(0.7, 0), en(0.98, 0.5), en(1.02, 1.7),
-    en(0.8, 2.6), en(0.55, 3.8), suma(tob, esc(f, 2.6)),
-  ];
-}
-
 /** Pie de frente: del tobillo al suelo, un poco más ancho abajo y con la punta algo hacia fuera. */
 function pieFrontal(tob: Vec, punta: Vec, lado: 1 | -1): Vec[] {
   const x = tob[0];
   const suelo = Math.min(punta[1] - 1, tob[1] - 7);
-  const g = 1.2 * lado;
-  return [[x - 2.5, tob[1]], [x + 2.5, tob[1]], [x + 3.6 + g, suelo + 2.2], [x + 3.3 + g, suelo], [x - 3.3 + g, suelo], [x - 3.6 + g, suelo + 2.2]];
+  // `f` positivo va hacia fuera: el maléolo externo queda más bajo que el interno y el dedo gordo, por dentro.
+  const en = (f: number, h: number): Vec => [x + f * lado, suelo + h];
+  return [en(-2.6, 9), en(-3.1, 7.4), en(-3.0, 5), en(-3.7, 2.8), en(-3.9, 0.9), en(-2.9, 0), en(0.6, 0), en(3.6, 0), en(5.0, 0.7), en(4.7, 2.2), en(3.4, 4.4), en(3.2, 6.6), en(2.7, 9)];
 }
 
 /** Cabeza de perfil (centro en la cabeza; mira hacia el lado `delante`). */
@@ -296,12 +286,12 @@ function cabezaFrontal(centro: Vec, eje: Vec, lateral: Vec): Vec[] {
  * La silueta completa del esqueleto. `espalda`: en vista frontal, la persona se ve de espaldas (cambian los
  * músculos visibles, no la geometría).
  */
-export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> = {}, espalda = false): Silueta {
+export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> = {}, espalda = false, agarra = false): Silueta {
   const frontal = e.vista === 'frontal';
   const vistaM: 'L' | 'F' | 'D' = frontal ? (espalda ? 'D' : 'F') : 'L';
   const grupos: Grupo[] = [];
   const midCadera: Vec = esc(suma(e.cadera[0], e.cadera[1]), 0.5);
-  const midHombro: Vec = esc(suma(e.hombro[0], e.hombro[1]), 0.5);
+  const midHombro: Vec = e.base;
   const ejeTronco = unidad(resta(midHombro, midCadera));
 
   // ----- Piernas -----
@@ -319,9 +309,11 @@ export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> =
     const formas = [
       curvaCerrada(contorno(segs[0].m, segs[0].perfil!)),
       curvaCerrada(contorno(segs[1].m, segs[1].perfil!)),
+      // La cabeza del muslo redondea la unión con la pelvis al abrir o levantar la pierna.
+      ...(frontal ? [circulo(cad, 6.6)] : []),
       circulo(rod, frontal ? 4.4 : 4.8),
       circulo(tob, 2.6),
-      curvaCerrada(frontal ? pieFrontal(tob, f.punta, lado) : pieLateral(tob, [f.talon[0], f.talon[1] + 0], [f.punta[0], f.punta[1]])),
+      curvaCerrada(frontal ? pieFrontal(tob, f.punta, lado) : contornoPie(e, i)),
     ];
     const lineas: string[] = [];
     const ms = segs[0].m;
@@ -344,7 +336,7 @@ export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> =
 
   // ----- Brazos -----
   const brazo = (i: 0 | 1): Grupo => {
-    const hom = frontal ? e.hombro[i] : e.hombro[0];
+    const hom = e.hombro[i];
     const codo = e.brazos[i].articulacion;
     const mano = e.brazos[i].extremo;
     const fuera: Vec | 'izq' = frontal ? unidad(resta(hom, midHombro)) : 'izq';
@@ -352,18 +344,28 @@ export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> =
       segmentoRecto('brazo', hom, codo, frontal ? BRAZO_F : BRAZO_L, fuera),
       segmentoRecto('antebrazo', codo, mano, frontal ? ANTEBRAZO_F : ANTEBRAZO_L, fuera),
     ];
-    const dirMano = unidad(resta(mano, codo));
-    const finMano = suma(mano, esc(dirMano, 7.5));
-    const mMano = marcoRecto(mano, finMano, fuera);
+    const dibujo = dibujoMano(e, i, agarra);
     const formas = [
-      circulo(hom, frontal ? 5.0 : 5.0),
+      circulo(hom, 4.7),
       curvaCerrada(contorno(segs[0].m, segs[0].perfil!)),
       curvaCerrada(contorno(segs[1].m, segs[1].perfil!)),
       circulo(codo, 2.8),
-      curvaCerrada(contorno(mMano, MANO, 0, 1, 6)),
+      ...dibujo.contornos.map(curvaCerrada),
     ];
     const lineas = [curvaAbierta([segs[0].m.en(0.36, -1.6), segs[0].m.en(0.4, 0.6), segs[0].m.en(0.34, 2.8)])];
-    return { id: `brazo${i}`, lejano: e.lejano[i], formas, lineas, musculos: musculosDe(segs, vistaM, resaltados) };
+    return { id: `brazo${i}`, lejano: e.lejano[i], formas, lineas, detalles: dibujo.lineas.map(curvaAbierta), musculos: musculosDe(segs, vistaM, resaltados) };
+  };
+
+  /** De frente: la piel que une el costado, el hombro y el brazo (pectoral por delante, dorsal y redondo por detrás). */
+  const axila = (i: 0 | 1): Vec[] => {
+    const s = i === 0 ? 1 : -1;
+    const L = largo(resta(midHombro, midCadera));
+    const T = (u: number, v: number) => suma(suma(midCadera, esc(ejeTronco, u * L)), esc(izq(ejeTronco), -v * s));
+    const h = e.hombro[i];
+    const codo = e.brazos[i].articulacion;
+    const B = marcoRecto(h, codo, unidad(resta(h, midHombro)));
+    const k = Math.min(1, largo(resta(codo, h)) / LARGO.brazo);
+    return [T(1.03, 7), T(0.99, 12), B.en(-0.12, 0.6), B.en(0.04 * k, 3), B.en(0.2 * k, 0), B.en(0.36 * k, -2.6), B.en(0.2 * k, -3.9), T(0.7, 12.0), T(0.56, 10.6), T(0.62, 7)];
   };
 
   // ----- Tronco -----
@@ -372,12 +374,14 @@ export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> =
     let pts: Vec[];
     let ancho: (u: number, lado: 1 | -1) => number;
     const lineas: string[] = [];
+    const formasExtra: string[] = [];
     if (frontal) {
       m = { en: (u, v) => suma(suma(midCadera, esc(ejeTronco, u * largo(resta(midHombro, midCadera)))), esc(izq(ejeTronco), -v)) };
       const der = TRONCO_FRENTE.map(([u, w]) => m.en(u, w));
       const izqL = TRONCO_FRENTE.map(([u, w]) => m.en(u, -w)).reverse();
       pts = [...der, ...izqL];
       ancho = (u) => anchoEn(TRONCO_FRENTE, u, 1);
+      for (const i of [0, 1] as const) formasExtra.push(curvaCerrada(axila(i)));
       if (!espalda) {
         lineas.push(curvaAbierta([m.en(0.08, 0), m.en(0.58, 0)]));
         for (const u of [0.3, 0.42]) lineas.push(curvaAbierta([m.en(u, -3.4), m.en(u + 0.01, 0), m.en(u, 3.4)]));
@@ -406,7 +410,7 @@ export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> =
       lineas.push(curvaAbierta([m.en(0.66, -6.4), m.en(0.78, -6.8), m.en(0.9, -5.4)]));
     }
     const seg: Segmento = { seg: 'tronco', m, perfil: null, ancho };
-    return { id: 'tronco', lejano: false, formas: [curvaCerrada(pts)], lineas, musculos: musculosDe([seg], vistaM, resaltados) };
+    return { id: 'tronco', lejano: false, formas: [curvaCerrada(pts), ...formasExtra], lineas, musculos: musculosDe([seg], vistaM, resaltados) };
   };
 
   // ----- Cuello y cabeza -----

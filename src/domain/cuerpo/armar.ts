@@ -8,7 +8,7 @@ import { ANCHO, REF, armarRig, peso, type Hueso, type Rig, type Transformacion }
 import { LATERAL } from './lateral';
 import { FRONTAL } from './frontal';
 import { DORSAL } from './dorsal';
-import type { Pieza } from './tipos';
+import type { AnclajeZona, Pieza } from './tipos';
 
 /** Una forma lista para dibujar. */
 export interface FormaCuerpo {
@@ -18,7 +18,10 @@ export interface FormaCuerpo {
   /** Músculo de la app y su nivel, si la pieza se marca en este ejercicio. */
   m?: string;
   nivel?: NivelMusculo;
+  profundo?: boolean;
 }
+
+export type { AnclajeZona };
 
 export interface GrupoCuerpo {
   id: string;
@@ -38,16 +41,27 @@ function nivelDe(res: Record<string, NivelMusculo>, m: string): NivelMusculo | u
 }
 
 const huesoDeGrupo = (id: string): Hueso[] =>
-  id.startsWith('pierna') ? ['muslo', 'pierna', 'pie'] : id.startsWith('brazo') ? ['brazo', 'antebrazo', 'mano'] : id === 'tronco' ? ['torso'] : ['cuello', 'cabeza'];
+  id.startsWith('pierna') ? ['muslo', 'pierna', 'pie'] : id.startsWith('brazo') ? ['brazo', 'antebrazo', 'mano'] : id === 'tronco' ? ['torso', 'escapula'] : ['cuello', 'cabeza'];
 
-const primero = (a: Pieza['h']): Hueso => (typeof a === 'string' ? a : a[0]);
+const esZona = (a: Pieza['h']): a is AnclajeZona => typeof a === 'object' && 'h' in a;
+const primero = (a: Pieza['h']): Hueso => (typeof a === 'string' ? a : esZona(a) ? a.h : a[0]);
+const tramo = (v: number, r?: readonly [number, number]): number => (r ? (r[0] < r[1] ? peso(v, r[1], r[0]) : 1 - peso(v, r[0], r[1])) : 1);
 
-function transformar(rig: Rig, h: Pieza['h'], lado: 0 | 1): Transformacion {
+export function transformar(rig: Rig, h: Pieza['h'], lado: 0 | 1): Transformacion {
   const T = (x: Hueso): Transformacion => {
     const v = rig[x];
     return Array.isArray(v) ? v[lado] : (v as Transformacion);
   };
   if (typeof h === 'string') return T(h);
+  if (esZona(h)) {
+    const A = T(h.h), B = T(h.a);
+    return (p) => {
+      const w = tramo(Math.abs(p[0]), h.x) * tramo(p[1], h.y);
+      if (w <= 0) return A(p);
+      const a = A(p), b = B(p);
+      return [a[0] * (1 - w) + b[0] * w, a[1] * (1 - w) + b[1] * w];
+    };
+  }
   const A = T(h[0]), B = T(h[1]);
   return (p) => {
     const w = peso(p[1], h[2], h[3]);
@@ -78,7 +92,7 @@ export function tileACm(h: Hueso, vista: 'lateral' | 'frontal', u: number, s: nu
     const t = vista === 'frontal' ? CUELLO_F : CUELLO_L;
     return [s * anchoEn(t, u, s >= 0 ? 1 : 2), REF.tronco + u * REF.cuello];
   }
-  if (h === 'torso') {
+  if (h === 'torso' || h === 'escapula' || h === 'hombro') {
     const x = vista === 'frontal' ? s * anchoEn(TRONCO_FRENTE, u) : s >= 0 ? s * anchoEn(TRONCO_DELANTE, u) : -s * anchoEn(TRONCO_DETRAS, u);
     return [x, u * REF.tronco];
   }
@@ -95,9 +109,9 @@ function forma(T: Transformacion, pts: readonly PuntoArte[], abierta: boolean, a
  * El cuerpo vectorial: para cada grupo de la silueta (en su orden de dibujo), su cuerpo gris y las piezas dibujadas
  * de cada músculo, llevadas a la pose del esqueleto. `resaltados` marca los músculos que trabajan.
  */
-export function armarCuerpo(e: Esqueleto, resaltados: Record<string, NivelMusculo> = {}, espalda = false): GrupoCuerpo[] {
+export function armarCuerpo(e: Esqueleto, resaltados: Record<string, NivelMusculo> = {}, espalda = false, agarra = false): GrupoCuerpo[] {
   const rig = armarRig(e);
-  const base = silueta(e, {}, espalda).grupos;
+  const base = silueta(e, {}, espalda, agarra).grupos;
   const frontal = e.vista === 'frontal';
   const arte: Pieza[] = frontal ? (espalda ? DORSAL : FRONTAL) : LATERAL;
   return base.map((g: GrupoBase): GrupoCuerpo => {
@@ -116,10 +130,11 @@ export function armarCuerpo(e: Esqueleto, resaltados: Record<string, NivelMuscul
         };
         piezas.push({
           id: `${pz.id}${l}`, t: pz.t, d: forma(transformar(rig, pz.h, l), pz.p, (pz.t === 'l' || pz.t === 'r') && !!pz.abierta, aCm),
-          ...(pz.m ? { m: pz.m, nivel: nivelDe(resaltados, pz.m) } : {}),
+          ...(pz.m ? { m: pz.m, nivel: nivelDe(resaltados, pz.m) } : {}), ...(pz.profundo ? { profundo: true } : {}),
         });
       }
     }
+    (g.detalles ?? []).forEach((d, k) => piezas.push({ id: `mano-${k}`, t: 'r', d }));
     return { id: g.id, lejano: g.lejano, base: g.formas, lineasBase: g.lineas, piezas };
   });
 }

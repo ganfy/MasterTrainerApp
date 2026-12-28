@@ -6,7 +6,14 @@ import type { Hueso } from './rig';
  * los vértices de la referencia por encima de `alto` (cm) siguen al primero, los de debajo de `bajo` al segundo y los
  * de en medio se reparten (así un glúteo o la banda iliotibial se doblan con la articulación y no se cortan).
  */
-export type Anclaje = Hueso | readonly [Hueso, Hueso, number, number];
+export type Anclaje = Hueso | readonly [Hueso, Hueso, number, number] | AnclajeZona;
+
+/**
+ * La pieza sigue a `h` y, donde se cumplen a la vez los dos tramos (cm de la referencia), pasa poco a poco a `a`: `x` es
+ * la distancia al eje del cuerpo (0 en el primer número, todo en el segundo) e `y` la altura, igual. Sirve para lo que
+ * va del tronco a la escápula (pectoral, dorsal, trapecio), que se estira al levantar el brazo.
+ */
+export interface AnclajeZona { h: Hueso; a: Hueso; x?: readonly [number, number]; y?: readonly [number, number] }
 
 /**
  * Cómo se leen los puntos de `p`:
@@ -25,6 +32,8 @@ export interface Pieza {
   t: 'm' | 't' | 'l' | 'r';
   h: Anclaje;
   p: readonly PuntoArte[];
+  /** Queda debajo de otros músculos: al trabajar se marca encima de ellos, en transparencia, para que se vea. */
+  profundo?: boolean;
   sis?: Sistema;
   /** Las líneas sueltas son trazos abiertos. */
   abierta?: boolean;

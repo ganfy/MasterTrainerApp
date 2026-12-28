@@ -12,8 +12,8 @@ const planos = (grupos: GrupoCuerpo[], lateral: boolean): GrupoCuerpo[][] =>
  * Muñeco vectorial: el cuerpo gris de la silueta y, encima, cada músculo como una pieza dibujada propia. Los músculos
  * que trabajan se tiñen de rojo y su intensidad sigue la variable CSS `--esfuerzo` del contenedor.
  */
-export function CuerpoVectorial({ e, musculos = {}, espalda = false }: { e: Esqueleto; musculos?: Record<string, NivelMusculo>; espalda?: boolean }) {
-  const grupos = armarCuerpo(e, musculos, espalda);
+export function CuerpoVectorial({ e, musculos = {}, espalda = false, agarra = false }: { e: Esqueleto; musculos?: Record<string, NivelMusculo>; espalda?: boolean; agarra?: boolean }) {
+  const grupos = armarCuerpo(e, musculos, espalda, agarra);
   const id = useId().replace(/:/g, '');
   return (
     <g className="cu" style={{ '--cu-grad': `url(#cu${id})` } as CSSProperties}>
@@ -30,8 +30,12 @@ export function CuerpoVectorial({ e, musculos = {}, espalda = false }: { e: Esqu
           </g>
           {plano.map((g) => (
             <g key={g.id} className={'sil-grupo cu-grupo' + (g.lejano ? ' lejano' : '')}>
-              {g.piezas.map((p) => <path key={p.id} d={p.d} className={`cu-${p.t}`}>{p.m && <title>{p.m}</title>}</path>)}
-              {g.piezas.filter((p) => p.nivel).map((p) => <path key={`t${p.id}`} d={p.d} className={`cu-trab ${p.nivel}`} />)}
+              {/* Lo que trabaja se tiñe en su sitio, bajo los músculos que lo cubren; lo profundo, encima y en transparencia. */}
+              {g.piezas.flatMap((p) => [
+                <path key={p.id} d={p.d} className={`cu-${p.t}`}>{p.m && <title>{p.m}</title>}</path>,
+                p.nivel && !p.profundo ? <path key={`t${p.id}`} d={p.d} className={`cu-trab ${p.nivel}`} /> : null,
+              ])}
+              {g.piezas.filter((p) => p.nivel && p.profundo).map((p) => <path key={`t${p.id}`} d={p.d} className={`cu-trab profundo ${p.nivel}`} />)}
             </g>
           ))}
         </g>

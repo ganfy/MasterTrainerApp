@@ -136,12 +136,13 @@ const DIBUJOS: Record<string, () => Ejecucion | undefined> = {
   'mov-zancada-caminando': () => reusar('ej-zancada-atras'),
   'mov-tobillo-pared': () => ({
     vista: 'lateral', fases: ['Pie a pocos centímetros de la pared, talón apoyado', 'Lleva la rodilla hacia la pared sin levantar el talón'],
-    props: [PARED(22)],
+    // La pared queda a 10 cm de la punta: la rodilla llega con el tobillo flexionado unos 33°.
+    props: [{ t: 'pared', x: 29, hacia: 1, alto: 176 }],
     poses: [
-      { h: [-18, 92], T: 86, P1: { a: [4, 8], d: 1 }, P2: { a: [-40, 8], d: 1, ta: 6 }, B1: { m: [18, 130], e: -1 } },
-      { h: [-6, 82], T: 82, P1: { a: [4, 8], d: 1 }, P2: { a: [-40, 8], d: 1, ta: 6 }, B1: { m: [18, 124], e: -1 } },
+      { h: [-14, 91.9], T: 87, P1: { a: [0, 8], d: 1 }, P2: { a: [-52, 12], d: 1, ta: 5 }, B1: { m: [25, 128], e: -1, pa: 90 } },
+      { h: [-8, 78], T: 85, P1: { a: [0, 8], d: 1 }, P2: { a: [-52, 12], d: 1, ta: 5 }, B1: { m: [25, 122], e: -1, pa: 90 } },
     ],
-    guias: [{ t: 'angulo', vertice: 'tobillo.0', a: 'rodilla.0', b: 'punta.0', r: 9 }],
+    guias: [{ t: 'linea', de: 'tobillo.0', a: 'rodilla.0', mas: 6 }, { t: 'vertical', por: 'tobillo.0' }],
     musculos: m(['sóleo'], ['gemelos']),
   }),
   'mov-gemelos-pared': () => ({
