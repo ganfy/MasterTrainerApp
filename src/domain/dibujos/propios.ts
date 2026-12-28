@@ -4,10 +4,21 @@ import type { Pose, Vec } from '../figura';
 /** Ejercicios que no están en el catálogo y se buscan por nombre (sin tildes): máquinas y variantes de core. */
 const m = (primarios: string[], secundarios: string[] = []) => ({ primarios, secundarios });
 
-/** De pie en la máquina de abductores, de frente: los dos pies se abren a la vez, con la cadera algo atrás. */
-const dePie = (x: number, rod: number): Pose => ({
-  h: [0, 88], T: 90, P1: { a: [x, 12], rodilla: [rod, 52] }, P2: { a: [-x, 12], rodilla: [-rod, 52] },
-  B1: { m: [24, 98], codo: [30, 118] }, B2: { m: [-24, 98], codo: [-30, 118] },
+/** Abducción de pie en máquina, sosteniendo una media sentadilla: ni la cadera ni los pies se mueven, solo las rodillas. */
+const enSentadilla = (rod: Vec): Pose => ({
+  h: [0, 70], T: 90, P1: { a: [19, 8], rodilla: rod }, P2: { a: [-19, 8], rodilla: [-rod[0], rod[1]] },
+  B1: { m: [17, 92], codo: [31, 106] }, B2: { m: [-17, 92], codo: [-31, 106] },
+});
+const SENTADILLA_FIJA: Pose = { h: [-25, 68], T: 63, R: 1, Rc: 0.5, pv: 0, c: -5, P1: { a: [0, 8], d: 1 }, B1: { m: [38, 96], e: -1 } };
+
+/** Multiabductor, de frente: los pies quedan en la plataforma y las rodillas empujan las almohadillas. */
+const multi = (rod: Vec): Pose => ({
+  h: [0, 54], T: 90, P1: { a: [19, 16], rodilla: rod }, P2: { a: [-19, 16], rodilla: [-rod[0], rod[1]] },
+  B1: { m: [26, 62], codo: [32, 84] }, B2: { m: [-26, 62], codo: [-32, 84] },
+});
+/** De lado, con el asiento inclinado `g` grados y los pies a `alto` cm. */
+const multiLado = (g: number, alto: number): Pose => ({
+  h: [0, 54], T: 92 + g, R: 0, pv: 0, c: -g * 0.5, P1: { a: [46, 19 + alto], d: 1 }, B1: { m: [4, 62], e: 1 },
 });
 
 /** Crunch en máquina: la cadera no se mueve y el tronco se enrolla; las asas van a los lados de la cabeza. */
@@ -58,13 +69,33 @@ const BARRA_ALTA: Prop[] = [{ t: 'linea', de: [-62, 232], a: [62, 232], ancho: 3
 
 export const PROPIOS: Record<string, Ejecucion> = {
   'abduccion de pie en maquina': {
-    vista: 'frontal', titulo: 'Vista frontal',
-    fases: ['De pie, rodillas sueltas y almohadillas por fuera de las piernas', 'Abre las dos piernas a la vez hasta un rango cómodo y vuelve despacio'],
-    props: [{ t: 'linea', de: [-24, 97], a: [24, 97], ancho: 3.4, rol: 'estructura' }, { t: 'rodillo', seg: 'pierna', k: 0.12, lado: 8.5, r: 4, largo: 16, i: 'ambos' }],
-    poses: [dePie(13, 12), dePie(33, 28)],
-    guias: [{ t: 'linea', de: 'cadera', a: 'hombro', mas: 8 }],
-    claves: ['El tronco no se balancea', 'Rodillas en la línea de los pies', 'Vuelve en 2 o 3 segundos, sin dejar que las rodillas se cierren'],
-    ajustes: [{ texto: 'Almohadillas por fuera, a la altura de las rodillas.', ancla: { seg: 'pierna', k: 0.12, lado: 8, i: 0 }, d: [22, 12] }],
+    vista: 'frontal', titulo: 'De frente: se abren las rodillas',
+    fases: ['Baja a media sentadilla y quédate ahí, con las rodillas contra las almohadillas', 'Sin subir ni bajar, abre las rodillas y vuelve despacio'],
+    props: [{ t: 'linea', de: [-30, 92], a: [30, 92], ancho: 3.4, rol: 'estructura' }, { t: 'rodillo', seg: 'pierna', k: 0.04, lado: 8.5, r: 4, largo: 16, i: 'ambos' }, { t: 'agarre', oculto: true }],
+    poses: [enSentadilla([16, 41]), enSentadilla([34, 40])],
+    guias: [{ t: 'nivel', de: 'cadera.1', a: 'cadera.0' }],
+    claves: ['La cadera se queda a la misma altura todo el tiempo', 'Pies enteros en el suelo, sin irte al borde de fuera', 'Vuelve en 2 o 3 segundos, sin dejar que las rodillas se cierren'],
+    ajustes: [{ texto: 'Almohadillas por fuera, a la altura de las rodillas.', ancla: { seg: 'pierna', k: 0.04, lado: 8, i: 0 }, d: [22, 14] }],
+    control: {
+      titulo: 'De lado: la sentadilla se sostiene', vista: 'lateral', poses: [SENTADILLA_FIJA, SENTADILLA_FIJA],
+      props: [{ t: 'linea', de: [44, 2], a: [44, 100], ancho: 4, rol: 'estructura' }, { t: 'agarre' }],
+      guias: [{ t: 'angulo', vertice: 'rodilla.0', a: 'cadera', b: 'tobillo.0' }],
+      claves: ['Cadera algo atrás y espalda larga', 'Las manos equilibran, no te cuelgas de ellas'],
+    },
+    musculos: m(['glúteo medio', 'glúteo menor'], ['tensor de la fascia lata', 'glúteo mayor', 'cuádriceps']),
+  },
+  'multiabductor en maquina': {
+    vista: 'frontal', titulo: 'De frente: el movimiento',
+    fases: ['En el asiento, rodillas contra las almohadillas', 'Abre las rodillas hasta un rango cómodo y vuelve despacio'],
+    props: [{ t: 'linea', de: [0, 66], a: [0, 104], ancho: 28 }, { t: 'banco', x: [-20, 20], h: 46 }, { t: 'linea', de: [-34, 6], a: [34, 6], ancho: 5 }, { t: 'rodillo', seg: 'pierna', k: 0, lado: 7.5, r: 3.8, largo: 22, i: 'ambos' }, { t: 'agarre', oculto: true }],
+    poses: [multi([14, 57]), multi([37, 53])],
+    claves: ['La cadera no se despega del asiento', 'Los pies se apoyan, pero no empujan', 'Vuelve en 2 o 3 segundos'],
+    control: {
+      titulo: 'De lado: lo que ajustas', vista: 'lateral',
+      props: [{ t: 'rodillo', seg: 'tronco', k: 0.55, lado: 12.5, r: 3.4, largo: 58 }, { t: 'rodillo', seg: 'muslo', k: 0.32, lado: -11.5, r: 3.4, largo: 34 }, { t: 'placa', ang: -86 }, { t: 'linea', de: [-4, 3], a: [-4, 38], ancho: 5, rol: 'estructura' }, { t: 'linea', de: [-34, 2], a: [66, 2], ancho: 4, rol: 'estructura' }],
+      poses: [multiLado(0, 0), multiLado(22, 14)],
+      claves: ['Inclinación del asiento y altura de los pies: ponlas antes de empezar', 'Anota los dos ajustes para repetirlos la próxima vez', 'Cambia solo uno cada vez, así sabes qué se siente distinto'],
+    },
     musculos: m(['glúteo medio', 'glúteo menor'], ['tensor de la fascia lata']),
   },
   'crunch en maquina': {
