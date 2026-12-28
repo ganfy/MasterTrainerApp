@@ -373,7 +373,9 @@ export const valgo = (e: Esqueleto): number => {
 function rodillaFrente(e: Esqueleto, x: ContextoRX): Region {
   const L = new Lamina();
   const R = e.piernas[0].articulacion;
-  const gt = ang(R, e.piernas[0].extremo) + Math.PI / 2, gf = ang(e.cadera[0], R) + Math.PI / 2;
+  const gt = ang(R, e.piernas[0].extremo) + Math.PI / 2;
+  // En cuclillas el muslo apunta hacia quien mira y se ve corto: su inclinación en el papel exagera la de verdad.
+  const TOPE = 24 * RAD, gf = gt + Math.max(-TOPE, Math.min(TOPE, vuelta(ang(e.cadera[0], R) + Math.PI / 2 - gt)));
   const B = marco(R, gt);
   // Los cóndilos siguen casi pegados a la tibia (la rodilla no se abre): lo que se inclina es el muslo, desde la cadera.
   const F: Marco = (p) => marco(R, gt + vuelta(gf - gt) * (0.12 + 0.88 * S(p[1], 1.5, 11)))(p);

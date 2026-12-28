@@ -10,7 +10,7 @@ export type { ErrorRX } from './errores/tipos';
 const ERRORES: Record<string, PorAgarre> = { ...ERRORES_CURL, ...ERRORES_SUPERIOR, ...ERRORES_PIERNA, ...ERRORES_PIE };
 /** Ejercicios que se ven igual y comparten errores. */
 const IGUAL_QUE: Record<string, string> = {
-  'ej-jalon-neutro': 'ej-jalon', 'ej-prensa-trineo': 'ej-prensa-piernas', 'ej-curl-femoral-tumbado': 'ej-curl-femoral',
+  'ej-jalon-neutro': 'ej-jalon', 'ej-prensa-trineo': 'ej-prensa-piernas', 'ej-curl-femoral-tumbado': 'ej-curl-femoral', 'ej-extension-cuadriceps-unilateral': 'ej-extension-cuadriceps',
 };
 
 export const IDS_CON_ERRORES = [...Object.keys(ERRORES), ...Object.keys(IGUAL_QUE)];

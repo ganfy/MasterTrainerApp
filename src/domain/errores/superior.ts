@@ -100,7 +100,7 @@ const remo = (T: number, R: number, m: Vec, mas: Partial<Pose> = {}, brazo: obje
   ({ h: [0, 56], T, R, Rc: 0.72, pv: 0, c: 0, P1: { a: [80, 36], d: 1, fp: -12 }, B1: { m, e: -1, ...brazo }, ...mas });
 const REMO_BIEN: [Pose, Pose] = [remo(85, 6, [60, 97], {}, { es: 0.6, re: -3 }), remo(95, -10, [17, 88], {}, { es: -1.4, re: 2.6 })];
 
-const espaldaRedonda: ErrorRX = {
+export const espaldaRedonda: ErrorRX = {
   ...comun(REMO), id: 'espalda-redonda', corto: 'Espalda redonda', titulo: 'Zona lumbar', region: 'cadera', tipo: 'cuida', zona: 'zona lumbar',
   senal: ['cadera', 'columna', 'hombro'], marco: { punto: 'cadera', d: [18, 28], r: 56 },
   estructuras: [

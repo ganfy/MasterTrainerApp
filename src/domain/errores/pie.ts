@@ -48,7 +48,7 @@ const PUENTE: Pick<TestRX, 'testId' | 'vista' | 'foco' | 'props' | 'fases' | 'ma
 };
 const GLUTEO = { primarios: ['glúteo mayor'], secundarios: ['isquiotibiales'] };
 const PUENTE_BIEN: [Pose, Pose] = [puenteUna(181, 4, 0, 32, 34), puenteUna(207, 4, 14, 32, 27)];
-const LUMBAR_ARQUEADA: ErrorRX = {
+export const LUMBAR_ARQUEADA: ErrorRX = {
   ...PUENTE, id: 'lumbar-arqueada', corto: 'Lumbar arqueada', titulo: 'Zona lumbar', region: 'cadera', tipo: 'cuida', zona: 'zona lumbar', musculos: GLUTEO,
   senal: ['hombro', 'columna', 'cadera'], marco: { punto: 'cadera', d: [-12, 8], r: 52 },
   estructuras: LUMBAR.map((e) => ({ ...e, d: (e.piezas[0] === 'carilla-0' ? [-10, -13.6] : e.piezas[0] === 'disco-1' ? [-13, 12] : [10, 13.6]) as Vec })),
@@ -60,7 +60,7 @@ const LUMBAR_ARQUEADA: ErrorRX = {
   certeza: { nivel: 'parcial', texto: 'Que arquearse cargue más esos topes se ha medido en columnas de laboratorio, no haciendo el puente.' },
   fuentes: [FACETAS],
 };
-const PIE_LEJOS: ErrorRX = {
+export const PIE_LEJOS: ErrorRX = {
   ...PUENTE, id: 'pie-lejos', corto: 'Pie muy lejos', titulo: 'Pierna', tipo: 'resta', zona: 'trabaja más el isquio, y puede darte calambre',
   musculos: { primarios: ['glúteo mayor'], secundarios: ['isquiotibiales'] },
   senal: ['cadera', 'rodilla.0', 'tobillo.0'], marco: { punto: 'rodilla.0', d: [0, -10], r: 50 }, estructuras: [],

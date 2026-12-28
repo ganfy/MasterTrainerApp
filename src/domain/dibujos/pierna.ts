@@ -41,6 +41,38 @@ export const puenteUna = (T: number, R: number, pv: number, pieX: number, libre:
   s: [-56, 10], T, R, Rc: 0.25, pv, c: 180 - T, P1: { a: [pieX, 8], d: 1 }, P2: { t: libre, s: libre, fp: 10 }, B1: { u: -3, f: -1 },
 });
 
+/** Puente con los dos pies: `pieX`, dónde se apoyan. */
+export const puenteDos = (T: number, R: number, pv: number, pieX: number): Pose => ({
+  s: [-56, 10], T, R, Rc: 0.25, pv, c: 180 - T, P1: { a: [pieX, 8], d: 1 }, B1: { u: -3, f: -1 },
+});
+
+/** Búlgara de lado: el pie de delante en 0 y el empeine de atrás en el banco. `x`, `y`, la cadera; `banco`, dónde queda el banco. */
+export const bulgara = (h: Vec, T: number, mas: Partial<Pose> = {}, banco = -84): Pose => ({
+  h, T, R: 3, Rc: 0.4, pv: 0, c: 0, P1: { a: [0, 8], d: 1 }, P2: { a: [banco, 48], d: 1 }, B1: { u: -90, f: -88, es: -0.6 }, ...mas,
+});
+export const bulgaraProps = (banco = -84): Prop[] => [{ t: 'banco', x: [banco - 22, banco + 10], h: 40 }, { t: 'mancuerna', largo: true }];
+/** De frente: la rodilla de delante (`kx`, `ky`) se da como se proyecta. */
+export const bulgaraFrente = (h: Vec, kx: number, ky: number, T = 90): Pose => ({
+  h, T, P1: { a: [12, 8], rodilla: [kx, ky] }, P2: { a: [-11, 44], rodilla: [-11, (h[1] + 30) / 2 - 8] },
+  B1: { m: [h[0] + 25, h[1] + 3], codo: [h[0] + 22, h[1] + 28], es: -0.6 }, B2: { m: [h[0] - 25, h[1] + 3], codo: [h[0] - 22, h[1] + 28], es: -0.6 },
+});
+
+/** Peso muerto a una pierna: el tronco y la pierna libre giran juntos sobre la cadera de apoyo. */
+export const unaPierna = (g: number, mas: Partial<Pose> = {}): Pose => {
+  const k = g / 80, h: Vec = [-13 * k, 97.5 - 7 * k];
+  return { h, T: 90 - g, R: -3 * k, Rc: 0.5, pv: -3 * k, c: -6 * k, P1: { a: [0, 8], d: 1 }, P2: { t: -93 - g * 0.98, s: -96 - g * 0.98, fp: 6 }, B1: { u: -90, f: -90, re: 0.6 }, B2: { u: -90, f: -90, re: 0.6 }, ...mas };
+};
+
+/** Paso lateral con banda, de frente y en semisentadilla: `h`, la cadera; `a` y `b`, los pies; `da` y `db`, cuánto se meten las rodillas. */
+export const lateral = (h: Vec, a: number, b: number, da = 0, db = 0, T = 90): Pose => {
+  const ky = 8 + (h[1] - 8) * 0.5, m = (x: number, d: number) => x + (h[0] + 9 * Math.sign(x - h[0]) - x) * 0.2 - Math.sign(x - h[0]) * d;
+  return {
+    h, T, P1: { a: [a, 8], rodilla: [m(a, da), ky] }, P2: { a: [b, 8], rodilla: [m(b, db), ky] },
+    B1: { m: [h[0] + 15, h[1] + 9], codo: [h[0] + 29, h[1] + 29] }, B2: { m: [h[0] - 15, h[1] + 9], codo: [h[0] - 29, h[1] + 29] },
+  };
+};
+export const BANDA: Prop[] = [{ t: 'banda', de: 'tobillo.0', a: 'tobillo.1' }];
+
 export const PIERNA: Record<string, Partial<Ejecucion>> = {
   'ej-prensa-trineo': {
     fases: ['Baja hasta donde la pelvis siga pegada al asiento', 'Empuja con todo el pie hasta casi estirar, sin bloquear las rodillas'],
@@ -112,5 +144,53 @@ export const PIERNA: Record<string, Partial<Ejecucion>> = {
     poses: [puenteUna(181, 4, 0, 28, 36), puenteUna(207, 4, 14, 28, 29)],
     guias: [{ t: 'linea', de: 'hombro', a: 'rodilla.0', mas: 4 }],
     claves: ['La pelvis no cae hacia la pierna libre', 'Empuja con el talón', 'Terminas con el glúteo, no con la espalda'],
+  },
+  'ej-puente-gluteo': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['Boca arriba, talones cerca de los glúteos', 'Mete la pelvis, sube hasta alinear hombro, cadera y rodilla, y aguanta 2 segundos'],
+    props: [{ t: 'colchoneta', x: [-92, 52] }],
+    poses: [puenteDos(181, 4, 0, 30), puenteDos(207, 4, 14, 30)],
+    guias: [{ t: 'linea', de: 'hombro', a: 'rodilla.0', mas: 4 }],
+    claves: ['El pubis sube hacia las costillas antes de despegar', 'Empuja con los talones', 'Terminas con el glúteo, no con la espalda'],
+  },
+  'ej-extension-cuadriceps-unilateral': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['Sentada, una pierna trabaja y la otra descansa doblada', 'Sube hasta unos 45°, sin bloquear la rodilla, y baja despacio'],
+    poses: [
+      { h: [0, 56], T: 97, P1: { t: -3, s: -93, fp: -4 }, P2: { t: -3, s: -95 }, B1: { m: [2, 58], e: 1 } },
+      { h: [0, 56], T: 97, P1: { t: -3, s: -48, fp: -4 }, P2: { t: -3, s: -95 }, B1: { m: [2, 58], e: 1 } },
+    ],
+    claves: ['De 90° a 45° es el tramo que menos aprieta la rótula', 'La cadera no se levanta del asiento', 'Mismo peso y mismas repeticiones en los dos lados'],
+  },
+  'ej-sentadilla-bulgara': {
+    fases: ['Empeine de atrás en el banco, peso sobre la pierna de delante', 'Baja en vertical, con la espinilla de delante casi de pie, y empuja el suelo'],
+    props: bulgaraProps(),
+    poses: [bulgara([-16, 94], 87), bulgara([-33, 51], 74, { R: 4 })],
+    claves: ['Pie entero en el suelo: el talón no se levanta', 'La rodilla sigue la línea del pie', 'La pierna de atrás solo equilibra'],
+    control: {
+      titulo: 'De frente: rodilla y pelvis', vista: 'frontal', props: [{ t: 'mancuerna', largo: true }],
+      poses: [bulgaraFrente([2, 95], 12, 52), bulgaraFrente([2, 58], 14, 45)],
+      guias: [{ t: 'linea', de: 'rodilla.0', a: 'tobillo.0', mas: 8 }, { t: 'nivel', de: 'cadera.1', a: 'cadera.0' }],
+      claves: ['Pies separados a los lados, no en fila', 'Pelvis nivelada'],
+    },
+  },
+  'ej-peso-muerto-unilateral': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['De pie sobre una pierna, rodilla suelta', 'La cadera va atrás y el tronco y la pierna libre bajan y suben como una sola pieza'],
+    props: [{ t: 'mancuerna', i: 1 }],
+    poses: [unaPierna(0), unaPierna(74)], media: unaPierna(37),
+    guias: [{ t: 'linea', de: 'hombro', a: 'tobillo.1', mas: 4 }],
+    claves: ['Las dos crestas de la pelvis miran al suelo', 'Espalda larga: para cuando deja de serlo', 'La punta del pie libre mira al suelo, no hacia fuera'],
+    ajustes: [
+      { texto: 'Mancuerna en la mano contraria a la pierna de apoyo: así trabaja más el glúteo medio.', ancla: { seg: 'antebrazo', k: 1, i: 1 }, d: [22, 6] },
+      { texto: 'Rodilla de apoyo suelta, no bloqueada, y el peso en el pie entero.', ancla: { seg: 'pierna', k: 0, lado: 0 }, d: [24, 8] },
+    ],
+  },
+  'ej-caminata-banda': {
+    vista: 'frontal', titulo: 'Vista frontal',
+    fases: ['Media sentadilla, pies al ancho de las caderas y banda tensa', 'Empuja con la pierna que se queda y da un paso corto; luego acerca el otro pie sin juntarlos'],
+    props: BANDA,
+    poses: [lateral([0, 77], 15, -15), lateral([12, 77], 34, -15)],
+    claves: ['Quédate en media sentadilla todo el recorrido', 'Rodillas en la línea de los pies', 'El tronco no se inclina para dar el paso'],
   },
 };

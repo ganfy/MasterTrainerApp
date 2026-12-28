@@ -995,6 +995,8 @@ const controlSentadilla = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>, props
 /** Los de los ejercicios propios van por nombre: su id es de cada persona y no se escribe en el código. */
 const POR_NOMBRE: Record<string, Ejecucion> = {};
 // Pierna: se cambia lo que mejora sobre el dibujo que ya había (las indicaciones de la máquina se conservan).
+// La extensión a una pierna es la misma máquina, con la otra pierna en reposo.
+PROPIAS['ej-extension-cuadriceps-unilateral'] = { ...PROPIAS['ej-extension-cuadriceps'] };
 for (const [clave, e] of Object.entries(PIERNA)) {
   if (clave.startsWith('ej-')) PROPIAS[clave] = { ...PROPIAS[clave], ...e }; else POR_NOMBRE[clave] = e as Ejecucion;
 }
