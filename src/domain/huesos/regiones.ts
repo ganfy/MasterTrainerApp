@@ -1,4 +1,4 @@
-import type { Esqueleto, Vec } from '../figura';
+import { conPelvis, enColumna, type Esqueleto, type Vec } from '../figura';
 import { puntos as P, trazo, type PuntoArte } from '../cuerpo/geometria';
 import type { FormaHueso } from './armar';
 
@@ -8,7 +8,7 @@ import type { FormaHueso } from './armar';
  * cada momento. Es una ilustración de la anatomía general, con medidas de un adulto medio: enseña qué cambia de una forma
  * de hacerlo a otra, no lo que pasa en una articulación concreta.
  */
-export type NombreRegion = 'hombro' | 'hombro-arriba' | 'rodilla' | 'rodilla-frente' | 'muneca';
+export type NombreRegion = 'hombro' | 'hombro-arriba' | 'rodilla' | 'cadera' | 'rodilla-frente' | 'muneca';
 
 export interface Efecto {
   id: string;
@@ -39,6 +39,8 @@ export interface ContextoRX {
   flexionada?: number;
   /** Giro del brazo sobre su eje, en grados: 0 = antebrazo al frente, positivo = hacia fuera. */
   rotacion?: number;
+  /** Rodilla con el pie empujando una superficie (prensa, sentadilla): la presión de la rótula sube al doblar, no al estirar. */
+  cerrada?: boolean;
   /** Cuánto se separa el codo del costado (0–1). */
   separa?: number;
 }
@@ -197,6 +199,66 @@ function hombroArriba(e: Esqueleto, x: ContextoRX): Region {
   return { formas: L.formas, efectos, camara: { c: [-2.6, -1.2], g: 0, r: 11.5, en: [e.hombro[0][0], e.hombro[0][1]] }, piel: [] };
 }
 
+// ---------- Cadera y zona lumbar, de lado ----------
+
+/** Vértebras lumbares en el marco del tronco (x hacia delante, y hacia arriba desde la cadera): centro y giro en grados. */
+const LUMBARES: Array<[number, number, number]> = [[-4.5, 9.8, -19], [-3.6, 13.3, -10], [-3.3, 16.9, -1], [-3.6, 20.5, 7], [-4.4, 24, 11], [-5.4, 27.4, 13]];
+
+/**
+ * El centro es la cabeza del fémur. La pelvis gira lo que dice `pv` y las vértebras la siguen cada vez menos, como el tronco
+ * del dibujo; el psoas va de las vértebras al fémur pasando por delante de la pelvis, y las carillas quedan detrás.
+ */
+function caderaLado(e: Esqueleto): Region {
+  const L = new Lamina();
+  const J = e.cadera[0];
+  const tronco = ang(e.columna[0], e.columna[2]) - Math.PI / 2;
+  const muslo = ang(J, e.piernas[0].articulacion) + Math.PI / 2;
+  const T = marco(J, tronco), F = marco(J, muslo);
+  const recta = marco(J, tronco);
+  // Un punto del tronco sigue la curva de la columna y la inclinación de la pelvis.
+  const largo = Math.hypot(e.columna[2][0] - J[0], e.columna[2][1] - J[1]);
+  const enTorso = ([x, y]: Vec): Vec => {
+    const k = tope(y / largo), a = enColumna(e, k), b = recta([0, y]);
+    return conPelvis(e, [T([x, y])[0] + a[0] - b[0], T([x, y])[1] + a[1] - b[1]], y);
+  };
+  const pel = (e.pelvis ?? 0) * RAD, PV = marco(J, tronco + pel);
+  L.pon('sacro', 'hueso', PV, '-3.7,6.3 -6.7,8.5 -8.5,7.9 -10.4,4.4 -11.1,0.8 -10.2,-2.6 -9.5,-2.3 -9.6,0.5 -8.4,3 -6.2,4.9');
+  L.pon('pelvis', 'hueso', PV, '4.6,8.4 3.4,11.6 0,13.4 -4.2,13 -7.6,10.4 -8.2,8 -6.6,6.6 -4.6,5.6 -3.4,3.2 -3.8,0.6 -4.4,-1.6 -3.9,-4.6 -3,-6.2 -1.6,-5.6 -0.6,-3.4 2,-3.2 4.6,-3.4 6.2,-2 6,-0.2 4.2,1.2 3,2.9 3.7,4.4 4.1,6.4');
+  L.pon('agujero-pelvis', 'linea', PV, '-1.6,-3.2 0.4,-2.8 2.6,-2.6 3.6,-1.8 2.2,-0.9');
+  L.pon('gluteo', 'musculo', mundo, [PV([-7.8, 10.4]), PV([-10.6, 6]), PV([-12, 1]), marco(J, muslo + vuelta(tronco + pel - muslo) / 2)([-10.4, -4.6]), F([-6, -11]), F([-2.4, -13]), F([-2.6, -8]), PV([-5.4, -2]), PV([-6.4, 5])]);
+  const vert = LUMBARES.map(([x, y, g]) => {
+    const c = enTorso([x, y]), p = enTorso([x, y + 1]), q = enTorso([x, y - 1]);
+    return { c, V: marco(c, ang(q, p) - Math.PI / 2 + g * RAD) };
+  });
+  vert.forEach(({ V }, i) => {
+    L.pon(`carilla-${i}`, 'hueso', V, '-1.7,0.7 -2.6,1.9 -3.3,1.7 -3.1,0.5 -5.6,-0.2 -5.8,-1.4 -3.6,-1.2 -3.3,-2 -2.7,-1.9 -2.4,-0.6 -1.7,-0.4', { tenue: true });
+    L.pon(`vertebra-${i}`, 'hueso', V, '-1.75,1.35 0,1.2 1.75,1.4 1.55,0 1.8,-1.4 0,-1.2 -1.75,-1.35 -1.55,0');
+    if (i > 0) {
+      const a = vert[i - 1].V, d: Vec[] = [a([-1.6, 1.5]), a([1.65, 1.55]), V([1.65, -1.55]), V([-1.6, -1.5])];
+      L.pon(`disco-${i}`, 'menisco', mundo, d);
+    }
+  });
+  L.pon('disco-0', 'menisco', mundo, [vert[0].V([-1.6, -1.5]), vert[0].V([1.65, -1.55]), PV([-3.9, 6.5]), PV([-6.6, 8.5])]);
+  // Psoas ilíaco: de las lumbares, por delante del borde de la pelvis, hasta el fémur.
+  const borde = PV([4.7, 2.6]);
+  L.pon('psoas', 'musculo', mundo, [vert[4].V([1.7, 0]), vert[2].V([2.4, 0]), vert[0].V([3.6, 0]), PV([4.9, 5.4]), [borde[0], borde[1]], F([2.6, -4]), F([0.4, -7]), F([-0.4, -5.6]), F([1, -2.4]), PV([3, 3]), vert[0].V([1.6, 0.4]), vert[2].V([1.4, 0])]);
+  L.pon('femur', 'hueso', F, '1.2,1.9 -0.4,2.4 -2,1.4 -2.8,-0.4 -3.2,-2.2 -2.6,-4.4 -1.7,-7 -1.3,-13 -1.2,-24 1.6,-24 1.7,-13 1.5,-7 1.4,-4.6 0.9,-3.4 2,-2 2.4,-0.2');
+  L.pon('cabeza-femur', 'linea', F, arco(2.35, 0, 350, 16));
+  L.pon('tendon-psoas', 'tendon', mundo, [PV([4.2, 4.4]), borde, F([2.4, -3.4]), F([0.2, -6.4])], { g: 0.6 });
+  L.pon('recto', 'tendon', mundo, [PV([4, 5]), F([4.6, -4]), F([4.9, -12]), F([4.6, -24])], { g: 0.5 });
+
+  // Extensión de la cadera respecto de la pelvis, y cuánto se arquea la zona lumbar respecto de su curva natural.
+  const extension = vuelta(tronco + pel - muslo) / RAD;
+  const arqueo = -(e.pelvis ?? 0) - 0.6 * e.curva;
+  const tension = S(extension, -12, 34), atras = vert[1].V([-3.4, -1.9]);
+  const efectos: Efecto[] = [
+    { id: 'psoas', t: 'estira', en: PV([4.6, 1.4]), dir: ang(F([1.4, -5]), PV([4.4, 6])), r: 2.4, fuerza: tension },
+    { id: 'lumbar', t: 'comprime', en: atras, dir: ang(vert[0].c, vert[2].c), r: 2.1, fuerza: tope((arqueo + 2) / 30) },
+    { id: 'gluteo', t: 'tira', en: F([-6.6, -3.4]), dir: ang(F([-3, -11]), PV([-9, 6])), r: 2.6, fuerza: tope(0.15 + (e.pelvis ?? 0) / 22) },
+  ];
+  return { formas: L.formas, efectos, camara: { c: T([-1.4, 7]), g: 0, r: 19 }, piel: ['tronco', 'pierna0'] };
+}
+
 // ---------- Rodilla, de lado ----------
 
 /** Contorno del fémur por delante y por debajo, en polares desde el centro de la rodilla (grados, cm). */
@@ -226,7 +288,7 @@ export function enTabla(t: Array<[number, number]>, x: number): number {
   return t[t.length - 1][1];
 }
 
-function rodilla(e: Esqueleto): Region {
+function rodilla(e: Esqueleto, x: ContextoRX): Region {
   const L = new Lamina();
   const R = e.piernas[0].articulacion;
   const F = marco(R, ang(e.cadera[0], R) + Math.PI / 2), B = marco(R, ang(R, e.piernas[0].extremo) + Math.PI / 2);
@@ -268,10 +330,10 @@ function rodilla(e: Esqueleto): Region {
 
   // El contacto empieza por la parte baja de la rótula y sube con la flexión.
   const donde = -1.25 + 2.3 * S(flex, 15, 90);
-  const presion = enTabla(PRESION_EXTENSION, flex) / 8.4;
+  const presion = x.cerrada ? enTabla(PRESION_SENTADILLA, flex) / 13 : enTabla(PRESION_EXTENSION, flex) / 8.4;
   const efectos: Efecto[] = [
     { id: 'rotula', t: 'comprime', en: K([-1.05, donde]), dir: ang(K([0, donde]), K([-1, donde])), r: 1.35 + 0.5 * S(flex, 0, 60), fuerza: presion },
-    { id: 'rotuliano', t: 'estira', en: [(K([0.15, -2])[0] + tub[0]) / 2, (K([0.15, -2])[1] + tub[1]) / 2], dir: ang(tub, K([0.15, -2])), r: 2.3, fuerza: 0.25 + 0.6 * (1 - tope(flex / 90)) },
+    { id: 'rotuliano', t: 'estira', en: [(K([0.15, -2])[0] + tub[0]) / 2, (K([0.15, -2])[1] + tub[1]) / 2], dir: ang(tub, K([0.15, -2])), r: 2.3, fuerza: x.cerrada ? 0.15 + 0.65 * tope(flex / 100) : 0.25 + 0.6 * (1 - tope(flex / 90)) },
     { id: 'desliza', t: 'roza', en: K([-2.1, 0.2]), dir: ang(K([0, 0]), K([0, 1])), r: 1.4, fuerza: 0 },
   ];
   return { formas: L.formas, efectos: efectos.filter((x) => x.fuerza > 0), camara: { c: [R[0] + 0.6, R[1] - 0.6], g: 0, r: 11 }, piel: ['pierna0'] };
@@ -392,4 +454,4 @@ function muneca(e: Esqueleto): Region {
   return { formas: L.formas, efectos, camara: { c: C, g: ga, r: 9.5 }, piel: ['brazo0'] };
 }
 
-export const REGIONES_RX: Record<NombreRegion, (e: Esqueleto, x: ContextoRX) => Region> = { hombro, 'hombro-arriba': hombroArriba, rodilla, 'rodilla-frente': rodillaFrente, muneca };
+export const REGIONES_RX: Record<NombreRegion, (e: Esqueleto, x: ContextoRX) => Region> = { hombro, 'hombro-arriba': hombroArriba, rodilla, cadera: caderaLado, 'rodilla-frente': rodillaFrente, muneca };

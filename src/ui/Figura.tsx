@@ -8,7 +8,7 @@ import type { Capa } from '../domain/primeraPersona';
 import { silueta, type NivelMusculo } from '../domain/silueta';
 import { curvaVaiven } from './vaiven';
 import {
-  centroMano, calcular, enColumna, enTronco, extremosDe, poseEn, puntoDeAncla, puntos, sobreSegmento, todosLosPuntos,
+  centroMano, calcular, enColumna, enTronco, extremosDe, pie, poseEn, puntoDeAncla, puntos, sobreSegmento, todosLosPuntos,
   type Esqueleto, type Vec,
 } from '../domain/figura';
 
@@ -235,8 +235,9 @@ export function Accesorios({ props, e }: { props: Prop[]; e: Esqueleto }) {
         if (p.t === 'placa') {
           const t = puntos(e, 'tobillo')[0];
           const a = ((p.ang + 90) * Math.PI) / 180;
-          const cx = t[0] + 9 * Math.cos((p.ang * Math.PI) / 180);
-          const cy = t[1] + 9 * Math.sin((p.ang * Math.PI) / 180);
+          const b = p.bola ? pie(e, 0).bola : null;
+          const cx = (b ? b[0] : t[0]) + (b ? 3 : 11) * Math.cos((p.ang * Math.PI) / 180);
+          const cy = (b ? b[1] : t[1]) + (b ? 3 : 11) * Math.sin((p.ang * Math.PI) / 180);
           return <line key={i} x1={cx + 22 * Math.cos(a)} y1={y(cy + 22 * Math.sin(a))} x2={cx - 22 * Math.cos(a)} y2={y(cy - 22 * Math.sin(a))} strokeWidth={6} strokeLinecap="round" className="fig-placa" />;
         }
         if (p.t === 'rodillo') {

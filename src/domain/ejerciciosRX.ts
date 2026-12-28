@@ -1,7 +1,8 @@
 import type { Vec } from './figura';
 import type { TestRX } from './testsRX';
+import { PRENSA_PROPS } from './dibujos/pierna';
 import { sinAcentos } from './prehab';
-import { PRESION_EXTENSION, flexionRodilla } from './huesos/regiones';
+import { PRESION_EXTENSION, PRESION_SENTADILLA, flexionRodilla } from './huesos/regiones';
 
 /**
  * Ejercicios por dentro: la forma que se recomienda y la que conviene evitar, con lo que se comprime, se estira o roza en
@@ -88,7 +89,7 @@ const EXTENSION: TestRX = {
       ],
     },
   ],
-  curva: { titulo: 'Presión en la rótula según el ángulo de la rodilla', eje: 'grados de flexión', unidad: 'MPa', puntos: PRESION_EXTENSION, x: flexionRodilla, hasta: 45 },
+  curva: { titulo: 'Presión en la rótula según el ángulo de la rodilla', eje: 'grados de flexión', unidad: 'MPa', puntos: PRESION_EXTENSION, x: flexionRodilla, hasta: 45, nombre: 'Extensión', otra: { nombre: 'Prensa y sentadilla', puntos: PRESION_SENTADILLA } },
   porque: 'Quedarte entre 90° y 45° deja fuera el tramo de más presión y sigue trabajando el cuádriceps. En la prensa pasa al revés: la presión sube al bajar más.',
   certeza: { nivel: 'firme', texto: 'La presión se calculó con mediciones en personas sanas. Que apriete más no quiere decir que dañe: si no duele, recuperar el rango poco a poco también es válido.' },
   musculos: { primarios: ['cuádriceps'], secundarios: [] },
@@ -274,8 +275,142 @@ const ROTACION: TestRX = {
   fuentes: ['https://web4.library.adelaide.edu.au/dspace/handle/2440/44368', 'https://scholarsarchive.byu.edu/etd/2802'],
 };
 
-export const EJERCICIOS_RX: TestRX[] = [ELEVACION, EXTENSION, ESCALON, MARTILLO, COLGADA, ROTACION];
+const prensa = (d: number, h: Vec, pv: number, fp: number) => ({
+  h, T: 135, pv, P1: { a: [44 + d * Math.SQRT1_2, 64 + d * Math.SQRT1_2] as Vec, d: 1 as const, fp }, B1: { m: [-8, 26] as Vec, e: 1 as const },
+});
+
+const PRENSA: TestRX = {
+  testId: 'ej-prensa-piernas', nombre: 'Prensa de piernas', region: 'rodilla',
+  vista: 'lateral', titulo: 'Rodilla de lado',
+  foco: { punto: 'rodilla.0', d: [0, 0], r: 11 },
+  props: [...PRENSA_PROPS, { t: 'placa', ang: 20 }, { t: 'asa', r: 3 }],
+  fases: ['Rodillas casi estiradas', 'Rodillas a unos 60°'],
+  marcas: [],
+  estructuras: [
+    { piezas: ['rotula'], nombre: 'Rótula', texto: 'Cuanto más doblas, más la aprietan contra el fémur el cuádriceps y su tendón.', color: 'hueso', d: [0.4, 9.2] },
+    { piezas: ['cartilago-rotula', 'cartilago-femur'], nombre: 'Cartílago', texto: 'La capa lisa que recibe esa presión.', color: 'cartilago', d: [-9, 5] },
+    { piezas: ['tendon-rotuliano'], nombre: 'Tendón rotuliano', texto: 'También tira más cuanto más doblas.', color: 'tendon', d: [9, 5.4] },
+    { piezas: ['tibia'], nombre: 'Tibia', texto: 'Empuja contra la plataforma con todo el pie.', color: 'hueso', d: [9, -6.5] },
+  ],
+  estados: [
+    {
+      id: 'recomendada', titulo: 'Hasta unos 60°', ok: true, contexto: () => ({ cerrada: true }),
+      poses: [prensa(27, [0, 22], 0, 6), prensa(12, [0, 22], 0, -8)],
+      que: 'Bajas hasta donde no molesta, con la pelvis pegada al asiento, y empujas sin bloquear.',
+      procesos: [
+        { t: 'comprime', efecto: 'rotula', texto: 'La rótula aprieta poco al principio y sube a medida que doblas.' },
+        { t: 'estira', efecto: 'rotuliano', texto: 'El tendón rotuliano se carga de forma gradual.' },
+      ],
+    },
+    {
+      id: 'evitar', titulo: 'Muy abajo', ok: false, contexto: () => ({ cerrada: true }),
+      poses: [prensa(27, [0, 22], 0, 6), prensa(-8, [1.5, 25], 24, -26)],
+      que: 'Bajas hasta que la pelvis se despega y la rodilla pasa de 100°.',
+      procesos: [
+        { t: 'comprime', efecto: 'rotula', texto: 'La presión en la rótula llega a cerca del doble que a 60°.' },
+        { t: 'estira', efecto: 'rotuliano', texto: 'El tendón rotuliano también trabaja al máximo.' },
+      ],
+    },
+  ],
+  curva: {
+    titulo: 'Presión en la rótula según el ángulo de la rodilla', eje: 'grados de flexión', unidad: 'MPa', puntos: PRESION_SENTADILLA, x: flexionRodilla, zona: [0, 60],
+    nombre: 'Prensa y sentadilla', otra: { nombre: 'Extensión', puntos: PRESION_EXTENSION },
+  },
+  porque: 'La prensa y la extensión se complementan: hasta unos 48° aprieta menos la prensa, y de ahí a 90° aprieta menos la extensión. Separar un poco más los pies también baja la fuerza en la rótula.',
+  certeza: { nivel: 'firme', texto: 'El cruce cerca de los 48° se midió con estos dos ejercicios. La curva de aquí es de sentadilla, que se comporta igual. Más presión no quiere decir daño: si más abajo no duele, puedes ganar rango poco a poco.' },
+  musculos: { primarios: ['cuádriceps', 'glúteo mayor'], secundarios: ['aductores'] },
+  fuentes: ['https://mayoclinic.elsevierpure.com/en/publications/biomechanical-considerations-in-patellofemoral-joint-rehabilitati', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9897005', 'https://www.jospt.org/doi/10.2519/jospt.2014.4936'],
+};
+
+const empuje = (h: number, T: number, pv: number, R: number, c: number) => ({
+  s: [-66, h] as Vec, T, pv, R, Rc: 0.25, c, P1: { a: [40, 8] as Vec, d: 1 as const }, B1: { m: [-20, h + 9 + (T - 179) * 0.96] as Vec, e: -1 as const },
+});
+
+const HIP_THRUST: TestRX = {
+  testId: 'ej-hip-thrust', nombre: 'Hip thrust', region: 'cadera',
+  vista: 'lateral', titulo: 'Cadera y zona lumbar',
+  foco: { punto: 'cadera', d: [0, 0], r: 19 },
+  props: [{ t: 'banco', x: [-100, -58], h: 46 }, { t: 'rodillo', seg: 'tronco', k: 0.07, lado: -12, r: 5, placa: 11 }],
+  fases: ['Cadera abajo', 'Cadera arriba'],
+  marcas: [],
+  estructuras: [
+    { piezas: ['pelvis'], nombre: 'Pelvis', texto: 'Al final se mete: el pubis sube hacia las costillas.', color: 'hueso', d: [9, 16] },
+    { piezas: ['femur'], nombre: 'Fémur', texto: 'La cadera se abre hasta quedar en línea con el tronco, no más.', color: 'hueso', d: [16, -9] },
+    { piezas: ['carilla-1'], nombre: 'Carillas lumbares', texto: 'Las pequeñas articulaciones de atrás de las vértebras: se juntan al arquear.', color: 'hueso', d: [-16, -14] },
+    { piezas: ['tendon-psoas'], nombre: 'Psoas', texto: 'Cruza por delante de la cadera, en la ingle, y se estira al abrirla.', color: 'tendon', d: [-3, 16.5] },
+  ],
+  estados: [
+    {
+      id: 'recomendada', titulo: 'Pelvis metida', ok: true,
+      poses: [empuje(51, 152, 0, 0, 14), empuje(52, 179, 12, 4, -14)],
+      que: 'Subes con el glúteo y terminas con las costillas abajo y el pubis hacia arriba.',
+      procesos: [
+        { t: 'tira', efecto: 'gluteo', texto: 'El glúteo mete la pelvis y abre la cadera: ahí está el trabajo.' },
+        { t: 'comprime', efecto: 'lumbar', texto: 'Las carillas de la zona lumbar quedan casi sin apretar.' },
+      ],
+    },
+    {
+      id: 'evitar', titulo: 'Lumbar arqueada', ok: false,
+      poses: [empuje(51, 152, 0, 0, 14), empuje(53, 183, -18, -30, 8)],
+      que: 'Para subir más, arqueas la espalda: la barra sube, pero la cadera ya no se abre más.',
+      procesos: [
+        { t: 'comprime', efecto: 'lumbar', texto: 'Las carillas de atrás se juntan y cargan más.' },
+        { t: 'tira', efecto: 'gluteo', texto: 'El glúteo pierde parte del final del recorrido.' },
+      ],
+    },
+  ],
+  porque: 'Si notas el ejercicio en la lumbar, sube un poco menos y piensa en llevar el pubis a las costillas. Mirar al frente ayuda.',
+  certeza: { nivel: 'parcial', texto: 'Que arquear la espalda carga más las carillas se ha visto en modelos de columna, no haciendo hip thrust. No quiere decir que un poco de arco dañe: importa más si te molesta.' },
+  musculos: { primarios: ['glúteo mayor'], secundarios: ['isquiotibiales'] },
+  fuentes: ['https://pmc.ncbi.nlm.nih.gov/articles/PMC4791937', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2913991', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6544005'],
+};
+
+const rodillaEnSuelo = (h: Vec, T: number, pv: number, R: number) => ({
+  h, T, pv, R, Rc: 0.25, P1: { a: [-54, 9] as Vec, rodilla: [-11, 7] as Vec }, P2: { a: [34, 8] as Vec, d: 1 as const },
+  B1: { m: [h[0] + 11, 61] as Vec, codo: [h[0] - 5, 78] as Vec }, B2: { m: [h[0] + 11, 61] as Vec, codo: [h[0] - 5, 78] as Vec },
+});
+
+const FLEXOR: TestRX = {
+  testId: 'mov-flexor-cadera-arrodillada', nombre: 'Flexor de cadera arrodillada', region: 'cadera',
+  vista: 'lateral', titulo: 'Cadera y zona lumbar',
+  foco: { punto: 'cadera', d: [0, 0], r: 19 },
+  props: [{ t: 'colchoneta', x: [-66, 14] }],
+  fases: ['Tronco erguido', 'Pelvis metida y un poco adelante'],
+  marcas: [],
+  estructuras: [
+    { piezas: ['tendon-psoas'], nombre: 'Psoas ilíaco', texto: 'Va de las vértebras lumbares al fémur y cruza justo por la ingle.', color: 'tendon', d: [15, 4] },
+    { piezas: ['pelvis'], nombre: 'Pelvis', texto: 'Si se mete, el psoas se estira aunque avances poco.', color: 'hueso', d: [13.5, 14] },
+    { piezas: ['femur'], nombre: 'Fémur', texto: 'Queda detrás de la cadera: eso abre la ingle.', color: 'hueso', d: [12, -8] },
+    { piezas: ['carilla-1'], nombre: 'Carillas lumbares', texto: 'Se juntan si arqueas la espalda para avanzar más.', color: 'hueso', d: [-16.5, 12] },
+  ],
+  estados: [
+    {
+      id: 'recomendada', titulo: 'Pelvis metida', ok: true,
+      poses: [rodillaEnSuelo([-9, 52], 90, -4, 0), rodillaEnSuelo([4, 50.5], 91, 16, 0)],
+      que: 'Aprietas el glúteo de atrás, metes la pelvis y avanzas unos centímetros.',
+      procesos: [
+        { t: 'estira', efecto: 'psoas', texto: 'El psoas se alarga por delante de la cadera, que es donde lo buscas.' },
+        { t: 'tira', efecto: 'gluteo', texto: 'El glúteo sostiene la pelvis en su sitio.' },
+      ],
+    },
+    {
+      id: 'evitar', titulo: 'Lumbar arqueada', ok: false,
+      poses: [rodillaEnSuelo([-9, 52], 90, -4, 0), rodillaEnSuelo([8, 48.6], 95, -18, -26)],
+      que: 'Avanzas mucho pero la pelvis se vuelca hacia delante y la espalda se arquea.',
+      procesos: [
+        { t: 'estira', efecto: 'psoas', texto: 'Avanzas más, pero el psoas se estira menos: la espalda se lleva el movimiento.' },
+        { t: 'comprime', efecto: 'lumbar', texto: 'Las carillas de la zona lumbar se juntan.' },
+      ],
+    },
+  ],
+  porque: 'Avanzar menos con la pelvis metida estira más la ingle que avanzar mucho con la espalda arqueada.',
+  certeza: { nivel: 'parcial', texto: 'En un ensayo con 26 personas sanas, estirar con la pelvis metida soltó más los flexores de cadera que el estiramiento de siempre. Lo de las carillas viene de modelos de columna.' },
+  musculos: { primarios: ['flexores de cadera'], secundarios: ['glúteo mayor'] },
+  fuentes: ['https://doaj.org/article/51e5a0775e7e4cd1a9f6829b306d56c3', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4791937'],
+};
+
+export const EJERCICIOS_RX: TestRX[] = [ELEVACION, EXTENSION, ESCALON, MARTILLO, COLGADA, ROTACION, PRENSA, HIP_THRUST, FLEXOR];
 
 /** Los ejercicios propios se buscan por nombre: su id es de cada persona y no se escribe en el código. */
 export const ejercicioRXDe = (id: string, nombre = ''): TestRX | undefined =>
-  EJERCICIOS_RX.find((t) => t.testId === id) ?? (id.startsWith('ej-propio-') ? EJERCICIOS_RX.find((t) => t.testId === sinAcentos(nombre).trim()) : undefined);
+  EJERCICIOS_RX.find((t) => t.testId === (id === 'ej-prensa-trineo' ? 'ej-prensa-piernas' : id)) ?? (id.startsWith('ej-propio-') ? EJERCICIOS_RX.find((t) => t.testId === sinAcentos(nombre).trim()) : undefined);

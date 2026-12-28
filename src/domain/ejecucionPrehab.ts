@@ -1,5 +1,5 @@
 import { BASES, dibujoPropio, type Ejecucion, type Prop } from './ejecucion';
-import type { Pose } from './figura';
+import type { Pose, Vec } from './figura';
 import ejercicios from '../seed/ejercicios.json';
 
 /**
@@ -101,14 +101,33 @@ const DIBUJOS: Record<string, () => Ejecucion | undefined> = {
     return e && { ...e, estatico: true, poses: [e.poses[1], e.poses[1]], fases: ['De lado, sube la pierna de arriba unos 20-30 cm', 'Mantén sin rotar la pelvis'] };
   },
   'mov-flexor-cadera-arrodillada': () => ({
-    vista: 'lateral', fases: ['En media rodilla, tronco erguido y glúteo de atrás apretado', 'Desplaza la pelvis un poco hacia delante, sin arquear la espalda'],
+    vista: 'lateral', titulo: 'Vista lateral', fases: ['En media rodilla, tronco erguido', 'Mete la pelvis apretando el glúteo de atrás y avanza unos centímetros'],
+    props: [{ t: 'colchoneta', x: [-66, 14] }],
     poses: [
-      { h: [-8, 52], T: 90, P1: { a: [34, 8], d: 1 }, P2: { a: [-54, 8], rodilla: [-10, 6] }, B1: { u: -60, f: -20 } },
-      { h: [3, 50], T: 92, P1: { a: [34, 8], d: 1 }, P2: { a: [-54, 8], rodilla: [-10, 6] }, B1: { u: -55, f: -15 } },
+      { h: [-9, 52], T: 90, pv: -4, P1: { a: [-54, 9], rodilla: [-11, 7] }, P2: { a: [34, 8], d: 1 }, B1: { m: [2, 62], codo: [-14, 78] }, B2: { m: [2, 62], codo: [-14, 78] } },
+      { h: [4, 50.5], T: 91, pv: 16, P1: { a: [-54, 9], rodilla: [-11, 7] }, P2: { a: [34, 8], d: 1 }, B1: { m: [15, 60], codo: [-1, 77] }, B2: { m: [15, 60], codo: [-1, 77] } },
     ],
+    claves: ['Primero se mete la pelvis; luego avanzas', 'El estiramiento se nota delante de la cadera de atrás, no en la lumbar', 'Rodilla de atrás sobre algo blando'],
     guias: [{ t: 'linea', de: 'cadera', a: 'hombro', mas: 6 }],
     musculos: m(['flexores de cadera'], ['glúteo mayor']),
   }),
+  'mov-90-90-rotacion': () => {
+    // Los pies casi no se mueven: las rodillas caen a un lado, pasan por arriba y caen al otro. De frente, los muslos se ven acortados.
+    const lado = (s: 1 | -1): Pose => {
+      const fuera = { a: [20 * s, 7] as Vec, rodilla: [51 * s, 11] as Vec }, dentro = { a: [-41 * s, 8] as Vec, rodilla: [1 * s, 15] as Vec };
+      return {
+        h: [-2 * s, 13], T: 90 - 3 * s, c: 2 * s, P1: s === 1 ? fuera : dentro, P2: s === 1 ? dentro : fuera,
+        B1: { m: [40, 15], codo: [34, 42] }, B2: { m: [-40, 15], codo: [-34, 42] },
+      };
+    };
+    return {
+      vista: 'frontal', titulo: 'Vista frontal', fases: ['Las dos rodillas dobladas a 90° y caídas hacia un lado', 'Levántalas, pásalas por el centro y déjalas caer al otro lado'],
+      poses: [lado(1), lado(-1)],
+      media: { h: [0, 13], T: 90, c: 0, P1: { a: [27, 8], rodilla: [22, 47] }, P2: { a: [-27, 8], rodilla: [-22, 47] }, B1: { m: [40, 15], codo: [34, 42] }, B2: { m: [-40, 15], codo: [-34, 42] } },
+      claves: ['Una cadera gira hacia fuera y la otra hacia dentro', 'Manos atrás para sostener el tronco alto', 'Si la ingle o la rodilla molestan, baja menos las rodillas'],
+      musculos: m(['rotadores externos de cadera', 'glúteo medio'], ['aductores']),
+    };
+  },
   'mov-sentadilla-aire': () => {
     const S = BASES.SENTADILLA;
     const brazos = { B1: { u: 0, f: 0 } };

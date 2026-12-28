@@ -140,19 +140,22 @@ export function CurvaRX({ t, estado, k }: { t: TestRX; estado: EstadoRX; k: numb
   const c = t.curva;
   if (!c) return null;
   const W = 320, H = 128, x0 = 34, x1 = W - 10, y0 = H - 26, y1 = 14;
-  const xs = c.puntos.map((p) => p[0]), max = Math.max(...c.puntos.map((p) => p[1]));
+  const xs = c.puntos.map((p) => p[0]), max = Math.max(...[...c.puntos, ...(c.otra?.puntos ?? [])].map((p) => p[1]));
   const [a, b] = [Math.min(...xs), Math.max(...xs)];
   // De izquierda a derecha, como se mueve: de la rodilla doblada a la estirada.
   const X = (v: number) => r2(x1 - ((v - a) / (b - a)) * (x1 - x0)), Y = (v: number) => r2(y0 - (v / max) * (y0 - y1));
   const v = Math.min(b, Math.max(a, c.x(esqueletoRX(t, estado, k))));
   const y = enTabla(c.puntos, v);
+  const zona = c.zona ?? (c.hasta !== undefined ? [c.hasta, b] as const : undefined);
+  const linea = (q: Array<[number, number]>) => [...q].sort((m, n) => n[0] - m[0]).map((p, i) => `${i ? 'L' : 'M'}${X(p[0])},${Y(p[1])}`).join('');
   return (
     <figure className="rx-curva">
       <figcaption>{c.titulo}</figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${c.titulo}. Ahora, ${Math.round(v)} ${c.eje} y ${y.toFixed(1)} ${c.unidad}`}>
-        {c.hasta !== undefined && <rect className="zona" x={X(b)} y={y1} width={r2(X(c.hasta) - X(b))} height={y0 - y1} />}
+        {zona && <rect className="zona" x={X(zona[1])} y={y1} width={r2(X(zona[0]) - X(zona[1]))} height={y0 - y1} />}
         <line className="eje" x1={x0} y1={y0} x2={x1} y2={y0} />
-        <path className="dato" d={[...c.puntos].reverse().map((p, i) => `${i ? 'L' : 'M'}${X(p[0])},${Y(p[1])}`).join('')} />
+        <path className="dato" d={linea(c.puntos)} />
+        {c.otra && <path className="dato otra" d={linea(c.otra.puntos)} />}
         {[90, 45, 0].map((g) => <text key={g} x={X(g)} y={H - 10} textAnchor={g === 0 ? 'end' : g === 90 ? 'start' : 'middle'}>{g}°</text>)}
         <text x={x0 - 6} y={Y(max) + 4} textAnchor="end">{max.toFixed(1)}</text>
         <text x={x0 - 6} y={y0} textAnchor="end">0</text>
@@ -160,6 +163,7 @@ export function CurvaRX({ t, estado, k }: { t: TestRX; estado: EstadoRX; k: numb
         <circle cx={X(v)} cy={Y(y)} r={5} />
         <text className="valor" x={X(v) + (v < 25 ? -9 : 9)} y={Y(y) - 8} textAnchor={v < 25 ? 'end' : 'start'}>{y.toFixed(1)} {c.unidad}</text>
       </svg>
+      {c.otra && <p className="suave rx-clave"><span className="i" /> {c.nombre} <span className="i otra" /> {c.otra.nombre}</p>}
     </figure>
   );
 }

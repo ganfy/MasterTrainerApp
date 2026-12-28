@@ -46,7 +46,7 @@ export interface TestRX {
   porque?: string;
   certeza?: { nivel: 'firme' | 'parcial' | 'discutido'; texto: string };
   /** Curva medida en un estudio, con el punto del momento. */
-  curva?: { titulo: string; eje: string; unidad: string; puntos: Array<[number, number]>; x: (e: Esqueleto) => number; hasta?: number };
+  curva?: { titulo: string; eje: string; unidad: string; puntos: Array<[number, number]>; x: (e: Esqueleto) => number; /** Tramo recomendado: del máximo de la tabla a `hasta`, o el que diga `zona`. */ hasta?: number; zona?: [number, number]; /** La misma medida en otro ejercicio, para comparar. */ otra?: { nombre: string; puntos: Array<[number, number]> }; nombre?: string };
   vista: Vista;
   /** Qué articulación se amplía. */
   titulo: string;

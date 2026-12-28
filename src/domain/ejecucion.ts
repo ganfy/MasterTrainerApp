@@ -1,5 +1,6 @@
 import type { Ancla, Pose, Segmento, Vec, Vista } from './figura';
 import { CORE } from './dibujos/core';
+import { PIERNA } from './dibujos/pierna';
 import { SUPERIOR } from './dibujos/superior';
 
 /** Elementos del escenario (banco, polea, rodillos…) en coordenadas del mundo: x, altura. */
@@ -13,7 +14,8 @@ export type Prop =
   | { t: 'banda'; de: string; a: string | Vec }
   /** Cable de polea desde la mano (o el tobillo cercano) hasta `a`. */
   | { t: 'cable'; a: Vec; de?: 'mano' | 'tobillo' | 'barra'; i?: 0 | 1; detras?: boolean }
-  | { t: 'placa'; ang: number }
+  /** Plataforma bajo el pie, perpendicular a `ang` (grados). `bola`: se apoya solo la base de los dedos y la placa la sigue. */
+  | { t: 'placa'; ang: number; bola?: boolean }
   /**
    * Mancuerna en cada mano (o solo en la mano `i`). `largo`: se ve a lo largo (agarre neutro de lado, prono o supino de
    * frente); sin él, se ve de punta. Va cruzada en el puño, perpendicular al antebrazo.
@@ -976,6 +978,11 @@ const controlSentadilla = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>, props
 
 /** Los de los ejercicios propios van por nombre: su id es de cada persona y no se escribe en el código. */
 const POR_NOMBRE: Record<string, Ejecucion> = {};
+// Pierna: se cambia lo que mejora sobre el dibujo que ya había (las indicaciones de la máquina se conservan).
+for (const [clave, e] of Object.entries(PIERNA)) {
+  if (clave.startsWith('ej-')) PROPIAS[clave] = { ...PROPIAS[clave], ...e }; else POR_NOMBRE[clave] = e as Ejecucion;
+}
+PROPIAS['ej-prensa-piernas'] = PROPIAS['ej-prensa-trineo'];
 for (const [clave, e] of Object.entries({ ...SUPERIOR, ...CORE })) {
   if (clave.startsWith('ej-')) PROPIAS[clave] = e; else POR_NOMBRE[clave] = e;
 }

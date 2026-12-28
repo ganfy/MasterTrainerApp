@@ -481,6 +481,10 @@ select.campo { color-scheme: dark; }
 .rx-curva .eje { stroke: var(--linea); stroke-width: 1.2; }
 .rx-curva .zona { fill: #51cf8f; fill-opacity: .16; }
 .rx-curva .dato { fill: none; stroke: #ff6b61; stroke-width: 2.4; stroke-linejoin: round; }
+.rx-curva .dato.otra { stroke: #6fd3ff; stroke-width: 1.8; stroke-dasharray: 5 4; }
+.rx-clave { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .45rem; margin: .2rem 0 0; }
+.rx-clave .i { width: 1.4rem; border-top: 3px solid #ff6b61; }
+.rx-clave .i.otra { border-top: 3px dashed #6fd3ff; margin-left: .6rem; }
 .rx-curva .guia { stroke: var(--suave); stroke-dasharray: 3 3; }
 .rx-curva circle { fill: #ff6b61; stroke: var(--tinta); stroke-width: 1.6; }
 .rx-curva text { fill: var(--suave); font: 12px var(--cuerpo); }

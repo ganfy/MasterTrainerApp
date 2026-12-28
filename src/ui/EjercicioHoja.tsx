@@ -191,6 +191,7 @@ export function MovilidadHoja({ movilidad, onCerrar }: { movilidad: Movilidad; o
   const ej = ejecucionDeMovilidad(movilidad.id);
   const claves = clavesDeMovilidad(movilidad.id);
   const biblio = bibliotecaDe(movilidad.id);
+  const rx = ejercicioRXDe(movilidad.id);
   return (
     <Hoja titulo={movilidad.nombre} onCerrar={onCerrar}>
       <p><span className="insignia categoria">{ETIQUETA_CATEGORIA[categoria]}</span> <strong>{movilidad.duracion}</strong></p>
@@ -210,6 +211,12 @@ export function MovilidadHoja({ movilidad, onCerrar }: { movilidad: Movilidad; o
         </>
       ) : (
         !biblio && <p className="suave">Todavía no hay dibujo para esta entrada.</p>
+      )}
+      {rx && (
+        <details className="detalle">
+          <summary>Por dentro, con rayos X</summary>
+          <DemostracionRX t={rx} />
+        </details>
       )}
       <p>{movilidad.instrucciones}</p>
       {claves && <ClavesPanel claves={claves} />}
