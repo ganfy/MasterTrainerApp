@@ -1,3 +1,5 @@
+import { ejercicioRXDe } from '../domain/ejerciciosRX';
+import { DemostracionRX } from './RayosX';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo } from 'react';
 import { db } from '../db/db';
@@ -90,6 +92,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
   const guias = guiasDe(ejercicio.id);
   const claves = clavesDeEjercicio(ejercicio.id);
   const biblio = bibliotecaDe(ejercicio.id);
+  const rx = ejercicioRXDe(ejercicio.id);
   const escena = escenaDe(grupo, ejercicio.id);
   const clavesTecnica = guias.flatMap((g) => g.claves);
 
@@ -115,6 +118,12 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
             </>
           ) : (
             <p className="suave">Todavía no hay dibujo para este ejercicio.</p>
+          )}
+          {rx && (
+            <details className="detalle">
+              <summary>Por dentro, con rayos X</summary>
+              <DemostracionRX t={rx} />
+            </details>
           )}
           {ej && <PasosEjecucion ejecucion={ej} ejercicioId={ejercicio.id} enfoque={enfoque?.id} conFiguraAgarre={(escena !== undefined && VISTAS[escena].tipo === 'agarre') || (ej.agarre !== undefined && ej.agarre.con !== 'asas')} />}
           {ej && <ConAdaptacion ejercicio={ejercicio} base={ej} condiciones={condiciones} />}

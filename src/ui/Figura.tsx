@@ -8,7 +8,7 @@ import type { Capa } from '../domain/primeraPersona';
 import { silueta, type NivelMusculo } from '../domain/silueta';
 import { curvaVaiven } from './vaiven';
 import {
-  centroMano, calcular, enTronco, extremosDe, mezclar, puntoDeAncla, puntos, sobreSegmento, todosLosPuntos,
+  centroMano, calcular, enTronco, extremosDe, poseEn, puntoDeAncla, puntos, sobreSegmento, todosLosPuntos,
   type Esqueleto, type Vec,
 } from '../domain/figura';
 
@@ -367,12 +367,12 @@ function Marcas({ ejecucion, e }: { ejecucion: Ejecucion; e: Esqueleto }) {
 }
 
 /** Encuadre que contiene el movimiento completo, con las máquinas y las insignias. */
-type Escena = Pick<Ejecucion, 'vista' | 'poses' | 'props' | 'ajustes' | 'guias'>;
+type Escena = Pick<Ejecucion, 'vista' | 'poses' | 'media' | 'props' | 'ajustes' | 'guias'>;
 
 export function encuadre(ej: Escena): { x: number; y: number; w: number; h: number } {
   const pts: Vec[] = [];
   for (let k = 0; k <= 4; k++) {
-    const e = calcular(mezclar(ej.poses[0], ej.poses[1], k / 4), ej.vista);
+    const e = calcular(poseEn(ej, k / 4), ej.vista);
     pts.push(...todosLosPuntos(e));
     for (const a of ej.ajustes ?? []) {
       const p = puntoDeAncla(e, a.ancla);
@@ -417,6 +417,12 @@ export function encuadre(ej: Escena): { x: number; y: number; w: number; h: numb
   // El suelo queda abajo y el espacio que sobra va arriba.
   return { x: cx - w / 2, y: -(minH + h), w, h };
 }
+
+/** Dónde se apoya y se aplasta el cuerpo: los bancos y el suelo. */
+const apoyosDe = (props: Prop[] = []): Esqueleto['apoyos'] => [
+  ...props.flatMap((p) => (p.t === 'banco' ? [{ x: p.x, h: p.h + 3.5 }] : p.t === 'cajon' ? [{ x: p.x, h: p.h }] : [])),
+  { x: [-600, 600], h: 0 },
+];
 
 const detras = (p: Prop): boolean => 'detras' in p && !!p.detras;
 
@@ -491,7 +497,7 @@ export function Figura({ ejecucion, k, zonas, titulo, musculos, espalda = false,
   lupa?: { x: number; y: number; w: number; h: number };
 }) {
   const marco = useMemo(() => encuadre(ejecucion), [ejecucion]);
-  const e = calcular(mezclar(ejecucion.poses[0], ejecucion.poses[1], k), ejecucion.vista);
+  const e = { ...calcular(poseEn(ejecucion, k), ejecucion.vista), apoyos: apoyosDe(ejecucion.props) };
   const props = ejecucion.props ?? [];
   return (
     <svg className="figura" viewBox={`${marco.x} ${marco.y} ${marco.w} ${marco.h}`} role="img" aria-label={titulo}>
@@ -515,7 +521,7 @@ function Claves({ claves }: { claves?: string[] }) {
 }
 
 /** La vista de control con el formato de una ejecución, para reutilizar el dibujo. */
-export const comoEscena = (c: VistaControl): Escena => ({ vista: c.vista, poses: c.poses, props: c.props, guias: c.guias });
+export const comoEscena = (c: VistaControl): Escena => ({ vista: c.vista, poses: c.poses, media: c.media, props: c.props, guias: c.guias });
 
 // El esquema del agarre vive en AgarreEsquema.tsx.
 export { EsquemaAgarre } from './AgarreEsquema';

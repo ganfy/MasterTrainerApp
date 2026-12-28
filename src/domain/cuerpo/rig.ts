@@ -1,4 +1,5 @@
 import { MANO, conPelvis, enColumna, marcoPie, type Esqueleto, type Vec } from '../figura';
+import { GIRO_VISTO, aplastar, bultoDe, troncoBlando } from './blando';
 
 /**
  * Huesos del muñeco vectorial. Cada pieza dibujada se escribe sobre una pose de REFERENCIA (de pie, brazos caídos,
@@ -87,15 +88,36 @@ export function articulacionesRef(vista: 'lateral' | 'frontal', s: 1 | -1) {
   };
 }
 
+/** El tronco sin deformar: solo coloca la pose de referencia sobre la columna. */
+function troncoRigido(e: Esqueleto): Transformacion {
+  if (e.vista !== 'frontal') return troncoLateral(e);
+  return dosPuntos([0, 0], [0, REF.tronco], [(e.cadera[0][0] + e.cadera[1][0]) / 2, (e.cadera[0][1] + e.cadera[1][1]) / 2], e.base);
+}
+
+/** El tronco con la piel y los músculos que ceden: el mismo para la silueta y para cada músculo. */
+export function troncoDe(e: Esqueleto): Transformacion {
+  const T = troncoRigido(e), B = troncoBlando(e), A = aplastar(e);
+  return (p) => A(T(B(p)));
+}
+
+/** Añade a un hueso largo de la referencia el vientre de sus músculos y lo que se aplasta contra un apoyo. */
+function conBulto(e: Esqueleto, seg: 'muslo' | 'pierna' | 'brazo' | 'antebrazo', i: 0 | 1, ra: Vec, largo: number, T: Transformacion): Transformacion {
+  const f = bultoDe(e, seg, i), A = aplastar(e);
+  return ([x, y]) => {
+    const v = x - ra[0];
+    return A(T([ra[0] + v * f((ra[1] - y) / largo, v >= 0 ? 1 : -1), y]));
+  };
+}
+
 export function armarRig(e: Esqueleto): Rig {
   const frontal = e.vista === 'frontal';
   const lado = (i: 0 | 1): 1 | -1 => (i === 0 ? 1 : -1);
   const vista = frontal ? 'frontal' : 'lateral';
   const ref = [articulacionesRef(vista, 1), articulacionesRef(vista, -1)];
-  const midCad: Vec = frontal ? [(e.cadera[0][0] + e.cadera[1][0]) / 2, (e.cadera[0][1] + e.cadera[1][1]) / 2] : e.cadera[0];
   const midHom: Vec = e.base;
 
-  const torso = frontal ? dosPuntos([0, 0], [0, REF.tronco], midCad, midHom) : troncoLateral(e);
+  const rigido = troncoRigido(e);
+  const torso = troncoDe(e);
   const cuello = dosPuntos([0, REF.tronco], [0, REF.tronco + REF.cuello], midHom, e.cuello);
   const cabeza = dosPuntos([0, REF.tronco + REF.cuello], [0, REF.tronco + REF.cuello + REF.cabeza], e.cuello, e.cabeza);
 
@@ -107,19 +129,19 @@ export function armarRig(e: Esqueleto): Rig {
     // De lado se ve poco de ese giro: la escápula se inclina hacia atrás, no rueda en el plano del dibujo.
     const g = (e.escapula[i].giro * parte * (frontal ? lado(i) : 0.5) * Math.PI) / 180;
     const c = Math.cos(g), s = Math.sin(g);
-    const eje = torso(ref[i].hombro);
+    const eje = rigido(ref[i].hombro);
     return (p) => {
-      const q = torso(p);
+      const q = rigido(p);
       const dx = q[0] - eje[0], dy = q[1] - eje[1];
       return [e.hombro[i][0] + dx * c - dy * s, e.hombro[i][1] + dx * s + dy * c];
     };
   };
   return {
     vista, torso, cuello, cabeza,
-    escapula: porLado((i) => conHombro(i, 0.6)),
+    escapula: porLado((i) => conHombro(i, GIRO_VISTO)),
     hombro: porLado((i) => conHombro(i, 0)),
-    muslo: porLado((i) => dosPuntos(ref[i].cadera, ref[i].rodilla, cad(i), e.piernas[i].articulacion)),
-    pierna: porLado((i) => dosPuntos(ref[i].rodilla, ref[i].tobillo, e.piernas[i].articulacion, e.piernas[i].extremo)),
+    muslo: porLado((i) => conBulto(e, 'muslo', i, ref[i].cadera, REF.muslo, dosPuntos(ref[i].cadera, ref[i].rodilla, cad(i), e.piernas[i].articulacion))),
+    pierna: porLado((i) => conBulto(e, 'pierna', i, ref[i].rodilla, REF.pierna, dosPuntos(ref[i].rodilla, ref[i].tobillo, e.piernas[i].articulacion, e.piernas[i].extremo))),
     pie: porLado((i) => {
       const tob = ref[i].tobillo;
       if (frontal) {
@@ -131,8 +153,8 @@ export function armarRig(e: Esqueleto): Rig {
       const F = marcoPie(e, i);
       return (p) => F([p[0] - tob[0], p[1] - tob[1]]);
     }),
-    brazo: porLado((i) => dosPuntos(ref[i].hombro, ref[i].codo, hom(i), e.brazos[i].articulacion)),
-    antebrazo: porLado((i) => dosPuntos(ref[i].codo, ref[i].muneca, e.brazos[i].articulacion, e.brazos[i].extremo)),
+    brazo: porLado((i) => conBulto(e, 'brazo', i, ref[i].hombro, REF.brazo, dosPuntos(ref[i].hombro, ref[i].codo, hom(i), e.brazos[i].articulacion))),
+    antebrazo: porLado((i) => conBulto(e, 'antebrazo', i, ref[i].codo, REF.antebrazo, dosPuntos(ref[i].codo, ref[i].muneca, e.brazos[i].articulacion, e.brazos[i].extremo))),
     mano: porLado((i) => {
       const g = (e.manos[i].dir * Math.PI) / 180;
       return dosPuntos(ref[i].muneca, [ref[i].muneca[0], ref[i].muneca[1] - REF.mano], e.brazos[i].extremo, suma(e.brazos[i].extremo, esc([Math.cos(g), Math.sin(g)], REF.mano)));

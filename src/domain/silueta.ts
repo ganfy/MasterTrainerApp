@@ -1,4 +1,6 @@
-import { LARGO, conPelvis, enColumna, pie, type Esqueleto, type Vec } from './figura';
+import { LARGO, pie, type Esqueleto, type Vec } from './figura';
+import { aplastar, bultoDe } from './cuerpo/blando';
+import { troncoDe } from './cuerpo/rig';
 import { contornoPie, dibujoMano } from './cuerpo/extremidades';
 
 /**
@@ -17,12 +19,12 @@ type Perfil = ReadonlyArray<readonly [number, number, number]>;
 // Vista lateral: el primer ancho es la cara anterior (delante) y el segundo la posterior.
 export const MUSLO_L: Perfil = [[0, 7.4, 8.2], [0.12, 7.9, 8.1], [0.3, 8.1, 7.5], [0.5, 7.5, 6.7], [0.7, 6.5, 5.8], [0.87, 5.3, 4.9], [1, 5.1, 4.6]];
 export const PIERNA_L: Perfil = [[0, 4.5, 4.7], [0.1, 4.1, 5.8], [0.25, 3.7, 6.2], [0.42, 3.2, 5.0], [0.6, 2.8, 3.5], [0.8, 2.4, 2.5], [1, 2.5, 2.6]];
-export const BRAZO_L: Perfil = [[0, 5.0, 5.0], [0.18, 4.9, 4.8], [0.42, 3.8, 4.2], [0.66, 3.4, 3.6], [0.86, 2.9, 3.0], [1, 2.7, 2.8]];
+export const BRAZO_L: Perfil = [[-0.17, 2.6, 2.6], [-0.09, 4.4, 4.4], [0, 5.0, 5.0], [0.18, 4.9, 4.8], [0.42, 3.8, 4.2], [0.66, 3.4, 3.6], [0.86, 2.9, 3.0], [1, 2.7, 2.8]];
 export const ANTEBRAZO_L: Perfil = [[0, 2.8, 2.9], [0.2, 3.3, 3.1], [0.45, 2.8, 2.6], [0.8, 2.0, 1.9], [1, 1.8, 1.7]];
 // Vista frontal: el primer ancho es la cara externa (lateral) y el segundo la interna (medial).
 export const MUSLO_F: Perfil = [[0, 5.4, 5.2], [0.06, 6.9, 6.3], [0.15, 7.5, 6.3], [0.35, 6.9, 5.5], [0.6, 5.9, 4.7], [0.85, 4.7, 4.3], [1, 4.5, 4.3]];
 export const PIERNA_F: Perfil = [[0, 4.3, 4.3], [0.12, 4.5, 5.1], [0.28, 4.3, 5.2], [0.5, 3.5, 3.8], [0.75, 2.5, 2.7], [1, 2.2, 2.4]];
-export const BRAZO_F: Perfil = [[0, 5.6, 4.0], [0.2, 4.9, 3.7], [0.5, 3.8, 3.4], [0.8, 3.1, 2.9], [1, 2.8, 2.7]];
+export const BRAZO_F: Perfil = [[-0.17, 2.4, 2.0], [-0.09, 4.6, 3.2], [0, 5.4, 4.0], [0.2, 4.9, 3.7], [0.5, 3.8, 3.4], [0.8, 3.1, 2.9], [1, 2.8, 2.7]];
 export const ANTEBRAZO_F: Perfil = [[0, 2.8, 2.7], [0.25, 3.2, 3.0], [0.6, 2.5, 2.3], [1, 1.8, 1.7]];
 
 /** Tronco de lado (u: 0 = cadera, 1 = hombro, sobre la columna; v en cm, positivo hacia delante). */
@@ -60,25 +62,8 @@ function marcoRecto(a: Vec, b: Vec, positivo: Vec | 'izq' | 'der'): Marco {
   return { en: (u, v) => suma(suma(a, esc(d, u)), esc(n, v)) };
 }
 
-/** El tronco sigue la curva de la columna (cuadrática cadera → hombro); fuera de 0–1 se prolonga en línea recta. */
-function marcoTronco(e: Esqueleto, positivo: 'izq' | 'der' | Vec): Marco {
-  const [a, c, b] = e.columna;
-  const tangente = (k: number): Vec => unidad([
-    2 * (1 - k) * (c[0] - a[0]) + 2 * k * (b[0] - c[0]),
-    2 * (1 - k) * (c[1] - a[1]) + 2 * k * (b[1] - c[1]),
-  ]);
-  const L = largo(resta(b, a));
-  return {
-    en: (u, v) => {
-      const k = Math.min(1, Math.max(0, u));
-      const base = suma(enColumna(e, k), esc(tangente(k), (u - k) * L));
-      let n = izq(tangente(k));
-      if (positivo === 'der') n = esc(n, -1);
-      else if (positivo !== 'izq' && n[0] * positivo[0] + n[1] * positivo[1] < 0) n = esc(n, -1);
-      return conPelvis(e, suma(base, esc(n, v)), u * LARGO.tronco);
-    },
-  };
-}
+/** El tronco, con la curva de la columna y lo que ceden la piel y los músculos: `v` hacia delante (de lado) o a la derecha (de frente). */
+const marcoTronco = (e: Esqueleto): Marco => { const T = troncoDe(e); return { en: (u, v) => T([v, u * LARGO.tronco]) }; };
 
 /** Interpolación suave de un perfil en `u` (columna 1 o 2). */
 export function anchoEn(p: Perfil | ReadonlyArray<readonly [number, number]>, u: number, col = 1): number {
@@ -233,8 +218,9 @@ export interface Silueta { grupos: Grupo[] }
 
 interface Segmento { seg: Seg; m: Marco; perfil: Perfil | null; ancho: (u: number, lado: 1 | -1) => number }
 
-function segmentoRecto(seg: Seg, a: Vec, b: Vec, perfil: Perfil, positivo: Vec | 'izq' | 'der'): Segmento {
-  const m = marcoRecto(a, b, positivo);
+function segmentoRecto(e: Esqueleto, i: 0 | 1, seg: Exclude<Seg, 'tronco'>, a: Vec, b: Vec, perfil: Perfil, positivo: Vec | 'izq' | 'der'): Segmento {
+  const recto = marcoRecto(a, b, positivo), f = bultoDe(e, seg, i), A = aplastar(e);
+  const m: Marco = { en: (u, v) => A(recto.en(u, v * f(u, v >= 0 ? 1 : -1))) };
   return { seg, m, perfil, ancho: (u, lado) => anchoEn(perfil, u, lado === 1 ? 1 : 2) };
 }
 
@@ -299,10 +285,11 @@ export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> =
     const cad = e.cadera[i];
     const rod = e.piernas[i].articulacion;
     const tob = e.piernas[i].extremo;
-    const fuera: Vec | 'izq' = frontal ? unidad(resta(cad, midCadera)) : 'izq';
+    // La cara externa gira con el hueso: a la izquierda de su dirección en el lado derecho de la pantalla y a la derecha en el otro.
+    const fuera = frontal && i === 1 ? 'der' : 'izq';
     const segs = [
-      segmentoRecto('muslo', cad, rod, frontal ? MUSLO_F : MUSLO_L, fuera),
-      segmentoRecto('pierna', rod, tob, frontal ? PIERNA_F : PIERNA_L, fuera),
+      segmentoRecto(e, i, 'muslo', cad, rod, frontal ? MUSLO_F : MUSLO_L, fuera),
+      segmentoRecto(e, i, 'pierna', rod, tob, frontal ? PIERNA_F : PIERNA_L, fuera),
     ];
     const f = pie(e, i);
     const lado: 1 | -1 = i === 0 ? 1 : -1;
@@ -339,15 +326,15 @@ export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> =
     const hom = e.hombro[i];
     const codo = e.brazos[i].articulacion;
     const mano = e.brazos[i].extremo;
-    const fuera: Vec | 'izq' = frontal ? unidad(resta(hom, midHombro)) : 'izq';
+    const fuera = frontal && i === 1 ? 'der' : 'izq';
     const segs = [
-      segmentoRecto('brazo', hom, codo, frontal ? BRAZO_F : BRAZO_L, fuera),
-      segmentoRecto('antebrazo', codo, mano, frontal ? ANTEBRAZO_F : ANTEBRAZO_L, fuera),
+      segmentoRecto(e, i, 'brazo', hom, codo, frontal ? BRAZO_F : BRAZO_L, fuera),
+      segmentoRecto(e, i, 'antebrazo', codo, mano, frontal ? ANTEBRAZO_F : ANTEBRAZO_L, fuera),
     ];
     const dibujo = dibujoMano(e, i, agarra);
     const formas = [
       circulo(hom, 4.7),
-      curvaCerrada(contorno(segs[0].m, segs[0].perfil!)),
+      curvaCerrada(contorno(segs[0].m, segs[0].perfil!, -0.17, 1, 12)),
       curvaCerrada(contorno(segs[1].m, segs[1].perfil!)),
       circulo(codo, 2.8),
       ...dibujo.contornos.map(curvaCerrada),
@@ -359,13 +346,17 @@ export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> =
   /** De frente: la piel que une el costado, el hombro y el brazo (pectoral por delante, dorsal y redondo por detrás). */
   const axila = (i: 0 | 1): Vec[] => {
     const s = i === 0 ? 1 : -1;
-    const L = largo(resta(midHombro, midCadera));
-    const T = (u: number, v: number) => suma(suma(midCadera, esc(ejeTronco, u * L)), esc(izq(ejeTronco), -v * s));
+    const M = marcoTronco(e);
+    const T = (u: number, v: number) => M.en(u, v * s);
     const h = e.hombro[i];
     const codo = e.brazos[i].articulacion;
-    const B = marcoRecto(h, codo, unidad(resta(h, midHombro)));
+    const B = marcoRecto(h, codo, i === 1 ? 'der' : 'izq');
     const k = Math.min(1, largo(resta(codo, h)) / LARGO.brazo);
-    return [T(1.03, 7), T(0.99, 12), B.en(-0.12, 0.6), B.en(0.04 * k, 3), B.en(0.2 * k, 0), B.en(0.36 * k, -2.6), B.en(0.2 * k, -3.9), T(0.7, 12.0), T(0.56, 10.6), T(0.62, 7)];
+    // El pliegue de la axila: del costado al brazo, más alto en el brazo cuanto más levantado está.
+    const a = T(0.74, 12.4), b = B.en(0.4 * k, -2.8);
+    const c = B.en(0.12 * k, -3.6);
+    const pliegue: Vec = [(a[0] + b[0]) * 0.42 + c[0] * 0.16, (a[1] + b[1]) * 0.42 + c[1] * 0.16];
+    return [T(1.03, 4), T(1.055, 7), T(1.03, 11), B.en(-0.1, 0.6), B.en(0.06 * k, 2.6), B.en(0.24 * k, 0.4), b, pliegue, a, T(0.58, 10.7), T(0.62, 6)];
   };
 
   // ----- Tronco -----
@@ -376,7 +367,7 @@ export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> =
     const lineas: string[] = [];
     const formasExtra: string[] = [];
     if (frontal) {
-      m = { en: (u, v) => suma(suma(midCadera, esc(ejeTronco, u * largo(resta(midHombro, midCadera)))), esc(izq(ejeTronco), -v)) };
+      m = marcoTronco(e);
       const der = TRONCO_FRENTE.map(([u, w]) => m.en(u, w));
       const izqL = TRONCO_FRENTE.map(([u, w]) => m.en(u, -w)).reverse();
       pts = [...der, ...izqL];
@@ -398,7 +389,7 @@ export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> =
         }
       }
     } else {
-      m = marcoTronco(e, 'der');
+      m = marcoTronco(e);
       const delante = TRONCO_DELANTE.map(([u, v]) => m.en(u, v));
       const detras = TRONCO_DETRAS.map(([u, v]) => m.en(u, v)).reverse();
       pts = [...delante, ...detras];
@@ -432,8 +423,16 @@ export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> =
     return { id: 'cabeza', lejano: false, formas: [curvaCerrada(cuello), curvaCerrada(forma)], lineas, musculos: [] };
   };
 
+  // De espaldas, las manos que quedan delante del pecho las tapa el tronco.
+  const delante = (i: 0 | 1): boolean => {
+    const m = e.brazos[i].extremo;
+    const alto = (m[0] - midCadera[0]) * ejeTronco[0] + (m[1] - midCadera[1]) * ejeTronco[1];
+    const lado = Math.abs((m[0] - midCadera[0]) * ejeTronco[1] - (m[1] - midCadera[1]) * ejeTronco[0]);
+    return espalda && alto > 8 && alto < 56 && lado < 13;
+  };
   if (frontal) {
-    grupos.push(pierna(0), pierna(1), tronco(), cabeza(), brazo(0), brazo(1));
+    const b = [0, 1] as const;
+    grupos.push(pierna(0), pierna(1), ...b.filter(delante).map(brazo), tronco(), cabeza(), ...b.filter((i) => !delante(i)).map(brazo));
   } else {
     // De lado: primero lo lejano (pierna y brazo del otro lado), luego la pierna cercana, el tronco, la cabeza y el brazo cercano.
     grupos.push(pierna(1), brazo(1), pierna(0), tronco(), cabeza(), brazo(0));

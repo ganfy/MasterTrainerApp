@@ -27,8 +27,8 @@ export const SUPERIOR: Record<string, Ejecucion> = {
     fases: ['Brazos largos: los omóplatos suben y giran con ellos', 'Primero bajan los omóplatos; luego los codos llevan la barra a la parte alta del pecho'],
     props: JALON_PROPS,
     poses: [
-      { h: [0, 56], T: 97, P1: { t: -3, s: -92 }, B1: { m: [12, 167], e: -1, es: 0, re: 0 } },
-      { h: [0, 56], T: 108, P1: { t: -3, s: -92 }, B1: { m: [4, 107], e: -1, es: -1.5, re: 2 } },
+      { h: [0, 56], T: 94, R: 7, Rc: 0.65, c: 2, P1: { t: -3, s: -92 }, B1: { m: [12, 167], e: -1, es: 1.2, re: -1 } },
+      { h: [0, 56], T: 107, R: -22, Rc: 0.7, c: -4, P1: { t: -3, s: -92 }, B1: { m: [6, 107], e: -1, es: -1.8, re: 2.6 } },
     ],
     claves: ['Hombros lejos de las orejas antes de doblar los codos', 'Te inclinas un poco atrás una vez, sin balancearte'],
     ajustes: [
@@ -41,8 +41,8 @@ export const SUPERIOR: Record<string, Ejecucion> = {
       titulo: 'Vista posterior: escápulas', vista: 'frontal', espalda: true,
       props: [{ t: 'banco', x: [-16, 16], h: 48 }, { t: 'barra', en: 'mano', ancho: 52, lisa: true, detras: true }, { t: 'cable', a: [0, 214], de: 'barra', detras: true }],
       poses: [
-        sentadaAtras([29, 141], [36, 166], { es: 0, re: 0 }),
-        sentadaAtras([33, 87], [37, 108], { es: -1.5, re: 2.5 }),
+        sentadaAtras([29, 142], [36, 167], { es: 1, re: -0.6 }),
+        sentadaAtras([33, 87], [37, 108], { es: -2, re: 2.8 }),
       ],
       claves: ['Arriba los omóplatos giran hacia fuera; abajo, bajan y se juntan', 'Antebrazos casi verticales'],
     },

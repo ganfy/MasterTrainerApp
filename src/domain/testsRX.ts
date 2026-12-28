@@ -1,5 +1,6 @@
 import { leer, puntosDeEsqueleto, type Lectura, type Marca } from './alineacion';
 import type { Prop } from './ejecucion';
+import { REGIONES_RX, type ContextoRX, type NombreRegion, type Region } from './huesos/regiones';
 import { calcular, mezclar, pie, type Esqueleto, type Pose, type Vec, type Vista } from './figura';
 
 /**
@@ -13,10 +14,13 @@ export interface EstructuraRX {
   nombre: string;
   /** Qué hace en este test, en una frase corta. */
   texto: string;
-  color: 'hueso' | 'cartilago' | 'tendon' | 'ligamento' | 'musculo';
+  color: 'hueso' | 'cartilago' | 'tendon' | 'ligamento' | 'musculo' | 'menisco';
   /** Dónde va su número, respecto del punto de foco en el mundo (cm); la línea llega al centro de la primera pieza. */
   d: Vec;
 }
+
+/** Lo que pasa dentro, enlazado con el efecto que se dibuja: su barra sube y baja con el movimiento. */
+export interface ProcesoRX { t: 'comprime' | 'estira' | 'roza'; efecto: string; texto: string }
 
 export interface EstadoRX {
   id: string;
@@ -27,10 +31,22 @@ export interface EstadoRX {
   que: string;
   /** Marcas que este estado incumple al final. */
   viola?: number[];
+  procesos?: ProcesoRX[];
+  /** Giros que no se ven en el esqueleto, según el momento (0–1). */
+  contexto?: (k: number) => ContextoRX;
 }
 
 export interface TestRX {
+  /** Test o ejercicio de la app que ilustra. */
   testId: string;
+  nombre?: string;
+  /** Región con sus propios huesos (hombro, rodilla, muñeca); sin ella, la pierna y el pie de lado. */
+  region?: NombreRegion;
+  /** Por qué conviene un cambio y hasta dónde llega la evidencia. */
+  porque?: string;
+  certeza?: { nivel: 'firme' | 'parcial' | 'discutido'; texto: string };
+  /** Curva medida en un estudio, con el punto del momento. */
+  curva?: { titulo: string; eje: string; unidad: string; puntos: Array<[number, number]>; x: (e: Esqueleto) => number; hasta?: number };
   vista: Vista;
   /** Qué articulación se amplía. */
   titulo: string;
@@ -121,6 +137,18 @@ export function flexionDorsal(e: Esqueleto, i: 0 | 1): number {
   const pierna = Math.atan2(rod[1] - tob[1], rod[0] - tob[0]);
   const planta = Math.atan2(bola[1] - talon[1], bola[0] - talon[0]);
   return 90 - ((pierna - planta) * 180) / Math.PI;
+}
+
+/** La región ampliada en un momento, con sus efectos. */
+export const regionRX = (t: TestRX, estado: EstadoRX, k: number): Region | null =>
+  t.region ? REGIONES_RX[t.region](esqueletoRX(t, estado, k), estado.contexto?.(k) ?? {}) : null;
+
+/** Recuadro que ocupa la lupa sobre el cuerpo entero. */
+export function lupaRX(t: TestRX, estado: EstadoRX, k: number): { x: number; y: number; w: number; h: number } {
+  const r = regionRX(t, estado, k);
+  if (!r) return encuadreRX(t);
+  const { c, r: m } = r.camara;
+  return { x: c[0] - m, y: -c[1] - m, w: 2 * m, h: 2 * m };
 }
 
 /** Encuadre del zoom: fijo para los dos estados, así se comparan. */

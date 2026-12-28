@@ -50,10 +50,10 @@ export const SUPERIOR_L: Pieza[] = [
   { id: 'surco-biceps', t: 'l', abierta: true, h: 'brazo', p: P('0.28,0.3 0.5,0.38 0.74,0.4') },
   { id: 'braquial', m: 'braquial', t: 'm', h: 'brazo', p: P('0.5,0.3 0.62,0.1 0.8,0.08 0.94,0.3 0.98,0.6 0.9,0.9 0.8,0.96 0.82,0.6') },
   { id: 'tendon-biceps', t: 't', h: 'brazo', p: P('0.84,0.64 0.92,0.9 1.04,0.96 1.1,0.8 1.04,0.5 0.94,0.4') },
-  { id: 'deltoides-posterior', m: 'deltoides posterior', t: 'm', h: { h: 'brazo', a: 'escapula', y: [53, 60] }, p: P('-0.12,-0.2 -0.1,-0.74 0.02,-1.0 0.18,-0.96 0.34,-0.64 0.44,-0.2 0.3,-0.04 0.1,-0.08') },
-  { id: 'deltoides-anterior', m: 'deltoides anterior', t: 'm', h: { h: 'brazo', a: 'escapula', y: [53, 60] }, p: P('-0.12,0.2 -0.1,0.74 0.02,1.0 0.18,0.96 0.34,0.64 0.44,0.2 0.3,0.04 0.1,0.08') },
-  { id: 'deltoides-medio', m: 'deltoides medio', t: 'm', h: { h: 'brazo', a: 'escapula', y: [53, 60] }, p: P('-0.15,-0.4 -0.16,0.4 0.0,0.56 0.22,0.36 0.48,0.05 0.48,-0.05 0.22,-0.36 0.0,-0.56') },
-  { id: 'fibras-deltoides', t: 'l', abierta: true, h: { h: 'brazo', a: 'escapula', y: [53, 60] }, p: P('-0.1,0.0 0.14,0.0 0.38,0.0') },
+  { id: 'deltoides-posterior', m: 'deltoides posterior', t: 'm', h: { h: 'brazo', a: 'escapula', y: [47, 61], gira: true }, p: P('-0.12,-0.2 -0.1,-0.74 0.02,-1.0 0.18,-0.96 0.34,-0.64 0.44,-0.2 0.3,-0.04 0.1,-0.08') },
+  { id: 'deltoides-anterior', m: 'deltoides anterior', t: 'm', h: { h: 'brazo', a: 'escapula', y: [47, 61], gira: true }, p: P('-0.12,0.2 -0.1,0.74 0.02,1.0 0.18,0.96 0.34,0.64 0.44,0.2 0.3,0.04 0.1,0.08') },
+  { id: 'deltoides-medio', m: 'deltoides medio', t: 'm', h: { h: 'brazo', a: 'escapula', y: [47, 61], gira: true }, p: P('-0.15,-0.4 -0.16,0.4 0.0,0.56 0.22,0.36 0.48,0.05 0.48,-0.05 0.22,-0.36 0.0,-0.56') },
+  { id: 'fibras-deltoides', t: 'l', abierta: true, h: { h: 'brazo', a: 'escapula', y: [47, 61], gira: true }, p: P('-0.1,0.0 0.14,0.0 0.38,0.0') },
 
   // ----- Antebrazo (u: codo → muñeca; s: + flexora, − extensora) -----
   { id: 'extensores', m: 'antebrazo', t: 'm', h: 'antebrazo', p: P('0.02,-0.1 0.04,-0.62 0.24,-0.9 0.5,-0.86 0.74,-0.55 0.76,-0.2 0.5,-0.04 0.26,0.04') },

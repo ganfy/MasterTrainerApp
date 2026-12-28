@@ -72,6 +72,8 @@ export interface Pose {
    * negativo = espalda arqueada (extensión). La cadera y el hombro quedan donde dicen `T` y `h`/`s`.
    */
   R?: number;
+  /** Dónde se concentra esa curva, de 0 (junto a la cadera) a 1 (junto al hombro); 0,5 la reparte por igual. */
+  Rc?: number;
   /**
    * Inclinación de la pelvis en vista lateral, en grados: positivo = retroversión (pelvis metida: la parte de arriba de
    * la pelvis va hacia atrás y el pubis hacia delante, la zona lumbar se aplana), negativo = anteversión. Gira la pelvis
@@ -156,6 +158,8 @@ export interface Esqueleto {
   puntaAltura?: number[];
   /** Flexión plantar pedida para cada pie (grados), cuando no está plano en el suelo. */
   flexionPlantar?: Array<number | undefined>;
+  /** Superficies donde el cuerpo se apoya y se aplasta (bancos, suelo): tramo en x y altura. */
+  apoyos?: Array<{ x: readonly [number, number]; h: number }>;
 }
 
 /** Cuánto está levantado el brazo (0 = pegado al tronco, 180 = por encima de la cabeza), también si apunta a quien mira. */
@@ -245,7 +249,7 @@ export function calcular(pose: Pose, vista: Vista): Esqueleto {
     brazos,
     lejano: frontal ? [false, false] : [false, true],
     curva,
-    columna: columnaDe(cadera, hombro, curva),
+    columna: columnaDe(cadera, hombro, curva, frontal ? 0.5 : pose.Rc ?? 0.5),
     pelvis: frontal ? 0 : pose.pv ?? 0,
     taloneAltura: [pose.P1.ta ?? 0, p2.ta ?? 0],
     puntaAltura: [pose.P1.pu ?? 0, p2.pu ?? 0],
@@ -257,7 +261,7 @@ export function calcular(pose: Pose, vista: Vista): Esqueleto {
  * La columna como arco: el punto de control de la curva cuadrática se aleja de la cuerda cadera→hombro hacia atrás
  * (flexión) o hacia delante (extensión) lo justo para que la flecha del arco sea la de un arco de `curva` grados.
  */
-function columnaDe(cadera: Vec, hombro: Vec, curva: number): [Vec, Vec, Vec] {
+function columnaDe(cadera: Vec, hombro: Vec, curva: number, donde: number): [Vec, Vec, Vec] {
   const cx = hombro[0] - cadera[0];
   const cy = hombro[1] - cadera[1];
   const l = Math.hypot(cx, cy) || 1;
@@ -266,7 +270,7 @@ function columnaDe(cadera: Vec, hombro: Vec, curva: number): [Vec, Vec, Vec] {
   const lado = Math.sign(curva);
   const nx = -cy / l;
   const ny = cx / l;
-  const medio: Vec = [(cadera[0] + hombro[0]) / 2, (cadera[1] + hombro[1]) / 2];
+  const medio: Vec = [cadera[0] + cx * donde, cadera[1] + cy * donde];
   return [cadera, [medio[0] + nx * 2 * flecha * lado, medio[1] + ny * 2 * flecha * lado], hombro];
 }
 
@@ -380,6 +384,31 @@ export function mezclar<T>(p0: T, p1: T, k: number): T {
   return mezclarValor(p0, p1, suave(Math.min(1, Math.max(0, k))));
 }
 
+function combinar<T>(ps: T[], ws: number[]): T {
+  const a = ps[0];
+  if (typeof a === 'number') return (ps as number[]).reduce((s, p, i) => s + (typeof p === 'number' ? p : (a as number)) * ws[i], 0) as T;
+  if (Array.isArray(a)) return a.map((_, j) => combinar(ps.map((p) => (p as unknown[])[j]), ws)) as T;
+  if (a && typeof a === 'object') {
+    const r: Record<string, unknown> = {};
+    for (const key of Object.keys(a)) {
+      const vs = ps.map((p) => (p as Record<string, unknown> | undefined)?.[key]);
+      r[key] = vs.some((v) => v === undefined) ? vs[0] : combinar(vs, ws);
+    }
+    return r as T;
+  }
+  return a;
+}
+
+/**
+ * Pose en el instante `k` de un movimiento de dos poses, o de tres si hay una intermedia (`media`), por la que pasa sin
+ * detenerse justo a la mitad.
+ */
+export function poseEn(m: { poses: [Pose, Pose]; media?: Pose }, k: number): Pose {
+  if (!m.media) return mezclar(m.poses[0], m.poses[1], k);
+  const t = suave(Math.min(1, Math.max(0, k)));
+  return combinar([m.poses[0], m.media, m.poses[1]], [2 * (t - 0.5) * (t - 1), 4 * t * (1 - t), 2 * t * (t - 0.5)]);
+}
+
 // ---------- Puntos de interés ----------
 
 export type NombrePunto = 'cadera' | 'hombro' | 'rodilla' | 'tobillo' | 'codo' | 'mano' | 'cuello' | 'cabeza';
@@ -454,6 +483,6 @@ export function todosLosPuntos(e: Esqueleto): Vec[] {
   return [
     ...e.cadera, ...e.hombro, e.cuello, e.cabeza,
     ...e.piernas.flatMap((p) => [p.articulacion, p.extremo]),
-    ...e.brazos.flatMap((b, i) => [b.articulacion, b.extremo, suma(b.extremo, esc(dir(e.manos[i].dir), MANO.largo))]),
+    ...e.brazos.flatMap((b, i) => [b.articulacion, b.extremo, suma(b.extremo, esc(dir(e.manos[i].dir), 1.5 * MANO.puno))]),
   ];
 }

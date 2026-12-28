@@ -35,11 +35,11 @@ export const SUPERIOR_F: Pieza[] = [
   }),
 
   // ----- Tronco: pectoral mayor (haz clavicular y haz esternocostal) -----
-  { id: 'pecho-clavicular', m: 'pectoral mayor', t: 'm', h: { h: 'torso', a: 'hombro', x: [6, 14], y: [32, 42] }, sim: true, p: P('0.955,0.1 0.962,0.38 0.95,0.68 0.915,0.98 0.88,1.12 0.83,1.06 0.8,0.8 0.8,0.45 0.84,0.14') },
-  { id: 'pecho-esternocostal', m: 'pectoral mayor', t: 'm', h: { h: 'torso', a: 'hombro', x: [6, 14], y: [32, 42] }, sim: true, p: P('0.85,0.09 0.89,0.45 0.895,0.82 0.87,1.08 0.8,1.1 0.74,0.97 0.69,0.83 0.63,0.66 0.585,0.45 0.565,0.26 0.575,0.1 0.68,0.07') },
-  { id: 'fibras-pecho', t: 'l', abierta: true, h: { h: 'torso', a: 'hombro', x: [6, 14], y: [32, 42] }, sim: true, p: P('0.8,0.12 0.82,0.55 0.85,1.0') },
-  { id: 'fibras-pecho-2', t: 'l', abierta: true, h: { h: 'torso', a: 'hombro', x: [6, 14], y: [32, 42] }, sim: true, p: P('0.7,0.1 0.74,0.5 0.8,0.95') },
-  { id: 'fibras-pecho-3', t: 'l', abierta: true, h: { h: 'torso', a: 'hombro', x: [6, 14], y: [32, 42] }, sim: true, p: P('0.62,0.12 0.67,0.45 0.75,0.8') },
+  { id: 'pecho-clavicular', m: 'pectoral mayor', t: 'm', h: { h: 'torso', a: 'brazo', x: [11, 17.5], y: [38, 48] }, sim: true, p: P('0.955,0.1 0.962,0.38 0.95,0.68 0.915,0.98 0.88,1.12 0.83,1.06 0.8,0.8 0.8,0.45 0.84,0.14') },
+  { id: 'pecho-esternocostal', m: 'pectoral mayor', t: 'm', h: { h: 'torso', a: 'brazo', x: [11, 17.5], y: [38, 48] }, sim: true, p: P('0.85,0.09 0.89,0.45 0.895,0.82 0.87,1.08 0.8,1.1 0.74,0.97 0.69,0.83 0.63,0.66 0.585,0.45 0.565,0.26 0.575,0.1 0.68,0.07') },
+  { id: 'fibras-pecho', t: 'l', abierta: true, h: { h: 'torso', a: 'brazo', x: [11, 17.5], y: [38, 48] }, sim: true, p: P('0.8,0.12 0.82,0.55 0.85,1.0') },
+  { id: 'fibras-pecho-2', t: 'l', abierta: true, h: { h: 'torso', a: 'brazo', x: [11, 17.5], y: [38, 48] }, sim: true, p: P('0.7,0.1 0.74,0.5 0.8,0.95') },
+  { id: 'fibras-pecho-3', t: 'l', abierta: true, h: { h: 'torso', a: 'brazo', x: [11, 17.5], y: [38, 48] }, sim: true, p: P('0.62,0.12 0.67,0.45 0.75,0.8') },
 
   // ----- Hombro y cuello -----
   { id: 'clavicula', t: 't', h: { h: 'torso', a: 'hombro', x: [2, 15] }, sim: true, p: P('0.975,0.08 0.99,0.35 0.995,0.72 0.985,1.1 0.97,1.26 0.95,1.24 0.955,1.1 0.962,0.75 0.958,0.36 0.95,0.1') },
@@ -48,9 +48,9 @@ export const SUPERIOR_F: Pieza[] = [
   { id: 'trapecio-cuello', m: 'trapecio superior', t: 'm', h: 'cuello', sim: true, p: P('-0.4,1.0 -0.35,1.2 0.0,1.28 0.4,1.1 0.35,0.95 0.0,0.92') },
 
   // ----- Brazo (u: hombro → codo; s: +externo, −interno) -----
-  { id: 'deltoides-anterior', m: 'deltoides anterior', t: 'm', h: { h: 'brazo', a: 'escapula', y: [53, 60] }, p: P('-0.1,-0.5 -0.02,-0.95 0.12,-0.95 0.28,-0.72 0.42,-0.14 0.44,0.24 0.28,0.08 0.1,0.0 -0.1,0.03') },
-  { id: 'deltoides-medio', m: 'deltoides medio', t: 'm', h: { h: 'brazo', a: 'escapula', y: [53, 60] }, p: P('-0.1,0.05 -0.12,0.45 -0.05,0.9 0.08,1.03 0.3,0.94 0.46,0.55 0.42,0.26 0.3,0.1 0.1,0.02') },
-  { id: 'fibras-deltoides', t: 'l', abierta: true, h: { h: 'brazo', a: 'escapula', y: [53, 60] }, p: P('-0.05,0.3 0.15,0.4 0.34,0.34') },
+  { id: 'deltoides-anterior', m: 'deltoides anterior', t: 'm', h: { h: 'brazo', a: 'escapula', y: [47, 61], gira: true }, p: P('-0.1,-0.5 -0.02,-0.95 0.12,-0.95 0.28,-0.72 0.42,-0.14 0.44,0.24 0.28,0.08 0.1,0.0 -0.1,0.03') },
+  { id: 'deltoides-medio', m: 'deltoides medio', t: 'm', h: { h: 'brazo', a: 'escapula', y: [47, 61], gira: true }, p: P('-0.1,0.05 -0.12,0.45 -0.05,0.9 0.08,1.03 0.3,0.94 0.46,0.55 0.42,0.26 0.3,0.1 0.1,0.02') },
+  { id: 'fibras-deltoides', t: 'l', abierta: true, h: { h: 'brazo', a: 'escapula', y: [47, 61], gira: true }, p: P('-0.05,0.3 0.15,0.4 0.34,0.34') },
   { id: 'biceps', m: 'bíceps', t: 'm', h: 'brazo', p: P('0.22,0.25 0.2,-0.3 0.3,-0.62 0.52,-0.75 0.74,-0.6 0.88,-0.2 0.82,0.15 0.6,0.4 0.38,0.42') },
   { id: 'surco-biceps', t: 'l', abierta: true, h: 'brazo', p: P('0.3,-0.1 0.5,-0.15 0.75,-0.1') },
   { id: 'braquial', m: 'braquial', t: 'm', h: 'brazo', p: P('0.45,0.96 0.4,0.5 0.52,0.4 0.7,0.45 0.9,0.62 0.97,0.85 0.8,1.0') },

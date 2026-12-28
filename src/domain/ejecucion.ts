@@ -6,7 +6,7 @@ import { SUPERIOR } from './dibujos/superior';
 export type Prop =
   | { t: 'banco'; x: [number, number]; h: number }
   | { t: 'linea'; de: Vec; a: Vec; ancho?: number; rol?: 'estructura' }
-  | { t: 'disco'; en: 'cadera' | 'mano' | 'tobillo' | 'hombro' | 'rodilla'; r?: number; d?: Vec }
+  | { t: 'disco'; en: 'cadera' | 'mano' | 'tobillo' | 'hombro' | 'rodilla'; r?: number; d?: Vec; detras?: boolean }
   /** Barra vista de frente sobre los hombros o en las manos; se mueve con el cuerpo. `ancho`: medio largo en cm. */
   | { t: 'barra'; en: 'hombro' | 'mano'; ancho: number; dh?: number; /** Barra de polea, sin discos. */ lisa?: boolean; /** Queda al otro lado del cuerpo: se dibuja detrás. */ detras?: boolean }
   /** Banda elástica entre dos puntos del cuerpo (`rodilla.0`, `tobillo.1`…) o de un punto a un anclaje fijo. */
@@ -77,6 +77,7 @@ export interface VistaControl {
   titulo: string;
   vista: Vista;
   poses: [Pose, Pose];
+  media?: Pose;
   props?: Prop[];
   guias?: Guia[];
   /** Qué comprobar en esta vista (lista corta, con ✓). */
@@ -100,6 +101,8 @@ export interface Ejecucion {
   musculos?: { primarios: string[]; secundarios?: string[] };
   /** Posición inicial y posición final del movimiento. */
   poses: [Pose, Pose];
+  /** Pose por la que pasa a mitad del recorrido, si no es la media de las otras dos (una curva que se deshace, por ejemplo). */
+  media?: Pose;
   fases: [string, string];
   props?: Prop[];
   /** Se mantiene la posición (plancha): no se anima. */
@@ -655,7 +658,7 @@ const controlSentadilla = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>, props
     ...remo, titulo: 'Vista lateral',
     control: {
       titulo: 'Vista posterior: escápulas', vista: 'frontal', espalda: true,
-      props: [asiento, { t: 'disco', en: 'mano', r: 3 }],
+      props: [asiento, { t: 'disco', en: 'mano', r: 3, detras: true }],
       poses: [
         sentadoAtras((h) => ({ B1: { m: [10, h + 48], codo: [14, h + 50] }, B2: { m: [-10, h + 48], codo: [-14, h + 50] } })),
         sentadoAtras((h) => ({ B1: { m: [11, h + 42], codo: [28, h + 50] }, B2: { m: [-11, h + 42], codo: [-28, h + 50] } })),
@@ -698,14 +701,14 @@ const controlSentadilla = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>, props
   PROPIAS['ej-puente-gluteo'] = {
     vista: 'lateral', titulo: 'Vista lateral',
     fases: ['Boca arriba, rodillas dobladas y pies apoyados', 'Eleva la pelvis hasta alinear hombros, cadera y rodillas'],
-    poses: [puente(190), puente(213, { pv: 8 })],
+    poses: [puente(190), puente(205, { pv: 8 })],
     guias: [{ t: 'linea', de: 'hombro', a: 'rodilla.0', mas: 4 }],
     claves: ['Pies planos a una distancia cómoda', 'Subes sin arquear la zona lumbar'],
   };
   PROPIAS['ej-puente-una-pierna'] = {
     ...PROPIAS['ej-puente-gluteo'],
     fases: ['Boca arriba, un pie apoyado y la otra pierna estirada', 'Eleva la pelvis sin que caiga hacia el lado libre'],
-    poses: [puente(190, { P2: { t: 22, s: 22 } }), puente(213, { P2: { t: 10, s: 10 }, pv: 8 })],
+    poses: [puente(190, { P2: { t: 22, s: 22 } }), puente(205, { P2: { t: 10, s: 10 }, pv: 8 })],
     claves: ['Pelvis nivelada al subir', 'Empuja con el talón de apoyo'],
   };
 }
@@ -896,10 +899,10 @@ const controlSentadilla = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>, props
     props: RUEDA,
     poses: [
       // Espinilla en el suelo (pie con los dedos apoyados) y muslo vertical; espalda algo redondeada: pelvis metida.
-      { apoyo: [-44, 12], T: 10, R: 24, c: -25, pv: 14, P1: { t: -90, s: 174 }, B1: { u: -79.7, f: -79.7 } },
+      { apoyo: [-44, 12], T: 10, R: 24, c: -25, pv: 14, P1: { t: -90, s: 174, fp: 32 }, B1: { u: -79.7, f: -79.7 } },
       // Extendida: el muslo a 20° del suelo, la cadera apenas flexionada y la espalda todavía algo redondeada: la
       // curva «de gato» se mantiene en todo el recorrido, que es cuando la zona lumbar tiende a arquearse.
-      { apoyo: [-44, 12], T: 6, R: 16, c: -10, pv: 12, P1: { t: -160, s: 174 }, B1: { u: -20.6, f: -20.6 } },
+      { apoyo: [-44, 12], T: 6, R: 16, c: -10, pv: 12, P1: { t: -160, s: 174, fp: 32 }, B1: { u: -20.6, f: -20.6 } },
     ],
     claves: ['Espalda un poco redondeada, como el gato: pelvis metida y costillas abajo', 'La curva se mantiene hasta el final: la zona lumbar nunca se arquea', 'Vuelves tirando desde el abdomen, no desde la cadera'],
     ajustes: [

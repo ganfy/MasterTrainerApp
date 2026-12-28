@@ -5,7 +5,7 @@ import { transformar } from '../cuerpo/armar';
 import { PIERNA_LATERAL } from './lateral';
 import type { PiezaHueso } from './tipos';
 
-export interface FormaHueso { id: string; t: PiezaHueso['t']; d: string; g?: number; lejano: boolean; lado: 0 | 1; centro: Vec }
+export interface FormaHueso { id: string; t: PiezaHueso['t']; d: string; g?: number; lejano: boolean; lado: 0 | 1; centro: Vec; /** Queda detrás o solo da contexto. */ tenue?: boolean }
 
 const ABIERTAS = new Set<PiezaHueso['t']>(['linea', 'cartilago', 'ligamento', 'tendon']);
 

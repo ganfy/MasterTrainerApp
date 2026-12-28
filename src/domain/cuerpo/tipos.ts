@@ -13,7 +13,11 @@ export type Anclaje = Hueso | readonly [Hueso, Hueso, number, number] | AnclajeZ
  * la distancia al eje del cuerpo (0 en el primer número, todo en el segundo) e `y` la altura, igual. Sirve para lo que
  * va del tronco a la escápula (pectoral, dorsal, trapecio), que se estira al levantar el brazo.
  */
-export interface AnclajeZona { h: Hueso; a: Hueso; x?: readonly [number, number]; y?: readonly [number, number] }
+export interface AnclajeZona {
+  h: Hueso; a: Hueso; x?: readonly [number, number]; y?: readonly [number, number];
+  /** Del brazo a la escápula: en vez de mezclar posiciones se reparte el giro alrededor del hombro, así el deltoides se abulta y no se arruga. */
+  gira?: boolean;
+}
 
 /**
  * Cómo se leen los puntos de `p`:

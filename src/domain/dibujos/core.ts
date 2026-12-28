@@ -5,12 +5,13 @@ import type { Pose } from '../figura';
 const BANCO: Prop[] = [{ t: 'banco', x: [-76, 24], h: 45 }, { t: 'agarre', oculto: true }];
 
 /**
- * Dragon flag: solo se apoyan la cabeza y la parte alta de la espalda. El cuerpo baja como una pieza alrededor de los
- * hombros; `g` es cuánto queda por encima de la horizontal y `flex`, cuánto se doblan las rodillas.
+ * Dragon flag: solo se apoyan la cabeza y la parte alta de la espalda. `g` es cuánto queda la línea hombro-rodilla por
+ * encima de la horizontal. El cuerpo no es una tabla: arriba la pelvis va metida y la espalda, redondeada; al bajar se
+ * desenrolla desde los hombros hasta quedar casi larga, con el abdomen frenando.
  */
-const bandera = (g: number, flex: number): Pose => ({
-  s: [-40, 53], T: 180 + g, c: -g, pv: 10, R: 8,
-  P1: { t: g, s: g - flex, fp: 30 }, B1: { m: [-76, 49], e: -1, es: -3 },
+const bandera = (g: number, flex: number, curva: number, pv: number, s: [number, number], cad: number): Pose => ({
+  s, T: 180 + g, c: -g, pv, R: curva, Rc: 0.42,
+  P1: { t: g + cad, s: g + cad - flex, fp: 32 }, B1: { m: [-76, 49], e: -1, es: -3 },
 });
 
 export const CORE: Record<string, Ejecucion> = {
@@ -18,7 +19,8 @@ export const CORE: Record<string, Ejecucion> = {
     vista: 'lateral', titulo: 'Vista lateral',
     fases: ['Arriba, con el peso en los hombros y las rodillas dobladas', 'Baja en 5 s como una sola pieza: del hombro a la rodilla no se dobla nada'],
     props: BANCO,
-    poses: [bandera(62, 105), bandera(16, 105)],
+    poses: [bandera(66, 122, 44, 20, [-36, 56], 16), bandera(12, 92, 11, 7, [-40, 53.5], -1)],
+    media: bandera(42, 108, 30, 15, [-38, 55], 7),
     guias: [{ t: 'linea', de: 'hombro', a: 'rodilla.0', mas: 5 }],
     claves: ['Línea recta hombro, cadera y rodilla', 'El peso va en los hombros, no en el cuello', 'Apoya los pies antes de que la lumbar se arquee'],
     ajustes: [

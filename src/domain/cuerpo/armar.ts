@@ -55,6 +55,22 @@ export function transformar(rig: Rig, h: Pieza['h'], lado: 0 | 1): Transformacio
   if (typeof h === 'string') return T(h);
   if (esZona(h)) {
     const A = T(h.h), B = T(h.a);
+    if (h.gira) {
+      // Hombro de la referencia y giro de cada hueso respecto de ella.
+      const o: Vec = [rig.vista === 'frontal' ? (lado === 0 ? ANCHO.hombro : -ANCHO.hombro) : 0, REF.tronco];
+      const giro = (F: Transformacion) => { const a = F(o), b = F([o[0], o[1] - 10]); return Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2; };
+      const c = A(o), ga = giro(A);
+      let d = giro(B) - ga;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      return (p) => {
+        const w = tramo(p[1], h.y), g = ga + d * w;
+        const x = p[0] - o[0], y = p[1] - o[1], cs = Math.cos(g), sn = Math.sin(g);
+        const q: Vec = [c[0] + x * cs - y * sn, c[1] + x * sn + y * cs];
+        const a = A(p), v = Math.min(1, w * 3);
+        return [a[0] * (1 - v) + q[0] * v, a[1] * (1 - v) + q[1] * v];
+      };
+    }
     return (p) => {
       const w = tramo(Math.abs(p[0]), h.x) * tramo(p[1], h.y);
       if (w <= 0) return A(p);
