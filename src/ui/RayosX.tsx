@@ -17,7 +17,7 @@ const flecha = (p: Vec, g: number, l: number): string => {
   return `M${q(0, 0)}L${q(-l * 0.5, l * 0.34)}L${q(-l * 0.5, l * 0.12)}L${q(-l, l * 0.12)}L${q(-l, -l * 0.12)}L${q(-l * 0.5, -l * 0.12)}L${q(-l * 0.5, -l * 0.34)}Z`;
 };
 
-/** Lo que aprieta (dos flechas que se juntan), lo que se estira (dos que se separan) y lo que roza (dos que se cruzan). */
+/** Lo que aprieta (dos flechas que se juntan), lo que trabaja y se acorta (igual, en azul), lo que se estira (dos que se separan) y lo que roza (dos que se cruzan). */
 function EfectoSVG({ x, id }: { x: Efecto; id: string }) {
   const f = Math.min(1, Math.max(0, x.fuerza));
   if (f < 0.04) return null;
@@ -27,7 +27,7 @@ function EfectoSVG({ x, id }: { x: Efecto; id: string }) {
   return (
     <g className={`rx-ef ${x.t}`} style={{ opacity: r2(0.25 + 0.75 * f) }}>
       <circle className="halo" cx={r2(x.en[0])} cy={r2(-x.en[1])} r={r2(x.r * (0.7 + 0.75 * f))} fill={`url(#${x.t[0]}${id})`} />
-      {x.t === 'comprime' && <><path d={flecha(en(-sep), x.dir, l)} /><path d={flecha(en(sep), x.dir + Math.PI, l)} /></>}
+      {(x.t === 'comprime' || x.t === 'tira') && <><path d={flecha(en(-sep), x.dir, l)} /><path d={flecha(en(sep), x.dir + Math.PI, l)} /></>}
       {x.t === 'estira' && <><path d={flecha(en(x.r + l * 0.6), x.dir, l)} /><path d={flecha(en(-x.r - l * 0.6), x.dir + Math.PI, l)} /></>}
       {x.t === 'roza' && <><path d={flecha(en(l * 0.9, 0.5), x.dir, l * 1.3)} /><path d={flecha(en(-l * 0.9, -0.5), x.dir + Math.PI, l * 1.3)} /></>}
     </g>
@@ -63,6 +63,7 @@ export function ZoomRX({ t, estado, k }: { t: TestRX; estado: EstadoRX; k: numbe
         <radialGradient id={`c${id}`}><stop offset="0" stopColor="#ff3b3b" stopOpacity=".95" /><stop offset=".45" stopColor="#ff5a4d" stopOpacity=".5" /><stop offset="1" stopColor="#ff5a4d" stopOpacity="0" /></radialGradient>
         <radialGradient id={`e${id}`}><stop offset="0" stopColor="#ffc14d" stopOpacity=".55" /><stop offset="1" stopColor="#ffc14d" stopOpacity="0" /></radialGradient>
         <radialGradient id={`r${id}`}><stop offset="0" stopColor="#ff7ad1" stopOpacity=".85" /><stop offset="1" stopColor="#ff7ad1" stopOpacity="0" /></radialGradient>
+        <radialGradient id={`t${id}`}><stop offset="0" stopColor="#6fd3ff" stopOpacity=".6" /><stop offset="1" stopColor="#6fd3ff" stopOpacity="0" /></radialGradient>
       </defs>
       <rect x={m.x} y={m.y} width={m.w} height={m.h} fill={`url(#f${id})`} />
       <g transform={mueve}>
@@ -163,7 +164,7 @@ export function CurvaRX({ t, estado, k }: { t: TestRX; estado: EstadoRX; k: numb
   );
 }
 
-const VERBO = { comprime: 'Se comprime', estira: 'Se estira', roza: 'Roza' } as const;
+const VERBO = { comprime: 'Se comprime', estira: 'Se estira', roza: 'Roza', tira: 'Trabaja' } as const;
 const NIVEL = { firme: 'Medido en estudios', parcial: 'Medido en parte', discutido: 'En discusión' } as const;
 
 /** Demostración de un test o un ejercicio: cuerpo entero con la lupa marcada, el zoom de rayos X y las dos formas de hacerlo. */

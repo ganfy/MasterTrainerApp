@@ -222,12 +222,23 @@ const DIBUJOS: Record<string, () => Ejecucion | undefined> = {
     musculos: m(['aductores']),
   }),
   'mov-circulos-brazos': () => ({
-    vista: 'frontal', fases: ['Brazos a los lados', 'Súbelos por los lados en un círculo amplio y controlado'],
+    vista: 'lateral', titulo: 'Vista lateral', fases: ['Brazos abajo: súbelos por delante hasta arriba del todo', 'Sigue el círculo por detrás, abriendo los brazos, hasta volver abajo; luego, al revés'],
     poses: [
-      { h: [0, 98], T: 90, P1: { a: [8, 8] }, P2: { a: [-8, 8] }, B1: { u: -84, f: -84 }, B2: IZQ(-84, -84) },
-      { h: [0, 98], T: 90, P1: { a: [8, 8] }, P2: { a: [-8, 8] }, B1: { u: 78, f: 82 }, B2: IZQ(78, 82) },
+      { h: [0, 98], T: 90, R: 0, c: 0, P1: { a: [0, 8], d: 1 }, B1: { u: -88, f: -84, re: 0 } },
+      { h: [0, 98], T: 90, R: 0, c: 0, P1: { a: [0, 8], d: 1 }, B1: { u: 272, f: 276, re: 0 } },
     ],
-    musculos: m(['deltoides'], ['trapecio superior']),
+    media: { h: [0, 98], T: 91, R: -8, c: -2, P1: { a: [0, 8], d: 1 }, B1: { u: 88, f: 92, re: 0 } },
+    claves: ['Círculo grande y lento, sin dolor', 'Costillas abajo: el brazo sube sin arquear la espalda', 'Si arriba molesta, haz el círculo más pequeño'],
+    control: {
+      titulo: 'Vista posterior: escápulas', vista: 'frontal', espalda: true,
+      poses: [
+        { h: [0, 98], T: 90, P1: { a: [9, 8] }, P2: { a: [-9, 8] }, B1: { u: -84, f: -82 }, B2: IZQ(-84, -82) },
+        { h: [0, 98], T: 90, P1: { a: [9, 8] }, P2: { a: [-9, 8] }, B1: { u: -84, f: -82 }, B2: IZQ(-84, -82) },
+      ],
+      media: { h: [0, 98], T: 90, P1: { a: [9, 8] }, P2: { a: [-9, 8] }, B1: { u: 80, f: 86 }, B2: IZQ(80, 86) },
+      claves: ['El omóplato gira hacia arriba con el brazo y vuelve con él'],
+    },
+    musculos: m(['deltoides'], ['trapecio superior', 'trapecio inferior', 'serrato']),
   }),
   'mov-deslizamientos-pared': () => ({
     vista: 'frontal', fases: ['De espaldas a la pared, brazos en «W»', 'Desliza los brazos hacia arriba sin despegarlos de la pared'],

@@ -6,7 +6,7 @@ import { SUPERIOR } from './dibujos/superior';
 export type Prop =
   | { t: 'banco'; x: [number, number]; h: number }
   | { t: 'linea'; de: Vec; a: Vec; ancho?: number; rol?: 'estructura' }
-  | { t: 'disco'; en: 'cadera' | 'mano' | 'tobillo' | 'hombro' | 'rodilla'; r?: number; d?: Vec; detras?: boolean }
+  | { t: 'disco'; en: 'cadera' | 'mano' | 'tobillo' | 'hombro' | 'rodilla'; r?: number; d?: Vec; detras?: boolean; /** Visto de canto, plano contra el pecho (vista lateral). */ canto?: boolean }
   /** Barra vista de frente sobre los hombros o en las manos; se mueve con el cuerpo. `ancho`: medio largo en cm. */
   | { t: 'barra'; en: 'hombro' | 'mano'; ancho: number; dh?: number; /** Barra de polea, sin discos. */ lisa?: boolean; /** Queda al otro lado del cuerpo: se dibuja detrás. */ detras?: boolean }
   /** Banda elástica entre dos puntos del cuerpo (`rodilla.0`, `tobillo.1`…) o de un punto a un anclaje fijo. */

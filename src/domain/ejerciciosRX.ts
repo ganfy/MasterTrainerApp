@@ -1,5 +1,6 @@
 import type { Vec } from './figura';
 import type { TestRX } from './testsRX';
+import { sinAcentos } from './prehab';
 import { PRESION_EXTENSION, flexionRodilla } from './huesos/regiones';
 
 /**
@@ -185,6 +186,96 @@ const MARTILLO: TestRX = {
   fuentes: ['https://pmc.ncbi.nlm.nih.gov/articles/PMC7655646', 'https://read.qxmd.com/read/15680568/finkelstein-s-test-a-biomechanical-analysis'],
 };
 
-export const EJERCICIOS_RX: TestRX[] = [ELEVACION, EXTENSION, ESCALON, MARTILLO];
+/** Colgada de frente con los pies en un banco: las manos no se mueven; el cuerpo sube o baja lo que hacen los omóplatos. */
+const colgada = (cad: number, es: number) => ({
+  h: [0, cad] as Vec, T: 90,
+  P1: { a: [9, 46] as Vec, rodilla: [11, 78 + (cad - 108.6) * 0.5] as Vec }, P2: { a: [-9, 46] as Vec, rodilla: [-11, 78 + (cad - 108.6) * 0.5] as Vec },
+  B1: { m: [24, 226] as Vec, e: -1 as const, es }, B2: { m: [-24, 226] as Vec, e: 1 as const, es },
+});
 
-export const ejercicioRXDe = (id: string): TestRX | undefined => EJERCICIOS_RX.find((t) => t.testId === id);
+const COLGADA: TestRX = {
+  testId: 'colgada con retraccion escapular', nombre: 'Colgada con retracción escapular', region: 'hombro',
+  vista: 'frontal', titulo: 'Hombro con el brazo arriba',
+  foco: { punto: 'hombro.0', d: [0, 0], r: 13 },
+  props: [{ t: 'linea', de: [-62, 232], a: [62, 232], ancho: 3.6, rol: 'estructura' }, { t: 'banco', x: [-24, 24], h: 38 }, { t: 'agarre', oculto: true }],
+  fases: ['Brazos estirados, omóplatos arriba', 'Omóplatos abajo, codos estirados'],
+  marcas: [],
+  estructuras: [
+    { piezas: ['escapula'], nombre: 'Omóplato', texto: 'Al colgarte gira hacia arriba; al activarlo baja sin que se doble el codo.', color: 'hueso', d: [-10.6, -10.2] },
+    { piezas: ['capsula-baja'], nombre: 'Cápsula, parte de abajo', texto: 'La bolsa que envuelve la articulación. Con el brazo arriba queda tensa.', color: 'ligamento', d: [10.8, -7.6] },
+    { piezas: ['humero'], nombre: 'Húmero', texto: 'El peso del cuerpo tira de él hacia arriba, hacia la barra.', color: 'hueso', d: [10.8, 6] },
+    { piezas: ['acromion'], nombre: 'Acromion', texto: 'El techo del hombro. Gira con el omóplato y deja pasar el brazo.', color: 'hueso', d: [-10.6, 10] },
+  ],
+  estados: [
+    {
+      id: 'recomendada', titulo: 'Hombros activos', ok: true,
+      poses: [colgada(108.6, 3), colgada(114.4, -2.8)],
+      que: 'Pies en el banco. Sin doblar los codos, bajas los omóplatos y el cuerpo sube unos centímetros.',
+      procesos: [
+        { t: 'tira', efecto: 'baja', texto: 'El trapecio de abajo y el dorsal bajan el omóplato y sostienen parte de tu peso.' },
+        { t: 'estira', efecto: 'capsula', texto: 'La cápsula se destensa en cuanto los músculos cargan.' },
+      ],
+    },
+    {
+      id: 'evitar', titulo: 'Colgar sin control', ok: false,
+      poses: [colgada(110.4, 1.2), colgada(107.2, 4.4)],
+      que: 'Te dejas caer con todo el peso y los hombros se van a las orejas.',
+      procesos: [
+        { t: 'tira', efecto: 'baja', texto: 'Los músculos que bajan el omóplato casi no ayudan.' },
+        { t: 'estira', efecto: 'capsula', texto: 'El peso queda en la cápsula y los ligamentos de abajo, que se tensan más.' },
+      ],
+    },
+  ],
+  porque: 'Es el primer gesto de la dominada: aprendes a cargar el peso con la espalda antes de doblar los codos. Los pies en el banco te dejan elegir cuánto peso cuelga.',
+  certeza: { nivel: 'parcial', texto: 'El giro del omóplato con el brazo arriba está medido. No hay buenos estudios que comparen colgarse suelto y activo: colgarse suelto no es malo por sí mismo, pero con el hombro sensible conviene llegar poco a poco.' },
+  musculos: { primarios: ['dorsal ancho', 'trapecio inferior'], secundarios: ['antebrazos'] },
+  fuentes: ['https://pmc.ncbi.nlm.nih.gov/articles/PMC4916995', 'https://www.physio-network.com/?p=18348'],
+};
+
+const girando = (m: Vec, codo: Vec, es = 0, T = 90) => ({ ...DE_PIE, T, B1: { m, codo, es }, B2: { u: -100, f: -92, es: 0 } });
+
+const ROTACION: TestRX = {
+  testId: 'ej-rotacion-externa-banda', nombre: 'Rotación externa', region: 'hombro-arriba',
+  vista: 'frontal', titulo: 'Hombro desde arriba',
+  foco: { punto: 'hombro.0', d: [0, 0], r: 13 },
+  props: [{ t: 'torre', x: -62, polea: [-50, 128], alto: 170 }, { t: 'cable', a: [-50, 128] }, { t: 'agarre', i: 0 }],
+  fases: ['Mano delante del abdomen', 'Antebrazo hacia fuera'],
+  marcas: [],
+  estructuras: [
+    { piezas: ['tendon-infraespinoso'], nombre: 'Infraespinoso', texto: 'La parte del manguito que gira el brazo hacia fuera. Tira desde la espalda del omóplato.', color: 'tendon', d: [-1.6, 9.4] },
+    { piezas: ['tendon-subescapular'], nombre: 'Subescapular', texto: 'Está por delante y cede al girar.', color: 'tendon', d: [-9, -8.6] },
+    { piezas: ['humero'], nombre: 'Húmero', texto: 'Su cabeza gira sobre sí misma, casi sin desplazarse.', color: 'hueso', d: [9.4, 1.6] },
+    { piezas: ['escapula'], nombre: 'Omóplato', texto: 'Se queda quieto: es la base desde la que tira el manguito.', color: 'hueso', d: [-9.4, 7.2] },
+  ],
+  estados: [
+    {
+      id: 'recomendada', titulo: 'Codo pegado, poco peso', ok: true, contexto: (k) => ({ rotacion: -42 + 84 * suave(k) }),
+      poses: [girando([2, 123], [20, 127]), girando([39, 124], [20, 127])],
+      que: 'El codo queda en el costado y solo gira el antebrazo, hasta donde llegas sin mover el tronco.',
+      procesos: [
+        { t: 'tira', efecto: 'infra', texto: 'El infraespinoso se acorta por detrás y hace girar el brazo.' },
+        { t: 'estira', efecto: 'delante', texto: 'La parte de delante solo se estira un poco al final.' },
+      ],
+    },
+    {
+      id: 'evitar', titulo: 'Codo separado, mucho peso', ok: false, contexto: (k) => ({ rotacion: -42 + 104 * suave(k), separa: suave(k) }),
+      poses: [girando([2, 123], [20, 127]), girando([50, 134], [31, 131], 4, 92)],
+      que: 'El codo se va del cuerpo, el hombro sube y el tronco se inclina para mover un peso de más.',
+      procesos: [
+        { t: 'tira', efecto: 'deltoides', texto: 'El deltoides entra a empujar y le quita trabajo al manguito, que es lo que querías entrenar.' },
+        { t: 'tira', efecto: 'infra', texto: 'El infraespinoso hace una parte menor del esfuerzo.' },
+        { t: 'estira', efecto: 'delante', texto: 'Al forzar el final, tira de la cápsula de delante.' },
+      ],
+    },
+  ],
+  porque: 'Aquí menos peso es más: si el codo se separa o el hombro sube, baja la carga. Vuelve despacio, que también cuenta.',
+  certeza: { nivel: 'parcial', texto: 'Está medido que con cargas del 10% al 40% de tu fuerza el infraespinoso hace más parte del trabajo. Sujetar una toalla bajo el brazo no lo hace trabajar más; solo te avisa si el codo se separa.' },
+  musculos: { primarios: ['manguito rotador'], secundarios: ['deltoides posterior'] },
+  fuentes: ['https://web4.library.adelaide.edu.au/dspace/handle/2440/44368', 'https://scholarsarchive.byu.edu/etd/2802'],
+};
+
+export const EJERCICIOS_RX: TestRX[] = [ELEVACION, EXTENSION, ESCALON, MARTILLO, COLGADA, ROTACION];
+
+/** Los ejercicios propios se buscan por nombre: su id es de cada persona y no se escribe en el código. */
+export const ejercicioRXDe = (id: string, nombre = ''): TestRX | undefined =>
+  EJERCICIOS_RX.find((t) => t.testId === id) ?? (id.startsWith('ej-propio-') ? EJERCICIOS_RX.find((t) => t.testId === sinAcentos(nombre).trim()) : undefined);

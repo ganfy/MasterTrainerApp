@@ -92,7 +92,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
   const guias = guiasDe(ejercicio.id);
   const claves = clavesDeEjercicio(ejercicio.id);
   const biblio = bibliotecaDe(ejercicio.id);
-  const rx = ejercicioRXDe(ejercicio.id);
+  const rx = ejercicioRXDe(ejercicio.id, ejercicio.nombre);
   const escena = escenaDe(grupo, ejercicio.id);
   const clavesTecnica = guias.flatMap((g) => g.claves);
 

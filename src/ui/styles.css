@@ -393,6 +393,7 @@ select.campo { color-scheme: dark; }
 .fig-guia.tope, .fig-guia.arco { stroke-dasharray: none; stroke-width: 1.4; }
 .fig-guia-texto { fill: #157a53; font: 700 7.5px var(--cuerpo); paint-order: stroke; stroke: #f4f6f8; stroke-width: 2.4px; stroke-linejoin: round; }
 .fig-barra { stroke: #5d6674; }
+.fig-canto { stroke: #4b5563; }
 .fig-hierro { fill: #4c5564; stroke: #333b48; stroke-width: .5; }
 .fig-hierro-luz { fill: none; stroke: #8b95a5; stroke-width: .7; stroke-linecap: round; }
 .fig-acero { fill: #c4cad3; stroke: #6c7480; stroke-width: .5; }
@@ -448,6 +449,7 @@ select.campo { color-scheme: dark; }
 .rx-ef.comprime path { fill: #ff6b61; }
 .rx-ef.estira path { fill: #ffc14d; }
 .rx-ef.roza path { fill: #ff8ad6; }
+.rx-ef.tira path { fill: #6fd3ff; }
 .rx-num .c-musculo circle { stroke: #f08a8a; }
 .rx-estados { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .rx-estados button { font-weight: 600; }
@@ -469,6 +471,7 @@ select.campo { color-scheme: dark; }
 .rx-procesos li { display: grid; grid-template-columns: 3.4rem 1fr; gap: .7rem; align-items: start; line-height: 1.35; --c: #ffc14d; }
 .rx-procesos .comprime { --c: #ff6b61; }
 .rx-procesos .roza { --c: #ff8ad6; }
+.rx-procesos .tira { --c: #6fd3ff; }
 .rx-procesos strong { color: var(--c); }
 .rx-procesos .barra { height: .6rem; margin-top: .35rem; border-radius: 99px; background: var(--linea); overflow: hidden; }
 .rx-procesos .barra i { display: block; height: 100%; border-radius: 99px; background: var(--c); }

@@ -12,6 +12,12 @@ const sentadaAtras = (codo: [number, number], mano: [number, number], esc: { es:
   B1: { m: mano, codo, ...esc }, B2: { m: [-mano[0], mano[1]], codo: [-codo[0], codo[1]], ...esc },
 });
 
+/** Colgada de espaldas con los pies en un banco: las manos no se mueven y el cuerpo sube lo que bajan los omóplatos. */
+const colgadaAtras = (cad: number, es: number): Pose => ({
+  h: [0, cad], T: 90, P1: { a: [9, 46], rodilla: [11, 78 + (cad - 108.6) * 0.5] }, P2: { a: [-9, 46], rodilla: [-11, 78 + (cad - 108.6) * 0.5] },
+  B1: { m: [24, 226], e: -1, es }, B2: { m: [-24, 226], e: 1, es },
+});
+
 const JALON_PROPS: Prop[] = [
   { t: 'torre', x: 62, polea: [16, 214], alto: 216 },
   { t: 'banco', x: [-20, 14], h: 48 },
@@ -86,5 +92,99 @@ export const SUPERIOR: Record<string, Ejecucion> = {
       { texto: 'Rodillas sueltas y peso repartido en los dos pies.', ancla: { seg: 'pierna', k: 0, lado: 3 }, d: [24, 8] },
     ],
     agarre: { orientacion: 'neutro', ancho: 'hombros', con: 'mancuernas', texto: 'Una en cada mano, palmas enfrentadas.' },
+  },
+  'ej-remo-polea': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['Brazos largos: los omóplatos se separan y van hacia delante', 'Junta los omóplatos y lleva los codos atrás, hasta el costado'],
+    props: [
+      { t: 'torre', x: 132, polea: [118, 82], alto: 150 },
+      { t: 'banco', x: [-24, 14], h: 48 }, { t: 'placa', ang: -28 },
+      { t: 'cable', a: [118, 82] }, { t: 'agarre' },
+    ],
+    poses: [
+      { h: [0, 56], T: 83, R: 16, Rc: 0.75, c: 4, P1: { a: [80, 36], d: 1, fp: -12 }, B1: { m: [60, 97], e: -1, es: 0.6, re: -3 } },
+      { h: [0, 56], T: 95, R: -14, Rc: 0.72, c: -3, P1: { a: [80, 36], d: 1, fp: -12 }, B1: { m: [17, 88], e: -1, es: -1.4, re: 2.6 } },
+    ],
+    claves: ['El codo para al llegar al costado: no lo lleves mucho más atrás', 'La cadera no se mueve; solo se abre el pecho', 'Muñeca recta, en línea con el antebrazo'],
+    ajustes: [
+      { texto: 'Pies en la plataforma, con las rodillas apenas flexionadas (nunca bloqueadas).', ancla: { seg: 'pierna', k: 1 }, d: [10, 24] },
+      { texto: 'Agarre neutro (triángulo): palmas enfrentadas y codos cerca del cuerpo.', ancla: { seg: 'antebrazo', k: 1.2 }, d: [4, -22] },
+      { texto: 'Aguanta 1 segundo con los omóplatos juntos antes de volver.', ancla: { seg: 'tronco', k: 0.8, lado: 9 }, d: [-22, -8] },
+    ],
+    agarre: { orientacion: 'neutro', ancho: 'estrecho', con: 'triangulo', texto: 'Las dos manos en el triángulo, con los pulgares hacia arriba.' },
+    control: {
+      titulo: 'Vista posterior: escápulas', vista: 'frontal', espalda: true,
+      props: [{ t: 'banco', x: [-16, 16], h: 48 }, { t: 'agarre', oculto: true }],
+      poses: [
+        sentadaAtras([17, 99], [8, 96], { es: 0.6, re: -2.8 }),
+        sentadaAtras([25, 86], [13, 85], { es: -1.4, re: 3 }),
+      ],
+      claves: ['Al estirar, los omóplatos se separan; al tirar, se juntan', 'Hombros abajo, sin encogerlos'],
+    },
+  },
+  'ej-face-pull': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['Brazos largos a la altura de la cara', 'Abre los codos y lleva la cuerda hacia las orejas, con las manos hacia arriba'],
+    props: [{ t: 'torre', x: 112, polea: [100, 168], alto: 190 }, { t: 'cable', a: [100, 168] }, { t: 'agarre' }],
+    poses: [
+      { h: [-4, 97], T: 91, R: 8, Rc: 0.75, P1: { a: [6, 8], d: 1 }, P2: { a: [-14, 8], d: 1 }, B1: { m: [47, 161], codo: [23, 154], re: -2.4 } },
+      { h: [-6, 97], T: 94, R: -9, Rc: 0.72, P1: { a: [6, 8], d: 1 }, P2: { a: [-14, 8], d: 1 }, B1: { m: [7, 171], codo: [-9, 153], re: 2.2, es: -1.2 } },
+    ],
+    claves: ['Codos a la altura del hombro, no más arriba', 'Al final, las manos quedan más altas que los codos', 'Costillas abajo: no te eches atrás'],
+    ajustes: [
+      { texto: 'Polea a la altura de la cara, con la cuerda.', ancla: { seg: 'antebrazo', k: 1.25 }, d: [26, -14] },
+      { texto: 'Un pie algo adelante para no perder el equilibrio.', ancla: { seg: 'pierna', k: 0.9 }, d: [24, 0] },
+    ],
+    agarre: { orientacion: 'neutro', ancho: 'estrecho', con: 'cuerda', texto: 'Una punta de la cuerda en cada mano, con los pulgares hacia ti.' },
+    control: {
+      titulo: 'Vista posterior: escápulas', vista: 'frontal', espalda: true,
+      props: [{ t: 'cable', a: [0, 168], i: 0, detras: true }, { t: 'cable', a: [0, 168], i: 1, detras: true }, { t: 'agarre', oculto: true }],
+      poses: [
+        { ...DE_PIE_F, B1: { m: [9, 161], codo: [21, 154], re: -2.4 }, B2: { m: [-9, 161], codo: [-21, 154], re: -2.4 } },
+        { ...DE_PIE_F, B1: { m: [34, 176], codo: [42, 153], re: 2.6, es: -1.4 }, B2: { m: [-34, 176], codo: [-42, 153], re: 2.6, es: -1.4 } },
+      ],
+      claves: ['Primero se juntan los omóplatos, luego giran los brazos', 'Cuello largo'],
+    },
+  },
+  'ej-rotacion-externa-banda': {
+    vista: 'frontal', titulo: 'De pie, en polea',
+    fases: ['Codo al costado y doblado a 90°, mano delante del abdomen', 'Gira el antebrazo hacia fuera, sin mover el codo, y vuelve despacio'],
+    props: [{ t: 'torre', x: -62, polea: [-50, 128], alto: 170 }, { t: 'cable', a: [-50, 128] }, { t: 'agarre', i: 0 }],
+    poses: [
+      { ...DE_PIE_F, B1: { m: [2, 123], codo: [20, 127], re: 0 }, B2: { u: -100, f: -92 } },
+      { ...DE_PIE_F, B1: { m: [39, 124], codo: [20, 127], re: 0.8 }, B2: { u: -100, f: -92 } },
+    ],
+    media: { ...DE_PIE_F, B1: { m: [21, 117], codo: [20, 127], re: 0.4 }, B2: { u: -100, f: -92 } },
+    guias: [{ t: 'vertical', por: 'codo.0', alto: 14 }],
+    claves: ['El codo no se separa del costado: puedes sujetar ahí una toalla doblada', 'Muñeca recta: gira el hombro, no la mano', 'Poco peso y vuelta lenta'],
+    ajustes: [
+      { texto: 'Polea a la altura del codo, al otro lado del cuerpo.', ancla: { seg: 'antebrazo', k: 1.2, i: 0 }, d: [16, 22] },
+    ],
+    control: {
+      titulo: 'En casa: tumbada de lado, con mancuerna', vista: 'frontal',
+      props: [{ t: 'colchoneta', x: [-112, 100] }, { t: 'mancuerna', i: 0 }],
+      poses: [
+        { h: [0, 19], T: 175, P1: { a: [84, 15], rodilla: [44, 26] }, P2: { a: [84, 5], rodilla: [44, 9] }, B1: { m: [-22, 22], codo: [-28, 40], re: 0 }, B2: { u: 178, f: 180 } },
+        { h: [0, 19], T: 175, P1: { a: [84, 15], rodilla: [44, 26] }, P2: { a: [84, 5], rodilla: [44, 9] }, B1: { m: [-23, 57], codo: [-28, 40], re: 0.8 }, B2: { u: 178, f: 180 } },
+      ],
+      media: { h: [0, 19], T: 175, P1: { a: [84, 15], rodilla: [44, 26] }, P2: { a: [84, 5], rodilla: [44, 9] }, B1: { m: [-18, 40], codo: [-28, 40], re: 0.4 }, B2: { u: 178, f: 180 } },
+      claves: ['Codo apoyado en el costado, cabeza sobre el brazo de abajo', 'Sube hasta que el antebrazo pase la horizontal'],
+    },
+  },
+  'colgada con retraccion escapular': {
+    vista: 'frontal', titulo: 'Vista posterior: escápulas', espalda: true,
+    fases: ['Brazos estirados: los omóplatos suben con ellos', 'Sin doblar los codos, baja los omóplatos: el cuerpo sube unos centímetros'],
+    props: [{ t: 'linea', de: [-62, 232], a: [62, 232], ancho: 3.6, rol: 'estructura' }, { t: 'banco', x: [-24, 24], h: 38 }, { t: 'agarre', oculto: true }],
+    poses: [colgadaAtras(108.6, 3), colgadaAtras(114.4, -2.8)],
+    claves: ['Los codos no se doblan: solo se mueven los omóplatos', 'Las orejas se alejan de los hombros', 'Los pies ayudan todo lo que haga falta'],
+    control: {
+      titulo: 'Vista lateral', vista: 'lateral',
+      props: [{ t: 'banco', x: [-8, 44], h: 38 }, { t: 'agarre' }],
+      poses: [
+        { h: [-2, 108.6], T: 90, R: 4, c: 6, P1: { a: [12, 46], d: 1, fp: -38 }, B1: { m: [1, 226], e: -1, es: 3 } },
+        { h: [-3, 114.4], T: 92, R: -10, Rc: 0.75, c: -2, P1: { a: [12, 46], d: 1, fp: -38 }, B1: { m: [1, 226], e: -1, es: -2.8, re: 1 } },
+      ],
+      claves: ['Pies en el banco para descargar peso', 'El pecho se abre un poco, sin arquear la lumbar'],
+    },
   },
 };

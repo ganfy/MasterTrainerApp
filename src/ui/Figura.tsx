@@ -8,7 +8,7 @@ import type { Capa } from '../domain/primeraPersona';
 import { silueta, type NivelMusculo } from '../domain/silueta';
 import { curvaVaiven } from './vaiven';
 import {
-  centroMano, calcular, enTronco, extremosDe, poseEn, puntoDeAncla, puntos, sobreSegmento, todosLosPuntos,
+  centroMano, calcular, enColumna, enTronco, extremosDe, poseEn, puntoDeAncla, puntos, sobreSegmento, todosLosPuntos,
   type Esqueleto, type Vec,
 } from '../domain/figura';
 
@@ -197,6 +197,13 @@ export function Accesorios({ props, e }: { props: Prop[]; e: Esqueleto }) {
         if (p.t === 'disco') {
           const pts = p.en === 'cadera' ? puntos(e, 'cadera') : p.en === 'mano' ? [0, 1].map((k) => centroMano(e, k)) : p.en === 'hombro' ? puntos(e, 'hombro') : p.en === 'rodilla' ? puntos(e, 'rodilla') : puntos(e, 'tobillo');
           const d = p.d ?? [0, 0];
+          if (p.canto) {
+            // Entre la mano y el pecho, paralelo a la parte alta del tronco.
+            const a = enColumna(e, 0.6), b = enColumna(e, 0.98), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+            const u: Vec = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], r = p.r ?? 10;
+            const c: Vec = [pts[0][0] - u[1] * 2.6, pts[0][1] + u[0] * 2.6];
+            return <line key={i} className="fig-canto" x1={c[0] - u[0] * r} y1={y(c[1] - u[1] * r)} x2={c[0] + u[0] * r} y2={y(c[1] + u[1] * r)} strokeWidth={4.4} strokeLinecap="round" />;
+          }
           return pts.slice(0, e.vista === 'frontal' ? 2 : 1).map((q, k) => <circle key={`${i}-${k}`} className="fig-disco" cx={q[0] + d[0]} cy={y(q[1] + d[1])} r={p.r ?? 5} />);
         }
         if (p.t === 'barra') {

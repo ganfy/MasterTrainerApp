@@ -8,11 +8,11 @@ import type { FormaHueso } from './armar';
  * cada momento. Es una ilustración de la anatomía general, con medidas de un adulto medio: enseña qué cambia de una forma
  * de hacerlo a otra, no lo que pasa en una articulación concreta.
  */
-export type NombreRegion = 'hombro' | 'rodilla' | 'rodilla-frente' | 'muneca';
+export type NombreRegion = 'hombro' | 'hombro-arriba' | 'rodilla' | 'rodilla-frente' | 'muneca';
 
 export interface Efecto {
   id: string;
-  t: 'comprime' | 'estira' | 'roza';
+  t: 'comprime' | 'estira' | 'roza' | 'tira';
   en: Vec;
   /** Dirección en la que aprieta, tira o resbala (radianes). */
   dir: number;
@@ -25,7 +25,7 @@ export interface Region {
   formas: FormaHueso[];
   efectos: Efecto[];
   /** Centro del zoom y giro de la cámara (radianes): la muñeca se mira siempre con el antebrazo tumbado. */
-  camara: { c: Vec; g: number; r: number };
+  camara: { c: Vec; g: number; r: number; /** Dónde va la lupa sobre el cuerpo, si el zoom se mira desde otro lado. */ en?: Vec };
   /** Grupos de la silueta que se transparentan. */
   piel: string[];
 }
@@ -37,6 +37,10 @@ export interface ContextoRX {
   /** Cuánto se cierra la rodilla hacia dentro y cuánto está doblada (0–1), en la vista de frente. */
   cierre?: number;
   flexionada?: number;
+  /** Giro del brazo sobre su eje, en grados: 0 = antebrazo al frente, positivo = hacia fuera. */
+  rotacion?: number;
+  /** Cuánto se separa el codo del costado (0–1). */
+  separa?: number;
 }
 
 type Marco = (p: Vec) => Vec;
@@ -123,12 +127,74 @@ function hombro(e: Esqueleto, x: ContextoRX): Region {
   // Con el brazo entre 30° y 90° el tendón pasa lo más cerca del acromion (Lawrence y otros, 2017).
   const cerca = campana(elevacion, 58, 30) * S(elevacion, 8, 26);
   const roce = E(polar(3.05, 72 * RAD));
+  // Lo que el hombro sube de más, aparte de lo que acompaña al brazo; y si el brazo está por encima de la cabeza.
+  const extra = sube - e.escapula[0].giro * 0.09, arriba = S(elevacion, 110, 160);
+  const saco = marco(J, -72 * RAD)([2.75, 0]);
   const efectos: Efecto[] = [
     { id: 'pasa', t: 'roza', en: roce, dir: 162 * RAD + giro, r: 1.5, fuerza: cerca },
-    { id: 'tendon', t: 'estira', en: vuelve[3], dir: arranca - 0.55 + Math.PI / 2, r: 1.9, fuerza: Math.sin(tope(elevacion / 90) * (Math.PI / 2)) * 0.75 },
-    { id: 'encoge', t: 'comprime', en: C([cl * 0.42, 2.6]), dir: Math.PI / 2, r: 2.2, fuerza: tope((sube - 2) / 3.2) },
+    { id: 'tendon', t: 'estira', en: vuelve[3], dir: arranca - 0.55 + Math.PI / 2, r: 1.9, fuerza: Math.sin(tope(elevacion / 90) * (Math.PI / 2)) * 0.75 * (1 - arriba) },
+    { id: 'encoge', t: 'comprime', en: C([cl * 0.42, 2.6]), dir: Math.PI / 2, r: 2.2, fuerza: tope((extra - 1.8) / 3) * (1 - arriba) },
+    { id: 'capsula', t: 'estira', en: saco, dir: 18 * RAD, r: 1.8, fuerza: arriba * tope(0.38 + extra * 0.18) },
+    { id: 'baja', t: 'tira', en: E([-5.6, -5.6]), dir: 68 * RAD + giro, r: 2.6, fuerza: arriba * tope(0.2 - extra * 0.24) },
   ];
+  if (arriba > 0) {
+    // Parte baja de la cápsula: con el brazo arriba deja de estar plegada y sostiene parte del peso.
+    const g0 = ang(J, E([-2.5, -1.9])), g1 = ang(J, H([-1.5, -2.3]));
+    const da = ((g1 - g0) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+    L.pon('capsula-baja', 'ligamento', mundo, [E([-2.7, -2]), ...Array.from({ length: 8 }, (_, i): Vec => { const q = polar(2.72, g0 + da * (0.12 + (0.88 * i) / 7)); return [J[0] + q[0], J[1] + q[1]]; })], { g: 0.5 });
+  } else L.pon('capsula-baja', 'ligamento', mundo, [E([-2.5, -1.9]), H([-1.4, -3.6]), H([-0.6, -2.6])], { g: 0.4 });
   return { formas: L.formas, efectos, camara: { c: [reposo[0] - 1.8, reposo[1] + 1.4], g: 0, r: 13 }, piel: ['tronco', 'brazo0'] };
+}
+
+// ---------- Hombro, desde arriba ----------
+
+/**
+ * Corte del hombro mirado desde arriba: el pecho queda abajo y la espalda arriba, como si te asomaras por encima de quien
+ * tienes de frente. Así se ve girar el húmero: el infraespinoso tira por detrás y el subescapular cede por delante. El
+ * omóplato apunta unos 30° hacia delante.
+ */
+function hombroArriba(e: Esqueleto, x: ContextoRX): Region {
+  const L = new Lamina();
+  const rot = x.rotacion ?? 0, separa = x.separa ?? 0;
+  const E = marco([0, 0], -30 * RAD), H = marco([0, 0], rot * RAD);
+  const EN = (g: number, r: number): Vec => polar(r, g * RAD);
+  // Costillas y columna de fondo.
+  for (let i = 0; i < 3; i++) L.pon(`torax-${i}`, 'linea', mundo, arco(10.2 - i * 0.9, 65, -75, 12, [-15.5, -2.5]), { tenue: true });
+  // Antebrazo, que sale hacia delante desde el codo, justo debajo del hombro.
+  const w = 1 - 0.12 * separa;
+  L.pon('antebrazo', 'mango', H, [[-2.5, 0.5], [-2.6, -5], [-2.1, -15], [2.1, -15], [2.7, -5], [2.6, 0.5]].map(([a, b]): Vec => [a * w, b]));
+  L.pon('cubito', 'hueso', H, [[-1.5, 0], [-1.6, -4], [-1.3, -15], [-0.3, -15], [-0.4, -4], [-0.4, 0]], { tenue: true });
+  L.pon('radio', 'hueso', H, [[0.5, -1.4], [0.6, -5], [0.4, -15], [1.5, -15], [1.7, -5], [1.6, -1.4]], { tenue: true });
+  // Omóplato: cavidad, cuello, lámina, y la coracoides por delante.
+  L.pon('escapula', 'hueso', E, '-2.62,1.5 -2.95,0.7 -3.05,0 -2.95,-0.7 -2.62,-1.5 -3.6,-1.6 -4.6,-0.9 -7,-0.55 -11.6,-0.45 -12.6,0 -11.6,0.35 -7,0.5 -4.6,0.9 -3.6,1.6');
+  L.pon('espina-escapula', 'hueso', E, '-5,0.8 -6.5,0.5 -9,0.5 -7.2,2.6 -4.4,4.5 -2.6,5.1 -2.9,4.2 -4.6,3.1', { tenue: true });
+  L.pon('coracoides', 'hueso', E, '-3.6,-1.5 -4.4,-1.2 -4,-3.2 -2.6,-4.3 -1.7,-4.2 -2,-3.5 -3,-2.8', { tenue: true });
+  // Deltoides, por fuera, de delante a atrás.
+  L.pon('deltoides', 'musculo', mundo, [...arco(5.3 + 0.35 * separa, 112, -78, 14), ...arco(3.9, -78, 112, 14)]);
+  // Húmero: cabeza redonda mirando hacia dentro y atrás; troquíter por fuera y troquín por delante, con el surco en medio.
+  L.pon('humero', 'hueso', H, [...arco(2.35, 48, 246, 14), EN(-108, 2.75), EN(-98, 3.05), EN(-88, 3), EN(-80, 2.45), EN(-72, 2.45), EN(-62, 3.05), EN(-40, 3.25), EN(-12, 3.2), EN(14, 3), EN(32, 2.65)]);
+  L.pon('cartilago-humero', 'cartilago', H, arco(2.44, 62, 232, 12), { g: 0.22 });
+  L.pon('cartilago-glenoides', 'cartilago', E, arco(2.72, 150, 210, 6), { g: 0.24 });
+  // Infraespinoso: de la espalda del omóplato al troquíter, abrazando la cabeza por detrás.
+  const tq = 14 + rot, tn = -96 + rot;
+  const desdeAtras = Math.max(128, tq + 14);
+  const infra = Array.from({ length: 9 }, (_, i) => EN(desdeAtras + ((tq - desdeAtras) * i) / 8, 2.95 + 0.12 * Math.sin((Math.PI * i) / 8)));
+  const gordo = 0.55 * tope((rot + 40) / 90);
+  L.pon('infraespinoso', 'musculo', mundo, [E([-11.6, 0.6]), E([-8.4, 1.9 + gordo]), E([-5, 2.6 + gordo]), EN(112, 3.7), EN(100, 3.3), EN(122, 2.75), E([-4, 1.75]), E([-6, 0.8])]);
+  L.pon('tendon-infraespinoso', 'tendon', mundo, [E([-5, 2]), E([-3.6, 2.15]), ...infra], { g: 0.6 });
+  // Subescapular, por delante.
+  const desdeDelante = Math.min(-150, tn - 12);
+  const sub = Array.from({ length: 9 }, (_, i) => EN(desdeDelante + ((tn - desdeDelante) * i) / 8, 2.95));
+  L.pon('subescapular', 'musculo', mundo, [E([-11.4, -0.7]), E([-8, -2.1]), E([-4.8, -2.4]), EN(-140, 3.6), EN(-128, 3.3), EN(-150, 2.75), E([-4.2, -1.7]), E([-7, -0.8])]);
+  L.pon('tendon-subescapular', 'tendon', mundo, [E([-4.8, -1.9]), ...sub], { g: 0.5 });
+  L.pon('capsula-delante', 'ligamento', mundo, [E([-2.7, -1.75]), ...Array.from({ length: 7 }, (_, i) => EN(-172 + ((tn - 6 + 172) * i) / 6, 2.62))], { g: 0.3 });
+  const final = S(rot, 28, 62), avance = tope((rot + 45) / 90);
+  const efectos: Efecto[] = [
+    { id: 'infra', t: 'tira', en: E([-6.4, 1.9]), dir: 158 * RAD, r: 1.9, fuerza: 0.3 + 0.55 * avance - 0.25 * separa },
+    { id: 'deltoides', t: 'tira', en: EN(72, 4.7), dir: 162 * RAD, r: 1.8, fuerza: separa * (0.35 + 0.55 * avance) },
+    { id: 'delante', t: 'estira', en: EN((desdeDelante + tn) / 2, 3.1), dir: ((desdeDelante + tn) / 2 + 90) * RAD, r: 1.8, fuerza: 0.1 + 0.8 * final },
+  ];
+  return { formas: L.formas, efectos, camara: { c: [-2.6, -1.2], g: 0, r: 11.5, en: [e.hombro[0][0], e.hombro[0][1]] }, piel: [] };
 }
 
 // ---------- Rodilla, de lado ----------
@@ -326,4 +392,4 @@ function muneca(e: Esqueleto): Region {
   return { formas: L.formas, efectos, camara: { c: C, g: ga, r: 9.5 }, piel: ['brazo0'] };
 }
 
-export const REGIONES_RX: Record<NombreRegion, (e: Esqueleto, x: ContextoRX) => Region> = { hombro, rodilla, 'rodilla-frente': rodillaFrente, muneca };
+export const REGIONES_RX: Record<NombreRegion, (e: Esqueleto, x: ContextoRX) => Region> = { hombro, 'hombro-arriba': hombroArriba, rodilla, 'rodilla-frente': rodillaFrente, muneca };

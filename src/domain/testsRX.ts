@@ -20,7 +20,7 @@ export interface EstructuraRX {
 }
 
 /** Lo que pasa dentro, enlazado con el efecto que se dibuja: su barra sube y baja con el movimiento. */
-export interface ProcesoRX { t: 'comprime' | 'estira' | 'roza'; efecto: string; texto: string }
+export interface ProcesoRX { t: 'comprime' | 'estira' | 'roza' | 'tira'; efecto: string; texto: string }
 
 export interface EstadoRX {
   id: string;
@@ -147,7 +147,7 @@ export const regionRX = (t: TestRX, estado: EstadoRX, k: number): Region | null 
 export function lupaRX(t: TestRX, estado: EstadoRX, k: number): { x: number; y: number; w: number; h: number } {
   const r = regionRX(t, estado, k);
   if (!r) return encuadreRX(t);
-  const { c, r: m } = r.camara;
+  const c = r.camara.en ?? r.camara.c, m = r.camara.r;
   return { x: c[0] - m, y: -c[1] - m, w: 2 * m, h: 2 * m };
 }
 
