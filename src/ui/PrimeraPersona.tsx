@@ -32,11 +32,44 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
     () => vista.dibujar(k, { enfoque, error: error === 'correcto' ? null : error, ejercicioId }, musculos),
     [vista, k, enfoque, error, ejercicioId, musculos],
   );
-  const alto = dib.brazos?.alto ?? 144;
+  // Para comparar: la forma correcta, en la misma vista que el error.
+  const bien = useMemo(
+    () => (error === 'correcto' ? dib : vista.dibujar(k, { enfoque, error: null, ejercicioId }, musculos)),
+    [vista, k, enfoque, error, ejercicioId, musculos, dib],
+  );
   const err = vista.errores.find((e) => e.id === error);
   const ocultos = Object.keys(musculos).filter((m) => !vista.visibles.includes(m));
   const fase = k < 0.5 ? vista.fases[0] : vista.fases[1];
   const tipo = vista.tipo === 'primera' ? 'Vista en primera persona' : 'Vista 3D del agarre';
+
+  /** Un dibujo de la escena: el elegido, o el correcto al lado del error para compararlos. */
+  const lienzo = (d: typeof dib, e: typeof err | null) => {
+    const h = d.brazos?.alto ?? 144, visor = `pp-visor${e ? '-ng' : ''}`;
+    return (
+      <div className={'pp-marco ' + (e ? 'ng' : 'ok')} style={{ '--esfuerzo': suavizar(k).toFixed(3) } as CSSProperties}>
+        <svg className="figura pp-figura" viewBox={`-100 ${-h / 2} 200 ${h}`} style={{ aspectRatio: `200 / ${h}` }} role="img"
+          aria-label={`${nombre}: ${vista.titulo}. ${e ? `${e.titulo}: ${e.que}` : vista.queVer.join('. ')}`}>
+          <defs>
+            <radialGradient id={visor} cx="50%" cy="46%" r="72%">
+              <stop offset="62%" stopColor="#000" stopOpacity="0" />
+              <stop offset="100%" stopColor="#1d2330" stopOpacity={vista.tipo === 'primera' ? '.28' : '.1'} />
+            </radialGradient>
+          </defs>
+          {d.capas.map((c, i) => <CapaSvg key={i} c={c} />)}
+          {d.cuadro && (d.brazos?.modo === 'cerca'
+            ? <BrazosAgarre c={d.cuadro} alto={h} agarre={agarre} />
+            : <CuerpoAgarre c={d.cuadro} camara={d.cuadro.camara} musculos={musculos} soloBrazos={!!d.brazos} />)}
+          <g aria-hidden="true">
+            {d.guias.map((g, i) => <path key={i} d={g.d} className={g.ok ? 'fig-guia' : 'pp-desvio'} />)}
+            {d.rotulos.map((r, i) => (
+              <text key={i} x={r.p[0]} y={-r.p[1]} className="pp-rotulo" textAnchor="middle" dominantBaseline="central">{r.texto}</text>
+            ))}
+          </g>
+          <rect x={-100} y={-h / 2} width={200} height={h} fill={`url(#${visor})`} pointerEvents="none" />
+        </svg>
+      </div>
+    );
+  };
 
   const lamina = id === 'prensa' ? laminaPrensa(error === 'valgo' ? 'valgo' : enfoque) : undefined;
   return (
@@ -52,28 +85,12 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
         <Chips nombre="Qué ver" opciones={['correcto', ...vista.errores.map((e) => e.id)]} valor={error} onElegir={setError}
           etiqueta={(v) => (v === 'correcto' ? '✓ Bien' : `✗ ${vista.errores.find((e) => e.id === v)?.titulo ?? v}`)} />
       )}
-      <div className={'pp-marco ' + (err ? 'ng' : 'ok')} style={{ '--esfuerzo': suavizar(k).toFixed(3) } as CSSProperties}>
-        <svg className="figura pp-figura" viewBox={`-100 ${-alto / 2} 200 ${alto}`} style={{ aspectRatio: `200 / ${alto}` }} role="img"
-          aria-label={`${nombre}: ${vista.titulo}. ${err ? `${err.titulo}: ${err.que}` : vista.queVer.join('. ')}`}>
-          <defs>
-            <radialGradient id="pp-visor" cx="50%" cy="46%" r="72%">
-              <stop offset="62%" stopColor="#000" stopOpacity="0" />
-              <stop offset="100%" stopColor="#1d2330" stopOpacity={vista.tipo === 'primera' ? '.28' : '.1'} />
-            </radialGradient>
-          </defs>
-          {dib.capas.map((c, i) => <CapaSvg key={i} c={c} />)}
-          {dib.cuadro && (dib.brazos?.modo === 'cerca'
-            ? <BrazosAgarre c={dib.cuadro} alto={alto} agarre={agarre} />
-            : <CuerpoAgarre c={dib.cuadro} camara={dib.cuadro.camara} musculos={musculos} soloBrazos={!!dib.brazos} />)}
-          <g aria-hidden="true">
-            {dib.guias.map((g, i) => <path key={i} d={g.d} className={g.ok ? 'fig-guia' : 'pp-desvio'} />)}
-            {dib.rotulos.map((r, i) => (
-              <text key={i} x={r.p[0]} y={-r.p[1]} className="pp-rotulo" textAnchor="middle" dominantBaseline="central">{r.texto}</text>
-            ))}
-          </g>
-          <rect x={-100} y={-alto / 2} width={200} height={alto} fill="url(#pp-visor)" pointerEvents="none" />
-        </svg>
-      </div>
+      {err ? (
+        <div className="ec-par">
+          <figure className="ok"><figcaption><span aria-hidden="true">✓</span> Así</figcaption>{lienzo(bien, null)}</figure>
+          <figure className="ng"><figcaption><span aria-hidden="true">✗</span> Así no</figcaption>{lienzo(dib, err)}</figure>
+        </div>
+      ) : lienzo(dib, null)}
       <p className="fase">{fase}</p>
       <div className="controles-fig">
         <button type="button" className="secundario" onClick={() => setReproduce(!reproduce)} aria-pressed={reproduce}>

@@ -351,7 +351,7 @@ const HIP_THRUST: TestRX = {
     },
     {
       id: 'evitar', titulo: 'Lumbar arqueada', ok: false,
-      poses: [empuje(51, 152, 0, 0, 14), empuje(53, 183, -18, -30, 8)],
+      poses: [empuje(51, 152, 0, 0, 14), empuje(57, 187, -24, -46, 10)],
       que: 'Para subir más, arqueas la espalda: la barra sube, pero la cadera ya no se abre más.',
       procesos: [
         { t: 'comprime', efecto: 'lumbar', texto: 'Las carillas de atrás se juntan y cargan más.' },
@@ -395,7 +395,7 @@ const FLEXOR: TestRX = {
     },
     {
       id: 'evitar', titulo: 'Lumbar arqueada', ok: false,
-      poses: [rodillaEnSuelo([-9, 52], 90, -4, 0), rodillaEnSuelo([8, 48.6], 95, -18, -26)],
+      poses: [rodillaEnSuelo([-9, 52], 90, -4, 0), rodillaEnSuelo([8, 48.6], 99, -24, -42)],
       que: 'Avanzas mucho pero la pelvis se vuelca hacia delante y la espalda se arquea.',
       procesos: [
         { t: 'estira', efecto: 'psoas', texto: 'Avanzas más, pero el psoas se estira menos: la espalda se lleva el movimiento.' },

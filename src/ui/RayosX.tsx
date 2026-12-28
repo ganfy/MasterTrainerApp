@@ -53,6 +53,8 @@ export function ZoomRX({ t, estado, k, grande = false }: { t: TestRX; estado: Es
   const piel = armarCuerpo(e, {}, false, !!t.props?.some((p) => p.t === 'mancuerna'))
     .filter((g) => (reg ? reg.piel.includes(g.id) : !g.lejano && g.id !== 'cabeza' && !g.id.startsWith('brazo'))).flatMap((g) => g.base);
   const foco: Vec = [m.x + m.w / 2, -(m.y + m.h / 2)];
+  // Solo se dibuja lo que se explica al lado, en una u otra forma de hacerlo.
+  const explicados = new Set(t.estados.flatMap((s) => s.procesos?.map((p) => p.efecto) ?? []));
   const color = new Map(t.estructuras.flatMap((s) => s.piezas.map((x) => [x, s.color] as const)));
   const pared = t.props?.find((x) => x.t === 'pared');
   return (
@@ -78,7 +80,7 @@ export function ZoomRX({ t, estado, k, grande = false }: { t: TestRX; estado: Es
           if (h.t === 'musculo' || h.t === 'mango') return <path key={h.id} d={h.d} className={`rx-${h.t}`} />;
           return <path key={h.id} d={h.d} className={`rx-${h.t}${marca}`} strokeWidth={h.g} />;
         })}
-        {reg && reg.efectos.map((x) => <EfectoSVG key={x.id} x={x} id={id} mas={grande ? m.w / 15 : 1} />)}
+        {reg && reg.efectos.filter((x) => explicados.has(x.id)).map((x) => <EfectoSVG key={x.id} x={x} id={id} mas={grande ? m.w / 15 : 1} />)}
       </g>
       {!reg && <MedidasPie t={t} estado={estado} e={e} />}
       <g className="rx-num">

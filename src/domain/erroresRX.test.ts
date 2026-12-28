@@ -1,19 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import ejercicios from '../seed/ejercicios.json';
+import movilidad from '../seed/movilidades.json';
 import { puntosDeEsqueleto } from './alineacion';
 import { IDS_CON_ERRORES, erroresRXDe } from './erroresRX';
 import { centroMano } from './figura';
 import { grupoEnfoquesDe } from './enfoques';
 import { esqueletoRX, regionRX } from './testsRX';
 
-const ids = new Set((ejercicios as Array<{ id: string }>).map((e) => e.id));
-const TODOS = IDS_CON_ERRORES.flatMap((id) => [undefined, ...(grupoEnfoquesDe(id)?.enfoques.map((e) => e.id) ?? [])].flatMap((enf) => erroresRXDe(id, enf).map((x) => ({ id, enf, x }))));
+const ids = new Set([...ejercicios, ...movilidad].map((e) => (e as { id: string }).id));
+const PROPIO = 'ej-propio-x';
+const errores = (id: string, enf?: string) => (/^(ej|mov)-/.test(id) ? erroresRXDe(id, enf) : erroresRXDe(PROPIO, enf, id));
+const TODOS = IDS_CON_ERRORES.flatMap((id) => [undefined, ...(grupoEnfoquesDe(id)?.enfoques.map((e) => e.id) ?? [])].flatMap((enf) => errores(id, enf).map((x) => ({ id, enf, x }))));
 
 describe('errores comparados', () => {
   it('son de ejercicios que existen y no se repiten dentro de cada uno', () => {
     for (const id of IDS_CON_ERRORES) {
-      expect(ids.has(id), id).toBe(true);
-      const l = erroresRXDe(id);
+      if (/^(ej|mov)-/.test(id)) expect(ids.has(id), id).toBe(true);
+      const l = errores(id);
+      expect(l.length, id).toBeGreaterThan(0);
       expect(new Set(l.map((x) => x.id)).size, id).toBe(l.length);
     }
   });
@@ -48,6 +52,8 @@ describe('errores comparados', () => {
     for (const { id, x } of TODOS) {
       expect(x.fuentes.length, x.id).toBeGreaterThan(0);
       expect(x.certeza, x.id).toBeDefined();
+      // Los que vienen de unos rayos X ya hechos cuentan también lo que baja.
+      if (x.id.startsWith('rx-')) continue;
       for (const p of x.estados[1].procesos ?? []) {
         const [a, b] = [0, 1].map((n) => regionRX(x, x.estados[n], 1)!.efectos.find((e) => e.id === p.efecto)!.fuerza);
         if (x.tipo === 'cuida') expect(b - a, `${id} ${x.id} ${p.efecto}`).toBeGreaterThan(0.25);

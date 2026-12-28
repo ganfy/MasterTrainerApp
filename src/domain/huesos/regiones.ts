@@ -225,10 +225,14 @@ function caderaLado(e: Esqueleto): Region {
   // Extensión de la cadera respecto de la pelvis, y cuánto se arquea la zona lumbar respecto de su curva natural.
   const extension = vuelta(tronco + pel - muslo) / RAD;
   const arqueo = -(e.pelvis ?? 0) - 0.6 * e.curva;
+  // Lo contrario: cuánto se redondea, que cierra los discos por delante y estira lo que hay detrás.
+  const redondeo = (e.pelvis ?? 0) + 0.6 * e.curva;
   const tension = S(extension, -12, 34), atras = vert[1].V([-3.4, -1.9]);
   const efectos: Efecto[] = [
     { id: 'psoas', t: 'estira', en: PV([4.6, 1.4]), dir: ang(F([1.4, -5]), PV([4.4, 6])), r: 2.4, fuerza: tension },
     { id: 'lumbar', t: 'comprime', en: atras, dir: ang(vert[0].c, vert[2].c), r: 2.1, fuerza: tope((arqueo + 2) / 30) },
+    { id: 'disco', t: 'comprime', en: vert[1].V([1.2, -1.45]), dir: ang(vert[0].c, vert[2].c), r: 1.9, fuerza: 0.9 * S(redondeo, 10, 38) },
+    { id: 'detras', t: 'estira', en: vert[2].V([-4.6, 0.6]), dir: ang(vert[0].c, vert[4].c), r: 2.6, fuerza: 0.9 * S(redondeo, 8, 34) },
     { id: 'gluteo', t: 'tira', en: F([-6.6, -3.4]), dir: ang(F([-3, -11]), PV([-9, 6])), r: 2.6, fuerza: tope(0.15 + (e.pelvis ?? 0) / 22) },
   ];
   return { formas: L.formas, efectos, camara: { c: T([-1.4, 7]), g: 0, r: 19 }, piel: ['tronco', 'pierna0'] };

@@ -95,7 +95,10 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
   const biblio = bibliotecaDe(ejercicio.id);
   const conGif = biblio && !dibujoRehecho(ejercicio.id);
   const rx = ejercicioRXDe(ejercicio.id, ejercicio.nombre);
-  const comparados = erroresRXDe(ejercicio.id, enfoque?.id);
+  const comparados = erroresRXDe(ejercicio.id, enfoque?.id, ejercicio.nombre);
+  // Con la palma hacia arriba y tirando del peso, el lado del meñique se explica aparte.
+  const supino = enfoque?.agarre?.orientacion === 'supino' && primarios.concat(secundarios).includes('bíceps');
+  const hayErrores = comparados.length > 0 || supino;
   const escena = escenaDe(grupo, ejercicio.id);
   const clavesTecnica = guias.flatMap((g) => g.claves);
 
@@ -139,7 +142,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
     pestanas.push({
       id: 'vista', titulo: VISTAS[escena].tipo === 'primera' ? 'Tu vista' : VISTAS[escena].tipo === 'frente' ? 'De frente' : 'Agarre',
       contenido: <PrimeraPersona escena={escena} enfoque={enfoque.id} ejercicioId={ejercicio.id} musculos={musculos} nombre={ejercicio.nombre} agarre={VISTAS[escena].tipo === 'agarre' ? ej?.agarre ?? enfoque.agarre : undefined}
-        onErrores={comparados.length ? () => setPestana('errores') : undefined} />,
+        onErrores={hayErrores ? () => setPestana('errores') : undefined} />,
     });
   }
   if (claves || clavesTecnica.length) {
@@ -148,10 +151,13 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
       contenido: claves ? <ClavesPanel claves={claves} titulo={false} /> : <ul className="claves-si">{clavesTecnica.map((c) => <li key={c}>{c}</li>)}</ul>,
     });
   }
-  if (guias.length || comparados.length) {
+  if (guias.length || hayErrores) {
     pestanas.push({
       id: 'errores', titulo: 'Errores',
-      contenido: <>{comparados.length > 0 && <ErroresComparados key={comparados.map((x) => x.id).join()} lista={comparados} />}{guias.map((g) => <TecnicaGuia key={g.id} guia={g} zonas={zonas} compacta />)}</>,
+      contenido: <>{hayErrores && <ErroresComparados key={`${supino}${comparados.map((x) => x.id).join()}`} lista={comparados} supino={supino} />}
+        {hayErrores && guias.length > 0
+          ? <details className="detalle"><summary>Medir la alineación, con más errores</summary>{guias.map((g) => <TecnicaGuia key={g.id} guia={g} zonas={zonas} compacta />)}</details>
+          : guias.map((g) => <TecnicaGuia key={g.id} guia={g} zonas={zonas} compacta />)}</>,
     });
   }
   pestanas.push(
@@ -197,6 +203,7 @@ export function MovilidadHoja({ movilidad, onCerrar }: { movilidad: Movilidad; o
   const biblio = bibliotecaDe(movilidad.id);
   const conGif = biblio && !dibujoRehecho(movilidad.id);
   const rx = ejercicioRXDe(movilidad.id);
+  const comparados = erroresRXDe(movilidad.id);
   return (
     <Hoja titulo={movilidad.nombre} onCerrar={onCerrar}>
       <p><span className="insignia categoria">{ETIQUETA_CATEGORIA[categoria]}</span> <strong>{movilidad.duracion}</strong></p>
@@ -216,6 +223,12 @@ export function MovilidadHoja({ movilidad, onCerrar }: { movilidad: Movilidad; o
         </>
       ) : (
         !biblio && <p className="suave">Todavía no hay dibujo para esta entrada.</p>
+      )}
+      {comparados.length > 0 && (
+        <details className="detalle">
+          <summary>Qué evitar, con rayos X</summary>
+          <ErroresComparados lista={comparados} />
+        </details>
       )}
       {rx && (
         <details className="detalle">

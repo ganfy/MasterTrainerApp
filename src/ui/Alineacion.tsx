@@ -413,9 +413,22 @@ export function TecnicaGuia({ guia, zonas, compacta = false }: {
       <Chips nombre="Estado" opciones={vista.estados.map((s) => s.id)} valor={estado.id} onElegir={setEstadoId}
         etiqueta={(id) => (id === 'correcto' ? '✓ Correcto' : `✗ ${vista.estados.find((s) => s.id === id)?.titulo ?? id}`)} />
 
-      <div className={'al-marco ' + (idx === 0 ? 'ok' : 'ng')} style={{ '--k': k.toFixed(3) } as CSSProperties}>
-        <FiguraGuia vista={vista} idx={idx} k={k} titulo={`${guia.nombre}, ${vista.titulo}`} />
-      </div>
+      {idx === 0 ? (
+        <div className="al-marco ok" style={{ '--k': k.toFixed(3) } as CSSProperties}>
+          <FiguraGuia vista={vista} idx={0} k={k} titulo={`${guia.nombre}, ${vista.titulo}`} />
+        </div>
+      ) : (
+        <div className="ec-par" style={{ '--k': k.toFixed(3) } as CSSProperties}>
+          {[0, idx].map((n) => (
+            <figure key={n} className={n === 0 ? 'ok' : 'ng'}>
+              <figcaption><span aria-hidden="true">{n === 0 ? '✓' : '✗'}</span> {n === 0 ? 'Así' : 'Así no'}</figcaption>
+              <div className={'al-marco sin-borde ' + (n === 0 ? 'ok' : 'ng')}>
+                <FiguraGuia vista={vista} idx={n} k={k} titulo={`${guia.nombre}, ${vista.titulo}`} />
+              </div>
+            </figure>
+          ))}
+        </div>
+      )}
       {animada && (
         <>
           <p className="fase">{k < 0.5 ? vista.fases[0] : vista.fases[1]}</p>

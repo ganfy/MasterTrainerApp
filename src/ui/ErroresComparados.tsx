@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Chips } from './Chips';
 import { Figura, resaltadosDe } from './Figura';
+import { MunecaPasos } from './MunecaPasos';
 import { VERBO, NIVEL, ZoomRX } from './RayosX';
 import { puntosDeEsqueleto } from '../domain/alineacion';
 import { centroMano, type Vec } from '../domain/figura';
@@ -23,7 +24,8 @@ function Postura({ x, s, k }: { x: ErrorRX; s: EstadoRX; k: number }) {
   const musculos = useMemo(() => resaltadosDe(x.musculos.primarios, x.musculos.secundarios), [x]);
   const p = puntosDe(x, s, k), bien = puntosDe(x, x.estados[0], k);
   // El encuadre es el mismo en las dos: quieto, o siguiendo a la articulación.
-  const c = (x.marco.sigue ? p : puntosDe(x, x.estados[0], 0))[x.marco.punto];
+  const q0 = puntosDe(x, x.estados[0], 0)[x.marco.punto], q1 = puntosDe(x, x.estados[0], 1)[x.marco.punto];
+  const c: Vec = x.marco.sigue ? p[x.marco.punto] : [(q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2];
   const r = x.marco.r;
   const marco = { x: r1(c[0] + x.marco.d[0] - r), y: r1(-(c[1] + x.marco.d[1]) - r), w: 2 * r, h: 2 * r };
   // En el puño la línea se alarga: así se ve hacia dónde apunta la mano.
@@ -34,7 +36,7 @@ function Postura({ x, s, k }: { x: ErrorRX; s: EstadoRX; k: number }) {
   const debia = alarga(x.senal.map((n): Vec => [bien[n][0] + o[0], bien[n][1] + o[1]]));
   const g = r / 19;
   return (
-    <Figura ejecucion={escena} k={k} zonas={[]} titulo={`${s.ok ? 'Forma correcta' : x.corto}: ${s.que}`} musculos={musculos} conMarcas={false} marco={marco}>
+    <Figura ejecucion={escena} k={k} zonas={[]} titulo={`${s.ok ? 'Forma correcta' : x.corto}: ${s.que}`} espalda={x.espalda} musculos={musculos} conMarcas={false} marco={marco}>
       <g className="ec-senal" strokeWidth={r1(1.1 * g)}>
         {!s.ok && <path className="debia" d={trazo(debia)} strokeDasharray={`${r1(2.2 * g)} ${r1(1.8 * g)}`} />}
         <path className={s.ok ? 'ok' : 'ng'} d={trazo(linea)} />
@@ -44,13 +46,18 @@ function Postura({ x, s, k }: { x: ErrorRX; s: EstadoRX; k: number }) {
   );
 }
 
+const MENIQUE = 'menique';
+
 /** Los errores de un ejercicio, cada uno al lado de la forma correcta: por fuera y con rayos X. */
-export function ErroresComparados({ lista }: { lista: ErrorRX[] }) {
-  const [id, setId] = useState(lista[0].id);
-  const x = lista.find((e) => e.id === id) ?? lista[0];
-  const v = useVaiven(true, x.id);
+export function ErroresComparados({ lista, supino = false }: { lista: ErrorRX[]; /** Con la palma hacia arriba, primero va el lado del meñique, paso a paso. */ supino?: boolean }) {
+  const ids = [...(supino ? [MENIQUE] : []), ...lista.map((e) => e.id)];
+  const [id, setId] = useState(ids[0]);
+  const x = lista.find((e) => e.id === id) ?? (supino ? undefined : lista[0]);
+  const v = useVaiven(!!x, x?.id);
+  const chips = ids.length > 1 && <Chips nombre="Error" opciones={ids} valor={x?.id ?? MENIQUE} onElegir={setId} etiqueta={(n) => (n === MENIQUE ? '✗ Muñeca, lado del meñique' : `✗ ${lista.find((e) => e.id === n)?.corto ?? n}`)} />;
+  if (!x) return <>{chips}<MunecaPasos /></>;
   return <ErrorComparado x={x} k={v.k} reproduce={v.reproduce} onReproduce={v.setReproduce} onK={v.setK}
-    chips={lista.length > 1 && <Chips nombre="Error" opciones={lista.map((e) => e.id)} valor={x.id} onElegir={setId} etiqueta={(n) => `✗ ${lista.find((e) => e.id === n)?.corto ?? n}`} />} />;
+    chips={chips} />;
 }
 
 export function ErrorComparado({ x, k, reproduce, onReproduce, onK, chips }: {
