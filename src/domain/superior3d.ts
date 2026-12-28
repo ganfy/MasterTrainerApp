@@ -51,7 +51,7 @@ export interface Brazo3D {
 }
 
 export type Implemento =
-  | { t: 'barra'; de: V3; a: V3; r?: number }
+  | { t: 'barra'; de: V3; a: V3; r?: number; /** Cuerda en vez de metal. */ cuerda?: boolean }
   | { t: 'mancuerna'; centro: V3; eje: V3 }
   | { t: 'asa'; centro: V3; eje: V3; largo?: number }
   | { t: 'cable'; de: V3; a: V3 };
@@ -168,4 +168,43 @@ export function camaraPlana(cuadros: CuadroSup[], lado: 1 | -1, ancho = 196, alt
   const escala = Math.min(ancho / (x1 - x0), alto / (y1 - y0), 1.9);
   const mira = sum(sum(t.centro, esc(R, (x0 + x1) / 2)), esc(U, (y0 + y1) / 2));
   return { ojo: sum(mira, esc(t.delante, 300 * lado)), mira, focal: 300, arriba: U, orto: true, escala };
+}
+
+/**
+ * Cámara para ver solo los brazos y lo que agarran. `cabeza`: desde la cabeza hacia los pies, que es como te ves las manos
+ * al remar; el alto del dibujo es hacia donde mira el pecho (o al revés si el pecho mira al suelo). Se acerca todo lo que
+ * cabe y acompaña a las manos parte del recorrido. Se le pasan el principio, el medio y el final.
+ */
+export function camaraBrazos(cuadros: [CuadroSup, CuadroSup, CuadroSup], desde: 'cabeza' | 1 | -1, k: number, ancho = 200): { camara: Camara; alto: number } {
+  const t = cuadros[0].torso, der = derechaDe(t);
+  const cabeza = desde === 'cabeza';
+  const signo = cabeza && t.delante[2] < -0.5 ? -1 : 1;
+  const U = cabeza ? esc(t.delante, signo) : t.arriba;
+  const R = cabeza ? esc(der, signo) : esc(der, -desde);
+  const O = t.centro;
+  const en = (p: V3): [number, number] => [pto(res(p, O), R), pto(res(p, O), U)];
+  const cajas = cuadros.map((c) => {
+    const pts: Array<[number, number]> = [];
+    const llevan = (c.implementos ?? []).filter((i) => i.t === 'mancuerna' || i.t === 'asa');
+    for (const b of c.brazos.map((x) => resolverBrazo(c.torso, x))) {
+      if (cabeza && llevan.length === 1 && c.brazos.length > 1 && b.lado === 1) continue;
+      const [ex, ey] = en(b.codo), [gx, gy] = en(b.agarre), [hx, hy] = en(b.hombro);
+      pts.push([ex - 5, ey - 5], [ex + 5, ey + 5], [gx - 7, gy - 7], [gx + 7, gy + 7]);
+      if (!cabeza) pts.push([hx - 8, hy + 9], [hx + 8, hy + 9]);
+    }
+    for (const i of c.implementos ?? []) if (i.t === 'mancuerna') for (const d of [-11, 11]) pts.push(en(sum(i.centro, esc(uni(i.eje), d))));
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), m: en(resolverBrazo(c.torso, c.brazos[0]).agarre)[1] };
+  });
+  // La cámara acompaña a las manos algo más de la mitad del recorrido.
+  const sigue = cabeza ? 0.6 : 0.35;
+  const mano = (j: number) => sigue * cajas[j].m;
+  const x0 = Math.min(...cajas.map((c) => c.x0)), x1 = Math.max(...cajas.map((c) => c.x1));
+  const y0 = Math.min(...cajas.map((c, j) => c.y0 - mano(j))), y1 = Math.max(...cajas.map((c, j) => c.y1 - mano(j)));
+  const w = Math.max(x1 - x0, 44) + 6, h = Math.max(y1 - y0 + 6, w * 0.7);
+  const escala = Math.min(ancho / w, 250 / h);
+  const ahora = k < 0.5 ? mano(0) + (mano(1) - mano(0)) * 2 * k : mano(1) + (mano(2) - mano(1)) * (2 * k - 1);
+  const mira = sum(sum(O, esc(R, (x0 + x1) / 2)), esc(U, (y0 + y1) / 2 + ahora));
+  const hacia = cabeza ? t.arriba : esc(t.delante, desde as number);
+  return { camara: { ojo: sum(mira, esc(hacia, 300)), mira, focal: 300, arriba: U, orto: true, escala }, alto: Math.round(h * escala) };
 }

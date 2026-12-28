@@ -458,7 +458,7 @@ function cuadroTriceps(k: number, o: OpcionesCuadro): CuadroSup {
   if (cuerda) {
     const medio = mez3(brazos[0].agarre, brazos[brazos.length - 1].agarre, 0.5);
     const nudo = sum(medio, V(0, 0, 13));
-    implementos = [...brazos.map((b): Implemento => ({ t: 'barra', de: nudo, a: sum(b.agarre, V(0, 0, -3)), r: 1.2 })), { t: 'cable', de: nudo, a: anclaje }];
+    implementos = [...brazos.map((b): Implemento => ({ t: 'barra', de: nudo, a: sum(b.agarre, V(0, 0, -3)), r: 1.2, cuerda: true })), { t: 'cable', de: nudo, a: anclaje }];
   } else if (uno) {
     implementos = [{ t: 'asa', centro: brazos[0].agarre, eje: cruz(uni(brazos[0].dedos), uni(sinComponente(brazos[0].palma, uni(brazos[0].dedos)))) }, { t: 'cable', de: brazos[0].agarre, a: anclaje }];
   } else {

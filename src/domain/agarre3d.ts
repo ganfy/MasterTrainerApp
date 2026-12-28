@@ -64,6 +64,8 @@ function caja(pts: Vec[], margen: number, proporcion?: number): Caja {
 }
 
 export interface VistaAncho {
+  /** Se mira desde la cabeza y solo se ven los brazos (de frente, el agarre se perdería delante del pecho). */
+  desdeCabeza: boolean;
   dibujo: DibujoSup;
   /** El cuadro con la cámara desde la que se mira. */
   cuadro: CuadroSup;
@@ -77,7 +79,7 @@ export interface VistaAncho {
 }
 
 /** De frente al pecho (o desde arriba, si el pecho mira al suelo): el ancho de las manos frente al de los hombros. */
-export function vistaAncho(c: CuadroSup): VistaAncho {
+export function vistaAncho(c: CuadroSup, desdeCabeza = false): VistaAncho {
   const t = c.torso;
   // Solo cuentan las manos que agarran algo (en los ejercicios a una mano, la otra descansa).
   const cerca = (p: V3, im: Implemento) => {
@@ -96,14 +98,16 @@ export function vistaAncho(c: CuadroSup): VistaAncho {
   const centroManos = manosR.reduce((a, b) => sum(a, esc(b.agarre, 1 / manosR.length)), V(0, 0, 0));
   const mira = mez3(mez3(hombros[0], hombros[1], 0.5), centroManos, 0.5);
   const lado = t.delante[2] < -0.3 ? -1 : 1;
-  const ojo = sum(sum(mira, esc(t.delante, 240 * lado)), esc(t.arriba, -8));
-  const camara: Camara = { ojo, mira, focal: 240, orto: true, escala: 1 };
+  // Hacia dónde va el alto del dibujo: el tronco, o lo que mira el pecho si se ve desde la cabeza.
+  const alto = desdeCabeza ? t.delante : t.arriba;
+  const ojo = desdeCabeza ? sum(mira, esc(t.arriba, 240)) : sum(sum(mira, esc(t.delante, 240 * lado)), esc(t.arriba, -8));
+  const camara: Camara = { ojo, mira, focal: 240, orto: true, escala: 1, ...(desdeCabeza ? { arriba: t.delante } : {}) };
   const proy = proyector(camara);
-  const sinRuido: CuadroSup = { ...c, camara, superficies: c.superficies?.filter((s) => s.clase === 'banco'), medir: undefined };
+  const sinRuido: CuadroSup = { ...c, camara, superficies: desdeCabeza ? undefined : c.superficies?.filter((s) => s.clase === 'banco'), medir: undefined };
   const dibujo = dibujarSup(sinRuido);
   const P = (q: V3) => proy(q).s;
   // Eje del tronco en pantalla (hacia la cadera) y su perpendicular.
-  const a0 = P(t.centro), a1 = P(sum(t.centro, esc(t.arriba, -40)));
+  const a0 = P(t.centro), a1 = P(sum(t.centro, esc(alto, -40)));
   const l = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) || 1;
   const eje: Vec = [(a1[0] - a0[0]) / l, (a1[1] - a0[1]) / l];
   const perp: Vec = [-eje[1], eje[0]];
@@ -129,11 +133,19 @@ export function vistaAncho(c: CuadroSup): VistaAncho {
   const rotuloManos = punto(tM + sentido * 7, (Math.min(...xs) + Math.max(...xs)) / 2);
   const rotuloHombros = punto(tH + sentido * 7, (Math.min(...xsH) + Math.max(...xsH)) / 2);
   const pts: Vec[] = [
-    P(sum(t.centro, esc(t.arriba, 36))), P(sum(t.centro, esc(t.arriba, -46))),
+    ...(desdeCabeza ? [] : [P(sum(t.centro, esc(t.arriba, 36))), P(sum(t.centro, esc(t.arriba, -46)))]),
     ...hombros.map(P), ...H, ...lineasHombro.flat(), rotuloManos, rotuloHombros,
     ...manosR.map((b) => P(b.codo)),
   ];
   // Que quepan las manos con lo que sostienen (sin la barra entera ni los cables).
   for (const b of manosR) for (const d of [-14, 14]) pts.push(P(sum(b.agarre, esc(derechaDe(t), d))));
-  return { dibujo, cuadro: sinRuido, caja: caja(pts, 10, 1), lineasHombro, corcheteManos, corcheteHombros, rotuloManos, rotuloHombros };
+  return { desdeCabeza, dibujo, cuadro: sinRuido, caja: caja(pts, 10, 1), lineasHombro, corcheteManos, corcheteHombros, rotuloManos, rotuloHombros };
+}
+
+const DESDE_CABEZA = new Set<string>(['remo', 'press']);
+/** El ancho de un ejercicio, desde donde mejor se ven las manos. */
+export function anchoDe(g: Agarre, ejercicioId?: string, enfoque?: string): VistaAncho {
+  const grupo = ejercicioId ? grupoEnfoquesDe(ejercicioId) : undefined;
+  const escena = grupo && ejercicioId && enfoque ? escenaDe(grupo, ejercicioId) : undefined;
+  return vistaAncho(cuadroAgarre(g, ejercicioId, enfoque), !!escena && DESDE_CABEZA.has(escena));
 }

@@ -17,7 +17,9 @@ export type CapaMano = {
 };
 
 const n2 = (n: number) => Math.round(n * 100) / 100;
-const xy = (v: Vec) => `${n2(v[0])},${n2(-v[1])}`;
+/** Cuánto se estira el antebrazo por debajo de la muñeca mientras se dibuja una mano (ver `manoDe`). */
+let estira = 1;
+const xy = (v: Vec) => `${n2(v[0])},${n2(-(v[1] < 0 ? v[1] * estira : v[1]))}`;
 
 /** Curva suave que pasa por los puntos (Catmull-Rom). */
 function curva(p: Vec[], cerrada = false): string {
@@ -183,4 +185,19 @@ function apoyada(): CapaMano[] {
   return [...capas, ...base.filter((c) => c.t === 'tendon' || c.t === 'pliegue')];
 }
 
-export const MANO_AGARRE: Record<Orientacion | 'apoyada', CapaMano[]> = { prono: prono(), supino: supino(), neutro: neutro(), apoyada: apoyada() };
+export type DibujoMano = Orientacion | 'apoyada';
+const DIBUJOS: Record<DibujoMano, () => CapaMano[]> = { prono, supino, neutro, apoyada };
+const hechas = new Map<string, CapaMano[]>();
+
+/** La mano con `antebrazo` cm dibujados por debajo de la muñeca: los vientres quedan hacia el codo y los tendones, hacia la mano. */
+export function manoDe(o: DibujoMano, antebrazo = -FONDO): CapaMano[] {
+  const largo = Math.max(4, Math.round(antebrazo * 2) / 2), clave = `${o}${largo}`;
+  let m = hechas.get(clave);
+  if (!m) {
+    estira = largo / -FONDO;
+    m = DIBUJOS[o]();
+    estira = 1;
+    hechas.set(clave, m);
+  }
+  return m;
+}

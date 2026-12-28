@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import type { Agarre } from '../domain/ejecucion';
-import { cuadroAgarre, vistaAncho, type Caja } from '../domain/agarre3d';
+import { anchoDe, type Caja } from '../domain/agarre3d';
 import type { Vec } from '../domain/figura';
 import { CapaSvg } from './Figura';
+import { BrazosAgarre } from './BrazosAgarre';
 import { CuerpoAgarre } from './CuerpoAgarre';
 import { ManosAgarre, TresAgarres } from './Manos';
 
@@ -54,7 +55,7 @@ function Corchete({ de, a, clase }: { de: Vec; a: Vec; clase: string }) {
  */
 export function EsquemaAgarre({ g, ejercicioId, enfoque }: { g: Agarre; ejercicioId?: string; enfoque?: string }) {
   const una = !!g.una;
-  const ancho = useMemo(() => vistaAncho(cuadroAgarre(g, ejercicioId, enfoque)), [g, ejercicioId, enfoque]);
+  const ancho = useMemo(() => anchoDe(g, ejercicioId, enfoque), [g, ejercicioId, enfoque]);
   const ves = g.con === 'suelo' ? 'Palmas apoyadas: ves los nudillos y los dedos estirados.' : una ? VES_UNA[g.orientacion] : VES[g.orientacion];
   const etiqueta = `${PALMA_FRASE[g.orientacion]}. ${una ? 'Una mano' : ANCHO_FRASE[g.ancho]}. ${CON[g.con]}.`;
   const escala = ancho.caja.w / 200;
@@ -66,7 +67,7 @@ export function EsquemaAgarre({ g, ejercicioId, enfoque }: { g: Agarre; ejercici
           <svg viewBox={vb(ancho.caja)} role="img" aria-label={`${ANCHO_FRASE[g.ancho]}, comparado con tus hombros`}
             style={{ ['--ag-trazo' as string]: n1(escala), fontSize: n1(ancho.caja.w * 0.08) } as React.CSSProperties}>
             {ancho.dibujo.capas.map((c, i) => <CapaSvg key={i} c={c} />)}
-            <CuerpoAgarre c={ancho.cuadro} camara={ancho.cuadro.camara} />
+            {ancho.desdeCabeza ? <BrazosAgarre c={ancho.cuadro} /> : <CuerpoAgarre c={ancho.cuadro} camara={ancho.cuadro.camara} soloBrazos />}
             <g aria-hidden="true">
               {ancho.lineasHombro.map(([a, b], i) => <line key={i} className="ag-ref" x1={xy(a).x} y1={xy(a).y} x2={xy(b).x} y2={xy(b).y} />)}
               <Corchete de={ancho.corcheteManos[0]} a={ancho.corcheteManos[1]} clase="ag-corchete mano" />

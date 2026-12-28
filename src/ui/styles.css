@@ -693,6 +693,9 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .pz-musculos .sil-musculo.principal { fill: #d11f2a; fill-opacity: calc(.45 + .5 * var(--esfuerzo, 1)); }
 .pz-musculos .sil-musculo.secundario { fill: #d11f2a; fill-opacity: calc(.2 + .25 * var(--esfuerzo, 1)); stroke: none; }
 .pz-musculos .sil-musculo.lejano { fill-opacity: calc(.2 + .3 * var(--esfuerzo, 1)); }
+.cu-tenue { opacity: .2; }
+.br-cuerpo { fill: none; stroke: #8a94a3; stroke-width: .45; stroke-dasharray: 1.4 1.1; }
+.br-texto { fill: #5f6874; font: 700 3px var(--cuerpo); }
 .tres-agarres { list-style: none; margin: .4rem 0 .5rem; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
 .tres-agarres li { display: grid; justify-items: center; gap: .05rem; padding: .3rem .2rem .35rem; border: 1px solid #d9dde3; border-radius: 12px; background: #f7f8fa; color: #5f6874; font-size: .74rem; text-align: center; }
 .tres-agarres li svg { width: min(100%, 5.6rem); height: auto; opacity: .62; }

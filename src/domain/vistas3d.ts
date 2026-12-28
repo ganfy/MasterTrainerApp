@@ -3,11 +3,20 @@ import { ESCENAS_SUP, type EscenaSupId } from './escenasSup';
 import type { Camara, Cuadro } from './primeraPersona';
 import { MUSCULOS_PP, TOLERANCIA_RODILLA, dibujar, type Capa, type Guia, type Rotulo } from './primeraPersona';
 import type { NivelMusculo } from './silueta';
-import { MUSCULOS_SUP, camaraPlana, dibujarSup, type CuadroSup, type Medida } from './superior3d';
+import { MUSCULOS_SUP, camaraBrazos, camaraPlana, dibujarSup, type CuadroSup, type Medida } from './superior3d';
 
 /** De frente o de espaldas: el plano donde mejor se ve el camino de los codos en cada ejercicio. */
 const LADO_PLANO: Record<EscenaSupId, 1 | -1> = {
   jalon: -1, remo: -1, 'remo-uno': -1, flexiones: -1, press: 1, 'press-hombro': 1, curl: 1, triceps: 1, laterales: 1,
+};
+/** Desde atrás o de frente, en estos el tronco tapa las manos o se confunde con ellas. */
+const SOLO_BRAZOS: Partial<Record<EscenaSupId, { modo: 'cerca' | 'tenue'; titulo: string }>> = {
+  remo: { modo: 'cerca', titulo: 'Desde tus ojos: brazos y agarre' },
+  'remo-uno': { modo: 'cerca', titulo: 'Desde tus ojos: brazo y agarre' },
+  press: { modo: 'cerca', titulo: 'Desde la cabeza del banco: brazos y agarre' },
+  flexiones: { modo: 'tenue', titulo: 'Desde arriba: manos y codos' },
+  curl: { modo: 'tenue', titulo: 'De frente: brazos y agarre' },
+  triceps: { modo: 'tenue', titulo: 'De frente: brazos y agarre' },
 };
 const TITULO_PLANO = { 1: 'De frente', '-1': 'De espaldas' } as const;
 
@@ -30,7 +39,9 @@ export interface Vista3D {
   enfoques: string[];
   /** Músculos que la vista sabe dibujar (el resto se remite al mapa). */
   visibles: string[];
-  dibujar: (k: number, o: OpcionesCuadro, resaltados: Record<string, NivelMusculo>) => { capas: Capa[]; guias: Guia[]; rotulos: Rotulo[]; medidas: Medida[]; /** Tren superior: la escena ya encuadrada, para dibujar el cuerpo. */ cuadro?: CuadroSup };
+  dibujar: (k: number, o: OpcionesCuadro, resaltados: Record<string, NivelMusculo>) => { capas: Capa[]; guias: Guia[]; rotulos: Rotulo[]; medidas: Medida[]; /** Tren superior: la escena ya encuadrada, para dibujar el cuerpo. */ cuadro?: CuadroSup;
+    /** Cuando el cuerpo taparía las manos: solo los brazos de cerca (`cerca`) o el cuerpo casi transparente (`tenue`), con su alto (el ancho es 200) y su título. */
+    brazos?: { modo: 'cerca' | 'tenue'; alto: number; titulo: string } };
 }
 
 const NOMBRE_RODILLA = { 0: 'Rodilla derecha', 1: 'Rodilla izquierda' } as const;
@@ -92,8 +103,16 @@ const superiores = Object.values(ESCENAS_SUP).map((e): Vista3D => ({
     const clave = `${e.id}|${o.enfoque}|${o.error}|${o.ejercicioId}`;
     let cam = camaras.get(clave);
     if (!cam) { cam = camaraPlana([e.cuadro(0, o), e.cuadro(1, o)], LADO_PLANO[e.id]); camaras.set(clave, cam); }
+    const solo = SOLO_BRAZOS[e.id];
+    // Los errores se ven en el cuerpo entero: hombros, tronco o codos respecto de él.
+    if (solo && !o.error) {
+      const m = camaraBrazos([e.cuadro(0, o), e.cuadro(0.5, o), e.cuadro(1, o)], solo.modo === 'cerca' ? 'cabeza' : LADO_PLANO[e.id], k);
+      const cuadro: CuadroSup = { ...e.cuadro(k, o), camara: m.camara, ...(solo.modo === 'cerca' ? { superficies: undefined } : {}) };
+      const d = dibujarSup(cuadro);
+      return { ...d, ...(solo.modo === 'cerca' ? { guias: [], rotulos: [] } : {}), cuadro, brazos: { ...solo, alto: m.alto } };
+    }
     const cuadro: CuadroSup = { ...e.cuadro(k, o), camara: cam };
-    return { ...dibujarSup(cuadro), cuadro };
+    return { ...dibujarSup(cuadro), brazos: undefined, cuadro };
   },
 }));
 

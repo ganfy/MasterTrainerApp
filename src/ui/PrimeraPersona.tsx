@@ -3,6 +3,7 @@ import type { Agarre } from '../domain/ejecucion';
 import { VISTAS, type VistaId } from '../domain/vistas3d';
 import { Chips } from './Chips';
 import { CapaSvg, EsquemaAgarre, type Resaltados } from './Figura';
+import { BrazosAgarre } from './BrazosAgarre';
 import { CuerpoAgarre } from './CuerpoAgarre';
 import { useVaiven } from './vaiven';
 
@@ -29,6 +30,7 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
     () => vista.dibujar(k, { enfoque, error: error === 'correcto' ? null : error, ejercicioId }, musculos),
     [vista, k, enfoque, error, ejercicioId, musculos],
   );
+  const alto = dib.brazos?.alto ?? 144;
   const err = vista.errores.find((e) => e.id === error);
   const ocultos = Object.keys(musculos).filter((m) => !vista.visibles.includes(m));
   const fase = k < 0.5 ? vista.fases[0] : vista.fases[1];
@@ -37,7 +39,7 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
   const lamina = id === 'prensa' ? laminaPrensa(error === 'valgo' ? 'valgo' : enfoque) : undefined;
   return (
     <section className="pp" aria-label={`${tipo}: ${vista.titulo}`}>
-      <p className="pp-titulo">{vista.titulo}</p>
+      <p className="pp-titulo">{dib.brazos?.titulo ?? vista.titulo}</p>
       {lamina && (
         <figure className="pp-lamina">
           <img src={lamina} alt={`Ilustración: ${err ? err.titulo.toLowerCase() : 'colocación elegida'}, desde el asiento`} />
@@ -49,7 +51,7 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
           etiqueta={(v) => (v === 'correcto' ? '✓ Bien' : `✗ ${vista.errores.find((e) => e.id === v)?.titulo ?? v}`)} />
       )}
       <div className={'pp-marco ' + (err ? 'ng' : 'ok')} style={{ '--esfuerzo': suavizar(k).toFixed(3) } as CSSProperties}>
-        <svg className="figura pp-figura" viewBox="-100 -72 200 144" role="img"
+        <svg className="figura pp-figura" viewBox={`-100 ${-alto / 2} 200 ${alto}`} style={{ aspectRatio: `200 / ${alto}` }} role="img"
           aria-label={`${nombre}: ${vista.titulo}. ${err ? `${err.titulo}: ${err.que}` : vista.queVer.join('. ')}`}>
           <defs>
             <radialGradient id="pp-visor" cx="50%" cy="46%" r="72%">
@@ -58,14 +60,16 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
             </radialGradient>
           </defs>
           {dib.capas.map((c, i) => <CapaSvg key={i} c={c} />)}
-          {dib.cuadro && <CuerpoAgarre c={dib.cuadro} camara={dib.cuadro.camara} musculos={musculos} />}
+          {dib.cuadro && (dib.brazos?.modo === 'cerca'
+            ? <BrazosAgarre c={dib.cuadro} alto={alto} agarre={agarre} />
+            : <CuerpoAgarre c={dib.cuadro} camara={dib.cuadro.camara} musculos={musculos} soloBrazos={!!dib.brazos} />)}
           <g aria-hidden="true">
             {dib.guias.map((g, i) => <path key={i} d={g.d} className={g.ok ? 'fig-guia' : 'pp-desvio'} />)}
             {dib.rotulos.map((r, i) => (
               <text key={i} x={r.p[0]} y={-r.p[1]} className="pp-rotulo" textAnchor="middle" dominantBaseline="central">{r.texto}</text>
             ))}
           </g>
-          <rect x={-100} y={-72} width={200} height={144} fill="url(#pp-visor)" pointerEvents="none" />
+          <rect x={-100} y={-alto / 2} width={200} height={alto} fill="url(#pp-visor)" pointerEvents="none" />
         </svg>
       </div>
       <p className="fase">{fase}</p>

@@ -1,13 +1,23 @@
-import { useId } from 'react';
+import { useId, type CSSProperties } from 'react';
 import type { Agarre } from '../domain/ejecucion';
-import { EJE_AGARRE, MANO_AGARRE, type Orientacion } from '../domain/manos';
+import { EJE_AGARRE, manoDe, type DibujoMano, type Orientacion } from '../domain/manos';
 
 const n1 = (n: number) => Math.round(n * 100) / 100;
 
 /** Una mano (derecha, o izquierda en espejo) en dos planos: lo que va detrás de la barra y lo que la cierra por delante. */
-function Mano({ o, detras }: { o: keyof typeof MANO_AGARRE; detras: boolean }) {
-  return <>{MANO_AGARRE[o].filter((c) => !!c.detras === detras).map((c, i) => <path key={i} d={c.d} className={`mn-${c.t}`} />)}</>;
+export function Mano({ o, detras, antebrazo }: { o: DibujoMano; detras: boolean; antebrazo?: number }) {
+  return <>{manoDe(o, antebrazo).filter((c) => !!c.detras === detras).map((c, i) => <path key={i} d={c.d} className={`mn-${c.t}`} />)}</>;
 }
+
+/** Degradados de la mano y del metal, y el estilo que los aplica al grupo que los usa. */
+export const ColoresMano = ({ id }: { id: string }) => (
+  <defs>
+    <linearGradient id={`mp${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fdf3ef" /><stop offset="1" stopColor="#efd3cb" /></linearGradient>
+    <linearGradient id={`mm${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f5bdb5" /><stop offset="1" stopColor="#e08a83" /></linearGradient>
+    <linearGradient id={`mb${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8d97a5" /><stop offset=".5" stopColor="#5b6573" /><stop offset="1" stopColor="#3f4754" /></linearGradient>
+  </defs>
+);
+export const estiloMano = (id: string) => ({ '--mn-piel': `url(#mp${id})`, '--mn-musculo': `url(#mm${id})`, '--mn-barra': `url(#mb${id})` }) as CSSProperties;
 
 /** Medio ancho entre las muñecas en el dibujo (cm). No es a escala: el ancho se compara en el otro panel. */
 const SEPARA = { barra: 9.5, asas: 8.6, cuerda: 6.6, mancuernas: 11, triangulo: 6.6, banda: 8.6, suelo: 9.5 } as const;
@@ -75,12 +85,8 @@ export function ManosAgarre({ g, titulo }: { g: Agarre; titulo: string }) {
   );
   return (
     <svg className="manos" viewBox="-22 -20 44 31" role="img" aria-label={titulo}>
-      <defs>
-        <linearGradient id={`mp${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fdf3ef" /><stop offset="1" stopColor="#efd3cb" /></linearGradient>
-        <linearGradient id={`mm${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#f5bdb5" /><stop offset="1" stopColor="#e08a83" /></linearGradient>
-        <linearGradient id={`mb${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8d97a5" /><stop offset=".5" stopColor="#5b6573" /><stop offset="1" stopColor="#3f4754" /></linearGradient>
-      </defs>
-      <g style={{ '--mn-piel': `url(#mp${id})`, '--mn-musculo': `url(#mm${id})`, '--mn-barra': `url(#mb${id})` } as React.CSSProperties}>
+      <ColoresMano id={id} />
+      <g style={estiloMano(id)}>
         <Implemento g={g} x={x} y={y} capa="detras" />
         {mano(true)}
         <Implemento g={g} x={x} y={y} capa="delante" />
@@ -109,7 +115,7 @@ export function TresAgarres({ actual }: { actual: Orientacion }) {
               <linearGradient id={`tp${id}${o}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fdf3ef" /><stop offset="1" stopColor="#efd3cb" /></linearGradient>
               <linearGradient id={`tb${id}${o}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8d97a5" /><stop offset="1" stopColor="#3f4754" /></linearGradient>
             </defs>
-            <g style={{ '--mn-piel': `url(#tp${id}${o})`, '--mn-barra': `url(#tb${id}${o})` } as React.CSSProperties}>
+            <g style={{ '--mn-piel': `url(#tp${id}${o})`, '--mn-barra': `url(#tb${id}${o})` } as CSSProperties}>
               <Mano o={o} detras />
               {o === 'neutro'
                 ? <><circle cx={0} cy={-EJE_AGARRE.neutro} r={1.85} className="mn-barra" /><circle cx={0} cy={-EJE_AGARRE.neutro} r={0.9} className="mn-brillo" /></>

@@ -7,7 +7,7 @@ import type { Resaltados } from './Figura';
 const n1 = (n: number) => Math.round(n * 10) / 10;
 
 /** Medio ancho del puño (cm): donde la mano rodea la barra o el mango, lo que se ve es la mano. */
-const PUNO = 4.4;
+const PUNO = 3.8;
 
 /** Lo que se agarra, proyectado en el plano del dibujo (cm, y hacia arriba). `manos`: centros de los puños ya colocados. */
 function Pieza({ im, P, hondo, manos }: { im: Implemento; P: (q: V3) => Vec; hondo: (q: V3) => number; manos: Vec[] }) {
@@ -27,7 +27,7 @@ function Pieza({ im, P, hondo, manos }: { im: Implemento; P: (q: V3) => Vec; hon
     return <g>{tramos.map(([p, q], i) => linea(en(p), en(q), 'fig-barra', w, i))}</g>;
   };
   if (im.t === 'cable') return linea(P(im.de), P(im.a), 'fig-cable', 1.6);
-  if (im.t === 'barra') return conHuecos(P(im.de), P(im.a), 2 * (im.r ?? 1.4));
+  if (im.t === 'barra') return im.cuerda ? linea(P(im.de), P(im.a), 'mn-cuerda', 2.4) : conHuecos(P(im.de), P(im.a), 2 * (im.r ?? 1.4));
   const u = v3.uni(im.eje), medio = im.t === 'asa' ? (im.largo ?? 11) / 2 + 1 : 9.5;
   const a = P(v3.sum(im.centro, v3.esc(u, medio))), b = P(v3.sum(im.centro, v3.esc(u, -medio))), c = P(im.centro);
   const largo = Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -43,7 +43,11 @@ function Pieza({ im, P, hondo, manos }: { im: Implemento; P: (q: V3) => Vec; hon
  * El tren superior de las vistas de agarre, con el mismo cuerpo que el resto de dibujos: se toman hombros, codos y muñecas de
  * la escena y se colocan en el plano desde el que se mira (de frente o de espaldas).
  */
-export function CuerpoAgarre({ c, camara, musculos = {} }: { c: CuadroSup; camara: Camara; musculos?: Resaltados }) {
+export function CuerpoAgarre({ c, camara, musculos = {}, soloBrazos = false }: {
+  c: CuadroSup; camara: Camara; musculos?: Resaltados;
+  /** El tronco taparía las manos: queda casi transparente y los brazos, enteros por delante. */
+  soloBrazos?: boolean;
+}) {
   const proy = proyector(camara), k = camara.escala ?? 1;
   const P = (q: V3): Vec => { const { s } = proy(q); return [s[0] / k, s[1] / k]; };
   const t = c.torso;
@@ -53,11 +57,15 @@ export function CuerpoAgarre({ c, camara, musculos = {} }: { c: CuadroSup; camar
   const base = P(v3.sum(t.centro, v3.esc(t.arriba, -1)));
   /** Lejos: el antebrazo queda al otro lado del brazo, así que el brazo y el tronco lo tapan. */
   const lejos: Record<number, boolean> = {};
+  /** Con el codo casi estirado, brazo y antebrazo van fundidos; doblado, el antebrazo se separa para que se vea por delante. */
+  const largoDel: Record<number, boolean> = {};
   const manos: Vec[] = [];
   const brazo = (lado: 0 | 1, i: 0 | 1) => {
     const r = b.find((x) => x.lado === lado);
     if (!r) return undefined;
     const dedos = v3.uni(r.dedos), co = P(r.codo), w = P(r.muneca), a = P(r.agarre), g = P(v3.sum(r.muneca, v3.esc(dedos, 10)));
+    const h = P(r.hombro), vb: Vec = [co[0] - h[0], co[1] - h[1]], va: Vec = [a[0] - co[0], a[1] - co[1]];
+    largoDel[i] = vb[0] * va[0] + vb[1] * va[1] > 0.35 * Math.hypot(...vb) * Math.hypot(...va) && Math.hypot(...va) > 16;
     lejos[i] = hondo(r.muneca) > hondo(r.hombro) + 3;
     // La mano apunta a donde los dedos; si apuntan hacia quien mira, manda la línea del antebrazo.
     const dx = g[0] - w[0] + 0.3 * (a[0] - co[0]), dy = g[1] - w[1] + 0.3 * (a[1] - co[1]);
@@ -77,12 +85,19 @@ export function CuerpoAgarre({ c, camara, musculos = {} }: { c: CuadroSup; camar
   const e = calcular(pose, 'frontal');
   const centro = hondo(t.centro);
   const piezas = (c.implementos ?? []).map((im, i) => ({ im, i, z: hondo(im.t === 'mancuerna' || im.t === 'asa' ? im.centro : v3.mez3(im.de, im.a, 0.5)) }));
-  const detras = piezas.filter((p) => p.z > centro + 2), delante = piezas.filter((p) => p.z <= centro + 2);
+  const atras = (z: number) => !soloBrazos && z > centro + 2;
+  const detras = piezas.filter((p) => atras(p.z)), delante = piezas.filter((p) => !atras(p.z));
   return (
     <g transform={`scale(${Math.round(k * 1000) / 1000})`} className="cuerpo-agarre">
       {detras.map((p) => <Pieza key={p.i} im={p.im} P={P} hondo={hondo} manos={manos} />)}
       <CuerpoVectorial e={e} musculos={musculos} espalda={!mira} agarra={!c.brazos.some((x) => x.mano === 'plana')}
-        tras={(id) => id.startsWith('antebrazo') && lejos[Number(id.slice(-1))]} />
+        tenue={soloBrazos}
+        plano={(id) => {
+          const ante = id.startsWith('antebrazo'), atras = ante && lejos[Number(id.slice(-1))];
+          // Del más lejano al más cercano. Con el cuerpo tenue: tronco, antebrazo lejano, brazo y antebrazo cercano.
+          if (!soloBrazos) return atras ? 0 : 1;
+          return ante && !largoDel[Number(id.slice(-1))] ? (atras ? 1 : 3) : ante || id.startsWith('brazo') ? 2 : 0;
+        }} />
       {delante.map((p) => <Pieza key={p.i} im={p.im} P={P} hondo={hondo} manos={manos} />)}
     </g>
   );
