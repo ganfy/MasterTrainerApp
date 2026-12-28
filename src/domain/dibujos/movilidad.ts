@@ -31,6 +31,11 @@ export const isquios = (g: number, mas: Partial<Pose> = {}): Pose => ({
   h: [0, 10], T: 180, R: 0, Rc: 0.25, pv: 0, c: 0, P1: { t: g, s: g + 3, fp: -8 }, P2: { t: 0, s: 0, fp: 8 }, B1: { m: [-24, 34 + g * 0.06], e: -1 }, ...mas,
 });
 export const ISQUIOS_PROPS: Prop[] = [{ t: 'colchoneta', x: [-86, 100] }, { t: 'banda', de: 'tobillo.0', a: 'mano.0' }];
+/** Saltitos: `alto`, cm que se despegan los pies; `rod`, cuánto ceden las rodillas. */
+export const saltito = (alto: number, rod: number, mas: Partial<Pose> = {}): Pose => {
+  const q = Math.PI / 180, ta = alto > 0 ? 9 : 5, tob: Vec = [1 + ta * 0.4, 8 + alto + ta * 0.62], t = -90 + rod * 0.52, s = -90 - rod * 0.48;
+  return { h: [tob[0] - 44 * Math.cos(s * q) - 46 * Math.cos(t * q), tob[1] - 44 * Math.sin(s * q) - 46 * Math.sin(t * q)], T: 90 - rod * 0.26, R: 4 + rod * 0.1, Rc: 0.5, pv: 0, P1: { a: tob, d: 1, ta: alto > 0 ? 0 : ta, ...(alto > 0 ? { fp: 24 } : {}) }, B1: { u: -78, f: -28 }, ...mas };
+};
 const paso = (k: 1 | -1): Pose => {
   const delante = { a: [27, 9] as Vec, d: 1 as const, pu: 5 }, detras = { a: [-31, 13] as Vec, d: 1 as const, ta: 9 }, bd = { u: -66, f: -26 }, ba = { u: -118, f: -66 };
   return { h: [0, 94], T: 87, R: 4, Rc: 0.6, c: 0, ...(k > 0 ? { P1: delante, P2: detras, B1: ba, B2: bd } : { P1: detras, P2: delante, B1: bd, B2: ba }) };
@@ -112,4 +117,11 @@ export const MOVILIDAD: Record<string, () => Ejecucion> = {
   }),
   'mov-puente-gluteo-pausa': () => ({ ...(PIERNA['ej-puente-gluteo'] as Ejecucion), musculos: m(['glúteo mayor'], ['isquiotibiales']) }),
   'mov-caminata-lateral-banda': () => ({ ...(PIERNA['ej-caminata-banda'] as Ejecucion), musculos: m(['glúteo medio', 'glúteo menor'], ['tensor de la fascia lata', 'glúteo mayor']) }),
+  'mov-saltitos-suaves': () => ({
+    vista: 'lateral', titulo: 'Vista lateral', fases: ['Cae en la parte delantera del pie, con las rodillas blandas', 'Rebota unos centímetros, casi sin ruido'],
+    poses: [saltito(0, 38), saltito(7, 10)],
+    claves: ['Si suena fuerte, vas demasiado alto', 'El talón baja a rozar el suelo, sin golpear', 'Rodillas en la línea de los pies'],
+    musculos: m(['gemelos', 'sóleo'], ['cuádriceps']),
+  }),
+  'mov-tibial-pared': () => ({ ...(PIERNA['ej-tibial'] as Ejecucion), musculos: m(['tibial anterior']) }),
 };

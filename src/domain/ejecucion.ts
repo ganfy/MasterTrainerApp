@@ -1,6 +1,7 @@
 import type { Ancla, Pose, Segmento, Vec, Vista } from './figura';
 import { CORE } from './dibujos/core';
 import { MOVILIDAD } from './dibujos/movilidad';
+import { PROPIOS } from './dibujos/propios';
 import { PIERNA } from './dibujos/pierna';
 import { SUPERIOR } from './dibujos/superior';
 
@@ -993,7 +994,7 @@ const controlSentadilla = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>, props
 // ---------- Dibujos por familias (`dibujos/`) ----------
 
 /** Los de los ejercicios propios van por nombre: su id es de cada persona y no se escribe en el código. */
-const POR_NOMBRE: Record<string, Ejecucion> = {};
+const POR_NOMBRE: Record<string, Ejecucion> = { ...PROPIOS };
 // Pierna: se cambia lo que mejora sobre el dibujo que ya había (las indicaciones de la máquina se conservan).
 // La extensión a una pierna es la misma máquina, con la otra pierna en reposo.
 PROPIAS['ej-extension-cuadriceps-unilateral'] = { ...PROPIAS['ej-extension-cuadriceps'] };

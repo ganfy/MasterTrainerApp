@@ -56,7 +56,7 @@ type Base = Pick<TestRX, 'testId' | 'fases' | 'props' | 'musculos'>;
 
 // ---------- Rodilla que se mete, de frente: la misma articulación que en el descenso de escalón ----------
 const ESCALON_RX = EJERCICIOS_RX.find((t) => t.testId === 'ej-step-down')!;
-const rodillaDentro = (b: Base, bien: [Pose, Pose], mal: [Pose, Pose], mas: Pick<ErrorRX, 'marco' | 'corrige'> & { que: string; bienQue: string }): ErrorRX => ({
+export const rodillaDentro = (b: Base, bien: [Pose, Pose], mal: [Pose, Pose], mas: Pick<ErrorRX, 'marco' | 'corrige'> & { que: string; bienQue: string }): ErrorRX => ({
   ...ESCALON_RX, ...b, id: 'rodilla-dentro', corto: 'Rodilla hacia dentro', tipo: 'cuida', zona: 'rótula y cara interna de la rodilla', marcas: [], curva: undefined, porque: undefined,
   senal: ['cadera.0', 'rodilla.0', 'tobillo.0'], marco: mas.marco, corrige: mas.corrige,
   estados: [

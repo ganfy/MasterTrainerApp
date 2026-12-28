@@ -13,7 +13,7 @@ const TALON: Pick<TestRX, 'testId' | 'vista' | 'foco' | 'props' | 'fases' | 'mar
   props: [{ t: 'cajon', x: [7, 40], h: ALTO_ESCALON }, { t: 'pared', x: 46, hacia: 1, alto: 190 }],
   fases: ['Talón bajo el borde', 'Arriba del todo'], musculos: { primarios: ['gemelos'], secundarios: ['sóleo'] },
 };
-const PANTORRILLA: EstructuraRX[] = [
+export const PANTORRILLA: EstructuraRX[] = [
   { piezas: ['gemelo'], nombre: 'Gemelo', texto: 'Cruza también la rodilla: solo tira con toda su fuerza si la rodilla está estirada.', color: 'musculo', d: [-16, 12] },
   { piezas: ['aquiles'], nombre: 'Tendón de Aquiles', texto: 'Pasa la fuerza de la pantorrilla al talón.', color: 'tendon', d: [-16, 0] },
   { piezas: ['calcaneo'], nombre: 'Talón', texto: 'Lo alto que llega es lo que cuenta el test.', color: 'hueso', d: [-16, -12] },

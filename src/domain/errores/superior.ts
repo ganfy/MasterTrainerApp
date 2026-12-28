@@ -256,7 +256,7 @@ const BANDERA: Base = { testId: 'dragon flag con rodillas dobladas', musculos: A
 const bandera = (g: number, flex: number, curva: number, pv: number, s: Vec, cad: number): Pose => ({
   s, T: 180 + g, c: -g, pv, R: curva, Rc: 0.42, P1: { t: g + cad, s: g + cad - flex, fp: 32 }, B1: { m: [-76, 49], e: -1, es: -3 },
 });
-const lumbarColgada: ErrorRX = {
+export const lumbarColgada: ErrorRX = {
   ...comun(BANDERA), id: 'lumbar-arqueada', corto: 'Lumbar arqueada', titulo: 'Zona lumbar', region: 'cadera', tipo: 'cuida', zona: 'zona lumbar',
   senal: ['hombro', 'cadera', 'rodilla.0'], marco: { punto: 'cadera', d: [-8, -4], r: 72 }, estructuras: [
     { piezas: ['carilla-1'], nombre: 'Carillas de las vértebras', texto: 'Los topes de atrás: quedan debajo y se juntan si la espalda se arquea.', color: 'cartilago', d: [-9, -13] },

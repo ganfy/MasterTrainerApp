@@ -73,6 +73,21 @@ export const lateral = (h: Vec, a: number, b: number, da = 0, db = 0, T = 90): P
 };
 export const BANDA: Prop[] = [{ t: 'banda', de: 'tobillo.0', a: 'tobillo.1' }];
 
+/** Bisagra con las dos piernas: la cadera va atrás y la espalda llega larga. `k`, de 0 (de pie) a 1 (abajo). */
+export const bisagra = (k: number, mas: Partial<Pose> = {}): Pose => ({
+  h: [-2 - 30 * k, 98 - 11 * k], T: 90 - 72 * k, R: 4 - 8 * k, Rc: 0.5, pv: -4 * k, c: -8 * k, P1: { a: [0, 8], d: 1 }, B1: { u: -90, f: -90, re: 0.6 }, ...mas,
+});
+/** Sentada con el antepié en una tabla: `g`, grados que sube el talón. */
+export const talonSentada = (g: number): Pose => {
+  const a = (g * Math.PI) / 180, tob: Vec = [58 - 12 * Math.cos(a) + 8 * Math.sin(a), 4 + 12 * Math.sin(a) + 8 * Math.cos(a)];
+  return { h: [0, 56], T: 93, R: 4, Rc: 0.5, pv: 0, P1: { a: tob, d: 1, ta: 0, sobre: 4 }, B1: { m: [30, 74], e: -1 } };
+};
+export const SENTADA_PROPS: Prop[] = [{ t: 'banco', x: [-28, 18], h: 48 }, { t: 'cajon', x: [53, 74], h: 4 }, { t: 'rodillo', seg: 'muslo', k: 0.84, lado: 11, r: 3, largo: 26 }];
+/** Equilibrio, de lado. */
+const enUna = (t: number, s: number, u: number): Pose => ({ h: [0, 97.5], T: 90, R: 3, Rc: 0.5, pv: 2, P1: { a: [0, 8], d: 1 }, P2: { t, s, fp: 8 }, B1: { u, f: u + 16 }, B2: { u: u + 4, f: u + 20 } });
+/** De frente: la pelvis, nivelada o caída hacia el lado libre. */
+export const enUnaFrente = (h: Vec, rod: Vec, libre: { a: Vec; rodilla: Vec }, T = 90, b = 0): Pose => ({ h, T, P1: { a: [9, 8], rodilla: rod }, P2: libre, B1: { u: -52 + b, f: -66 + b }, B2: { u: -128 - b, f: -114 - b } });
+
 export const PIERNA: Record<string, Partial<Ejecucion>> = {
   'ej-prensa-trineo': {
     fases: ['Baja hasta donde la pelvis siga pegada al asiento', 'Empuja con todo el pie hasta casi estirar, sin bloquear las rodillas'],
@@ -192,5 +207,44 @@ export const PIERNA: Record<string, Partial<Ejecucion>> = {
     props: BANDA,
     poses: [lateral([0, 77], 15, -15), lateral([12, 77], 34, -15)],
     claves: ['Quédate en media sentadilla todo el recorrido', 'Rodillas en la línea de los pies', 'El tronco no se inclina para dar el paso'],
+  },
+  'ej-peso-muerto-rumano': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['De pie, rodillas sueltas y el peso pegado al cuerpo', 'La cadera va atrás y el tronco baja con la espalda larga, hasta notar los isquios'],
+    props: [{ t: 'kettlebell', i: 0 }],
+    poses: [bisagra(0), bisagra(1)], media: bisagra(0.5),
+    claves: ['Empuja la cadera hacia atrás, como para cerrar una puerta', 'El peso baja rozando las piernas', 'Paras cuando la espalda deja de estar larga'],
+    ajustes: [
+      { texto: 'Kettlebell, mancuernas o barra: siempre cerca de las piernas.', ancla: { seg: 'antebrazo', k: 1 }, d: [24, 6] },
+      { texto: 'Pies al ancho de las caderas; el peso repartido en todo el pie.', ancla: { seg: 'pierna', k: 1 }, d: [24, 14] },
+    ],
+  },
+  'ej-gemelos-sentada': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['Base de los dedos en la tabla y disco sobre los muslos: el talón baja y aguanta 2 segundos', 'Sube los talones todo lo que puedas y baja despacio'],
+    props: SENTADA_PROPS, poses: [talonSentada(-8), talonSentada(36)],
+    claves: ['Disco sobre los muslos, no sobre la rótula', 'Trabaja sobre todo el sóleo, porque la rodilla va doblada', 'El talón llega siempre igual de alto'],
+  },
+  'ej-tibial': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['Espalda en la pared y talones un paso por delante', 'Sube las puntas hacia las espinillas y baja despacio, sin dejarlas caer'],
+    props: [{ t: 'pared', x: -26, hacia: -1, alto: 184 }],
+    poses: [
+      { h: [-15, 95], T: 91, R: 3, P1: { a: [10, 8], d: 1, pu: 0 }, B1: { u: -92, f: -86 } },
+      { h: [-15, 95], T: 91, R: 3, P1: { a: [10, 8], d: 1, pu: 11 }, B1: { u: -92, f: -86 } },
+    ],
+    claves: ['Los talones no se mueven', 'Cuanto más lejos los pies de la pared, más cuesta', 'Rodillas estiradas y cadera quieta'],
+  },
+  'ej-equilibrio-unipodal': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['De pie sobre los dos pies, mirada en un punto fijo', 'Levanta un pie y aguanta con la pelvis nivelada'],
+    poses: [enUna(-91, -91, -84), enUna(-34, -112, -48)],
+    claves: ['Rodilla de apoyo suelta', 'Talón, base del dedo gordo y base del meñique en el suelo', 'Más difícil: cierra los ojos junto a una pared'],
+    control: {
+      titulo: 'De frente: pelvis nivelada', vista: 'frontal',
+      poses: [enUnaFrente([0, 98], [9, 53], { a: [-9, 8], rodilla: [-9, 53] }, 90, -24), enUnaFrente([4, 97], [10, 52], { a: [-7, 36], rodilla: [-8, 64] })],
+      guias: [{ t: 'linea', de: 'rodilla.0', a: 'tobillo.0', mas: 8 }, { t: 'nivel', de: 'cadera.1', a: 'cadera.0' }],
+      claves: ['Las dos caderas a la misma altura', 'Rodilla en la línea del pie'],
+    },
   },
 };
