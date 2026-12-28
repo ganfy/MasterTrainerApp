@@ -1,5 +1,6 @@
 import type { Ejecucion, Prop } from '../ejecucion';
 import type { Pose, Vec } from '../figura';
+import { MOVILIDAD_CLASICA } from './clasicos';
 import { MOVILIDAD_2 } from './movilidad2';
 import { PIERNA } from './pierna';
 
@@ -43,6 +44,7 @@ const paso = (k: 1 | -1): Pose => {
 };
 
 export const MOVILIDAD: Record<string, () => Ejecucion> = {
+  ...MOVILIDAD_CLASICA,
   ...MOVILIDAD_2,
   'mov-open-book': () => ({
     vista: 'lateral', titulo: 'Vista desde arriba', cerca: [[-108, 6], [72, 160]],

@@ -233,6 +233,12 @@ export function Accesorios({ props, e }: { props: Prop[]; e: Esqueleto }) {
           const lados: Array<0 | 1> = p.i === 0 || p.i === 1 ? [p.i] : p.t !== 'kettlebell' && e.vista === 'frontal' ? [0, 1] : [0];
           return lados.map((k) => <Pesa key={`${i}-${k}`} p={p} e={e} k={k} />);
         }
+        if (p.t === 'comba') {
+          const m = [0, 1].map((k) => centroMano(e, k)), aire = Math.max(0, Math.min(1, (puntos(e, 'tobillo')[0][1] - 8) / 8));
+          // El punto más lejano de la cuerda, y los tiradores que la llevan hasta él (la curva llega a 3/4 de ellos).
+          const lejos = 212 - 211 * aire, media = (m[0][1] + m[1][1]) / 2, t = media + (lejos - media) / 0.75;
+          return <path key={i} className="fig-cable" fill="none" d={`M${n1(m[0][0])},${n1(y(m[0][1]))}C${n1(m[0][0] + 18)},${n1(y(t))} ${n1(m[1][0] - 18)},${n1(y(t))} ${n1(m[1][0])},${n1(y(m[1][1]))}`} />;
+        }
         if (p.t === 'placa') {
           const t = puntos(e, 'tobillo')[0];
           const a = ((p.ang + 90) * Math.PI) / 180;
@@ -376,7 +382,7 @@ function Marcas({ ejecucion, e }: { ejecucion: Ejecucion; e: Esqueleto }) {
 }
 
 /** Encuadre que contiene el movimiento completo, con las máquinas y las insignias. */
-type Escena = Pick<Ejecucion, 'vista' | 'poses' | 'media' | 'props' | 'ajustes' | 'guias'>;
+type Escena = Pick<Ejecucion, 'vista' | 'poses' | 'media' | 'props' | 'ajustes' | 'guias' | 'cerca'>;
 
 export function encuadre(ej: Escena): { x: number; y: number; w: number; h: number } {
   const pts: Vec[] = [];
@@ -403,6 +409,7 @@ export function encuadre(ej: Escena): { x: number; y: number; w: number; h: numb
     if (p.t === 'cajon') pts.push([p.x[0], p.h], [p.x[1], p.h]);
     if (p.t === 'pared') pts.push([p.x + p.hacia * 6 - p.hacia * 22, 0]);
     if (p.t === 'torre') pts.push([p.x, p.polea[1]], p.polea);
+    if (p.t === 'comba') pts.push([0, 212]);
     if (p.t === 'banda' && typeof p.a !== 'string') pts.push(p.a);
   }
   for (const k of [0, 1]) {
@@ -540,7 +547,7 @@ function Claves({ claves }: { claves?: string[] }) {
 }
 
 /** La vista de control con el formato de una ejecución, para reutilizar el dibujo. */
-export const comoEscena = (c: VistaControl): Escena => ({ vista: c.vista, poses: c.poses, media: c.media, props: c.props, guias: c.guias });
+export const comoEscena = (c: VistaControl): Escena => ({ vista: c.vista, poses: c.poses, media: c.media, props: c.props, guias: c.guias, cerca: c.cerca });
 
 // El esquema del agarre vive en AgarreEsquema.tsx.
 export { EsquemaAgarre } from './AgarreEsquema';

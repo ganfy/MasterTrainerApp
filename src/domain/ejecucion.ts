@@ -1,6 +1,8 @@
 import type { Ancla, Pose, Segmento, Vec, Vista } from './figura';
 import { CATALOGO } from './dibujos/catalogo';
+import { CLASICOS } from './dibujos/clasicos';
 import { CORE } from './dibujos/core';
+import { EQUIPO } from './dibujos/equipo';
 import { MOVILIDAD } from './dibujos/movilidad';
 import { PROPIOS } from './dibujos/propios';
 import { PIERNA } from './dibujos/pierna';
@@ -29,6 +31,8 @@ export type Prop =
   | { t: 'kettlebell'; i?: 0 | 1; r?: number }
   /** Barra o asa vista de punta en el puño, con el disco detrás si `disco` (radio en cm). */
   | { t: 'agarre'; disco?: number; i?: 0 | 1 | 'ambos'; /** Solo cierra las manos: lo agarrado ya está en el escenario. */ oculto?: boolean }
+  /** Cuerda de saltar entre las dos manos: con los pies en el suelo pasa por encima; en el aire, por debajo. */
+  | { t: 'comba' }
   /** Pared o respaldo macizo: `x` es la cara que toca el cuerpo y `hacia` el lado donde está el muro (1 = derecha). */
   | { t: 'pared'; x: number; hacia: 1 | -1; alto?: number }
   /** Cajón o escalón macizo, del suelo a `h`. */
@@ -102,6 +106,8 @@ export interface VistaControl {
   claves?: string[];
   /** Vista de frente, pero desde atrás: cambian los músculos que se ven. */
   espalda?: boolean;
+  /** Encuadre propio. */
+  cerca?: [Vec, Vec];
 }
 
 export interface Ejecucion {
@@ -241,15 +247,6 @@ const PRESS_PECHO_MAQUINA: Ejecucion = {
     { texto: 'Muñecas rectas sobre las asas; empuja sin bloquear los codos.', ancla: { seg: 'antebrazo', k: 0.5 }, d: [4, -24] },
   ],
   agarre: { orientacion: 'prono', ancho: 'ancho', con: 'asas', texto: 'Asas a la anchura del pecho, con las muñecas alineadas con los antebrazos.' },
-};
-
-const PRESS_VERTICAL: Ejecucion = {
-  vista: 'lateral',
-  fases: ['Manos a la altura de los hombros', 'Empuja hacia arriba sin arquear la zona lumbar'],
-  poses: [
-    { h: [0, 98], T: 90, P1: { a: [0, 8], d: 1 }, B1: { m: [14, 154], e: -1 } },
-    { h: [0, 98], T: 90, P1: { a: [0, 8], d: 1 }, B1: { m: [8, 204], e: -1 } },
-  ],
 };
 
 const PLANCHA: Ejecucion = {
@@ -467,25 +464,12 @@ const PROPIAS: Record<string, Ejecucion> = {
   },
 };
 
-// Variantes que se dibujan igual que otro ejercicio. Las que solo se parecen se marcan como genéricas.
-const REUTILIZADAS = new Set(['ej-press-banca-mancuernas', 'ej-dominada-asistida', 'ej-remo-mancuerna',
-  // Ejecuciones con otro equipo del mismo recorrido: el dibujo del principal como guía general (sin las asas ni los rodillos).
-  'ej-aperturas-posteriores-banco', 'ej-hip-thrust-smith', 'ej-hip-thrust-maquina', 'ej-hip-thrust-mancuerna',
-  'ej-peso-muerto-rumano-mancuernas', 'ej-peso-muerto-rumano-smith', 'ej-sentadilla-bulgara-smith', 'ej-press-banca-barra', 'ej-press-banca-smith']);
+// Variantes que se dibujan igual que otro ejercicio.
 PROPIAS['ej-prensa-piernas'] = PROPIAS['ej-prensa-trineo'];
-PROPIAS['ej-press-banca-mancuernas'] = PRESS_PECHO;
 PROPIAS['ej-sentadilla-goblet'] = GOBLET;
 PROPIAS['ej-sentadilla-barra'] = SENTADILLA;
 PROPIAS['ej-sentadilla-caja'] = SENTADILLA;
 PROPIAS['ej-peso-muerto-rumano'] = BISAGRA;
-PROPIAS['ej-dominada-asistida'] = JALON;
-PROPIAS['ej-remo-mancuerna'] = REMO;
-// La apertura posterior en banco inclinado es la de la máquina, con el pecho en el banco y una mancuerna en cada mano.
-PROPIAS['ej-aperturas-posteriores-banco'] = PROPIAS['ej-aperturas-posteriores'];
-for (const id of ['ej-hip-thrust-smith', 'ej-hip-thrust-maquina', 'ej-hip-thrust-mancuerna']) PROPIAS[id] = PROPIAS['ej-hip-thrust'];
-for (const id of ['ej-peso-muerto-rumano-mancuernas', 'ej-peso-muerto-rumano-smith']) PROPIAS[id] = BISAGRA;
-PROPIAS['ej-sentadilla-bulgara-smith'] = PROPIAS['ej-sentadilla-bulgara'];
-for (const id of ['ej-press-banca-barra', 'ej-press-banca-smith']) PROPIAS[id] = PRESS_PECHO;
 // Hip thrust a una pierna: el mismo recorrido que el de dos pies, con la otra pierna recogida (rodilla a 90°, muslo casi vertical).
 {
   const HT = PROPIAS['ej-hip-thrust'];
@@ -1003,7 +987,8 @@ for (const [clave, e] of Object.entries(PIERNA)) {
   if (clave.startsWith('ej-')) PROPIAS[clave] = { ...PROPIAS[clave], ...e }; else POR_NOMBRE[clave] = e as Ejecucion;
 }
 PROPIAS['ej-prensa-piernas'] = PROPIAS['ej-prensa-trineo'];
-for (const [clave, e] of Object.entries({ ...SUPERIOR, ...CORE, ...CATALOGO })) {
+for (const [clave, e] of Object.entries(CLASICOS)) PROPIAS[clave] = { ...PROPIAS[clave], ...e };
+for (const [clave, e] of Object.entries({ ...SUPERIOR, ...CORE, ...CATALOGO, ...EQUIPO })) {
   if (clave.startsWith('ej-')) PROPIAS[clave] = e; else POR_NOMBRE[clave] = e;
 }
 /**
@@ -1011,7 +996,7 @@ for (const [clave, e] of Object.entries({ ...SUPERIOR, ...CORE, ...CATALOGO })) 
  * animación de la biblioteca externa. Los demás la conservan hasta que les toque.
  */
 const REHECHOS = new Set([
-  ...Object.keys({ ...SUPERIOR, ...CORE, ...PIERNA, ...CATALOGO }).filter((c) => c.startsWith('ej-')),
+  ...Object.keys({ ...SUPERIOR, ...CORE, ...PIERNA, ...CATALOGO, ...EQUIPO, ...CLASICOS }).filter((c) => c.startsWith('ej-')),
   'ej-prensa-piernas', 'ej-crunch-polea', ...Object.keys(MOVILIDAD), 'mov-circulos-brazos', 'mov-flexor-cadera-arrodillada', 'mov-90-90-rotacion',
 ]);
 export const dibujoRehecho = (id: string): boolean => REHECHOS.has(id);
@@ -1020,18 +1005,15 @@ const sinAcentos = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g,
 // ---------- Patrones (cuando no hay dibujo propio) ----------
 
 const POR_PATRON: Record<string, Ejecucion | undefined> = {
-  'dominante de rodilla': SENTADILLA,
-  'bisagra de cadera': BISAGRA,
-  'empuje horizontal': PRESS_PECHO,
-  'empuje vertical': PRESS_VERTICAL,
-  'tracción horizontal': REMO,
-  'tracción vertical': JALON,
-  impacto: SALTO,
+  'dominante de rodilla': { ...PROPIAS['ej-sentadilla-caja'], props: undefined, fases: SENTADILLA.fases },
+  'bisagra de cadera': { ...PROPIAS['ej-peso-muerto-rumano'], props: undefined, fases: BISAGRA.fases },
+  'empuje horizontal': PROPIAS['ej-press-pecho-maquina'],
+  'empuje vertical': PROPIAS['ej-press-hombro'],
+  'tracción horizontal': PROPIAS['ej-remo-polea'],
+  'tracción vertical': PROPIAS['ej-jalon'],
+  impacto: PROPIAS['ej-salto-vertical'],
   core: PLANCHA,
 };
-
-/** Variantes que reutilizan un dibujo porque el movimiento es prácticamente el mismo. */
-const DIRECTAS = new Set(['ej-sentadilla-goblet', 'ej-sentadilla-barra', 'ej-sentadilla-caja', 'ej-peso-muerto-rumano', 'ej-prensa-piernas', 'ej-sentadilla-dividida']);
 
 /**
  * Un dibujo que sirve de guía general no lleva las indicaciones de una máquina concreta: sin rodillos marcados,
@@ -1050,7 +1032,7 @@ export function ejecucionDe(e: { id: string; patron: string; nombre?: string }):
   const porNombre = e.nombre && !e.id.startsWith('ej-propio-') ? undefined : POR_NOMBRE[sinAcentos(e.nombre ?? '')];
   if (porNombre) return porNombre;
   const propia = PROPIAS[e.id];
-  if (propia) return DIRECTAS.has(e.id) || !REUTILIZADAS.has(e.id) ? propia : comoPatron(propia);
+  if (propia) return propia;
   const patron = POR_PATRON[e.patron];
   return patron ? comoPatron(patron) : null;
 }

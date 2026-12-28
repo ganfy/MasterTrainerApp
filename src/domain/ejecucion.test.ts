@@ -8,6 +8,9 @@ import { calcular, extremosDe, mezclar, puntoDeAncla, sobreSegmento, todosLosPun
 
 const porId = new Map(ejercicios.map((e) => [e.id, e]));
 
+/** Un ejercicio que la persona crea a mano, sin dibujo conocido. */
+const ANADIDO = (patron: string) => ({ id: 'ej-propio-1', nombre: 'Máquina nueva', patron });
+
 describe('ilustraciones de ejecución', () => {
   it('todo ejercicio de la rutina tiene dibujo propio (no genérico)', () => {
     const usados = new Set(rutina.dias.flatMap((d) => d.items).filter((i) => i.tipo === 'ejercicio').map((i) => i.refId));
@@ -22,10 +25,10 @@ describe('ilustraciones de ejecución', () => {
     for (const id of IDS_CON_DIBUJO_PROPIO) expect(porId.has(id), id).toBe(true);
   });
 
-  it('un ejercicio sin dibujo propio usa el patrón y lo declara genérico', () => {
-    expect(ejecucionDe(porId.get('ej-press-hombro')!)?.generica).toBe(true);
-    expect(ejecucionDe(porId.get('ej-dominada-asistida')!)?.generica).toBe(true);
-    expect(ejecucionDe(porId.get('ej-sentadilla-goblet')!)?.generica).toBeFalsy();
+  it('todo el catálogo tiene dibujo propio; lo que la persona añade sin dibujo usa el del patrón y lo declara genérico', () => {
+    for (const e of ejercicios) expect(ejecucionDe(e)?.generica, e.id).toBeFalsy();
+    expect(ejecucionDe(ANADIDO('empuje vertical'))?.generica).toBe(true);
+    expect(ejecucionDe(ANADIDO('aislamiento'))).toBeNull();
   });
 
   it('todo el catálogo tiene dibujo', () => {
@@ -128,8 +131,8 @@ describe('ilustraciones de ejecución', () => {
   });
 
   it('un dibujo que solo sirve de guía no arrastra rodillos, numeración ni esquema de agarre de otro ejercicio', () => {
-    for (const id of ['ej-dominada-asistida', 'ej-remo-mancuerna', 'ej-press-banca-mancuernas']) {
-      const ej = ejecucionDe(porId.get(id)!)!;
+    for (const id of ['tracción vertical', 'tracción horizontal', 'empuje horizontal']) {
+      const ej = ejecucionDe(ANADIDO(id))!;
       expect(ej.generica, id).toBe(true);
       expect(ej.ajustes, id).toBeUndefined();
       expect(ej.agarre, id).toBeUndefined();

@@ -1,3 +1,4 @@
+import { sentadilla } from './dibujos/clasicos';
 import { MOVILIDAD } from './dibujos/movilidad';
 import { BASES, dibujoPropio, type Ejecucion, type Prop } from './ejecucion';
 import type { Pose, Vec } from './figura';
@@ -13,8 +14,6 @@ const m = (primarios: string[], secundarios: string[] = []) => ({ primarios, sec
 
 // ---------- Posturas base ----------
 
-/** Cuadrupedia: caderas sobre las rodillas y hombros sobre las manos. */
-const CUAD: Pose = { h: [0, 54], T: 0, c: -12, P1: { t: -90, s: 180 }, B1: { u: -90, f: -90 } };
 /** Boca arriba con las rodillas dobladas y los pies apoyados (hombros a la izquierda). */
 const SUP_RODILLAS: Pose = { h: [0, 10], T: 180, c: 0, P1: { a: [44, 8], rodilla: [26, 46] }, B1: { u: -2, f: -2 } };
 const IZQ = (u: number, f: number) => ({ u: 180 - u, f: 180 - f });
@@ -30,28 +29,6 @@ const reusar = (id: string, cambios: Partial<Ejecucion> = {}): Ejecucion | undef
 };
 
 const DIBUJOS: Record<string, () => Ejecucion | undefined> = {
-  'mov-gato-camello': () => ({
-    vista: 'lateral', fases: ['Camello: deja caer la espalda con suavidad', 'Gato: redondea la espalda empujando el suelo'],
-    poses: [{ ...CUAD, R: -28, c: 6 }, { ...CUAD, R: 36, c: -38 }],
-    musculos: m(['erectores espinales'], ['abdominales']),
-  }),
-  'mov-cuadrupedia-balanceo': () => ({
-    vista: 'lateral', fases: ['En cuadrupedia, espalda larga', 'Lleva la cadera hacia los talones sin redondear la espalda'],
-    poses: [
-      { ...CUAD, P1: { a: [-44, 8], rodilla: [0, 7] }, B1: { m: [56, 1], e: -1 } },
-      { h: [-40, 30], T: -12.5, c: -4, P1: { a: [-44, 8], rodilla: [0, 7] }, B1: { m: [56, 1], e: -1 } },
-    ],
-    guias: [{ t: 'linea', de: 'cadera', a: 'hombro', mas: 6 }],
-    musculos: m(['glúteo mayor', 'dorsal ancho'], ['erectores espinales']),
-  }),
-  'mov-postura-nino': () => ({
-    vista: 'lateral', estatico: true, fases: ['Sentada sobre los talones, brazos largos al frente y pecho hacia el suelo', 'Respira hacia las costillas'],
-    poses: [
-      { h: [-42, 22], T: -8, c: -6, P1: { a: [-44, 8], rodilla: [0, 7] }, B1: { m: [66, 2], e: -1 } },
-      { h: [-42, 22], T: -8, c: -6, P1: { a: [-44, 8], rodilla: [0, 7] }, B1: { m: [66, 2], e: -1 } },
-    ],
-    musculos: m(['dorsal ancho'], ['erectores espinales', 'glúteo mayor']),
-  }),
   'mov-bird-dog': () => reusar('ej-bird-dog'),
   'mov-dead-bug-suave': () => ({
     vista: 'lateral', fases: ['Boca arriba, caderas y rodillas a 90°, brazos al techo', 'Baja un talón hacia el suelo con la zona lumbar pegada'],
@@ -130,10 +107,10 @@ const DIBUJOS: Record<string, () => Ejecucion | undefined> = {
     };
   },
   'mov-sentadilla-aire': () => {
-    const S = BASES.SENTADILLA;
-    const brazos = { B1: { u: 0, f: 0 } };
     return {
-      ...S, titulo: 'Vista lateral', poses: [{ ...S.poses[0], ...brazos }, { ...S.poses[1], ...brazos }],
+      vista: 'lateral', titulo: 'Vista lateral', fases: ['De pie, pies al ancho de los hombros', 'Baja con los talones apoyados y sube empujando el suelo'],
+      poses: [sentadilla([-1, 97.5], 90, { u: -8, f: -4 }), sentadilla([-31, 48], 60, { u: 0, f: 6 })],
+      claves: ['Los brazos al frente ayudan a equilibrarte', 'Baja hasta donde la espalda sigue larga'],
       guias: [{ t: 'angulo', vertice: 'rodilla.0', a: 'cadera', b: 'tobillo.0' }],
       musculos: m(['cuádriceps', 'glúteo mayor'], ['aductores']),
       control: {
@@ -144,16 +121,6 @@ const DIBUJOS: Record<string, () => Ejecucion | undefined> = {
       },
     };
   },
-  'mov-sentadilla-profunda-pausa': () => ({
-    vista: 'lateral', fases: ['De pie, pies algo más abiertos que la cadera', 'Baja a la sentadilla profunda con los talones apoyados y mantén'],
-    poses: [
-      { h: [-2, 98], T: 90, P1: { a: [0, 8], d: 1 }, B1: { u: -80, f: -60 } },
-      { h: [-22, 38], T: 64, P1: { a: [0, 8], d: 1 }, B1: { u: -30, f: 50 } },
-    ],
-    guias: [{ t: 'vertical', por: 'tobillo.0', alto: 20 }],
-    musculos: m(['cuádriceps', 'glúteo mayor'], ['aductores', 'sóleo']),
-  }),
-  'mov-zancada-caminando': () => reusar('ej-zancada-atras'),
   'mov-tobillo-pared': () => ({
     vista: 'lateral', fases: ['Pie a pocos centímetros de la pared, talón apoyado', 'Lleva la rodilla hacia la pared sin levantar el talón'],
     // La pared queda a 10 cm de la punta: la rodilla llega con el tobillo flexionado unos 33°.
@@ -174,13 +141,6 @@ const DIBUJOS: Record<string, () => Ejecucion | undefined> = {
     ],
     guias: [{ t: 'linea', de: 'cadera', a: 'tobillo.0', mas: 4 }],
     musculos: m(['gemelos'], ['sóleo']),
-  }),
-  'mov-cuadriceps-de-pie': () => ({
-    vista: 'lateral', estatico: true, fases: ['De pie, sujeta el tobillo detrás llevando el talón al glúteo', 'Rodillas juntas y pelvis neutra; respira'],
-    props: [PARED(32)],
-    poses: [0, 1].map(() => ({ h: [0, 98], T: 90, P1: { t: -95, s: 95 }, P2: { a: [0, 8], d: 1 }, B1: { m: [-9, 93], e: 1 } })) as [Pose, Pose],
-    guias: [{ t: 'linea', de: 'cadera', a: 'rodilla.0', mas: 4 }],
-    musculos: m(['cuádriceps'], ['flexores de cadera']),
   }),
   'mov-balanceo-piernas': () => ({
     vista: 'lateral', fases: ['De pie, apoyada; la pierna libre atrás', 'Balancéala adelante con control, sin arquear la espalda'],
@@ -206,7 +166,6 @@ const DIBUJOS: Record<string, () => Ejecucion | undefined> = {
     ],
     musculos: m(['gemelos'], ['sóleo', 'cuádriceps']),
   }),
-  'mov-elevacion-talones': () => reusar('ej-gemelos-pie'),
   'mov-elevacion-talones-excentrica': () => reusar('ej-gemelos-unilateral', { fases: ['Sube de puntillas con las dos piernas', 'Baja despacio (unos 3 s) con una sola'] }),
   'mov-tibial-pared': () => reusar('ej-tibial'),
   'mov-caminata-lateral-banda': () => reusar('ej-caminata-banda'),
@@ -221,16 +180,6 @@ const DIBUJOS: Record<string, () => Ejecucion | undefined> = {
     poses: [0, 1].map(() => ({ s: [50, 34], T: 16.5, c: -6, P1: { a: [-88, 8], rodilla: [-44, 6] }, B1: { u: -90, f: 0 } })) as [Pose, Pose],
     guias: [{ t: 'linea', de: 'rodilla.0', a: 'hombro', mas: 6 }],
     musculos: m(['abdominales'], ['glúteo mayor', 'deltoides anterior']),
-  }),
-  'mov-dorsal-rack': () => ({
-    vista: 'lateral', fases: ['Manos en un rack a la altura de la cadera', 'Lleva la cadera atrás con los brazos estirados y deja caer el pecho'],
-    props: [PARED(80, 140)],
-    poses: [
-      { h: [-8, 94], T: 40, P1: { a: [0, 8], d: 1 }, B1: { m: [76, 98], e: -1 } },
-      { h: [-26, 88], T: 5, c: -8, P1: { a: [0, 8], d: 1 }, B1: { m: [76, 98], e: -1 } },
-    ],
-    guias: [{ t: 'linea', de: 'cadera', a: 'hombro', mas: 6 }],
-    musculos: m(['dorsal ancho'], ['redondo mayor']),
   }),
   'mov-mariposa': () => ({
     vista: 'frontal', fases: ['Sentada, plantas de los pies juntas y tronco erguido', 'Deja que las rodillas bajen con su propio peso'],
@@ -259,14 +208,6 @@ const DIBUJOS: Record<string, () => Ejecucion | undefined> = {
       claves: ['El omóplato gira hacia arriba con el brazo y vuelve con él'],
     },
     musculos: m(['deltoides'], ['trapecio superior', 'trapecio inferior', 'serrato']),
-  }),
-  'mov-retraccion-escapular-banda': () => ({
-    vista: 'frontal', fases: ['Brazos al frente sujetando la banda', 'Lleva las manos hacia la cara abriendo los codos y juntando los omóplatos'],
-    poses: [
-      { h: [0, 98], T: 90, P1: { a: [9, 8] }, P2: { a: [-9, 8] }, B1: { u: -6, f: -6, z: 0.14 }, B2: { u: 186, f: 186, z: 0.14 } },
-      { h: [0, 98], T: 90, P1: { a: [9, 8] }, P2: { a: [-9, 8] }, B1: { u: 2, f: 148 }, B2: IZQ(2, 148) },
-    ],
-    musculos: m(['romboides', 'trapecio medio'], ['deltoides posterior']),
   }),
   'mov-rotacion-externa-banda': () => reusar('ej-rotacion-externa-banda'),
 };

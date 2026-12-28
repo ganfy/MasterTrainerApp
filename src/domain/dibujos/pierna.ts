@@ -6,7 +6,7 @@ import type { Pose, Vec } from '../figura';
 // ---------- Prensa a 45°: el carro corre por una guía inclinada y la plataforma mira 20° hacia abajo ----------
 const PLACA = 20;
 /** Pies sobre la plataforma a `d` cm del punto más bajo, siguiendo la guía de 45°. */
-const enPrensa = (d: number, mas: Partial<Pose> = {}, fp = 0): Pose => {
+export const enPrensa = (d: number, mas: Partial<Pose> = {}, fp = 0): Pose => {
   const a: Vec = [44 + d * Math.SQRT1_2, 64 + d * Math.SQRT1_2];
   return { h: [0, 22], T: 135, P1: { a, d: 1, fp }, B1: { m: [-8, 26], e: 1 }, ...mas };
 };
