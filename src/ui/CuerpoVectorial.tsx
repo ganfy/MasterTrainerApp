@@ -5,22 +5,26 @@ import type { NivelMusculo } from '../domain/silueta';
 import type { GrupoCuerpo } from '../domain/cuerpo/armar';
 
 /** De lado, lo lejano va en un plano propio detrás de lo cercano; de frente, todo es un solo plano. */
-const planos = (grupos: GrupoCuerpo[], lateral: boolean): GrupoCuerpo[][] =>
-  lateral ? [grupos.filter((g) => g.lejano), grupos.filter((g) => !g.lejano)].filter((p) => p.length) : [grupos];
+const planos = (grupos: GrupoCuerpo[], lateral: boolean, tras?: (id: string) => boolean): GrupoCuerpo[][] =>
+  tras ? [grupos.filter((g) => tras(g.id)), grupos.filter((g) => !tras(g.id))].filter((p) => p.length) : lateral ? [grupos.filter((g) => g.lejano), grupos.filter((g) => !g.lejano)].filter((p) => p.length) : [grupos];
 
 /**
  * Muñeco vectorial: el cuerpo gris de la silueta y, encima, cada músculo como una pieza dibujada propia. Los músculos
  * que trabajan se tiñen de rojo y su intensidad sigue la variable CSS `--esfuerzo` del contenedor.
  */
-export function CuerpoVectorial({ e, musculos = {}, espalda = false, agarra = false }: { e: Esqueleto; musculos?: Record<string, NivelMusculo>; espalda?: boolean; agarra?: boolean }) {
-  const grupos = armarCuerpo(e, musculos, espalda, agarra);
+export function CuerpoVectorial({ e, musculos = {}, espalda = false, agarra = false, tras }: {
+  e: Esqueleto; musculos?: Record<string, NivelMusculo>; espalda?: boolean; agarra?: boolean;
+  /** Grupos que quedan más lejos que el resto (los antebrazos van aparte como `antebrazo0` y `antebrazo1`). */
+  tras?: (id: string) => boolean;
+}) {
+  const grupos = armarCuerpo(e, musculos, espalda, agarra, !!tras);
   const id = useId().replace(/:/g, '');
   return (
     <g className="cu" style={{ '--cu-grad': `url(#cu${id})` } as CSSProperties}>
       <defs>
         <radialGradient id={`cu${id}`} cx="38%" cy="32%" r="85%"><stop offset="0" stopColor="#f7c3bc" /><stop offset="1" stopColor="#e48a84" /></radialGradient>
       </defs>
-      {planos(grupos, e.vista === 'lateral').map((plano, i) => (
+      {planos(grupos, e.vista === 'lateral', tras).map((plano, i) => (
         <g key={i} className="cu-plano">
           {/* Piel: un solo contorno para todo el plano. Primero los trazos de cada forma (cuerpo y músculos, para que rodee también lo que sobresale)
               y encima sus rellenos, que tapan los trazos interiores: donde dos formas se superponen (cuello y hombros, por ejemplo) la silueta se funde. */}

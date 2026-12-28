@@ -16,6 +16,7 @@ describe('esquema del agarre', () => {
         expect(html).toContain('tus manos');
         expect(html).toContain('tus hombros');
         expect(html).toContain(ANCHO_FRASE[ancho]);
+        expect(html).toMatch(new RegExp(`aria-current="true"[^]*?<strong>${{ prono: 'Prono', supino: 'Supino', neutro: 'Neutro' }[orientacion]}</strong>`));
         expect(html).toContain(PALMA_FRASE[orientacion].split(':')[1].trim().split(';')[0]);
       }
     }
@@ -38,7 +39,8 @@ describe('esquema del agarre', () => {
     expect(c.brazos[0].agarre[2]).toBeGreaterThan(c.torso.centro[2] + 30);
     const html = renderToStaticMarkup(<EsquemaAgarre g={{ orientacion: 'prono', ancho: 'ancho', con: 'barra', texto: '' }} ejercicioId="ej-jalon" enfoque="prono-ancho" />);
     expect(html).not.toMatch(/NaN|Infinity/);
-    expect(html).toContain('<image');
+    expect(html).toContain('mn-una');
+    expect(html).not.toContain('<image');
   });
 
   it('los agarres del catálogo no se contradicen: el ancho del dibujo y el del texto coinciden', () => {

@@ -56,7 +56,9 @@ export interface Agarre {
   /** Prono: nudillos arriba. Supino: nudillos abajo (palmas hacia ti). Neutro: palmas enfrentadas. */
   orientacion: 'prono' | 'supino' | 'neutro';
   ancho: 'estrecho' | 'hombros' | 'ancho';
-  con: 'barra' | 'asas' | 'cuerda' | 'mancuernas' | 'triangulo';
+  con: 'barra' | 'asas' | 'cuerda' | 'mancuernas' | 'triangulo' | 'banda' | 'suelo';
+  /** Se trabaja con una sola mano: no hay ancho que comparar. */
+  una?: boolean;
   texto: string;
 }
 
@@ -986,6 +988,15 @@ PROPIAS['ej-prensa-piernas'] = PROPIAS['ej-prensa-trineo'];
 for (const [clave, e] of Object.entries({ ...SUPERIOR, ...CORE })) {
   if (clave.startsWith('ej-')) PROPIAS[clave] = e; else POR_NOMBRE[clave] = e;
 }
+/**
+ * Ejercicios y movilidades con el dibujo ya rehecho: enseñan el movimiento por sí solos, así que la hoja no carga además la
+ * animación de la biblioteca externa. Los demás la conservan hasta que les toque.
+ */
+const REHECHOS = new Set([
+  ...Object.keys({ ...SUPERIOR, ...CORE, ...PIERNA }).filter((c) => c.startsWith('ej-')),
+  'ej-prensa-piernas', 'ej-crunch-polea', 'mov-circulos-brazos', 'mov-flexor-cadera-arrodillada', 'mov-90-90-rotacion',
+]);
+export const dibujoRehecho = (id: string): boolean => REHECHOS.has(id);
 const sinAcentos = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 // ---------- Patrones (cuando no hay dibujo propio) ----------

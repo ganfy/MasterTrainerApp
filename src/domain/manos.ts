@@ -1,0 +1,186 @@
+import type { Vec } from './figura';
+
+/**
+ * La mano que agarra, dibujada de cerca y tal como la ves desde tus ojos. En cm, mano DERECHA, con la muñeca en el origen y
+ * los dedos hacia arriba (y crece hacia arriba); la izquierda es su espejo. Hay tres dibujos, uno por agarre, porque lo que
+ * se ve de la mano es distinto:
+ * - prono: el dorso, con los nudillos; el pulgar pasa por debajo de la barra;
+ * - supino: la palma tapada por los dedos doblados, con sus uñas; el pulgar cierra por encima;
+ * - neutro: el canto del pulgar; el asa se ve de punta, entre el pulgar y el índice.
+ */
+export type Orientacion = 'prono' | 'supino' | 'neutro';
+export type CapaMano = {
+  t: 'piel' | 'musculo' | 'tendon' | 'linea' | 'pliegue' | 'una' | 'sombra' | 'funde';
+  d: string;
+  /** Detrás de lo que se agarra. */
+  detras?: boolean;
+};
+
+const n2 = (n: number) => Math.round(n * 100) / 100;
+const xy = (v: Vec) => `${n2(v[0])},${n2(-v[1])}`;
+
+/** Curva suave que pasa por los puntos (Catmull-Rom). */
+function curva(p: Vec[], cerrada = false): string {
+  const n = p.length, q = (i: number): Vec => (cerrada ? p[(i + n) % n] : p[Math.min(n - 1, Math.max(0, i))]);
+  let d = `M${xy(p[0])}`;
+  for (let i = 0; i < (cerrada ? n : n - 1); i++) {
+    const [a, b, c, e] = [q(i - 1), q(i), q(i + 1), q(i + 2)];
+    d += `C${xy([b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6])} ${xy([c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6])} ${xy(c)}`;
+  }
+  return cerrada ? `${d}Z` : d;
+}
+
+/** Dedo: una línea central con su grosor en cada punto y las dos puntas redondeadas. */
+function dedo(centro: Vec[], r: number[]): Vec[] {
+  const izq: Vec[] = [], der: Vec[] = [];
+  const n = centro.length;
+  const dirDe = (i: number): Vec => {
+    const a = centro[Math.max(0, i - 1)], b = centro[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+  };
+  centro.forEach((c, i) => {
+    const [dx, dy] = dirDe(i);
+    izq.push([c[0] - dy * r[i], c[1] + dx * r[i]]);
+    der.push([c[0] + dy * r[i], c[1] - dx * r[i]]);
+  });
+  const punta = (i: number, s: 1 | -1): Vec[] => {
+    const [dx, dy] = dirDe(i), c = centro[i], k = r[i];
+    return [-0.7, 0, 0.7].map((g): Vec => { const co = Math.cos(g) * s, se = Math.sin(g) * s; return [c[0] + k * (dx * co + dy * se), c[1] + k * (dy * co - dx * se)]; });
+  };
+  return [...izq, ...punta(n - 1, 1), ...der.reverse(), ...punta(0, -1)];
+}
+
+const elipse = (c: Vec, a: number, b: number, g = 0): string => {
+  const r = (g * Math.PI) / 180;
+  return curva(Array.from({ length: 10 }, (_, i): Vec => {
+    const t = (i * 2 * Math.PI) / 10, x = a * Math.cos(t), y = b * Math.sin(t);
+    return [c[0] + x * Math.cos(r) - y * Math.sin(r), c[1] + x * Math.sin(r) + y * Math.cos(r)];
+  }), true);
+};
+
+/** Altura del centro de lo que se agarra, por encima de la muñeca. */
+export const EJE_AGARRE = { prono: 8.9, supino: 8.6, neutro: 7.7 } as const;
+/** Hasta dónde se dibuja el antebrazo por debajo de la muñeca. */
+const FONDO = -13;
+
+function prono(): CapaMano[] {
+  // Nudillos (índice, medio, anular, meñique) y hasta dónde asoma cada dedo antes de doblarse al otro lado de la barra.
+  const nud: Vec[] = [[-3.1, 8.3], [-1.05, 8.9], [1, 8.6], [2.95, 7.7]];
+  const fin: Vec[] = [[-3.25, 11.2], [-1.1, 11.9], [1.1, 11.6], [3.15, 10.4]];
+  const g = [1.08, 1.12, 1.06, 0.94];
+  const capas: CapaMano[] = [
+    { t: 'piel', detras: true, d: curva(dedo([[-1.9, 2.8], [-4.1, 4.9], [-4.75, 7.2], [-3.9, 9.6]], [1.3, 1.3, 1.15, 1]), true) },
+    { t: 'piel', d: curva([[-3.9, FONDO], [-3.7, -8], [-2.95, -2.6], [-2.75, 0], [-3.25, 1.8], [-4.35, 4.1], [-4.5, 5.6], [-4.05, 7.2], [-3.9, 8.6], [-2.4, 9.6], [-1, 9.9], [1.2, 9.6], [3, 8.8], [3.95, 7.7], [3.85, 5], [3.05, 1.9], [2.75, 0], [3, -2.6], [3.9, -8], [4.1, FONDO]], true) },
+    // Extensores del antebrazo: vientres que acaban en tendón antes de la muñeca.
+    { t: 'musculo', d: curva([[-3.7, FONDO], [-3.4, -8.5], [-2.5, -4.6], [-1.9, -3.4], [-1.7, -5], [-1.75, -9], [-1.6, FONDO]], true) },
+    { t: 'musculo', d: curva([[-1.4, FONDO], [-1.5, -8.6], [-0.9, -4.4], [0, -3], [0.9, -4.4], [1.35, -8.6], [1.4, FONDO]], true) },
+    { t: 'musculo', d: curva([[1.7, FONDO], [1.65, -8.6], [1.8, -4.8], [2.2, -3.4], [2.75, -5], [3.55, -8.6], [3.85, FONDO]], true) },
+    // Primer interóseo, entre el pulgar y el índice.
+    { t: 'musculo', d: curva([[-2.75, 2.2], [-3.9, 4.3], [-3.9, 6.2], [-3.3, 7.4], [-2.75, 6], [-2.4, 3.8]], true) },
+  ];
+  const haz: Vec[] = [[-0.75, 0.4], [-0.25, 0.4], [0.3, 0.4], [0.8, 0.3]];
+  nud.forEach((k, i) => capas.push({ t: 'tendon', d: curva([[haz[i][0] * 0.9, -3.6], haz[i], [(haz[i][0] + k[0]) / 2, 4.6], [k[0], k[1] - 0.4]]) }));
+  capas.push({ t: 'tendon', d: curva([[2, -3.4], [2.25, 0.2], [2.35, 1.6]]) }, { t: 'tendon', d: curva([[-1.9, -3.6], [-2.05, 0], [-1.9, 1.5]]) });
+  // El retináculo, la correa que sujeta los tendones en la muñeca.
+  capas.push({ t: 'pliegue', d: curva([[-2.75, 0.5], [0, 0.95], [2.75, 0.5]]) }, { t: 'pliegue', d: curva([[-2.75, -0.5], [0, -0.1], [2.75, -0.5]]) });
+  for (const i of [3, 0, 2, 1]) {
+    capas.push({ t: 'piel', d: curva(dedo([nud[i], [(nud[i][0] + fin[i][0]) / 2, (nud[i][1] + fin[i][1]) / 2], fin[i]], [g[i], g[i] * 1.02, g[i] * 0.9]), true) });
+    capas.push({ t: 'sombra', d: elipse([nud[i][0], nud[i][1] - 0.05], g[i] * 0.72, g[i] * 0.6) });
+    capas.push({ t: 'linea', d: curva([[fin[i][0] - g[i] * 0.55, fin[i][1] + 0.1], [fin[i][0], fin[i][1] + 0.32], [fin[i][0] + g[i] * 0.55, fin[i][1] + 0.1]]) });
+    capas.push({ t: 'linea', d: curva([[fin[i][0] - g[i] * 0.45, fin[i][1] - 0.3], [fin[i][0], fin[i][1] - 0.1], [fin[i][0] + g[i] * 0.45, fin[i][1] - 0.3]]) });
+  }
+  return capas;
+}
+
+function supino(): CapaMano[] {
+  // De la palma se ve la base; los dedos vuelven por delante de la barra. El pulgar queda a la derecha.
+  const nudillo: Vec[] = [[3.15, 10.9], [1.05, 11.5], [-1.05, 11.2], [-3.05, 10.1]];
+  const punta: Vec[] = [[2.5, 6], [0.75, 5.6], [-1.05, 5.5], [-2.75, 5.5]];
+  const g = [1.06, 1.1, 1.05, 0.93];
+  const capas: CapaMano[] = [
+    { t: 'piel', detras: true, d: curva([[4.1, FONDO], [3.9, -8], [3, -2.6], [2.75, 0], [3.5, 1.4], [4.7, 3.6], [4.9, 5.6], [4.2, 7.4], [3.9, 9], [0, 9.6], [-3.6, 8.8], [-4.1, 7], [-4, 4], [-3.3, 1.4], [-2.75, 0], [-3, -2.6], [-3.9, -8], [-4.1, FONDO]], true) },
+    { t: 'musculo', detras: true, d: curva([[3.8, FONDO], [3.5, -8.4], [2.5, -4.2], [1.9, -3], [1.55, -5], [1.6, -9], [1.5, FONDO]], true) },
+    { t: 'musculo', detras: true, d: curva([[1.2, FONDO], [1.25, -8.4], [0.8, -4.6], [0.1, -3.2], [-0.6, -4.6], [-1.2, -8.4], [-1.3, FONDO]], true) },
+    { t: 'musculo', detras: true, d: curva([[-1.6, FONDO], [-1.55, -8.4], [-1.7, -4.8], [-2.1, -3.2], [-2.7, -5], [-3.5, -8.4], [-3.8, FONDO]], true) },
+    // Eminencia del meñique; la del pulgar va con el pulgar, al final.
+    { t: 'musculo', detras: true, d: curva([[-1.2, 0.9], [-2.6, 0.8], [-3.55, 2.8], [-3.6, 5.4], [-2.6, 6.3], [-1.7, 4.6], [-1, 2.6]], true) },
+    // Palmar largo y flexores de la muñeca.
+    { t: 'tendon', detras: true, d: curva([[0.1, -3.4], [0.05, 0], [0, 2.6]]) },
+    { t: 'tendon', detras: true, d: curva([[1.6, -3.2], [1.5, 0.2], [1.5, 1]]) },
+    { t: 'tendon', detras: true, d: curva([[-2, -3.2], [-2, 0.2], [-1.9, 1]]) },
+    { t: 'pliegue', detras: true, d: curva([[-2.75, 0.1], [0, 0.45], [2.75, 0.1]]) },
+    { t: 'pliegue', detras: true, d: curva([[-2.85, -0.7], [0, -0.4], [2.85, -0.7]]) },
+  ];
+  for (const i of [3, 2, 1, 0]) {
+    const a = nudillo[i], b = punta[i], m = (k: number): Vec => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    capas.push({ t: 'piel', d: curva(dedo([a, m(0.3), m(0.62), b], [g[i] * 0.98, g[i], g[i] * 0.95, g[i] * 0.82]), true) });
+    capas.push({ t: 'linea', d: curva([[m(0.6)[0] - g[i] * 0.55, m(0.6)[1]], [m(0.6)[0], m(0.6)[1] - 0.2], [m(0.6)[0] + g[i] * 0.55, m(0.6)[1]]]) });
+    capas.push({ t: 'linea', d: curva([[m(0.55)[0] - g[i] * 0.45, m(0.55)[1] + 0.12], [m(0.55)[0], m(0.55)[1] - 0.05], [m(0.55)[0] + g[i] * 0.45, m(0.55)[1] + 0.12]]) });
+    capas.push({ t: 'sombra', d: elipse([a[0], a[1] - 0.15], g[i] * 0.62, g[i] * 0.5) });
+    if (i > 1) capas.push({ t: 'una', d: elipse([b[0], b[1] + 0.05], g[i] * 0.52, g[i] * 0.62, 4) });
+  }
+  // El pulgar cierra por encima del índice y el medio; su base es la eminencia de la palma, que tapa la unión.
+  capas.push(
+    { t: 'piel', d: curva(dedo([[2.75, 1.9], [4.35, 3.7], [4.9, 5.7], [4.3, 7.2], [2.6, 7.5], [0.9, 7]], [0.95, 1.2, 1.22, 1.2, 1.12, 0.92]), true) },
+    { t: 'funde', d: elipse([2.75, 2], 0.95, 1.5, -40) },
+    { t: 'musculo', d: curva([[1, 0.95], [2.6, 0.95], [3.75, 2.2], [4.55, 3.9], [4.5, 5.1], [3.7, 5.2], [2.3, 4.7], [1.1, 3.2]], true) },
+  );
+  capas.push({ t: 'linea', d: curva([[3.5, 8.1], [3.2, 7.4], [3.4, 6.6]]) }, { t: 'linea', d: curva([[3.85, 8], [3.55, 7.35], [3.75, 6.5]]) });
+  capas.push({ t: 'una', d: elipse([1.15, 7.2], 0.86, 0.56, 14) });
+  return capas;
+}
+
+function neutro(): CapaMano[] {
+  // Desde arriba: el dorso a la derecha, los dedos dan la vuelta por delante y el pulgar cierra por la izquierda.
+  return [
+    // El dedo medio asoma por debajo del índice.
+    { t: 'piel', detras: true, d: curva(dedo([[2.45, 8.4], [1.6, 11.4], [-0.6, 12.5], [-3, 11.2], [-3.4, 8.8]], [1.1, 1.12, 1.05, 1, 0.9]), true) },
+    { t: 'piel', detras: true, d: curva([[-3.3, FONDO], [-3.1, -8], [-2.3, -2.6], [-2.1, 0], [-2.2, 1.4], [-2.1, 3], [-2.2, 5], [-1.4, 6.2], [0, 6], [1, 7], [1.4, 8.6], [2.9, 9], [3.6, 7.6], [3.4, 4.6], [2.7, 1.8], [2.3, 0], [2.5, -2.6], [3.3, -8], [3.5, FONDO]], true) },
+    // Braquiorradial y extensores del pulgar: el canto del antebrazo que mira hacia ti.
+    { t: 'musculo', detras: true, d: curva([[-2.9, FONDO], [-2.7, -8.4], [-1.7, -4], [-1, -3], [-0.7, -5], [-0.5, -9], [-0.6, FONDO]], true) },
+    { t: 'musculo', detras: true, d: curva([[-0.3, FONDO], [-0.2, -8.4], [0.1, -4.4], [0.7, -2.8], [1.3, -4.6], [1.8, -8.6], [1.7, FONDO]], true) },
+    { t: 'musculo', detras: true, d: curva([[2, FONDO], [2.05, -8.4], [1.9, -4.6], [2.2, -3.6], [2.7, -6], [3.2, FONDO]], true) },
+    // Primer interóseo: el músculo entre el pulgar y el índice.
+    { t: 'musculo', detras: true, d: curva([[0.6, 1.7], [1.9, 2.6], [2.8, 5.2], [2.6, 7.4], [1.5, 6.8], [0.3, 5], [-0.2, 3.2]], true) },
+    { t: 'tendon', detras: true, d: curva([[-0.9, -3.4], [-0.95, -1], [-0.9, 0.3]]) },
+    { t: 'tendon', detras: true, d: curva([[0.2, -3], [0.12, -1], [0.1, 0.3]]) },
+    { t: 'tendon', detras: true, d: curva([[1.5, -3.8], [1.6, 0.4], [2.6, 4], [3, 7]]) },
+    { t: 'pliegue', d: curva([[-2.05, 0.3], [0, 0.65], [2.25, 0.3]]) },
+    // Índice: nudillo, vuelta por delante del asa y yema hacia la palma.
+    { t: 'piel', d: curva(dedo([[2.7, 7.4], [2.5, 9.6], [0.8, 11], [-1.4, 10.8], [-2.8, 9.4], [-2.9, 8]], [1.18, 1.14, 1.08, 1.02, 0.96, 0.84]), true) },
+    { t: 'sombra', d: elipse([2.65, 7.6], 0.75, 0.75) },
+    { t: 'linea', d: curva([[1.55, 11.45], [1.2, 10.8], [1.1, 10]]) }, { t: 'linea', d: curva([[1.15, 11.6], [0.8, 10.95], [0.75, 10.1]]) },
+    { t: 'linea', d: curva([[-1.9, 11.4], [-1.7, 10.7], [-1.2, 10]]) },
+    // Pulgar, por encima de todo, con la uña mirando hacia ti.
+    { t: 'piel', d: curva(dedo([[-1, 1.2], [-2.05, 3.8], [-3.2, 6.4], [-3, 8.9], [-1.7, 10.6]], [1.25, 1.35, 1.2, 1.12, 0.92]), true) },
+    { t: 'funde', d: curva([[-1.98, 0.2], [-1.5, -0.6], [-0.2, -0.4], [0.75, 0.4], [0.62, 1.7], [0, 2.4], [-1, 2.5], [-2.05, 1.5]], true) },
+    { t: 'tendon', d: curva([[-0.95, -1.4], [-0.95, 0.4], [-1.5, 2.6], [-2.7, 5], [-3.2, 6.6]]) }, { t: 'tendon', d: curva([[0.12, -1.4], [0.1, 0.3], [-0.4, 1.9], [-1.7, 4]]) },
+    { t: 'linea', d: curva([[-4.1, 7.3], [-3.2, 7.45], [-2.3, 7.1]]) }, { t: 'linea', d: curva([[-4.05, 6.9], [-3.2, 7.05], [-2.35, 6.7]]) },
+    { t: 'una', d: elipse([-2.05, 10.05], 0.62, 0.92, -36) },
+  ];
+}
+
+/** La palma apoyada: el dorso, con los dedos estirados y algo separados. */
+function apoyada(): CapaMano[] {
+  const nud: Vec[] = [[-2.9, 8.4], [-0.95, 9], [1.05, 8.7], [2.9, 7.7]];
+  const fin: Vec[] = [[-4.3, 15.4], [-1.25, 17.1], [1.75, 16.2], [4.7, 13.1]];
+  const g = [1.02, 1.05, 1, 0.88];
+  const base = prono();
+  const capas: CapaMano[] = [
+    { t: 'piel', d: curva(dedo([[-1.6, 2.4], [-3.9, 4.5], [-5.6, 6.7], [-6.9, 9.2]], [1.4, 1.35, 1.12, 0.92]), true) },
+    { t: 'una', d: elipse([-6.75, 9], 0.55, 0.8, 28) },
+    ...base.filter((c) => !c.detras).slice(0, 5),
+  ];
+  nud.forEach((k, i) => {
+    const m = (t: number): Vec => [k[0] + (fin[i][0] - k[0]) * t, k[1] + (fin[i][1] - k[1]) * t];
+    const l = Math.hypot(fin[i][0] - k[0], fin[i][1] - k[1]), n: Vec = [(fin[i][1] - k[1]) / l, -(fin[i][0] - k[0]) / l];
+    const pliegue = (t: number, w: number): CapaMano => { const c = m(t); return { t: 'linea', d: curva([[c[0] - n[0] * g[i] * w, c[1] - n[1] * g[i] * w], [c[0] - n[1] * 0.18, c[1] + n[0] * 0.18], [c[0] + n[0] * g[i] * w, c[1] + n[1] * g[i] * w]]) }; };
+    capas.push({ t: 'piel', d: curva(dedo([m(-0.05), m(0.3), m(0.55), m(0.78), m(1)], [g[i], g[i] * 0.95, g[i], g[i] * 0.9, g[i] * 0.78]), true) });
+    capas.push({ t: 'funde', d: elipse([k[0], k[1] - 0.75], g[i] * 0.92, 0.85) }, { t: 'sombra', d: elipse(k, g[i] * 0.66, g[i] * 0.55) });
+    capas.push(pliegue(0.53, 0.55), pliegue(0.58, 0.55), pliegue(0.8, 0.45));
+    capas.push({ t: 'una', d: elipse(m(0.96), g[i] * 0.5, g[i] * 0.72, (Math.atan2(n[1], n[0]) * 180) / Math.PI) });
+  });
+  return [...capas, ...base.filter((c) => c.t === 'tendon' || c.t === 'pliegue')];
+}
+
+export const MANO_AGARRE: Record<Orientacion | 'apoyada', CapaMano[]> = { prono: prono(), supino: supino(), neutro: neutro(), apoyada: apoyada() };

@@ -374,12 +374,12 @@ export const GRUPOS_ENFOQUE: GrupoEnfoques[] = [
       {
         id: 'cadera', nombre: 'Codo hacia la cadera', corto: 'A la cadera', como: ['Palma hacia el cuerpo.', 'El codo pasa rozando el costado hacia la cadera.'],
         efecto: 'Más dorsal.', primarios: ['dorsal ancho'], secundarios: ['romboides', 'bíceps', 'redondo mayor'],
-        agarre: { orientacion: 'neutro', ancho: 'estrecho', con: 'mancuernas', texto: 'Palma hacia el cuerpo.' },
+        agarre: { orientacion: 'neutro', ancho: 'estrecho', con: 'mancuernas', una: true, texto: 'Palma hacia el cuerpo.' },
       },
       {
         id: 'abierto', nombre: 'Codo abierto', corto: 'Abierto', como: ['Palma hacia atrás (hacia los pies).', 'El codo sale hacia fuera, a unos 70–80° del tronco.'],
         efecto: 'Más deltoides posterior, trapecio medio y romboides.', primarios: ['deltoides posterior', 'trapecio medio'], secundarios: ['romboides', 'dorsal ancho'],
-        agarre: { orientacion: 'prono', ancho: 'estrecho', con: 'mancuernas', texto: 'Nudillos hacia fuera, palma hacia los pies.' },
+        agarre: { orientacion: 'prono', ancho: 'estrecho', con: 'mancuernas', una: true, texto: 'Nudillos hacia fuera, palma hacia los pies.' },
         efectos: ['retraccion-escapular'],
       },
     ],
@@ -411,9 +411,9 @@ export const GRUPOS_ENFOQUE: GrupoEnfoques[] = [
   g({
     id: 'enf-flexiones', titulo: 'Posición de las manos', ejercicioIds: ['ej-flexiones', 'ej-flexiones-inclinadas', 'ej-flexiones-rodillas'], escena: 'flexiones', base: 'hombros', nota: NOTA_GENERAL,
     enfoques: [
-      { id: 'hombros', nombre: 'Algo más anchas que los hombros', corto: 'Normal', como: ['Manos bajo los hombros o un poco más abiertas, dedos al frente.', 'Codos a ~45° del tronco.'], efecto: 'Pectoral y tríceps.', primarios: ['pectoral mayor', 'tríceps'], secundarios: ['deltoides anterior'], agarre: { orientacion: 'prono', ancho: 'hombros', con: 'barra', texto: 'Palmas apoyadas, dedos al frente.' } },
-      { id: 'anchas', nombre: 'Manos anchas', corto: 'Anchas', como: ['Manos a 1,5 veces el ancho de los hombros, dedos algo hacia fuera.'], efecto: 'Más pectoral, menos tríceps; recorrido más corto.', primarios: ['pectoral mayor'], secundarios: ['deltoides anterior', 'tríceps'], agarre: { orientacion: 'prono', ancho: 'ancho', con: 'barra', texto: 'Palmas apoyadas, dedos algo hacia fuera.' }, condiciones: { hombro: { tipo: 'precaucion', texto: 'Los codos tienden a abrirse en T.' } }, },
-      { id: 'estrechas', nombre: 'Manos juntas (diamante)', corto: 'Estrechas', como: ['Manos juntas bajo el pecho.', 'Codos pegados al cuerpo.'], efecto: 'Más tríceps.', primarios: ['tríceps'], secundarios: ['pectoral mayor', 'deltoides anterior'], agarre: { orientacion: 'prono', ancho: 'estrecho', con: 'barra', texto: 'Palmas juntas bajo el pecho.' }, condiciones: { hiperlaxitud: { tipo: 'precaucion', texto: 'No bloquees los codos arriba.' } }, },
+      { id: 'hombros', nombre: 'Algo más anchas que los hombros', corto: 'Normal', como: ['Manos bajo los hombros o un poco más abiertas, dedos al frente.', 'Codos a ~45° del tronco.'], efecto: 'Pectoral y tríceps.', primarios: ['pectoral mayor', 'tríceps'], secundarios: ['deltoides anterior'], agarre: { orientacion: 'prono', ancho: 'hombros', con: 'suelo', texto: 'Palmas apoyadas, dedos al frente.' } },
+      { id: 'anchas', nombre: 'Manos anchas', corto: 'Anchas', como: ['Manos a 1,5 veces el ancho de los hombros, dedos algo hacia fuera.'], efecto: 'Más pectoral, menos tríceps; recorrido más corto.', primarios: ['pectoral mayor'], secundarios: ['deltoides anterior', 'tríceps'], agarre: { orientacion: 'prono', ancho: 'ancho', con: 'suelo', texto: 'Palmas apoyadas, dedos algo hacia fuera.' }, condiciones: { hombro: { tipo: 'precaucion', texto: 'Los codos tienden a abrirse en T.' } }, },
+      { id: 'estrechas', nombre: 'Manos juntas (diamante)', corto: 'Estrechas', como: ['Manos juntas bajo el pecho.', 'Codos pegados al cuerpo.'], efecto: 'Más tríceps.', primarios: ['tríceps'], secundarios: ['pectoral mayor', 'deltoides anterior'], agarre: { orientacion: 'prono', ancho: 'estrecho', con: 'suelo', texto: 'Palmas juntas bajo el pecho.' }, condiciones: { hiperlaxitud: { tipo: 'precaucion', texto: 'No bloquees los codos arriba.' } }, },
     ],
   }),
   g({

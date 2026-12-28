@@ -3,7 +3,7 @@ import { ESCENAS_SUP, type EscenaSupId } from './escenasSup';
 import type { Camara, Cuadro } from './primeraPersona';
 import { MUSCULOS_PP, TOLERANCIA_RODILLA, dibujar, type Capa, type Guia, type Rotulo } from './primeraPersona';
 import type { NivelMusculo } from './silueta';
-import { MUSCULOS_SUP, camaraPlana, dibujarSup, type Medida } from './superior3d';
+import { MUSCULOS_SUP, camaraPlana, dibujarSup, type CuadroSup, type Medida } from './superior3d';
 
 /** De frente o de espaldas: el plano donde mejor se ve el camino de los codos en cada ejercicio. */
 const LADO_PLANO: Record<EscenaSupId, 1 | -1> = {
@@ -30,7 +30,7 @@ export interface Vista3D {
   enfoques: string[];
   /** Músculos que la vista sabe dibujar (el resto se remite al mapa). */
   visibles: string[];
-  dibujar: (k: number, o: OpcionesCuadro, resaltados: Record<string, NivelMusculo>) => { capas: Capa[]; guias: Guia[]; rotulos: Rotulo[]; medidas: Medida[] };
+  dibujar: (k: number, o: OpcionesCuadro, resaltados: Record<string, NivelMusculo>) => { capas: Capa[]; guias: Guia[]; rotulos: Rotulo[]; medidas: Medida[]; /** Tren superior: la escena ya encuadrada, para dibujar el cuerpo. */ cuadro?: CuadroSup };
 }
 
 const NOMBRE_RODILLA = { 0: 'Rodilla derecha', 1: 'Rodilla izquierda' } as const;
@@ -87,12 +87,13 @@ const superiores = Object.values(ESCENAS_SUP).map((e): Vista3D => ({
   id: e.id, tipo: 'agarre', visibles: MUSCULOS_SUP,
   titulo: `${TITULO_PLANO[LADO_PLANO[e.id]]}: ${e.titulo.split(': ')[1] ?? e.titulo}`,
   fases: e.fases, queVer: e.queVer, errores: e.errores, enfoques: e.enfoques,
-  dibujar: (k, o, r) => {
+  dibujar: (k, o) => {
     // Vista plana (2D) con un encuadre fijo para todo el recorrido.
     const clave = `${e.id}|${o.enfoque}|${o.error}|${o.ejercicioId}`;
     let cam = camaras.get(clave);
     if (!cam) { cam = camaraPlana([e.cuadro(0, o), e.cuadro(1, o)], LADO_PLANO[e.id]); camaras.set(clave, cam); }
-    return dibujarSup({ ...e.cuadro(k, o), camara: cam }, r);
+    const cuadro: CuadroSup = { ...e.cuadro(k, o), camara: cam };
+    return { ...dibujarSup(cuadro), cuadro };
   },
 }));
 

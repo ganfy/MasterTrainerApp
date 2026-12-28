@@ -125,15 +125,16 @@ function forma(T: Transformacion, pts: readonly PuntoArte[], abierta: boolean, a
  * El cuerpo vectorial: para cada grupo de la silueta (en su orden de dibujo), su cuerpo gris y las piezas dibujadas
  * de cada músculo, llevadas a la pose del esqueleto. `resaltados` marca los músculos que trabajan.
  */
-export function armarCuerpo(e: Esqueleto, resaltados: Record<string, NivelMusculo> = {}, espalda = false, agarra = false): GrupoCuerpo[] {
+export function armarCuerpo(e: Esqueleto, resaltados: Record<string, NivelMusculo> = {}, espalda = false, agarra = false, antebrazosAparte = false): GrupoCuerpo[] {
   const rig = armarRig(e);
   const base = silueta(e, {}, espalda, agarra).grupos;
   const frontal = e.vista === 'frontal';
   const arte: Pieza[] = frontal ? (espalda ? DORSAL : FRONTAL) : LATERAL;
-  return base.map((g: GrupoBase): GrupoCuerpo => {
+  return base.flatMap((g: GrupoBase): GrupoCuerpo[] => {
     const huesos = huesoDeGrupo(g.id);
     const lado: 0 | 1 = g.id.endsWith('1') ? 1 : 0;
     const piezas: FormaCuerpo[] = [];
+    const deAntebrazo: FormaCuerpo[] = [];
     for (const pz of arte) {
       if (!huesos.includes(primero(pz.h))) continue;
       const lados: Array<0 | 1> = pz.sim && frontal ? [0, 1] : [lado];
@@ -144,14 +145,21 @@ export function armarCuerpo(e: Esqueleto, resaltados: Record<string, NivelMuscul
           const c = pz.sis === 'cm' ? ([q[0], q[1]] as Vec) : tileACm(hueso, rig.vista, q[0], q[1]);
           return espejo ? [-c[0], c[1]] : c;
         };
-        piezas.push({
+        (antebrazosAparte && (hueso === 'antebrazo' || hueso === 'mano') ? deAntebrazo : piezas).push({
           id: `${pz.id}${l}`, t: pz.t, d: forma(transformar(rig, pz.h, l), pz.p, (pz.t === 'l' || pz.t === 'r') && !!pz.abierta, aCm),
           ...(pz.m ? { m: pz.m, nivel: nivelDe(resaltados, pz.m) } : {}), ...(pz.profundo ? { profundo: true } : {}),
         });
       }
     }
-    (g.detalles ?? []).forEach((d, k) => piezas.push({ id: `mano-${k}`, t: 'r', d }));
-    return { id: g.id, lejano: g.lejano, base: g.formas, lineasBase: g.lineas, piezas };
+    const aparte = antebrazosAparte && g.id.startsWith('brazo');
+    (g.detalles ?? []).forEach((d, k) => (aparte ? deAntebrazo : piezas).push({ id: `mano-${k}`, t: 'r', d }));
+    if (!aparte) return [{ id: g.id, lejano: g.lejano, base: g.formas, lineasBase: g.lineas, piezas }];
+    // Formas del brazo, en el orden de la silueta: hombro, brazo, antebrazo, codo y mano.
+    const [hombro, brazo, antebrazo, codo, ...mano] = g.formas;
+    return [
+      { id: g.id, lejano: g.lejano, base: [hombro, brazo, codo], lineasBase: g.lineas, piezas },
+      { id: `antebrazo${lado}`, lejano: g.lejano, base: [antebrazo, codo, ...mano], lineasBase: [], piezas: deAntebrazo },
+    ];
   });
 }
 

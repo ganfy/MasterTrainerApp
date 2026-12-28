@@ -65,6 +65,8 @@ function caja(pts: Vec[], margen: number, proporcion?: number): Caja {
 
 export interface VistaAncho {
   dibujo: DibujoSup;
+  /** El cuadro con la cámara desde la que se mira. */
+  cuadro: CuadroSup;
   caja: Caja;
   /** Líneas de los hombros (paralelas al tronco), corchetes de manos y hombros y dónde van sus rótulos (en pantalla, y hacia arriba). */
   lineasHombro: Array<[Vec, Vec]>;
@@ -133,5 +135,5 @@ export function vistaAncho(c: CuadroSup): VistaAncho {
   ];
   // Que quepan las manos con lo que sostienen (sin la barra entera ni los cables).
   for (const b of manosR) for (const d of [-14, 14]) pts.push(P(sum(b.agarre, esc(derechaDe(t), d))));
-  return { dibujo, caja: caja(pts, 10, 1), lineasHombro, corcheteManos, corcheteHombros, rotuloManos, rotuloHombros };
+  return { dibujo, cuadro: sinRuido, caja: caja(pts, 10, 1), lineasHombro, corcheteManos, corcheteHombros, rotuloManos, rotuloHombros };
 }

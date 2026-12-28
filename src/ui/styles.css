@@ -665,9 +665,11 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 
 /* ---------- Esquema del agarre: cuerpo 3D en lienzo claro, como las figuras ---------- */
 .agarre { margin: 0; display: grid; gap: .45rem; }
-.ag-paneles { display: grid; grid-template-columns: 1.35fr 1fr; gap: .4rem; }
+.ag-paneles { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+.ag-paneles.una { grid-template-columns: minmax(0, 24rem); justify-content: center; }
+@media (max-width: 30rem) { .ag-paneles { grid-template-columns: 1fr; } }
 .ag-panel { display: grid; gap: .2rem; align-content: start; background: linear-gradient(#f7f8fa, #eceff3); border: 1px solid #d9dde3; border-radius: 12px; padding: .35rem .35rem .3rem; }
-.ag-panel svg { width: 100%; height: auto; aspect-ratio: 1; display: block; }
+.ag-panel svg { width: 100%; height: auto; display: block; }
 .ag-titulo { margin: 0; color: #5f6874; font: 700 .66rem var(--cuerpo); letter-spacing: .08em; text-transform: uppercase; }
 .ag-ves { margin: 0; text-align: center; color: #9a5f0a; font: 600 .78rem var(--cuerpo); }
 .ag-panel .sil-borde { stroke-width: calc(2.1px * var(--ag-trazo, 1)); }
@@ -691,7 +693,32 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .pz-musculos .sil-musculo.principal { fill: #d11f2a; fill-opacity: calc(.45 + .5 * var(--esfuerzo, 1)); }
 .pz-musculos .sil-musculo.secundario { fill: #d11f2a; fill-opacity: calc(.2 + .25 * var(--esfuerzo, 1)); stroke: none; }
 .pz-musculos .sil-musculo.lejano { fill-opacity: calc(.2 + .3 * var(--esfuerzo, 1)); }
-.ag-mano-img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; display: block; }
+.tres-agarres { list-style: none; margin: .4rem 0 .5rem; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+.tres-agarres li { display: grid; justify-items: center; gap: .05rem; padding: .3rem .2rem .35rem; border: 1px solid #d9dde3; border-radius: 12px; background: #f7f8fa; color: #5f6874; font-size: .74rem; text-align: center; }
+.tres-agarres li svg { width: min(100%, 5.6rem); height: auto; opacity: .62; }
+.tres-agarres li strong { font-size: .82rem; }
+.tres-agarres li.on { border: 2px solid #c27a10; background: #fff8ec; color: #7a4b08; }
+.tres-agarres li.on svg { opacity: 1; }
+.manos { width: 100%; height: auto; display: block; }
+.mn-piel { fill: var(--mn-piel, #f7e4de); stroke: #6d5f68; stroke-width: .2; stroke-linejoin: round; }
+.mn-funde { fill: #f7e4dd; stroke: none; }
+.mn-musculo { fill: var(--mn-musculo, #eba9a3); stroke: #fbeeea; stroke-width: .12; stroke-linejoin: round; }
+.mn-tendon { fill: none; stroke: #fffaf5; stroke-width: .42; stroke-linecap: round; filter: drop-shadow(0 0 .05px #a98f86); }
+.mn-linea { fill: none; stroke: #b08f8a; stroke-width: .13; stroke-linecap: round; }
+.mn-pliegue { fill: none; stroke: #b9a7c4; stroke-width: .16; stroke-linecap: round; stroke-opacity: .7; }
+.mn-una { fill: #fffafa; stroke: #c39a94; stroke-width: .13; }
+.mn-sombra { fill: #fff; fill-opacity: .5; stroke: #d7b3ab; stroke-width: .1; }
+.mn-barra { fill: var(--mn-barra, #5b6573); stroke: #2f3641; stroke-width: .18; }
+.mn-brillo { fill: none; stroke: #c4ccd6; stroke-width: .28; stroke-linecap: round; stroke-opacity: .75; }
+.mn-pesa { fill: #4c5564; stroke: #2f3641; stroke-width: .25; stroke-linejoin: round; }
+.mn-placa { fill: none; stroke: #7d8796; stroke-width: 1.7; stroke-linecap: round; }
+.mn-aro { fill: none; stroke: #5b6573; stroke-width: .8; }
+.mn-cable { stroke: #6c7480; stroke-width: .5; stroke-dasharray: 1.1 .8; }
+.mn-cuerda { fill: none; stroke: #b59668; stroke-width: 2.1; stroke-linecap: round; }
+.mn-banda { fill: #3f9c8f; stroke: #236d63; stroke-width: .2; }
+.mn-suelo { fill: #dfe4ea; stroke: #c3cad3; stroke-width: .3; }
+.mn-nudo { fill: #c8a977; stroke: #8b6f45; stroke-width: .2; }
+.mn-trenza { fill: none; stroke: #8b6f45; stroke-width: .16; }
 .pp-lamina { margin: 0; display: grid; gap: .3rem; }
 .pp-lamina img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--linea); display: block; }
 .pp-lamina figcaption { font-size: .82rem; color: var(--suave); }

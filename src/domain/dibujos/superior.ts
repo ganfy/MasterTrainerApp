@@ -155,6 +155,7 @@ export const SUPERIOR: Record<string, Ejecucion> = {
       { ...DE_PIE_F, B1: { m: [39, 124], codo: [20, 127], re: 0.8 }, B2: { u: -100, f: -92 } },
     ],
     media: { ...DE_PIE_F, B1: { m: [21, 117], codo: [20, 127], re: 0.4 }, B2: { u: -100, f: -92 } },
+    agarre: { orientacion: 'neutro', ancho: 'estrecho', con: 'banda', una: true, texto: 'Pulgar hacia arriba y muñeca recta, en línea con el antebrazo. Con mancuerna, el mismo agarre.' },
     guias: [{ t: 'vertical', por: 'codo.0', alto: 14 }],
     claves: ['El codo no se separa del costado: puedes sujetar ahí una toalla doblada', 'Muñeca recta: gira el hombro, no la mano', 'Poco peso y vuelta lenta'],
     ajustes: [
@@ -175,6 +176,7 @@ export const SUPERIOR: Record<string, Ejecucion> = {
     vista: 'frontal', titulo: 'Vista posterior: escápulas', espalda: true,
     fases: ['Brazos estirados: los omóplatos suben con ellos', 'Sin doblar los codos, baja los omóplatos: el cuerpo sube unos centímetros'],
     props: [{ t: 'linea', de: [-62, 232], a: [62, 232], ancho: 3.6, rol: 'estructura' }, { t: 'banco', x: [-24, 24], h: 38 }, { t: 'agarre', oculto: true }],
+    agarre: { orientacion: 'prono', ancho: 'hombros', con: 'barra', texto: 'Algo más abiertas que los hombros, con el pulgar rodeando la barra.' },
     poses: [colgadaAtras(108.6, 3), colgadaAtras(114.4, -2.8)],
     claves: ['Los codos no se doblan: solo se mueven los omóplatos', 'Las orejas se alejan de los hombros', 'Los pies ayudan todo lo que haga falta'],
     control: {

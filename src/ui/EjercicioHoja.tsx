@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo } from 'react';
 import { db } from '../db/db';
 import { clavesDeEjercicio, clavesDeMovilidad } from '../domain/claves';
-import { ejecucionDe, type Agarre, type Ejecucion } from '../domain/ejecucion';
+import { dibujoRehecho, ejecucionDe, type Agarre, type Ejecucion } from '../domain/ejecucion';
 import { ejecucionDeMovilidad } from '../domain/ejecucionPrehab';
 import { AYUDA_CATEGORIA, ETIQUETA_CATEGORIA, categoriaDe } from '../domain/prehab';
 import { guiasDe } from '../domain/tecnica';
@@ -92,6 +92,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
   const guias = guiasDe(ejercicio.id);
   const claves = clavesDeEjercicio(ejercicio.id);
   const biblio = bibliotecaDe(ejercicio.id);
+  const conGif = biblio && !dibujoRehecho(ejercicio.id);
   const rx = ejercicioRXDe(ejercicio.id, ejercicio.nombre);
   const escena = escenaDe(grupo, ejercicio.id);
   const clavesTecnica = guias.flatMap((g) => g.claves);
@@ -101,7 +102,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
       id: 'como', titulo: 'Cómo',
       contenido: (
         <>
-          {biblio && <AnimacionBiblioteca e={biblio} nombre={ejercicio.nombre} />}
+          {conGif && <AnimacionBiblioteca e={biblio} nombre={ejercicio.nombre} />}
           {ej ? (
             <>
               <EjecucionAnimada
@@ -191,6 +192,7 @@ export function MovilidadHoja({ movilidad, onCerrar }: { movilidad: Movilidad; o
   const ej = ejecucionDeMovilidad(movilidad.id);
   const claves = clavesDeMovilidad(movilidad.id);
   const biblio = bibliotecaDe(movilidad.id);
+  const conGif = biblio && !dibujoRehecho(movilidad.id);
   const rx = ejercicioRXDe(movilidad.id);
   return (
     <Hoja titulo={movilidad.nombre} onCerrar={onCerrar}>
@@ -198,10 +200,10 @@ export function MovilidadHoja({ movilidad, onCerrar }: { movilidad: Movilidad; o
       <p className="suave">{AYUDA_CATEGORIA[categoria]}</p>
       {lectura && <AvisoMovilidad movilidad={movilidad} categoria={categoria} semaforos={lectura.semaforos} zonas={lectura.zonas} />}
       {(ej || biblio) && <h3>Cómo se hace</h3>}
-      {biblio && <AnimacionBiblioteca e={biblio} nombre={movilidad.nombre} />}
+      {conGif && <AnimacionBiblioteca e={biblio} nombre={movilidad.nombre} />}
       {ej ? (
         <>
-          {biblio && <h4 className="subtitulo-fig">Alineación y músculos</h4>}
+          {conGif && <h4 className="subtitulo-fig">Alineación y músculos</h4>}
           <EjecucionAnimada key={movilidad.id} ejecucion={ej} zonas={movilidad.zonasQueTrabaja} titulo={`Cómo se hace ${movilidad.nombre}`} />
           <p className="suave">
             {ej.generica ? 'Dibujo del movimiento general: los detalles pueden variar. ' : ''}

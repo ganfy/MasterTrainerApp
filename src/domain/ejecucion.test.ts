@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import ejercicios from '../seed/ejercicios.json';
 import rutina from '../seed/rutina.json';
-import { IDS_CON_DIBUJO_PROPIO, SIN_DIBUJO, ejecucionDe } from './ejecucion';
+import { IDS_CON_DIBUJO_PROPIO, SIN_DIBUJO, dibujoRehecho, ejecucionDe } from './ejecucion';
+import { ejecucionDeMovilidad } from './ejecucionPrehab';
 import { calcular, extremosDe, mezclar, puntoDeAncla, sobreSegmento, todosLosPuntos } from './figura';
 
 const porId = new Map(ejercicios.map((e) => [e.id, e]));
@@ -187,6 +188,21 @@ describe('ilustraciones de ejecución', () => {
       if (ej.control) vueltas(ej.control.poses[0], ej.control.poses[1], 'control', fuera);
       const raros = LANZA_BRAZOS.has(e.id) ? fuera.filter((f) => !/\.B[12]\.[uf]:/.test(f)) : fuera;
       expect(raros, e.id).toEqual([]);
+    }
+  });
+});
+
+describe('dibujos rehechos', () => {
+  it('solo se deja de enlazar la animación externa cuando hay dibujo propio, no genérico', () => {
+    for (const x of ejercicios as Array<{ id: string; patron: string }>) {
+      if (!dibujoRehecho(x.id)) continue;
+      const e = ejecucionDe(x);
+      expect(e, x.id).toBeDefined();
+      expect(e!.generica, x.id).toBeFalsy();
+    }
+    for (const id of ['mov-circulos-brazos', 'mov-flexor-cadera-arrodillada', 'mov-90-90-rotacion']) {
+      expect(dibujoRehecho(id)).toBe(true);
+      expect(ejecucionDeMovilidad(id), id).toBeDefined();
     }
   });
 });
