@@ -39,7 +39,7 @@ const HOMBRO: EstructuraRX[] = [
 ];
 
 /** De espaldas: los hombros suben hacia las orejas al tirar. */
-const encogidos = (b: Base, bien: [Pose, Pose], mal: [Pose, Pose], marco: ErrorRX['marco']): ErrorRX => ({
+export const encogidos = (b: Base, bien: [Pose, Pose], mal: [Pose, Pose], marco: ErrorRX['marco']): ErrorRX => ({
   ...comun(b), vista: 'frontal', espalda: true, id: 'encogidos', corto: 'Hombros encogidos', titulo: 'Hombro', region: 'hombro', tipo: 'cuida', zona: 'cuello',
   senal: ['cuello', 'hombro.0', 'codo.0'], marco, estructuras: HOMBRO,
   estados: [

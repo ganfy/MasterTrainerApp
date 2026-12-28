@@ -196,7 +196,7 @@ function Demostracion({ test, zonas }: { test: Test; zonas: string[] }) {
         Dibujo de referencia{ej ? ` («${ej.nombre}»)` : ''}{ejecucion.generica ? ', genérico del patrón' : ''}: sigue el procedimiento escrito.
       </figcaption>
     </figure>
-    {errores.length > 0 && <><h3>Cuándo deja de contar, con rayos X</h3><ErroresComparados lista={errores} /></>}
+    {errores.length > 0 && <><h3>Cuándo deja de contar{errores.some((x) => x.region) ? ', con rayos X' : ''}</h3><ErroresComparados lista={errores} /></>}
     </>
   );
 }

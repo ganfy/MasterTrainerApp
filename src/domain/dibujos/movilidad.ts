@@ -10,7 +10,7 @@ const libro = (mano: Vec, codo: Vec, R: number, c: number, re: number): Pose => 
   h: [0, 82], T: 180, R, Rc: 0.75, c, P1: { t: 84, s: -6, fp: 20 }, P2: { t: 90, s: 0, fp: 20 },
   B1: { m: mano, codo, re }, B2: { u: 90, f: 90, re: -1 },
 });
-const paredF = (u: Vec, mano: Vec, es: number, re: number): Pose => ({
+export const paredF = (u: Vec, mano: Vec, es: number, re: number): Pose => ({
   h: [0, 98], T: 90, P1: { a: [10, 8], d: 1 }, P2: { a: [-10, 8], d: -1 },
   B1: { codo: u, m: mano, es, re }, B2: { codo: [-u[0], u[1]], m: [-mano[0], mano[1]], es, re },
 });

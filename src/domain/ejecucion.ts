@@ -1048,7 +1048,7 @@ function comoPatron(e: Ejecucion): Ejecucion {
  */
 export const SIN_DIBUJO = new Set([
   // core: el patrón es la plancha frontal
-  'ej-plancha-lateral', 'ej-pallof', 'ej-plancha-copenhague',
+  'ej-pallof',
   'ej-paseo-granjero', 'ej-lenador-polea',
   // bisagra de cadera: el patrón es de pie con la barra
   'ej-hiperextension',

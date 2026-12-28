@@ -46,6 +46,23 @@ const paso = (adelante: boolean): Pose => {
 };
 const maletaF = (P2: Pose['P1']): Pose => ({ h: [3, 97], T: 90, P1: { a: [10, 8], rodilla: [11, 52] }, P2, B1: { u: -80, f: -86 }, B2: { u: -124, f: -112 } });
 
+/**
+ * De lado sobre el antebrazo, vista de frente: `cad`, altura de la cadera. Los pies (o la rodilla, con `rod`) no se mueven;
+ * la pierna y el brazo de arriba son los «0».
+ */
+export const deLado = (cad: number, mas: Partial<Pose> = {}): Pose => {
+  const H: [number, number] = [-54, 48], h: [number, number] = [0, cad], T = (Math.atan2(H[1] - cad, H[0]) * 180) / Math.PI, pie: [number, number] = [88, 13];
+  const n = Math.hypot(pie[0], pie[1] - cad), ux = pie[0] / n, uy = (pie[1] - cad) / n;
+  const en = (d: number, sube: number): [number, number] => [ux * d, cad + uy * d + sube];
+  return {
+    h, T, P1: { a: en(n, 6), rodilla: en(46, 6) }, P2: { a: en(n, -5), rodilla: en(46, -5) },
+    B1: { m: [-4, cad + 15], codo: [-30, cad + 34], es: -1 }, B2: { codo: [-58, 4], m: [-46, 3], es: -1 }, ...mas,
+  };
+};
+/** Copenhague corta: el muslo de arriba, cerca de la rodilla, en el banco; la otra pierna cuelga suelta. */
+export const copenhague = (cad: number, mas: Partial<Pose> = {}): Pose => deLado(cad, { P1: { a: [84, 51], rodilla: [45, 51] }, P2: { a: [70, 12], rodilla: [38, cad * 0.5 + 4] }, ...mas });
+export const COPENHAGUE_PROPS: Prop[] = [{ t: 'banco', x: [34, 96], h: 44 }];
+
 export const CORE: Record<string, Ejecucion> = {
   'dragon flag con rodillas dobladas': {
     vista: 'lateral', titulo: 'Vista lateral',
@@ -112,5 +129,23 @@ export const CORE: Record<string, Ejecucion> = {
       claves: ['Hombros y pelvis nivelados', 'No te inclines hacia el peso ni al lado contrario'],
     },
     musculos: { primarios: ['oblicuos', 'antebrazo'], secundarios: ['glúteo medio', 'trapecio superior', 'abdominales'] },
+  },
+  'ej-plancha-lateral': {
+    vista: 'frontal', titulo: 'De lado, vista de frente',
+    fases: ['De lado, antebrazo bajo el hombro y pies uno sobre otro', 'Sube la cadera hasta que el cuerpo quede en línea y aguanta'],
+    props: [{ t: 'colchoneta', x: [-90, 112] }],
+    poses: [deLado(17), deLado(34)],
+    guias: [{ t: 'linea', de: 'cadera', a: 'hombro', mas: 6 }],
+    claves: ['Codo justo debajo del hombro', 'El pecho mira al frente: el cuerpo no se gira', 'La cadera de abajo no cae'],
+    musculos: { primarios: ['oblicuos', 'glúteo medio'], secundarios: ['abdominales', 'deltoides medio'] },
+  },
+  'ej-plancha-copenhague': {
+    vista: 'frontal', titulo: 'De lado, vista de frente (versión corta)',
+    fases: ['De lado, rodilla de arriba apoyada en el banco y la otra pierna suelta', 'Aprieta el muslo contra el banco y sube la cadera hasta la línea'],
+    props: COPENHAGUE_PROPS,
+    poses: [copenhague(20), copenhague(43)],
+    guias: [{ t: 'linea', de: 'cadera', a: 'hombro', mas: 6 }],
+    claves: ['El apoyo va por encima de la rodilla, nunca en la espinilla', 'Codo debajo del hombro', 'Para si molesta la cara interna de la rodilla'],
+    musculos: { primarios: ['aductores'], secundarios: ['oblicuos', 'abdominales'] },
   },
 };

@@ -88,6 +88,11 @@ const enUna = (t: number, s: number, u: number): Pose => ({ h: [0, 97.5], T: 90,
 /** De frente: la pelvis, nivelada o caída hacia el lado libre. */
 export const enUnaFrente = (h: Vec, rod: Vec, libre: { a: Vec; rodilla: Vec }, T = 90, b = 0): Pose => ({ h, T, P1: { a: [9, 8], rodilla: rod }, P2: libre, B1: { u: -52 + b, f: -66 + b }, B2: { u: -128 - b, f: -114 - b } });
 
+/** Sentadilla a una pierna hasta rozar un cajón, de lado; `k`, de 0 a 1. */
+export const unaAlCajon = (k: number, mas: Partial<Pose> = {}): Pose => ({
+  h: [-1 - 34 * k, 97.5 - 41 * k], T: 90 - 30 * k, R: 3, Rc: 0.5, pv: 0, c: -6 * k, P1: { a: [0, 8], d: 1 }, P2: { t: -66 + 68 * k - 18 * k * k, s: -118 + 158 * k - 76 * k * k, fp: 6 }, B1: { u: -88 + 72 * k, f: -80 + 80 * k }, ...mas,
+});
+
 export const PIERNA: Record<string, Partial<Ejecucion>> = {
   'ej-prensa-trineo': {
     fases: ['Baja hasta donde la pelvis siga pegada al asiento', 'Empuja con todo el pie hasta casi estirar, sin bloquear las rodillas'],
@@ -245,6 +250,19 @@ export const PIERNA: Record<string, Partial<Ejecucion>> = {
       poses: [enUnaFrente([0, 98], [9, 53], { a: [-9, 8], rodilla: [-9, 53] }, 90, -24), enUnaFrente([4, 97], [10, 52], { a: [-7, 36], rodilla: [-8, 64] })],
       guias: [{ t: 'linea', de: 'rodilla.0', a: 'tobillo.0', mas: 8 }, { t: 'nivel', de: 'cadera.1', a: 'cadera.0' }],
       claves: ['Las dos caderas a la misma altura', 'Rodilla en la línea del pie'],
+    },
+  },
+  'ej-sentadilla-una-pierna-caja': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['De pie sobre una pierna, delante de un cajón o banco alto', 'Siéntate hacia atrás hasta rozarlo y sube sin tomar impulso'],
+    props: [{ t: 'cajon', x: [-66, -22], h: 45 }],
+    poses: [unaAlCajon(0), unaAlCajon(1)], media: unaAlCajon(0.5),
+    claves: ['Rozas el cajón, no te dejas caer', 'Rodilla hacia el segundo dedo', 'Cuanto más alto el cajón, más fácil'],
+    control: {
+      titulo: 'De frente: rodilla y pelvis', vista: 'frontal',
+      poses: [enUnaFrente([2, 97], [9, 53], { a: [-8, 20], rodilla: [-9, 58] }, 90, -8), enUnaFrente([4, 62], [13, 49], { a: [-8, 22], rodilla: [-10, 52] }, 90, 30)],
+      guias: [{ t: 'linea', de: 'rodilla.0', a: 'tobillo.0', mas: 8 }, { t: 'nivel', de: 'cadera.1', a: 'cadera.0' }],
+      claves: ['La pelvis no cae del lado libre', 'La rodilla baja encima del pie'],
     },
   },
 };
