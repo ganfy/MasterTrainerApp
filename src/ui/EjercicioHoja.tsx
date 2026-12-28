@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo } from 'react';
 import { db } from '../db/db';
 import { clavesDeEjercicio, clavesDeMovilidad } from '../domain/claves';
-import { dibujoRehecho, ejecucionDe, type Agarre, type Ejecucion } from '../domain/ejecucion';
+import { conQueSeAgarra, dibujoRehecho, ejecucionDe, type Agarre, type Ejecucion } from '../domain/ejecucion';
 import { ejecucionDeMovilidad } from '../domain/ejecucionPrehab';
 import { AYUDA_CATEGORIA, ETIQUETA_CATEGORIA, categoriaDe } from '../domain/prehab';
 import { guiasDe } from '../domain/tecnica';
@@ -58,8 +58,7 @@ export function LeyendaFigura({ ajustes = false }: { ajustes?: boolean }) {
 const HABLA_DE_AGARRE = /agarre|prono|supino|neutro|palmas?\b|nudillos/i;
 function conAgarre(e: Ejecucion, nombre: string, agarre: Agarre): Ejecucion {
   const ajustes = e.ajustes?.map((a) => (HABLA_DE_AGARRE.test(a.texto) ? { ...a, texto: `Las manos, con agarre ${nombre.charAt(0).toLowerCase()}${nombre.slice(1)}: mira el paso «Agarra».` } : a));
-  // Se conserva con qué se agarra en este ejercicio (asas de la máquina, barra…); cambian la orientación y el ancho.
-  return { ...e, ajustes, agarre: e.agarre ? { ...agarre, con: e.agarre.con } : e.agarre };
+  return { ...e, ajustes, agarre: e.agarre ? { ...agarre, con: conQueSeAgarra(e.agarre, agarre) } : e.agarre };
 }
 
 /** Ejercicios cuyo dibujo lateral cambia con la colocación. */

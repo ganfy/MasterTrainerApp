@@ -51,6 +51,16 @@ export interface Ajuste {
   d: Vec;
 }
 
+/**
+ * Con qué se agarra al elegir otro agarre. Se conserva lo del ejercicio (las asas de la máquina, las mancuernas…), salvo que
+ * no permita ese agarre: una barra recta no se coge en neutro, ni un triángulo o una cuerda en prono o supino.
+ */
+export function conQueSeAgarra(propio: Agarre, elegido: Agarre): Agarre['con'] {
+  const neutro = elegido.orientacion === 'neutro';
+  const imposible = propio.con === 'barra' ? neutro : propio.con === 'triangulo' || propio.con === 'cuerda' ? !neutro : false;
+  return imposible || elegido.con === 'cuerda' || elegido.con === 'suelo' ? elegido.con : propio.con;
+}
+
 /** Cómo van las manos sobre lo que se agarra. */
 export interface Agarre {
   /** Prono: nudillos arriba. Supino: nudillos abajo (palmas hacia ti). Neutro: palmas enfrentadas. */

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import ejercicios from '../seed/ejercicios.json';
 import rutina from '../seed/rutina.json';
-import { IDS_CON_DIBUJO_PROPIO, SIN_DIBUJO, dibujoRehecho, ejecucionDe } from './ejecucion';
+import { IDS_CON_DIBUJO_PROPIO, SIN_DIBUJO, conQueSeAgarra, dibujoRehecho, ejecucionDe } from './ejecucion';
+import { grupoEnfoquesDe } from './enfoques';
 import { ejecucionDeMovilidad } from './ejecucionPrehab';
 import { calcular, extremosDe, mezclar, puntoDeAncla, sobreSegmento, todosLosPuntos } from './figura';
 
@@ -188,6 +189,19 @@ describe('ilustraciones de ejecución', () => {
       if (ej.control) vueltas(ej.control.poses[0], ej.control.poses[1], 'control', fuera);
       const raros = LANZA_BRAZOS.has(e.id) ? fuera.filter((f) => !/\.B[12]\.[uf]:/.test(f)) : fuera;
       expect(raros, e.id).toEqual([]);
+    }
+  });
+});
+
+describe('agarre elegido', () => {
+  it('nunca pinta una barra recta en neutro ni un triángulo o una cuerda en prono o supino', () => {
+    for (const x of ejercicios as Array<{ id: string; patron: string }>) {
+      const propio = ejecucionDe(x)?.agarre;
+      for (const enf of propio ? grupoEnfoquesDe(x.id)?.enfoques ?? [] : []) {
+        if (!enf.agarre) continue;
+        const con = conQueSeAgarra(propio!, enf.agarre), neutro = enf.agarre.orientacion === 'neutro';
+        expect(neutro ? con !== 'barra' : con !== 'triangulo' && con !== 'cuerda', `${x.id}/${enf.id}: ${con}`).toBe(true);
+      }
     }
   });
 });
