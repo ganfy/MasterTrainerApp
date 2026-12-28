@@ -21,6 +21,8 @@ export interface Pierna {
   rodilla?: Vec;
   /** Altura del talón sobre el suelo (cm): el pie pivota sobre la punta. Solo con `a`. */
   ta?: number;
+  /** Altura de lo que pisa la base de los dedos (un escalón): el pie pivota ahí y el talón puede quedar por debajo. Solo de lado, con `a`. */
+  sobre?: number;
   /** Altura de la punta sobre el suelo (cm): el pie pivota sobre el talón (elevación de puntas). Solo con `a`. */
   pu?: number;
   /**
@@ -154,6 +156,8 @@ export interface Esqueleto {
   pelvis?: number;
   /** Altura del talón (cm) de cada pierna, cuando el pie pivota sobre la punta. */
   taloneAltura: number[];
+  /** Altura de lo que pisa la base de los dedos, si no es el suelo. */
+  sobre?: Array<number | undefined>;
   /** Altura de la punta (cm) de cada pierna, cuando el pie pivota sobre el talón. */
   puntaAltura?: number[];
   /** Flexión plantar pedida para cada pie (grados), cuando no está plano en el suelo. */
@@ -252,6 +256,7 @@ export function calcular(pose: Pose, vista: Vista): Esqueleto {
     columna: columnaDe(cadera, hombro, curva, frontal ? 0.5 : pose.Rc ?? 0.5),
     pelvis: frontal ? 0 : pose.pv ?? 0,
     taloneAltura: [pose.P1.ta ?? 0, p2.ta ?? 0],
+    sobre: [pose.P1.sobre, p2.sobre],
     puntaAltura: [pose.P1.pu ?? 0, p2.pu ?? 0],
     flexionPlantar: [pose.P1.fp, p2.fp],
   };
@@ -318,11 +323,13 @@ export function pie(e: Esqueleto, i: number): { talon: Vec; punta: Vec; bola: Ve
     return { talon: en(-PIE.talon), bola: en(PIE.bola), punta: en(PIE.punta) };
   };
   const ta = e.taloneAltura[i] ?? 0;
-  if (ta > 0) {
+  const sobre = e.sobre?.[i];
+  if (ta > 0 || sobre !== undefined) {
     // De puntillas: el pie se dobla por la base de los dedos, que siguen planos en el suelo. La altura del tobillo dice cuánto.
     const l = Math.hypot(PIE.bola, PIE.alto);
     const base = Math.atan2(PIE.alto, PIE.bola);
-    const giro = Math.max(0, Math.asin(Math.min(1, tob[1] / l)) - base);
+    const libre = Math.asin(Math.min(1, (tob[1] - (sobre ?? 0)) / l)) - base;
+    const giro = sobre === undefined ? Math.max(0, libre) : Math.max(-0.4, libre);
     const r = rigido((-Math.min(giro, rad(58)) * 180) / Math.PI);
     return { ...r, punta: [r.bola[0] + PIE.punta - PIE.bola, r.bola[1]] };
   }

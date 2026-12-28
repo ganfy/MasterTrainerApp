@@ -1,4 +1,6 @@
+import { erroresRXDe } from '../domain/erroresRX';
 import { testRXDe } from '../domain/testsRX';
+import { ErroresComparados } from './ErroresComparados';
 import { DemostracionRX } from './RayosX';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState } from 'react';
@@ -184,14 +186,18 @@ function Demostracion({ test, zonas }: { test: Test; zonas: string[] }) {
   }, [test.demoId, ej]);
   const rx = testRXDe(test.id);
   if (rx) return <DemostracionRX t={rx} />;
-  if (!ejecucion) return null;
+  const errores = erroresRXDe(test.id);
+  if (!ejecucion) return errores.length ? <ErroresComparados lista={errores} /> : null;
   return (
+    <>
     <figure className="demo-test">
       <EjecucionAnimada ejecucion={ejecucion} zonas={zonas} titulo={`Demostración: ${test.nombre}`} conColocacion={false} />
       <figcaption className="suave">
         Dibujo de referencia{ej ? ` («${ej.nombre}»)` : ''}{ejecucion.generica ? ', genérico del patrón' : ''}: sigue el procedimiento escrito.
       </figcaption>
     </figure>
+    {errores.length > 0 && <><h3>Cuándo deja de contar, con rayos X</h3><ErroresComparados lista={errores} /></>}
+    </>
   );
 }
 

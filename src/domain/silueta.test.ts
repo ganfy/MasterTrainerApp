@@ -64,7 +64,8 @@ describe('prehab con dibujo', () => {
       const ej = ejecucionDeMovilidad(id);
       expect(ej, id).not.toBeNull();
       comprobar(id, ej!, [...(ej!.musculos?.primarios ?? []), ...(ej!.musculos?.secundarios ?? [])]);
-      expect(ej!.musculos?.primarios.length ?? 0, `${id}: sin músculos`).toBeGreaterThan(0);
+      // Los músculos del arco del pie no están en el mapa del cuerpo: se ven en sus rayos X.
+      if (id !== 'mov-pie-corto') expect(ej!.musculos?.primarios.length ?? 0, `${id}: sin músculos`).toBeGreaterThan(0);
     }
   });
   it('las entradas de articulaciones pequeñas no inventan un dibujo', () => {

@@ -27,6 +27,12 @@ const JALON_PROPS: Prop[] = [
   { t: 'agarre' },
 ];
 
+/** De rodillas junto al banco, con el antebrazo apoyado: solo se mueve la mano. */
+const munecaEnBanco = (mu: number): Pose => ({
+  h: [-22, 34], T: 62, R: 12, Rc: 0.6, c: -6, P1: { a: [-29, 8], rodilla: [15, 7] }, P2: { a: [-31, 8], rodilla: [13, 7] },
+  B1: { codo: [20, 60], m: [46, 56], mu }, B2: { codo: [16, 60], m: [30, 55] },
+});
+
 export const SUPERIOR: Record<string, Ejecucion> = {
   'ej-jalon': {
     vista: 'lateral', titulo: 'Vista lateral',
@@ -231,5 +237,20 @@ export const SUPERIOR: Record<string, Ejecucion> = {
       ],
       claves: ['Pies en el banco para descargar peso', 'El pecho se abre un poco, sin arquear la lumbar'],
     },
+  },
+  'ej-extension-muneca': {
+    vista: 'lateral', titulo: 'De cerca', cerca: [[4, 28], [76, 86]],
+    fases: ['Antebrazo apoyado, palma hacia abajo: la mano cuelga fuera del banco', 'Sube los nudillos sin despegar el antebrazo y baja en 3 segundos'],
+    props: [{ t: 'banco', x: [12, 45], h: 50 }, { t: 'mancuerna', hueca: true, i: 0, r: 3.6 }],
+    poses: [munecaEnBanco(-62), munecaEnBanco(38)],
+    media: munecaEnBanco(-8),
+    claves: ['Solo se mueve la muñeca', 'Peso ligero: la bajada lenta es lo que cuenta', 'Los nudillos suben rectos, sin irse hacia el pulgar ni hacia el meñique'],
+    control: {
+      titulo: 'Colocación', vista: 'lateral',
+      props: [{ t: 'banco', x: [12, 45], h: 50 }, { t: 'mancuerna', hueca: true, i: 0, r: 3.6 }],
+      poses: [munecaEnBanco(-62), munecaEnBanco(38)],
+      claves: ['La muñeca queda justo fuera del borde', 'También vale con el antebrazo sobre tu muslo'],
+    },
+    agarre: { orientacion: 'prono', ancho: 'hombros', con: 'mancuernas', una: true, texto: 'Palma hacia abajo, mango en el centro de la mano.' },
   },
 };

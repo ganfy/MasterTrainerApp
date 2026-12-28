@@ -26,6 +26,21 @@ const sentadaMaquina = (z: number): Pose => ({
   B1: { m: [25, 62], codo: [30, 82] }, B2: { m: [-25, 62], codo: [-30, 82] },
 });
 
+/** Borde del escalón, para subir el talón. */
+export const ALTO_ESCALON = 18;
+/** De pie sobre la base de los dedos: `g`, grados que sube el talón; `rod`, cuánto se dobla la rodilla. */
+export const enPuntas = (g: number, rod = 0, T = 88): Pose => {
+  const a = (g * Math.PI) / 180, tob: Vec = [12 - 12 * Math.cos(a) + 8 * Math.sin(a), ALTO_ESCALON + 12 * Math.sin(a) + 8 * Math.cos(a)];
+  const t = -90 + rod * 0.5, s = -90 - rod * 0.5, q = (x: number) => (x * Math.PI) / 180;
+  const h: Vec = [tob[0] - 44 * Math.cos(q(s)) - 46 * Math.cos(q(t)), tob[1] - 44 * Math.sin(q(s)) - 46 * Math.sin(q(t))];
+  return { h, T, pv: 0, P1: { a: tob, d: 1, ta: 0, sobre: ALTO_ESCALON }, P2: { t: -84 + rod * 0.3, s: -152, fp: 24 }, B1: { m: [35, 128 + (h[1] - 116) * 0.4], e: -1 }, B2: { u: -92, f: -84 } };
+};
+
+/** Boca arriba con un pie apoyado en `pieX`; la otra pierna, estirada con el ángulo `libre`. */
+export const puenteUna = (T: number, R: number, pv: number, pieX: number, libre: number): Pose => ({
+  s: [-56, 10], T, R, Rc: 0.25, pv, c: 180 - T, P1: { a: [pieX, 8], d: 1 }, P2: { t: libre, s: libre, fp: 10 }, B1: { u: -3, f: -1 },
+});
+
 export const PIERNA: Record<string, Partial<Ejecucion>> = {
   'ej-prensa-trineo': {
     fases: ['Baja hasta donde la pelvis siga pegada al asiento', 'Empuja con todo el pie hasta casi estirar, sin bloquear las rodillas'],
@@ -82,5 +97,20 @@ export const PIERNA: Record<string, Partial<Ejecucion>> = {
       { texto: 'Manos en las asas laterales; los pies quedan apoyados, sin empujar con ellos.', ancla: { seg: 'antebrazo', k: 1, i: 1 }, d: [-22, -4] },
     ],
     claves: ['Abres desde la cadera, sin balancear el tronco', 'Cierra despacio: no dejes que las placas choquen'],
+  },
+  'ej-gemelos-unilateral': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['Base de los dedos en el borde, talón por debajo y un dedo en la pared', 'Sube todo lo que puedas con la rodilla estirada y baja despacio'],
+    props: [{ t: 'cajon', x: [7, 40], h: ALTO_ESCALON }, { t: 'pared', x: 46, hacia: 1, alto: 190 }],
+    poses: [enPuntas(-10), enPuntas(38)], guias: [{ t: 'linea', de: 'cadera', a: 'tobillo.0', mas: 4 }],
+    claves: ['Rodilla estirada: solo se mueve el tobillo', 'El talón llega siempre igual de alto', 'Empuja con la base del dedo gordo, sin rodar hacia fuera'],
+  },
+  'ej-puente-una-pierna': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['Boca arriba, un pie cerca del glúteo y la otra pierna estirada', 'Mete la pelvis y sube hasta alinear hombro, cadera y rodilla'],
+    props: [{ t: 'colchoneta', x: [-92, 52] }],
+    poses: [puenteUna(181, 4, 0, 28, 36), puenteUna(207, 4, 14, 28, 29)],
+    guias: [{ t: 'linea', de: 'hombro', a: 'rodilla.0', mas: 4 }],
+    claves: ['La pelvis no cae hacia la pierna libre', 'Empuja con el talón', 'Terminas con el glúteo, no con la espalda'],
   },
 };

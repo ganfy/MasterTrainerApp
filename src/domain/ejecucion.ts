@@ -1,5 +1,6 @@
 import type { Ancla, Pose, Segmento, Vec, Vista } from './figura';
 import { CORE } from './dibujos/core';
+import { MOVILIDAD } from './dibujos/movilidad';
 import { PIERNA } from './dibujos/pierna';
 import { SUPERIOR } from './dibujos/superior';
 
@@ -1007,7 +1008,7 @@ for (const [clave, e] of Object.entries({ ...SUPERIOR, ...CORE })) {
  */
 const REHECHOS = new Set([
   ...Object.keys({ ...SUPERIOR, ...CORE, ...PIERNA }).filter((c) => c.startsWith('ej-')),
-  'ej-prensa-piernas', 'ej-crunch-polea', 'mov-circulos-brazos', 'mov-flexor-cadera-arrodillada', 'mov-90-90-rotacion',
+  'ej-prensa-piernas', 'ej-crunch-polea', ...Object.keys(MOVILIDAD), 'mov-circulos-brazos', 'mov-flexor-cadera-arrodillada', 'mov-90-90-rotacion',
 ]);
 export const dibujoRehecho = (id: string): boolean => REHECHOS.has(id);
 const sinAcentos = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -1044,8 +1045,8 @@ function comoPatron(e: Ejecucion): Ejecucion {
  */
 export const SIN_DIBUJO = new Set([
   // core: el patrón es la plancha frontal
-  'ej-plancha-lateral', 'ej-pallof', 'ej-hollow-hold', 'ej-plancha-copenhague',
-  'ej-paseo-granjero', 'ej-paseo-maleta', 'ej-lenador-polea',
+  'ej-plancha-lateral', 'ej-pallof', 'ej-plancha-copenhague',
+  'ej-paseo-granjero', 'ej-lenador-polea',
   // bisagra de cadera: el patrón es de pie con la barra
   'ej-hiperextension',
   // empuje: el patrón es un press sobre un banco o por encima de la cabeza; estos van con las manos en el suelo

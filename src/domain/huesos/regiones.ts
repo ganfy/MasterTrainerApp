@@ -3,6 +3,7 @@ import { puntos as P } from '../cuerpo/geometria';
 import type { FormaHueso } from './armar';
 import { ang, arco, campana, hueso, Lamina, marco, mundo, polar, RAD, S, tope, vuelta, type Marco } from './lamina';
 import { codoLado, munecaLado } from './brazoLado';
+import { arcoPie, tobilloLado } from './pieLado';
 
 /**
  * Regiones que se amplían con rayos X en los ejercicios: hombro de frente, rodilla de lado y de frente, y muñeca. Cada una
@@ -10,7 +11,7 @@ import { codoLado, munecaLado } from './brazoLado';
  * cada momento. Es una ilustración de la anatomía general, con medidas de un adulto medio: enseña qué cambia de una forma
  * de hacerlo a otra, no lo que pasa en una articulación concreta.
  */
-export type NombreRegion = 'hombro' | 'hombro-arriba' | 'rodilla' | 'cadera' | 'rodilla-frente' | 'muneca' | 'muneca-lado' | 'codo';
+export type NombreRegion = 'hombro' | 'hombro-arriba' | 'rodilla' | 'cadera' | 'rodilla-frente' | 'muneca' | 'muneca-lado' | 'codo' | 'tobillo' | 'arco';
 
 export interface Efecto {
   id: string;
@@ -49,6 +50,9 @@ export interface ContextoRX {
   palma?: 1 | -1;
   /** Con qué brusquedad se frena el peso al estirar el codo (0–1). */
   tiron?: number;
+  /** Pie corto: cuánto sube el arco y cuánto se encogen los dedos (0–1). */
+  arco?: number;
+  garra?: number;
 }
 
 
@@ -427,4 +431,4 @@ function muneca(e: Esqueleto): Region {
   return { formas: L.formas, efectos, camara: { c: C, g: ga, r: 9.5 }, piel: ['brazo0'] };
 }
 
-export const REGIONES_RX: Record<NombreRegion, (e: Esqueleto, x: ContextoRX) => Region> = { hombro, 'hombro-arriba': hombroArriba, rodilla, cadera: caderaLado, 'rodilla-frente': rodillaFrente, muneca, 'muneca-lado': munecaLado, codo: codoLado };
+export const REGIONES_RX: Record<NombreRegion, (e: Esqueleto, x: ContextoRX) => Region> = { hombro, 'hombro-arriba': hombroArriba, rodilla, cadera: caderaLado, 'rodilla-frente': rodillaFrente, muneca, 'muneca-lado': munecaLado, codo: codoLado, tobillo: tobilloLado, arco: arcoPie };

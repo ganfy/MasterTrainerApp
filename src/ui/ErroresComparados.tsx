@@ -78,7 +78,7 @@ export function ErrorComparado({ x, k, reproduce, onReproduce, onK, chips }: {
         {x.estados.map((s, n) => (
           <figure key={s.id} className={s.ok ? 'ok' : 'ng'}>
             <figcaption><span aria-hidden="true">{s.ok ? '✓' : '✗'}</span> {s.ok ? 'Así' : 'Así no'}</figcaption>
-            <Postura x={x} s={s} k={ks[n]} />
+            {!x.soloRX && <Postura x={x} s={s} k={ks[n]} />}
             {x.region && <ZoomRX t={x} estado={s} k={ks[n]} grande />}
           </figure>
         ))}

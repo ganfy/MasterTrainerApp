@@ -21,6 +21,8 @@ export interface ErrorRX extends TestRX {
   marco: { punto: string; d: Vec; r: number; sigue?: boolean };
   /** De frente, pero visto desde atrás. */
   espalda?: boolean;
+  /** Por fuera casi no se ve: solo rayos X. */
+  soloRX?: boolean;
   corrige: string;
 }
 

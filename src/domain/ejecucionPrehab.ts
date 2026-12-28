@@ -1,3 +1,4 @@
+import { MOVILIDAD } from './dibujos/movilidad';
 import { BASES, dibujoPropio, type Ejecucion, type Prop } from './ejecucion';
 import type { Pose, Vec } from './figura';
 import ejercicios from '../seed/ejercicios.json';
@@ -259,14 +260,6 @@ const DIBUJOS: Record<string, () => Ejecucion | undefined> = {
     },
     musculos: m(['deltoides'], ['trapecio superior', 'trapecio inferior', 'serrato']),
   }),
-  'mov-deslizamientos-pared': () => ({
-    vista: 'frontal', fases: ['De espaldas a la pared, brazos en «W»', 'Desliza los brazos hacia arriba sin despegarlos de la pared'],
-    poses: [
-      { h: [0, 98], T: 90, P1: { a: [9, 8] }, P2: { a: [-9, 8] }, B1: { u: -30, f: 88 }, B2: IZQ(-30, 88) },
-      { h: [0, 98], T: 90, P1: { a: [9, 8] }, P2: { a: [-9, 8] }, B1: { u: 52, f: 70 }, B2: IZQ(52, 70) },
-    ],
-    musculos: m(['trapecio inferior'], ['deltoides', 'trapecio medio']),
-  }),
   'mov-retraccion-escapular-banda': () => ({
     vista: 'frontal', fases: ['Brazos al frente sujetando la banda', 'Lleva las manos hacia la cara abriendo los codos y juntando los omóplatos'],
     poses: [
@@ -280,7 +273,7 @@ const DIBUJOS: Record<string, () => Ejecucion | undefined> = {
 
 /** Dibujo de una entrada de prehab, o null si no tiene. */
 export function ejecucionDeMovilidad(id: string): Ejecucion | null {
-  return DIBUJOS[id]?.() ?? null;
+  return (MOVILIDAD[id] ?? DIBUJOS[id])?.() ?? null;
 }
 
-export const IDS_PREHAB_CON_DIBUJO = Object.keys(DIBUJOS);
+export const IDS_PREHAB_CON_DIBUJO = [...new Set([...Object.keys(DIBUJOS), ...Object.keys(MOVILIDAD)])];

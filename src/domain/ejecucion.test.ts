@@ -152,7 +152,7 @@ describe('ilustraciones de ejecución', () => {
     expect(ejecucionDe(porId.get('ej-prensa-piernas')!)!.ajustes?.length).toBeGreaterThanOrEqual(2);
   });
   it('los unilaterales no heredan el dibujo de otro movimiento: o tienen el suyo o ninguno', () => {
-    for (const id of ['ej-paseo-maleta', 'ej-aperturas-posteriores-unilateral']) {
+    for (const id of ['ej-aperturas-posteriores-unilateral']) {
       expect(SIN_DIBUJO.has(id), id).toBe(true);
       expect(ejecucionDe(porId.get(id)!), id).toBeNull();
     }

@@ -206,7 +206,7 @@ export function VistaMunecaPasos({ id, onId, k, reproduce, onReproduce, onK }: {
         </dl>
       )}
       <button type="button" className="secundario" onClick={() => onId(TODOS[(n + 1) % TODOS.length])}>{n + 1 < TODOS.length ? 'Siguiente paso' : 'Volver al primero'}</button>
-      <p className="suave"><strong>Medido en parte.</strong> Son revisiones sobre deportistas, sobre todo de tenis, golf y rugby: nadie lo ha medido haciendo curl. En ese lado hay varias estructuras y el dibujo no dice cuál te duele.</p>
+      <p className="suave"><strong>Medido en parte.</strong> Viene de revisiones sobre deportistas, sobre todo de tenis, golf y rugby; ninguna estudió el curl. En ese lado hay varias estructuras y el dibujo no dice cuál te duele.</p>
       <p className="suave">Ilustración de la anatomía general, no es una radiografía tuya ni un diagnóstico. Las barras comparan, no son medidas.</p>
     </section>
   );

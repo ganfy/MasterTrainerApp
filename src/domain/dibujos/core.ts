@@ -36,6 +36,16 @@ const inverso = (T: number, R: number, pv: number, t: number, s: number): Pose =
   s: [-56, 10], T, R, Rc: 0.3, pv, c: 180 - T, P1: { t, s, fp: 20 }, B1: { u: 0, f: 0 },
 });
 
+/** Boca arriba con la pelvis algo metida, para que la zona lumbar siga en el suelo. */
+export const bicho = (P1: Pose['P1'], u: number, R = 3): Pose => ({ h: [0, 11], T: 180, R, Rc: 0.4, c: 0, pv: 10, P1, P2: { t: 90, s: 0 }, B1: { u: 90, f: 90 }, B2: { u, f: u } });
+export const barco = (T: number, R: number, t: number, s: number, u: number): Pose => ({ h: [0, 11], T, R, Rc: 0.6, c: -14, pv: 14, P1: { t, s, fp: 30 }, B1: { u, f: u, es: 1 } });
+/** Paso con el peso en la mano cercana: la otra pierna y el otro brazo, al revés. */
+const paso = (adelante: boolean): Pose => {
+  const del = { a: [21, 9] as [number, number], d: 1 as const, pu: 3 }, det = { a: [-19, 12] as [number, number], d: 1 as const, ta: 7 };
+  return { h: [0, 96.5], T: 90, R: 0, Rc: 0.5, P1: adelante ? { ...del } : { ...det }, P2: adelante ? { ...det } : { ...del }, B1: { u: -91, f: -88 }, B2: { u: adelante ? -76 : -106, f: adelante ? -62 : -96 } };
+};
+const maletaF = (P2: Pose['P1']): Pose => ({ h: [3, 97], T: 90, P1: { a: [10, 8], rodilla: [11, 52] }, P2, B1: { u: -80, f: -86 }, B2: { u: -124, f: -112 } });
+
 export const CORE: Record<string, Ejecucion> = {
   'dragon flag con rodillas dobladas': {
     vista: 'lateral', titulo: 'Vista lateral',
@@ -69,5 +79,38 @@ export const CORE: Record<string, Ejecucion> = {
     poses: [inverso(180, 4, 4, 90, 2), inverso(191, 46, 28, 128, 30)],
     media: inverso(185, 24, 17, 112, 18),
     claves: ['La pelvis se enrolla; las piernas no dan impulso', 'Baja despacio y para antes de que la lumbar se arquee', 'Hombros y cabeza quietos en el suelo'],
+  },
+  'ej-dead-bug': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['Boca arriba, caderas y rodillas a 90°, brazos al techo', 'Estira una pierna y el brazo contrario sin que la zona lumbar se despegue'],
+    props: [{ t: 'colchoneta', x: [-94, 96] }],
+    poses: [bicho({ t: 90, s: 0 }, 90), bicho({ t: 12, s: 12, fp: 10 }, 166)],
+    media: bicho({ t: 56, s: -4 }, 128),
+    claves: ['Costillas abajo: la zona lumbar no se mueve', 'Baja solo hasta donde la mantienes y suelta el aire', 'Si se arquea, deja la rodilla doblada'],
+    musculos: { primarios: ['abdominales'], secundarios: ['flexores de cadera'] },
+  },
+  'ej-hollow-hold': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['Boca arriba, rodillas al pecho y zona lumbar en el suelo', 'Despega los omóplatos y estira las piernas; aguanta respirando'],
+    props: [{ t: 'colchoneta', x: [-94, 96] }],
+    poses: [barco(179, 10, 116, 10, 24), barco(171, 34, 17, 17, 158)],
+    media: barco(174, 28, 62, 8, 92),
+    claves: ['La zona lumbar pegada manda: es lo que se entrena', 'Más fácil: piernas más altas, rodillas dobladas o brazos a los lados', 'Barbilla suave, sin tirar del cuello'],
+    musculos: { primarios: ['abdominales'], secundarios: ['flexores de cadera', 'oblicuos'] },
+  },
+  'ej-paseo-maleta': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['Peso en una mano, tronco alto y paso corto', 'Cambia de pie sin que el peso te mueva el tronco'],
+    props: [{ t: 'kettlebell', i: 0 }],
+    poses: [paso(true), paso(false)],
+    media: { h: [0, 97.6], T: 90, R: 0, Rc: 0.5, P1: { a: [1, 8], d: 1, pu: 0, ta: 0 }, P2: { a: [3, 19], d: 1, ta: 0, pu: 0 }, B1: { u: -91, f: -88 }, B2: { u: -91, f: -79 } },
+    claves: ['Pasos cortos y lentos', 'El peso cuelga quieto, sin balancearse'],
+    control: {
+      titulo: 'De frente: tronco y pelvis', vista: 'frontal', props: [{ t: 'kettlebell', i: 0 }],
+      poses: [maletaF({ a: [-9, 8], rodilla: [-10, 52] }), maletaF({ a: [-9, 26], rodilla: [-9, 60] })],
+      guias: [{ t: 'nivel', de: 'cadera.1', a: 'cadera.0' }, { t: 'nivel', de: 'hombro.1', a: 'hombro.0' }],
+      claves: ['Hombros y pelvis nivelados', 'No te inclines hacia el peso ni al lado contrario'],
+    },
+    musculos: { primarios: ['oblicuos', 'antebrazo'], secundarios: ['glúteo medio', 'trapecio superior', 'abdominales'] },
   },
 };

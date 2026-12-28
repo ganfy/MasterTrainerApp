@@ -38,6 +38,7 @@ describe('errores comparados', () => {
 
   it('el error se distingue a simple vista: la línea que se compara se aparta de la correcta', () => {
     for (const { id, x } of TODOS) {
+      if (x.soloRX) continue; // por fuera no se ve: lo enseñan los rayos X
       const giro = (n: 0 | 1, k: number) => {
         const e = esqueletoRX(x, x.estados[n], x.estados[n].ritmo?.(k) ?? k);
         const p = { ...puntosDeEsqueleto(e), 'nudillos.0': centroMano(e, 0), 'nudillos.1': centroMano(e, 1) } as Record<string, [number, number]>;

@@ -225,8 +225,8 @@ export function MovilidadHoja({ movilidad, onCerrar }: { movilidad: Movilidad; o
         !biblio && <p className="suave">Todavía no hay dibujo para esta entrada.</p>
       )}
       {comparados.length > 0 && (
-        <details className="detalle">
-          <summary>Qué evitar, con rayos X</summary>
+        <details className="detalle" open={comparados.some((x) => x.soloRX)}>
+          <summary>{comparados.some((x) => x.soloRX) ? 'Míralo por dentro, con rayos X' : 'Qué evitar, con rayos X'}</summary>
           <ErroresComparados lista={comparados} />
         </details>
       )}

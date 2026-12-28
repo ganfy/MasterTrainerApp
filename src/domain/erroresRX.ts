@@ -1,4 +1,5 @@
 import { ERRORES_CURL } from './errores/curl';
+import { ERRORES_PIE } from './errores/pie';
 import { ERRORES_PIERNA } from './errores/pierna';
 import { ERRORES_SUPERIOR } from './errores/superior';
 import type { ErrorRX, PorAgarre } from './errores/tipos';
@@ -6,7 +7,7 @@ import { sinAcentos } from './prehab';
 
 export type { ErrorRX } from './errores/tipos';
 
-const ERRORES: Record<string, PorAgarre> = { ...ERRORES_CURL, ...ERRORES_SUPERIOR, ...ERRORES_PIERNA };
+const ERRORES: Record<string, PorAgarre> = { ...ERRORES_CURL, ...ERRORES_SUPERIOR, ...ERRORES_PIERNA, ...ERRORES_PIE };
 /** Ejercicios que se ven igual y comparten errores. */
 const IGUAL_QUE: Record<string, string> = {
   'ej-jalon-neutro': 'ej-jalon', 'ej-prensa-trineo': 'ej-prensa-piernas', 'ej-curl-femoral-tumbado': 'ej-curl-femoral',
