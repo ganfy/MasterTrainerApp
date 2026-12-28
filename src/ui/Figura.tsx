@@ -205,7 +205,7 @@ export function Accesorios({ props, e }: { props: Prop[]; e: Esqueleto }) {
             const c: Vec = [pts[0][0] - u[1] * 2.6, pts[0][1] + u[0] * 2.6];
             return <line key={i} className="fig-canto" x1={c[0] - u[0] * r} y1={y(c[1] - u[1] * r)} x2={c[0] + u[0] * r} y2={y(c[1] + u[1] * r)} strokeWidth={4.4} strokeLinecap="round" />;
           }
-          return pts.slice(0, e.vista === 'frontal' ? 2 : 1).map((q, k) => <circle key={`${i}-${k}`} className="fig-disco" cx={q[0] + d[0]} cy={y(q[1] + d[1])} r={p.r ?? 5} />);
+          return (p.i !== undefined ? pts.slice(p.i, p.i + 1) : pts.slice(0, e.vista === 'frontal' ? 2 : 1)).map((q, k) => <circle key={`${i}-${k}`} className="fig-disco" cx={q[0] + d[0]} cy={y(q[1] + d[1])} r={p.r ?? 5} />);
         }
         if (p.t === 'barra') {
           const pts = p.en === 'hombro' ? e.hombro : [0, 1].map((k) => centroMano(e, k));

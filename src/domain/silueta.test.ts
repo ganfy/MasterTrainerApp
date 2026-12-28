@@ -68,9 +68,11 @@ describe('prehab con dibujo', () => {
       if (id !== 'mov-pie-corto') expect(ej!.musculos?.primarios.length ?? 0, `${id}: sin músculos`).toBeGreaterThan(0);
     }
   });
-  it('las entradas de articulaciones pequeñas no inventan un dibujo', () => {
-    expect(ejecucionDeMovilidad('mov-circulos-muneca')).toBeNull();
-    expect(ejecucionDeMovilidad('mov-cuello-lateral')).toBeNull();
+  it('lo que el dibujo no puede enseñar no se inventa: girar la palma no se ve de lado', () => {
+    expect(ejecucionDeMovilidad('mov-giros-antebrazo')).toBeNull();
+  });
+  it('las articulaciones pequeñas se dibujan de cerca', () => {
+    for (const id of ['mov-circulos-muneca', 'mov-circulos-tobillo', 'mov-cuello-lateral']) expect(ejecucionDeMovilidad(id)?.cerca, id).toBeDefined();
   });
 });
 

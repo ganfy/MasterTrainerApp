@@ -40,7 +40,7 @@ const inverso = (T: number, R: number, pv: number, t: number, s: number): Pose =
 export const bicho = (P1: Pose['P1'], u: number, R = 3): Pose => ({ h: [0, 11], T: 180, R, Rc: 0.4, c: 0, pv: 10, P1, P2: { t: 90, s: 0 }, B1: { u: 90, f: 90 }, B2: { u, f: u } });
 export const barco = (T: number, R: number, t: number, s: number, u: number): Pose => ({ h: [0, 11], T, R, Rc: 0.6, c: -14, pv: 14, P1: { t, s, fp: 30 }, B1: { u, f: u, es: 1 } });
 /** Paso con el peso en la mano cercana: la otra pierna y el otro brazo, al revés. */
-const paso = (adelante: boolean): Pose => {
+export const pasoCarga = (adelante: boolean): Pose => {
   const del = { a: [21, 9] as [number, number], d: 1 as const, pu: 3 }, det = { a: [-19, 12] as [number, number], d: 1 as const, ta: 7 };
   return { h: [0, 96.5], T: 90, R: 0, Rc: 0.5, P1: adelante ? { ...del } : { ...det }, P2: adelante ? { ...det } : { ...del }, B1: { u: -91, f: -88 }, B2: { u: adelante ? -76 : -106, f: adelante ? -62 : -96 } };
 };
@@ -119,7 +119,7 @@ export const CORE: Record<string, Ejecucion> = {
     vista: 'lateral', titulo: 'Vista lateral',
     fases: ['Peso en una mano, tronco alto y paso corto', 'Cambia de pie sin que el peso te mueva el tronco'],
     props: [{ t: 'kettlebell', i: 0 }],
-    poses: [paso(true), paso(false)],
+    poses: [pasoCarga(true), pasoCarga(false)],
     media: { h: [0, 97.6], T: 90, R: 0, Rc: 0.5, P1: { a: [1, 8], d: 1, pu: 0, ta: 0 }, P2: { a: [3, 19], d: 1, ta: 0, pu: 0 }, B1: { u: -91, f: -88 }, B2: { u: -91, f: -79 } },
     claves: ['Pasos cortos y lentos', 'El peso cuelga quieto, sin balancearse'],
     control: {

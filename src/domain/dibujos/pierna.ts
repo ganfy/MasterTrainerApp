@@ -17,11 +17,11 @@ export const PRENSA_PROPS: Prop[] = [
 ];
 
 /** Tumbada boca abajo en la máquina de curl: la rodilla en el borde del banco y las manos en las asas. */
-const curlFemoral = (s: number, pv: number): Pose => ({
+export const curlFemoral = (s: number, pv: number): Pose => ({
   h: [0, 41], T: -4, pv, c: 6, P1: { t: 176, s, fp: 6 }, B1: { m: [66, 18], e: 1 },
 });
 
-const sentadaMaquina = (z: number): Pose => ({
+export const sentadaMaquina = (z: number): Pose => ({
   h: [0, 52], T: 90, P1: { t: 0, s: -90, z }, P2: { t: 180, s: -90, z },
   B1: { m: [25, 62], codo: [30, 82] }, B2: { m: [-25, 62], codo: [-30, 82] },
 });

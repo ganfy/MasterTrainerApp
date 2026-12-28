@@ -28,7 +28,7 @@ const JALON_PROPS: Prop[] = [
 ];
 
 /** De rodillas junto al banco, con el antebrazo apoyado: solo se mueve la mano. */
-const munecaEnBanco = (mu: number): Pose => ({
+export const munecaEnBanco = (mu: number): Pose => ({
   h: [-22, 34], T: 62, R: 12, Rc: 0.6, c: -6, P1: { a: [-29, 8], rodilla: [15, 7] }, P2: { a: [-31, 8], rodilla: [13, 7] },
   B1: { codo: [20, 60], m: [46, 56], mu }, B2: { codo: [16, 60], m: [30, 55] },
 });

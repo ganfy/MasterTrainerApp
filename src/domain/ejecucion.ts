@@ -1,4 +1,5 @@
 import type { Ancla, Pose, Segmento, Vec, Vista } from './figura';
+import { CATALOGO } from './dibujos/catalogo';
 import { CORE } from './dibujos/core';
 import { MOVILIDAD } from './dibujos/movilidad';
 import { PROPIOS } from './dibujos/propios';
@@ -9,7 +10,7 @@ import { SUPERIOR } from './dibujos/superior';
 export type Prop =
   | { t: 'banco'; x: [number, number]; h: number }
   | { t: 'linea'; de: Vec; a: Vec; ancho?: number; rol?: 'estructura' }
-  | { t: 'disco'; en: 'cadera' | 'mano' | 'tobillo' | 'hombro' | 'rodilla'; r?: number; d?: Vec; detras?: boolean; /** Visto de canto, plano contra el pecho (vista lateral). */ canto?: boolean }
+  | { t: 'disco'; en: 'cadera' | 'mano' | 'tobillo' | 'hombro' | 'rodilla'; /** Solo en un lado (vista frontal). */ i?: 0 | 1; r?: number; d?: Vec; detras?: boolean; /** Visto de canto, plano contra el pecho (vista lateral). */ canto?: boolean }
   /** Barra vista de frente sobre los hombros o en las manos; se mueve con el cuerpo. `ancho`: medio largo en cm. */
   | { t: 'barra'; en: 'hombro' | 'mano'; ancho: number; dh?: number; /** Barra de polea, sin discos. */ lisa?: boolean; /** Queda al otro lado del cuerpo: se dibuja detrás. */ detras?: boolean }
   /** Banda elástica entre dos puntos del cuerpo (`rodilla.0`, `tobillo.1`…) o de un punto a un anclaje fijo. */
@@ -1002,7 +1003,7 @@ for (const [clave, e] of Object.entries(PIERNA)) {
   if (clave.startsWith('ej-')) PROPIAS[clave] = { ...PROPIAS[clave], ...e }; else POR_NOMBRE[clave] = e as Ejecucion;
 }
 PROPIAS['ej-prensa-piernas'] = PROPIAS['ej-prensa-trineo'];
-for (const [clave, e] of Object.entries({ ...SUPERIOR, ...CORE })) {
+for (const [clave, e] of Object.entries({ ...SUPERIOR, ...CORE, ...CATALOGO })) {
   if (clave.startsWith('ej-')) PROPIAS[clave] = e; else POR_NOMBRE[clave] = e;
 }
 /**
@@ -1010,7 +1011,7 @@ for (const [clave, e] of Object.entries({ ...SUPERIOR, ...CORE })) {
  * animación de la biblioteca externa. Los demás la conservan hasta que les toque.
  */
 const REHECHOS = new Set([
-  ...Object.keys({ ...SUPERIOR, ...CORE, ...PIERNA }).filter((c) => c.startsWith('ej-')),
+  ...Object.keys({ ...SUPERIOR, ...CORE, ...PIERNA, ...CATALOGO }).filter((c) => c.startsWith('ej-')),
   'ej-prensa-piernas', 'ej-crunch-polea', ...Object.keys(MOVILIDAD), 'mov-circulos-brazos', 'mov-flexor-cadera-arrodillada', 'mov-90-90-rotacion',
 ]);
 export const dibujoRehecho = (id: string): boolean => REHECHOS.has(id);
@@ -1042,38 +1043,14 @@ function comoPatron(e: Ejecucion): Ejecucion {
 }
 
 /**
- * Ejercicios cuyo patrón se dibuja en otra postura: el dibujo general es una barra, un banco o un salto de pie y
- * ellos son tumbados, a cuatro apoyos, en plancha o caminando. Enseñar ese dibujo sería enseñar otro movimiento,
- * así que no tienen ninguno: la guía muestra el texto, los músculos y las zonas. Se quitan de aquí cuando tengan dibujo propio.
- */
-export const SIN_DIBUJO = new Set([
-  // core: el patrón es la plancha frontal
-  'ej-pallof',
-  'ej-paseo-granjero', 'ej-lenador-polea',
-  // bisagra de cadera: el patrón es de pie con la barra
-  'ej-hiperextension',
-  // empuje: el patrón es un press sobre un banco o por encima de la cabeza; estos van con las manos en el suelo
-  'ej-flexiones', 'ej-flexiones-inclinadas', 'ej-flexiones-rodillas', 'ej-flexiones-pica',
-  // tracción horizontal: el patrón es un remo sentada o inclinada; este va con el cuerpo en horizontal bajo una barra
-  // y las aperturas posteriores son con los brazos abiertos en un banco inclinado o en una máquina
-  'ej-remo-invertido', 'ej-aperturas-posteriores-unilateral', 'ej-aperturas-posteriores-inclinada', 'ej-aperturas-posteriores-polea',
-  // core en el suelo o en plancha con movimiento que el dibujo de la plancha no enseña (pendientes de dibujo propio)
-  'ej-toques-talon', 'ej-crunch-bicicleta', 'ej-giro-ruso', 'ej-escaladores', 'ej-plancha-toque-hombro', 'ej-superman',
-  'ej-plancha-lateral-rodillas',
-  // empuje vertical: el patrón es un press por encima de la cabeza; los fondos van con las manos en un banco detrás
-  'ej-fondos-banco',
-]);
-
-/**
  * Dibujo de la ejecución de un ejercicio. Si no hay uno propio se usa el del patrón de movimiento
- * y se marca como genérico; los ejercicios de aislamiento sin dibujo, y los de `SIN_DIBUJO`, devuelven null.
+ * y se marca como genérico; los ejercicios de aislamiento sin dibujo devuelven null.
  */
 export function ejecucionDe(e: { id: string; patron: string; nombre?: string }): Ejecucion | null {
   const porNombre = e.nombre && !e.id.startsWith('ej-propio-') ? undefined : POR_NOMBRE[sinAcentos(e.nombre ?? '')];
   if (porNombre) return porNombre;
   const propia = PROPIAS[e.id];
   if (propia) return DIRECTAS.has(e.id) || !REUTILIZADAS.has(e.id) ? propia : comoPatron(propia);
-  if (SIN_DIBUJO.has(e.id)) return null;
   const patron = POR_PATRON[e.patron];
   return patron ? comoPatron(patron) : null;
 }
