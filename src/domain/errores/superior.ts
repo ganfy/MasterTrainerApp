@@ -1,3 +1,4 @@
+import { APOYO_PROPS, PRESS_PROPS, TRICEPS_PROPS, pressSentado, remoApoyado, triceps } from '../dibujos/superior';
 import type { Pose, Vec } from '../figura';
 import type { EstructuraRX, TestRX } from '../testsRX';
 import { BIEN, FACETAS, LUMBAR, MAL, deRX, type ErrorRX, type PorAgarre } from './tipos';
@@ -147,6 +148,78 @@ const codosCaidos: ErrorRX = {
   fuentes: [TRAPECIO],
 };
 
+// ---------- Press, remo con apoyo, aperturas y tríceps ----------
+
+const REVISION = 'https://paulogentil.com/pdf/Shoulder%20Injuries%20Attributed%20to%20Resistance%20Training%20-%20A%20Brief%20Review.pdf';
+const DELANTE: EstructuraRX[] = [
+  { piezas: ['capsula-delante'], nombre: 'Cápsula de delante', texto: 'La bolsa que envuelve la articulación: frena al húmero cuando se va hacia delante.', color: 'ligamento', d: [-3.4, -11.6] },
+  { piezas: ['humero'], nombre: 'Húmero', texto: 'Si el codo queda por detrás, su cabeza empuja hacia el pecho.', color: 'hueso', d: [8.6, 8.6] },
+  { piezas: ['escapula'], nombre: 'Omóplato', texto: 'Junto a la columna le da apoyo al húmero.', color: 'hueso', d: [-9.6, 8.6] },
+];
+const PRESS: Base = { testId: 'ej-press-pecho-maquina', musculos: { primarios: ['pectoral mayor', 'tríceps'], secundarios: ['deltoides anterior'] }, fases: ['Brazos largos', 'Asas al pecho'], props: PRESS_PROPS };
+const codosAtras: ErrorRX = {
+  ...comun(PRESS), id: 'codos-atras', corto: 'Codos muy atrás', titulo: 'Hombro desde arriba', region: 'hombro-arriba', tipo: 'cuida', zona: 'parte de delante del hombro',
+  senal: ['hombro', 'codo.0', 'mano.0'], marco: { punto: 'hombro', d: [14, -14], r: 42 }, estructuras: DELANTE,
+  estados: [
+    { ...BIEN, poses: [pressSentado([50, 107], [27, 102], -0.4), pressSentado([22, 105], [-1, 97], 2)], contexto: (k) => ({ brazoAtras: -58 + 60 * k }), que: 'El codo para en la línea del cuerpo.' },
+    {
+      ...MAL, poses: [pressSentado([50, 107], [27, 102], -0.4), pressSentado([3, 105], [-21, 96], -1.4)], contexto: (k) => ({ brazoAtras: -58 + 93 * k }), que: 'Las asas llegan al costado y los codos pasan muy por detrás.',
+      procesos: [{ t: 'estira', efecto: 'delante', texto: 'La cabeza del húmero empuja hacia delante y tensa la cápsula de ese lado.' }],
+    },
+  ],
+  corrige: 'Pon el tope de la máquina, o para tú, cuando el codo llegue a la línea del cuerpo. Mantén los omóplatos juntos.',
+  certeza: { nivel: 'parcial', texto: 'Una revisión sobre lesiones de hombro en el gimnasio señala esa posición por lo que tensa delante. Se apoya sobre todo en encuestas y casos: no prueba que cause la lesión. Lo de juntar los omóplatos viene de un modelo con 10 personas y barra.' },
+  fuentes: [REVISION, 'https://pubmed.ncbi.nlm.nih.gov/38974522/'],
+};
+
+const APOYADO: Base = { testId: 'ej-remo-pecho-apoyado', musculos: ESPALDA, fases: ['Brazos largos', 'Codos atrás'], props: APOYO_PROPS };
+const APOYADO_BIEN: [Pose, Pose] = [remoApoyado([57, 98], 0.6, -3), remoApoyado([22, 90], -1.4, 2.6)];
+
+const APERTURA: Base = { testId: 'ej-aperturas-posteriores', musculos: { primarios: ['deltoides posterior'], secundarios: ['romboides', 'trapecio medio'] }, fases: ['Brazos al frente', 'Brazos abiertos'], props: [{ t: 'banco', x: [-20, 20], h: 45 }, { t: 'asa', r: 3.4 }] };
+const abierta = (codo: Vec, m: Vec, es: number, re: number): Pose => ({
+  h: [0, 52], T: 90, P1: { a: [16, 8], rodilla: [17, 50] }, P2: { a: [-16, 8], rodilla: [-17, 50] }, B1: { codo, m, es, re }, B2: { codo: [-codo[0], codo[1]], m: [-m[0], m[1]], es, re },
+});
+const APERTURA_BIEN: [Pose, Pose] = [abierta([20, 108], [15, 109], 0, -2.8), abierta([43, 107], [67, 108], -1, 1.6)];
+const pasarteAtras: ErrorRX = {
+  ...comun(APERTURA), id: 'pasarte-atras', corto: 'Pasarte hacia atrás', titulo: 'Hombro desde arriba', region: 'hombro-arriba', soloRX: true, tipo: 'cuida', zona: 'parte de delante del hombro',
+  senal: ['hombro.0', 'codo.0', 'mano.0'], marco: { punto: 'hombro.0', d: [0, 0], r: 40 }, estructuras: DELANTE,
+  estados: [
+    { ...BIEN, poses: APERTURA_BIEN, contexto: (k) => ({ brazoAtras: -72 + 72 * k }), que: 'Los brazos abren hasta la línea de los hombros y paran ahí.' },
+    {
+      ...MAL, poses: APERTURA_BIEN, contexto: (k) => ({ brazoAtras: -72 + 106 * k }), que: 'Los brazos siguen con impulso por detrás de esa línea.',
+      procesos: [{ t: 'estira', efecto: 'delante', texto: 'El músculo ya hizo su trabajo: lo que sigue tensándose es la cápsula de delante.' }],
+    },
+  ],
+  corrige: 'Baja el peso hasta poder frenar un segundo con los brazos en la línea de los hombros.',
+  certeza: { nivel: 'parcial', texto: 'Que esa posición tensa delante viene de la anatomía y de revisiones de lesiones. Nadie ha medido cuánto molesta en este ejercicio.' },
+  fuentes: [REVISION],
+};
+
+const POLEA_TRICEPS: Base = { testId: 'ej-triceps-polea', musculos: { primarios: ['tríceps'], secundarios: [] }, fases: ['Antebrazos arriba', 'Codos estirados'], props: TRICEPS_PROPS };
+const TRICEPS_BIEN: [Pose, Pose] = [triceps(-95, 42), triceps(-93, -84)];
+const codosSueltos: ErrorRX = {
+  ...comun(POLEA_TRICEPS), id: 'codos-sueltos', corto: 'Codos que suben', titulo: 'Codo', tipo: 'resta', zona: 'el hombro ayuda al tríceps',
+  senal: ['hombro', 'codo.0', 'mano.0'], marco: { punto: 'hombro', d: [12, -16], r: 44 }, estructuras: [],
+  estados: [
+    { ...BIEN, poses: TRICEPS_BIEN, que: 'El brazo queda quieto junto a las costillas.' },
+    { ...MAL, poses: [triceps(-38, 78), triceps(-84, -76)], que: 'Los codos suben al volver y bajan con impulso, como si remaras.' },
+  ],
+  corrige: 'Pega los codos a las costillas y sube solo hasta un poco más de 90°. Con menos peso se quedan quietos.',
+  certeza: { nivel: 'parcial', texto: 'No es una postura lesiva. En 25 personas que empezaban, con impulso o sin él el tríceps creció igual en 8 semanas; con impulso movieron cerca del doble de carga para lo mismo.' },
+  fuentes: ['https://pmc.ncbi.nlm.nih.gov/articles/PMC11970409/'],
+};
+const encima: ErrorRX = {
+  ...comun(POLEA_TRICEPS), id: 'peso-encima', corto: 'Echarte encima', titulo: 'Tronco', tipo: 'resta', zona: 'tu peso ayuda al tríceps',
+  senal: ['cadera', 'columna', 'hombro'], marco: { punto: 'cadera', d: [14, 30], r: 60 }, estructuras: [],
+  estados: [
+    { ...BIEN, poses: TRICEPS_BIEN, que: 'El tronco se queda apenas inclinado durante toda la serie.' },
+    { ...MAL, poses: [triceps(-95, 42), triceps(-108, -78, { h: [-14, 95], T: 54, R: 30, pv: 6, c: 4 })], que: 'El cuerpo cae sobre la polea para bajar el peso.' },
+  ],
+  corrige: 'Abdomen firme y pies quietos. Si necesitas caer encima, el peso es demasiado.',
+  certeza: { nivel: 'parcial', texto: 'No es lesivo por sí solo. En 25 personas que empezaban, inclinarse y usar impulso no hizo crecer más ni menos el tríceps: solo pidió más carga.' },
+  fuentes: ['https://pmc.ncbi.nlm.nih.gov/articles/PMC11970409/'],
+};
+
 // ---------- Hombros ----------
 
 const ELEVACION = deRX('ej-elevaciones-laterales', {
@@ -244,6 +317,19 @@ export const ERRORES_SUPERIOR: Record<string, PorAgarre> = {
     }),
     encogidos({ ...CARA, props: [{ t: 'cable', a: [0, 168], i: 0, detras: true }, { t: 'cable', a: [0, 168], i: 1, detras: true }, { t: 'agarre', oculto: true }] }, [caraAtras([21, 154], [9, 161], 0, -2.4), caraAtras([42, 153], [34, 176], -1.4, 2.6)], [caraAtras([21, 155], [9, 161], 1.6, -2.4), caraAtras([42, 163], [34, 184], 6, 0.6)], { punto: 'cuello', d: [14, 0], r: 46 }),
   ],
+  'ej-press-pecho-maquina': () => [codosAtras],
+  'ej-remo-pecho-apoyado': () => [
+    balanceo(APOYADO, APOYADO_BIEN, [remoApoyado([57, 98], 0.6, -3), remoApoyado([6, 98], -1, 1.6, { T: 112, R: -36, pv: -14, c: 8 })], {
+      corto: 'Despegar el pecho', marco: { punto: 'cadera', d: [14, 32], r: 58 },
+      corrige: 'Baja el peso hasta que el pecho no pierda el contacto. El apoyo está para que la zona lumbar descanse.',
+    }),
+    encogidos({ ...APOYADO, props: [{ t: 'banco', x: [-16, 16], h: 48 }, { t: 'agarre', oculto: true }] }, [atras([18, 100], [11, 97], 0.6, -2.8), atras([26, 88], [15, 88], -1.4, 3)], [atras([18, 101], [11, 98], 2, -2.8), atras([29, 99], [15, 94], 6, 0.6)], { punto: 'cuello', d: [6, -12], r: 44 }),
+  ],
+  'ej-aperturas-posteriores': () => [
+    pasarteAtras,
+    encogidos(APERTURA, APERTURA_BIEN, [abierta([20, 109], [15, 110], 1.6, -2.8), abierta([43, 118], [66, 122], 6, 0.6)], { punto: 'cuello', d: [16, -4], r: 46 }),
+  ],
+  'ej-triceps-polea': () => [codosSueltos, encima],
   'ej-elevaciones-laterales': () => ELEVACION,
   'ej-rotacion-externa-banda': () => ROTACION,
   'colgada con retraccion escapular': () => COLGADA,

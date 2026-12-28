@@ -46,6 +46,8 @@ export interface ContextoRX {
   cerrada?: boolean;
   /** Cuánto se separa el codo del costado (0–1). */
   separa?: number;
+  /** Brazo levantado a los lados, visto desde arriba: grados que queda por detrás (+) o por delante (−) de la línea de los hombros. */
+  brazoAtras?: number;
   /** Muñeca de lado: 1 = palma hacia arriba con el antebrazo al frente, −1 = palma hacia abajo. */
   palma?: 1 | -1;
   /** Con qué brusquedad se frena el peso al estirar el codo (0–1). */
@@ -130,12 +132,50 @@ function hombro(e: Esqueleto, x: ContextoRX): Region {
 // ---------- Hombro, desde arriba ----------
 
 /**
+ * El mismo corte con el brazo levantado a los lados (press, aperturas): el húmero sale hacia fuera y se ve entero. Cuando el
+ * codo pasa por detrás de la línea de los hombros, la cabeza empuja hacia delante y la cápsula de ese lado se tensa.
+ */
+function hombroAbierto(e: Esqueleto, atras: number): Region {
+  const L = new Lamina();
+  // El omóplato acompaña: se junta con la columna cuando el brazo va atrás y se separa cuando va delante.
+  const E0 = marco([-1.2 * S(atras, -60, 20), 0], (-30 - 14 * S(-atras, 0, 70)) * RAD);
+  const empuja = 0.55 * S(atras, 4, 34), O = E0([0, 0]), C: Vec = [O[0] + 0.2 * empuja, O[1] - empuja];
+  const H = marco(C, atras * RAD), E = E0;
+  for (let i = 0; i < 3; i++) L.pon(`torax-${i}`, 'linea', mundo, arco(10.2 - i * 0.9, 65, -75, 12, [-15.5, -2.5]), { tenue: true });
+  L.pon('escapula', 'hueso', E, '-2.62,1.5 -2.95,0.7 -3.05,0 -2.95,-0.7 -2.62,-1.5 -3.6,-1.6 -4.6,-0.9 -7,-0.55 -11.6,-0.45 -12.6,0 -11.6,0.35 -7,0.5 -4.6,0.9 -3.6,1.6');
+  L.pon('coracoides', 'hueso', E, '-3.6,-1.5 -4.4,-1.2 -4,-3.2 -2.6,-4.3 -1.7,-4.2 -2,-3.5 -3,-2.8', { tenue: true });
+  L.pon('humero', 'hueso', H, [...arco(2.35, 62, 298, 16), [2.4, -1.75], [4.4, -1.25], [9, -1.05], [16, -1.05], [16, 1.05], [9, 1.05], [4.4, 1.3], [2.4, 2]]);
+  L.pon('cartilago-humero', 'cartilago', H, arco(2.44, 100, 262, 12), { g: 0.22 });
+  L.pon('cartilago-glenoides', 'cartilago', E, arco(2.72, 150, 210, 6), { g: 0.24 });
+  // Pecho por delante y deltoides de atrás por la espalda.
+  const pecho = S(-atras, -20, 60);
+  L.pon('pectoral', 'musculo', mundo, [[-14, -9.6], [-7, -8.4], E([-1.4, -5.2]), H([4.6, -1.5]), H([6.2, -1.2]), H([3, -2.9 - 0.8 * pecho]), [-5, -10.6 - 0.5 * pecho], [-13, -11.4]]);
+  const m = (a: Vec, b: Vec, k: number, sale: number): Vec => {
+    const v: Vec = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(v[0], v[1]) || 1;
+    return [a[0] + v[0] * k - (v[1] / l) * sale, a[1] + v[1] * k + (v[0] / l) * sale];
+  };
+  const i0 = E([-7, 0.9]), i1 = H([9.4, 1.1]), gordo = 1 + 0.35 * S(atras, -60, 20), abraza = 1 + 1.6 * S(-atras, 0, 70);
+  L.pon('deltoides-atras', 'musculo', mundo, [i0, m(i0, i1, 0.3, 1.9 * abraza), m(i0, i1, 0.52, 1.7 * abraza), i1, m(i0, i1, 0.62, 1.7 * abraza + 1.6 * gordo), m(i0, i1, 0.28, 1.9 * abraza + 1.6 * gordo)]);
+  L.pon('capsula-delante', 'ligamento', mundo, [E([-2.7, -1.75]), E([-1.7, -2.75]), H([0.4, -2.8]), H([2.3, -2.1])], { g: 0.36 });
+  L.pon('capsula-detras', 'ligamento', mundo, [E([-2.7, 1.75]), E([-1.6, 2.7]), H([0.4, 2.75]), H([2.3, 2.1])], { g: 0.3 });
+  const p = (a: Vec, b: Vec): Vec => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  const delante = p(E([-1.7, -2.75]), H([0.4, -2.9]));
+  const efectos: Efecto[] = [
+    { id: 'delante', t: 'estira', en: delante, dir: ang(E([-2.7, -1.75]), H([2.3, -2.1])), r: 1.9, fuerza: 0.1 + 0.85 * S(atras, 0, 34) },
+    { id: 'pecho', t: 'tira', en: [-4.4, -8.4], dir: 24 * RAD, r: 2.1, fuerza: 0.25 + 0.6 * pecho },
+    { id: 'posterior', t: 'tira', en: H([4.4, 3.2]), dir: 158 * RAD, r: 1.9, fuerza: 0.25 + 0.65 * S(atras, -70, 0) },
+  ];
+  return { formas: L.formas, efectos, camara: { c: [-1.2, -1.6], g: 0, r: 13, en: [e.hombro[0][0], e.hombro[0][1]] }, piel: [] };
+}
+
+/**
  * Corte del hombro mirado desde arriba: el pecho queda abajo y la espalda arriba, como si te asomaras por encima de quien
  * tienes de frente. Así se ve girar el húmero: el infraespinoso tira por detrás y el subescapular cede por delante. El
  * omóplato apunta unos 30° hacia delante.
  */
 function hombroArriba(e: Esqueleto, x: ContextoRX): Region {
   const L = new Lamina();
+  if (x.brazoAtras !== undefined) return hombroAbierto(e, x.brazoAtras);
   const rot = x.rotacion ?? 0, separa = x.separa ?? 0;
   const E = marco([0, 0], -30 * RAD), H = marco([0, 0], rot * RAD);
   const EN = (g: number, r: number): Vec => polar(r, g * RAD);

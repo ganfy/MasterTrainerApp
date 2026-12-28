@@ -1,5 +1,5 @@
 import type { Ejecucion, Prop } from '../ejecucion';
-import type { Pose } from '../figura';
+import type { Pose, Vec } from '../figura';
 
 /** Tren superior. Alturas en cm; la muñeca es lo que se coloca y el puño agarra 6 cm más allá. */
 
@@ -32,6 +32,28 @@ const munecaEnBanco = (mu: number): Pose => ({
   h: [-22, 34], T: 62, R: 12, Rc: 0.6, c: -6, P1: { a: [-29, 8], rodilla: [15, 7] }, P2: { a: [-31, 8], rodilla: [13, 7] },
   B1: { codo: [20, 60], m: [46, 56], mu }, B2: { codo: [16, 60], m: [30, 55] },
 });
+
+/** Press sentado: los omóplatos van juntos con las asas en el pecho y ceden apenas al estirar. */
+export const pressSentado = (m: Vec, codo: Vec | null, re: number, mas: Partial<Pose> = {}): Pose => ({
+  h: [0, 56], T: 94, R: -6, Rc: 0.7, pv: 0, c: 0, P1: { t: -5, s: -90 }, B1: { m, e: -1, es: -0.8, re, ...(codo ? { codo } : {}) }, ...mas,
+});
+export const PRESS_PROPS: Prop[] = [{ t: 'banco', x: [-26, 12], h: 48 }, { t: 'linea', de: [-16, 52], a: [-24, 134], ancho: 6 }, { t: 'asa', pivote: [-36, 110], r: 3.4 }];
+/** De frente, sentada: las asas vienen hacia quien mira, así que el antebrazo se ve corto. */
+const pressFrente = (codo: Vec, m: Vec): Pose => ({
+  h: [0, 56], T: 90, P1: { a: [14, 8], rodilla: [14, 50] }, P2: { a: [-14, 8], rodilla: [-14, 50] },
+  B1: { codo, m, es: -0.6 }, B2: { codo: [-codo[0], codo[1]], m: [-m[0], m[1]], es: -0.6 },
+});
+/** Remo con el pecho apoyado: el tronco no se mueve de la almohadilla. */
+export const remoApoyado = (m: Vec, es: number, re: number, mas: Partial<Pose> = {}): Pose => ({
+  h: [0, 56], T: 84, R: 3, Rc: 0.7, pv: 0, c: 0, P1: { a: [46, 20], d: 1, fp: -8 }, B1: { m, e: -1, es, re }, ...mas,
+});
+export const APOYO_PROPS: Prop[] = [
+  { t: 'banco', x: [-20, 14], h: 48 }, { t: 'linea', de: [62, 8], a: [27, 92], ancho: 4, rol: 'estructura' }, { t: 'linea', de: [19, 78], a: [23, 112], ancho: 8 },
+  { t: 'placa', ang: 12 }, { t: 'asa', pivote: [84, 30], r: 3.4 },
+];
+/** Tríceps en polea alta: el brazo queda quieto y solo gira el antebrazo. */
+export const triceps = (u: number, f: number, mas: Partial<Pose> = {}): Pose => ({ h: [-4, 97.5], T: 84, R: 4, Rc: 0.5, pv: 2, c: 0, P1: { a: [0, 8], d: 1 }, B1: { u, f, es: -0.8 }, ...mas });
+export const TRICEPS_PROPS: Prop[] = [{ t: 'torre', x: 62, polea: [36, 214], alto: 216 }, { t: 'cable', a: [36, 210] }, { t: 'agarre' }];
 
 export const SUPERIOR: Record<string, Ejecucion> = {
   'ej-jalon': {
@@ -252,5 +274,67 @@ export const SUPERIOR: Record<string, Ejecucion> = {
       claves: ['La muñeca queda justo fuera del borde', 'También vale con el antebrazo sobre tu muslo'],
     },
     agarre: { orientacion: 'prono', ancho: 'hombros', con: 'mancuernas', una: true, texto: 'Palma hacia abajo, mango en el centro de la mano.' },
+  },
+  'ej-press-pecho-maquina': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['Asas a la altura del pecho, codos a la línea del cuerpo y omóplatos juntos', 'Empuja al frente sin bloquear los codos ni despegar los hombros'],
+    props: PRESS_PROPS,
+    poses: [pressSentado([22, 105], [-1, 97], 2), pressSentado([50, 107], [27, 102], -0.4)],
+    claves: ['Los codos no pasan por detrás del cuerpo', 'Muñeca recta, encima de la línea del antebrazo', 'Vuelve en 2 o 3 segundos'],
+    ajustes: [
+      { texto: 'Sube o baja el asiento hasta que las asas queden a la altura del pecho (línea de las axilas).', ancla: { seg: 'antebrazo', k: 1 }, d: [14, 22] },
+      { texto: 'Espalda pegada al respaldo, con los omóplatos hacia atrás y abajo.', ancla: { seg: 'tronco', k: 0.65, lado: 9 }, d: [-20, 14] },
+      { texto: 'Si la máquina tiene tope de inicio, ponlo donde los codos queden a la línea del cuerpo.', ancla: { seg: 'brazo', k: 0.9 }, d: [4, -24] },
+    ],
+    agarre: { orientacion: 'prono', ancho: 'ancho', con: 'asas', texto: 'Asas a la anchura del pecho, con las muñecas alineadas con los antebrazos.' },
+    control: {
+      titulo: 'De frente: codos en flecha', vista: 'frontal', props: [{ t: 'banco', x: [-18, 18], h: 48 }, { t: 'asa', r: 3.4 }],
+      poses: [pressFrente([34, 92], [31, 105]), pressFrente([25, 105], [20, 107])],
+      claves: ['Codos a medio camino entre pegados y abiertos en T', 'Los dos lados empujan igual'],
+    },
+  },
+  'ej-remo-pecho-apoyado': {
+    vista: 'lateral', titulo: 'Vista lateral',
+    fases: ['Pecho en el apoyo y brazos largos: los omóplatos se separan', 'Junta los omóplatos y lleva los codos atrás, sin soltar el apoyo'],
+    props: APOYO_PROPS,
+    poses: [remoApoyado([57, 98], 0.6, -3), remoApoyado([22, 90], -1.4, 2.6)],
+    claves: ['El pecho no se despega: así descansa la zona lumbar', 'Primero los omóplatos, luego los codos', 'Cuello largo'],
+    ajustes: [
+      { texto: 'Altura del asiento: el apoyo queda en el pecho, por debajo de las clavículas.', ancla: { seg: 'tronco', k: 0.75, lado: -12 }, d: [26, 20] },
+      { texto: 'Acerca o aleja el apoyo hasta que llegues a las asas con los brazos estirados.', ancla: { seg: 'antebrazo', k: 1.1 }, d: [18, -20] },
+    ],
+    agarre: { orientacion: 'neutro', ancho: 'estrecho', con: 'asas', texto: 'Palmas enfrentadas, codos cerca del cuerpo.' },
+    control: {
+      titulo: 'Por detrás: omóplatos', vista: 'frontal', espalda: true, props: [{ t: 'banco', x: [-16, 16], h: 48 }, { t: 'agarre', oculto: true }],
+      poses: [sentadaAtras([18, 100], [11, 97], { es: 0.6, re: -2.8 }), sentadaAtras([26, 88], [15, 88], { es: -1.4, re: 3 })],
+      claves: ['Al estirar se separan; al tirar se juntan y bajan'],
+    },
+  },
+  'ej-aperturas-posteriores': {
+    vista: 'frontal', titulo: 'Vista posterior', espalda: true,
+    fases: ['Pecho apoyado, brazos al frente a la altura de los hombros', 'Abre hasta la línea de los hombros, con los codos apenas doblados'],
+    props: [{ t: 'banco', x: [-20, 20], h: 45 }, { t: 'asa', r: 3.4 }],
+    poses: [
+      { h: [0, 52], T: 90, P1: { a: [16, 8], rodilla: [17, 50] }, P2: { a: [-16, 8], rodilla: [-17, 50] }, B1: { codo: [20, 108], m: [15, 109], es: 0, re: -2.8 }, B2: { codo: [-20, 108], m: [-15, 109], es: 0, re: -2.8 } },
+      { h: [0, 52], T: 90, P1: { a: [16, 8], rodilla: [17, 50] }, P2: { a: [-16, 8], rodilla: [-17, 50] }, B1: { codo: [43, 107], m: [67, 108], es: -1, re: 1.6 }, B2: { codo: [-43, 107], m: [-67, 108], es: -1, re: 1.6 } },
+    ],
+    claves: ['Piensa en separar las manos, no en juntar la espalda', 'Hombros lejos de las orejas', 'Para en la línea de los hombros'],
+    ajustes: [
+      { texto: 'Asiento a la altura en que las asas quedan frente a los hombros.', ancla: { seg: 'tronco', k: 0.6 }, d: [-34, 20] },
+      { texto: 'Palmas enfrentadas o hacia abajo, y codos apenas doblados.', ancla: { seg: 'antebrazo', k: 1, i: 0 }, d: [14, -24] },
+    ],
+    agarre: { orientacion: 'neutro', ancho: 'ancho', con: 'asas', texto: 'Asas a la altura de los hombros; empuja con los codos, no con las manos.' },
+  },
+  'ej-triceps-polea': {
+    vista: 'lateral', titulo: 'Vista lateral', cerca: [[-50, 62], [84, 196]],
+    fases: ['Codos junto a las costillas y antebrazos arriba', 'Estira los codos hacia abajo; con cuerda, separa las manos al final'],
+    props: TRICEPS_PROPS,
+    poses: [triceps(-95, 42), triceps(-93, -84)],
+    guias: [{ t: 'vertical', por: 'codo.0', alto: 16 }],
+    claves: ['El codo no se mueve: solo gira el antebrazo', 'Tronco apenas inclinado y quieto', 'Sube despacio hasta un poco más de 90°'],
+    ajustes: [
+      { texto: 'Un paso atrás de la polea, con el cable cerca de la cara.', ancla: { seg: 'tronco', k: 0.9, lado: -8 }, d: [-26, 10] },
+    ],
+    agarre: { orientacion: 'neutro', ancho: 'estrecho', con: 'cuerda', texto: 'Palmas enfrentadas en la cuerda, muñecas rectas.' },
   },
 };
