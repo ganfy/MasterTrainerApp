@@ -14,5 +14,5 @@ export const ajusteDe = (id: string, nombre = ''): AjusteEjercicio | undefined =
 export const RESPALDO: Record<Respaldo, { corto: string; clase: string; que: string }> = {
   estudio: { corto: 'Estudio', clase: 'verde', que: 'se midió con personas' },
   fabricante: { corto: 'Fabricante', clase: 'categoria', que: 'lo indica la guía de la máquina' },
-  habitual: { corto: 'Costumbre', clase: 'sin', que: 'lo recomiendan entrenadores; no encontré un estudio' },
+  habitual: { corto: 'Costumbre', clase: 'sin', que: 'indicación habitual, sin un estudio revisado aquí' },
 };
