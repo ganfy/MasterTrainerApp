@@ -341,7 +341,7 @@ const PROPIAS: Record<string, Ejecucion> = {
     ajustes: [
       { texto: 'Rodillo sobre la parte baja de las espinillas, justo encima de los tobillos.', ancla: { seg: 'pierna', k: 0.85, lado: 7 }, d: [22, 0] },
       { texto: 'El eje de giro queda a la altura de las rodillas: mueve el respaldo hasta lograrlo.', ancla: { seg: 'pierna', k: 0, lado: 0 }, d: [-2, 28] },
-      { texto: 'Espalda apoyada y cadera al fondo del asiento; el borde queda a 2-3 dedos de la corva.', ancla: { seg: 'tronco', k: 0.25, lado: 9 }, d: [-20, 4] },
+      { texto: 'Espalda apoyada y cadera al fondo del asiento; el borde llega casi a la corva.', ancla: { seg: 'tronco', k: 0.25, lado: 9 }, d: [-20, 4] },
     ],
     agarre: { orientacion: 'neutro', ancho: 'hombros', con: 'asas', texto: 'Manos en las asas laterales del asiento.' },
   },

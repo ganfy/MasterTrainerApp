@@ -28,7 +28,7 @@ const EXTENSION: AjusteEjercicio = {
   puntos: [
     { que: 'Eje', como: 'el punto donde gira la máquina queda a la altura de la rodilla, mirada de lado. Se logra moviendo el respaldo.', respaldo: 'fabricante', nota: NOTA_EJE },
     { que: 'Rodillo', como: 'justo encima del tobillo, por delante. No sobre el empeine.', respaldo: 'fabricante' },
-    { que: 'Asiento', como: 'el borde llega a la corva y el muslo entero descansa.', respaldo: 'fabricante' },
+    { que: 'Asiento', como: 'el borde llega casi a la corva y el muslo entero descansa.', respaldo: 'fabricante' },
     { que: 'Cadera', como: 'al fondo del asiento; las manos en las asas la mantienen ahí.', respaldo: 'fabricante' },
     { que: 'Arriba', como: 'para antes de trabar la rodilla.', respaldo: 'habitual' },
   ],
