@@ -4,7 +4,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, useState, type ReactNode } from 'react';
 import { db } from '../db/db';
 import { clavesDeEjercicio, clavesDeMovilidad } from '../domain/claves';
-import { conQueSeAgarra, dibujoRehecho, ejecucionDe, type Agarre, type Ejecucion } from '../domain/ejecucion';
+import { conQueSeAgarra, ejecucionDe, type Agarre, type Ejecucion } from '../domain/ejecucion';
 import { ejecucionDeMovilidad } from '../domain/ejecucionPrehab';
 import { AYUDA_CATEGORIA, ETIQUETA_CATEGORIA, categoriaDe } from '../domain/prehab';
 import { guiasDe } from '../domain/tecnica';
@@ -27,7 +27,7 @@ import { ajusteDe } from '../domain/ajuste';
 import { usePreferencia } from './preferencias';
 import { TecnicaGuia } from './Alineacion';
 import { ClavesPanel } from './Claves';
-import { AnimacionBiblioteca, PasosBiblioteca } from './Biblioteca';
+import { PasosBiblioteca } from './Biblioteca';
 import { bibliotecaDe } from '../domain/biblioteca';
 import { Cuerpo } from './Cuerpo';
 import { EsquemaAgarre, resaltadosDe } from './Figura';
@@ -99,7 +99,6 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
   const guias = guiasDe(ejercicio.id);
   const claves = clavesDeEjercicio(ejercicio.id);
   const biblio = bibliotecaDe(ejercicio.id);
-  const conGif = biblio && !dibujoRehecho(ejercicio.id);
   const rx = ejercicioRXDe(ejercicio.id, ejercicio.nombre);
   const propios = erroresRXDe(ejercicio.id, enfoque?.id, ejercicio.nombre);
   // Con la palma hacia arriba y tirando del peso, el lado del meñique siempre se compara.
@@ -118,7 +117,6 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
     id: 'haz', titulo: 'Hazlo',
     contenido: (
       <>
-        {conGif && <AnimacionBiblioteca e={biblio} nombre={ejercicio.nombre} />}
         {ej ? (
           <GuiaAnimada key={`${ejercicio.id}-${enfoque?.id ?? ''}`} ejecucion={ej} frente={frente} zonas={ejercicio.zonasCargadas} titulo={`Ejecución de ${ejercicio.nombre}`}
             musculos={musculos} mapa={<MusculosMini primarios={primarios} secundarios={secundarios} alto={64} decorativo />} />
@@ -193,7 +191,6 @@ export function MovilidadHoja({ movilidad, onCerrar }: { movilidad: Movilidad; o
   const ej = ejecucionDeMovilidad(movilidad.id);
   const claves = clavesDeMovilidad(movilidad.id);
   const biblio = bibliotecaDe(movilidad.id);
-  const conGif = biblio && !dibujoRehecho(movilidad.id);
   const rx = ejercicioRXDe(movilidad.id);
   const comparados = erroresRXDe(movilidad.id);
   const [pestana, setPestana] = useState<PestanaId>('haz');
@@ -202,9 +199,8 @@ export function MovilidadHoja({ movilidad, onCerrar }: { movilidad: Movilidad; o
     id: 'haz', titulo: 'Hazlo',
     contenido: (
       <>
-        {conGif && <AnimacionBiblioteca e={biblio} nombre={movilidad.nombre} />}
         {ej ? <GuiaAnimada key={movilidad.id} ejecucion={ej} zonas={movilidad.zonasQueTrabaja} titulo={`Cómo se hace ${movilidad.nombre}`} />
-          : !biblio && <p className="suave">Todavía no hay dibujo para esta entrada.</p>}
+          : <p className="suave">Todavía no hay dibujo para esta entrada.</p>}
         {ej?.generica && <p className="suave">Dibujo del movimiento general: los detalles pueden variar.</p>}
         {rx && <details className="detalle"><summary>Por dentro, con rayos X</summary><DemostracionRX t={rx} /></details>}
         <Plegable si={!!ej} titulo="Paso a paso">

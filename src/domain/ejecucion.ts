@@ -6,6 +6,7 @@ import { EQUIPO } from './dibujos/equipo';
 import { MOVILIDAD } from './dibujos/movilidad';
 import { PROPIOS } from './dibujos/propios';
 import { PIERNA } from './dibujos/pierna';
+import { MOVILIDAD_RESTANTE, RESTANTES } from './dibujos/restantes';
 import { SUPERIOR } from './dibujos/superior';
 
 /** Elementos del escenario (banco, polea, rodillos…) en coordenadas del mundo: x, altura. */
@@ -139,6 +140,8 @@ export interface Ejecucion {
   props?: Prop[];
   /** Se mantiene la posición (plancha): no se anima. */
   estatico?: boolean;
+  /** Giro del antebrazo por dentro, de la primera fase a la segunda (grados: 0 = palma arriba, 180 = palma abajo). Es lo que se ve primero. */
+  antebrazo?: [number, number];
   /** Dibujo del patrón de movimiento, no del ejercicio exacto. */
   generica?: boolean;
   /** Dónde colocar rodillos, almohadillas y manos según la máquina. */
@@ -588,49 +591,6 @@ const controlSentadilla = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>, props
 
 // Subida al cajón y descenso de escalón: de lado y de frente, con la pelvis nivelada.
 {
-  const libreLado = (a: Vec, d: 1 | -1 = 1): Pose['P2'] => ({ a, d });
-  PROPIAS['ej-subida-cajon'] = {
-    vista: 'lateral', titulo: 'Vista lateral',
-    fases: ['Un pie entero sobre el cajón, el otro en el suelo', 'Sube empujando con la pierna de arriba, sin impulso de la de abajo'],
-    props: [{ t: 'banco', x: [-4, 36], h: 30 }],
-    poses: [
-      { h: [-10, 84], T: 84, P1: { a: [12, 38], d: 1 }, P2: libreLado([-24, 8]), B1: { u: -100, f: -80 } },
-      { h: [6, 127], T: 90, P1: { a: [12, 38], d: 1 }, P2: libreLado([0, 54]), B1: { u: -90, f: -90 } },
-    ],
-    guias: [{ t: 'angulo', vertice: 'rodilla.0', a: 'cadera', b: 'tobillo.0' }],
-    claves: ['Toda la planta sobre el cajón', 'Altura que te permita controlar la bajada'],
-    control: {
-      titulo: 'Vista frontal: rodilla y pelvis', vista: 'frontal',
-      props: [{ t: 'banco', x: [-2, 26], h: 30 }],
-      poses: [
-        { h: [3, 86], T: 90, P1: { a: [10, 38], rodilla: [13, 66] }, P2: { a: [-9, 8], rodilla: [-9, 46] }, B1: { u: -80, f: -100 }, B2: { u: -100, f: -80 } },
-        { h: [3, 127], T: 90, P1: { a: [10, 38], rodilla: [10, 83] }, P2: { a: [-9, 52], rodilla: [-9, 88] }, B1: { u: -80, f: -100 }, B2: { u: -100, f: -80 } },
-      ],
-      guias: [{ t: 'linea', de: 'rodilla.0', a: 'tobillo.0', mas: 8 }, { t: 'nivel', de: 'cadera.1', a: 'cadera.0' }],
-      claves: ['Pelvis nivelada, sin caer hacia el lado libre', 'Rodilla de apoyo sobre el pie'],
-    },
-  };
-  PROPIAS['ej-step-down'] = {
-    vista: 'lateral', titulo: 'Vista lateral',
-    fases: ['De pie sobre el escalón con una pierna, la otra al frente', 'Baja despacio hasta rozar el suelo con el talón libre y vuelve'],
-    props: [{ t: 'banco', x: [-34, 4], h: 22 }],
-    poses: [
-      { h: [-8, 120], T: 90, P1: { a: [-6, 30], d: 1 }, P2: libreLado([8, 40]), B1: { u: -60, f: -30 } },
-      { h: [-18, 96], T: 82, P1: { a: [-6, 30], d: 1 }, P2: libreLado([8, 10]), B1: { u: -40, f: -10 } },
-    ],
-    guias: [{ t: 'angulo', vertice: 'rodilla.0', a: 'cadera', b: 'tobillo.0' }],
-    claves: ['Baja lento: el descenso es el ejercicio', 'Empieza con poca altura'],
-    control: {
-      titulo: 'Vista frontal: rodilla y pelvis', vista: 'frontal',
-      props: [{ t: 'banco', x: [-2, 26], h: 22 }],
-      poses: [
-        { h: [3, 120], T: 90, P1: { a: [10, 30], rodilla: [10, 75] }, P2: { a: [-9, 36], rodilla: [-9, 76] }, B1: { u: -60, f: -20 }, B2: { u: -120, f: -160 } },
-        { h: [3, 96], T: 90, P1: { a: [10, 30], rodilla: [13, 62] }, P2: { a: [-9, 9], rodilla: [-9, 52] }, B1: { u: -50, f: -10 }, B2: { u: -130, f: -170 } },
-      ],
-      guias: [{ t: 'linea', de: 'rodilla.0', a: 'tobillo.0', mas: 8 }, { t: 'nivel', de: 'cadera.1', a: 'cadera.0' }],
-      claves: ['Rodilla sin irse hacia dentro', 'Pelvis nivelada durante la bajada'],
-    },
-  };
   const eq = PROPIAS['ej-equilibrio-unipodal'];
   PROPIAS['ej-equilibrio-unipodal'] = {
     ...eq, titulo: 'Vista lateral', claves: ['Rodilla de apoyo desbloqueada', 'Mirada fija en un punto'],
@@ -757,19 +717,6 @@ const controlSentadilla = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>, props
     guias: [{ t: 'linea', de: 'cadera', a: 'hombro', mas: 8 }],
     claves: ['Abres desde la cadera, sin balancear el tronco', 'Sin rebotar contra los topes'],
   };
-  PROPIAS['ej-aduccion-maquina'] = {
-    ...ab, titulo: 'Vista frontal',
-    fases: ['Sentada con los muslos abiertos en un rango cómodo', 'Cierra los muslos sin impulso y vuelve despacio'],
-    props: [{ t: 'banco', x: [-22, 22], h: 45 }, { t: 'rodillo', seg: 'pierna', k: 0, lado: -7, r: 3.6, largo: 24, i: 'ambos' }],
-    poses: [ab.poses[1], ab.poses[0]],
-    guias: [{ t: 'linea', de: 'cadera', a: 'hombro', mas: 8 }],
-    claves: ['Apertura inicial cómoda para la ingle', 'Pelvis apoyada, sin golpear las placas'],
-    ajustes: [
-      { texto: 'Almohadillas en la cara interna de los muslos, por encima de las rodillas.', ancla: { seg: 'pierna', k: 0, lado: -7, i: 0 }, d: [4, 26] },
-      { texto: 'Espalda apoyada en el respaldo y pelvis al fondo del asiento.', ancla: { seg: 'tronco', k: 0.6 }, d: [-34, 22] },
-      { texto: 'Ajusta la apertura inicial a un rango cómodo antes de cargar.', ancla: { seg: 'pierna', k: 0, lado: -7, i: 1 }, d: [-8, 28] },
-    ],
-  };
 }
 
 // Aislamientos de pierna y tobillo.
@@ -833,46 +780,10 @@ const controlSentadilla = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>, props
     guias: GUIAS_RODILLAS_F,
     claves: ['Pasos cortos, sin juntar los pies', 'Rodillas en la línea de los pies, tronco sin balanceo'],
   };
-  // De lado en el suelo, vista desde delante: caderas apiladas (la de arriba es la «0»), cabeza sobre el brazo.
-  const tumbada = (P1: Pose['P1'], P2: Pose['P2']): Pose => ({
-    h: [0, 16], T: 180, c: 0, P1, P2, B1: { u: -10, f: -60, mu: -8 }, B2: { u: 180, f: 180 },
-  });
-  PROPIAS['ej-clamshell'] = {
-    vista: 'frontal', titulo: 'Vista frontal (de lado en el suelo)',
-    fases: ['De lado, caderas apiladas y rodillas dobladas', 'Abre la rodilla de arriba sin separar los pies ni girar la pelvis'],
-    props: [{ t: 'banda', de: 'rodilla.0', a: 'rodilla.1' }],
-    poses: [
-      tumbada({ a: [52, 15], rodilla: [30, 15] }, { a: [52, 8], rodilla: [30, 4] }),
-      tumbada({ a: [52, 15], rodilla: [26, 38] }, { a: [52, 8], rodilla: [30, 4] }),
-    ],
-    guias: [{ t: 'linea', de: 'cadera.1', a: 'cadera.0', mas: 10 }],
-    claves: ['Talones juntos todo el tiempo', 'Pelvis quieta: abre solo hasta antes de que ruede'],
-  };
-  PROPIAS['ej-abduccion-tumbada'] = {
-    vista: 'frontal', titulo: 'Vista frontal (de lado en el suelo)',
-    fases: ['De lado, cuerpo en línea y pierna de abajo algo doblada', 'Eleva la pierna de arriba sin girar la punta hacia el techo'],
-    poses: [
-      tumbada({ a: [90, 16] }, { a: [78, 6], rodilla: [42, 4] }),
-      tumbada({ a: [86, 44] }, { a: [78, 6], rodilla: [42, 4] }),
-    ],
-    guias: [{ t: 'linea', de: 'cadera.1', a: 'cadera.0', mas: 10 }],
-    claves: ['Oreja, hombro, cadera y tobillo alineados', 'Subes solo mientras la pelvis no se mueve'],
-  };
 }
 
 // Core en el suelo y hombro con banda (también se usan en prehab).
 {
-  /** Cuadrupedia: caderas sobre las rodillas y hombros sobre las manos. */
-  const CUAD: Pose = { h: [0, 54], T: 0, c: -12, P1: { t: -90, s: 180 }, B1: { u: -90, f: -90 } };
-  PROPIAS['ej-bird-dog'] = {
-    vista: 'lateral', titulo: 'Vista lateral',
-    fases: ['En cuadrupedia, espalda larga y abdomen firme', 'Estira un brazo y la pierna contraria sin girar la pelvis'],
-    // La pierna sube hacia atrás: el muslo pasa de -90° (vertical) a -180° (horizontal, hacia atrás). Con 180° daría la vuelta por delante.
-    poses: [{ ...CUAD, B2: { u: -90, f: -90 } }, { ...CUAD, P1: { t: -180, s: 180 }, P2: { t: -90, s: 180 }, B2: { u: 0, f: 0 } }],
-    guias: [{ t: 'linea', de: 'cadera', a: 'hombro', mas: 8 }],
-    claves: ['Pelvis nivelada, sin girar', 'Zona lumbar neutra, sin arquear'],
-    musculos: { primarios: ['glúteo mayor', 'erectores espinales'], secundarios: ['abdominales', 'deltoides'] },
-  };
   /** Boca arriba: hombros a la izquierda, caderas y rodillas a 90° (mesa). */
   // Pelvis algo metida: la zona lumbar se queda apoyada en el suelo.
   const SUP = (P1: Pose['P1'], B: Partial<Pose> = {}): Pose => ({ h: [0, 10], T: 180, c: 0, pv: 8, P1, P2: { t: 90, s: 0 }, B1: { u: 90, f: 90 }, B2: { u: 90, f: 90 }, ...B });
@@ -896,63 +807,9 @@ const controlSentadilla = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>, props
   };
 }
 
-// Rueda abdominal: el cuerpo gira sobre las rodillas (o los pies) y la rueda rueda por el suelo con los brazos estirados.
-// Las poses se eligieron para que, al animar, la rueda no se despegue del suelo más de 1–2 cm: la mano (centro de la
-// rueda) va a 10 cm del suelo y la rueda tiene 9 cm de radio.
-{
-  const RUEDA: Prop[] = [{ t: 'disco', en: 'mano', r: 9 }];
-  const AGARRE_RUEDA: Agarre = { orientacion: 'prono', ancho: 'estrecho', con: 'asas', texto: 'Una mano en cada asa de la rueda, con las muñecas rectas.' };
-  const CLAVES_RUEDA = ['Pelvis metida: la zona lumbar no se arquea', 'Llegas solo hasta donde mantienes esa posición', 'Vuelves tirando desde el abdomen, no desde la cadera'];
-  PROPIAS['ej-rueda-abdominal-rodillas'] = {
-    vista: 'lateral', titulo: 'Vista lateral',
-    fases: ['De rodillas, manos en la rueda bajo los hombros y abdomen firme', 'Rueda hacia delante sin arquear la zona lumbar y vuelve'],
-    props: RUEDA,
-    poses: [
-      // Espinilla en el suelo (pie con los dedos apoyados) y muslo vertical; espalda algo redondeada: pelvis metida.
-      { apoyo: [-44, 12], T: 10, R: 24, c: -25, pv: 14, P1: { t: -90, s: 174, fp: 32 }, B1: { u: -79.7, f: -79.7 } },
-      // Extendida: el muslo a 20° del suelo, la cadera apenas flexionada y la espalda todavía algo redondeada: la
-      // curva «de gato» se mantiene en todo el recorrido, que es cuando la zona lumbar tiende a arquearse.
-      { apoyo: [-44, 12], T: 6, R: 16, c: -10, pv: 12, P1: { t: -160, s: 174, fp: 32 }, B1: { u: -20.6, f: -20.6 } },
-    ],
-    claves: ['Espalda un poco redondeada, como el gato: pelvis metida y costillas abajo', 'La curva se mantiene hasta el final: la zona lumbar nunca se arquea', 'Vuelves tirando desde el abdomen, no desde la cadera'],
-    ajustes: [
-      { texto: 'Rodillas sobre una colchoneta, al ancho de las caderas.', ancla: { seg: 'muslo', k: 1 }, d: [-4, 24] },
-      { texto: 'Al empezar, la rueda justo debajo de los hombros y los brazos estirados.', ancla: { seg: 'antebrazo', k: 1 }, d: [20, 20] },
-    ],
-    agarre: AGARRE_RUEDA,
-  };
-  PROPIAS['ej-rueda-abdominal-pie'] = {
-    vista: 'lateral', titulo: 'Vista lateral',
-    fases: ['De pie, piernas estiradas y manos en la rueda delante de los pies', 'Rueda hasta casi tumbarte, con el cuerpo en línea, y vuelve'],
-    props: RUEDA,
-    poses: [
-      // Cadera alta y tronco hacia la rueda (en «V» invertida), piernas estiradas.
-      { apoyo: [0, 8], T: -28, R: 20, c: -20, pv: 10, P1: { t: -115, s: -115 }, B1: { u: -80.6, f: -80.6 } },
-      // Casi horizontal: piernas a 16° del suelo y tronco en línea con ellas.
-      { apoyo: [0, 8], T: 1, R: 6, c: -8, pv: 10, P1: { t: -164, s: -164 }, B1: { u: -26.1, f: -26.1 } },
-    ],
-    claves: CLAVES_RUEDA,
-    ajustes: [
-      { texto: 'Pies al ancho de las caderas; las piernas no se doblan.', ancla: { seg: 'pierna', k: 1 }, d: [-20, 14] },
-      { texto: 'Al empezar, la rueda delante de los pies y los brazos estirados.', ancla: { seg: 'antebrazo', k: 1 }, d: [20, 20] },
-    ],
-    agarre: AGARRE_RUEDA,
-  };
-}
-
 // Abdominales en el suelo, boca arriba (cabeza a la izquierda). La pelvis metida (`pv`) es lo que mantiene la zona
 // lumbar apoyada; en el crunch inverso es el movimiento mismo.
 {
-  PROPIAS['ej-crunch'] = {
-    vista: 'lateral', titulo: 'Vista lateral',
-    fases: ['Boca arriba, rodillas dobladas y manos junto a la cabeza', 'Despega los omóplatos enrollando el tronco y baja despacio'],
-    poses: [
-      { h: [0, 10], T: 180, c: 0, pv: 4, P1: { a: [44, 8], d: 1 }, B1: { m: [-66, 16] } },
-      // Solo sube la parte alta: el tronco se enrolla (R) y la zona lumbar sigue en el suelo.
-      { h: [0, 10], T: 160, R: 50, c: -18, pv: 12, P1: { a: [44, 8], d: 1 }, B1: { m: [-61, 44] } },
-    ],
-    claves: ['Subes enrollando, no con el cuello', 'La zona lumbar no se despega', 'Las manos sostienen la cabeza sin tirar'],
-  };
   PROPIAS['ej-crunch-inverso'] = {
     vista: 'lateral', titulo: 'Vista lateral',
     fases: ['Boca arriba, caderas y rodillas a 90°, brazos en el suelo', 'Lleva las rodillas al pecho despegando un poco la pelvis, sin impulso'],
@@ -962,23 +819,6 @@ const controlSentadilla = (brazos: (h: number) => Pick<Pose, 'B1' | 'B2'>, props
       { s: [-56, 10], T: 192, R: 34, pv: 26, P1: { t: 135, s: 45 }, B1: { u: 0, f: 0 } },
     ],
     claves: ['La pelvis se despega rodando, no saltando', 'Bajas despacio hasta los 90°'],
-  };
-  PROPIAS['ej-elevacion-piernas-suelo'] = {
-    vista: 'lateral', titulo: 'Vista lateral',
-    fases: ['Boca arriba, piernas estiradas hacia el techo', 'Bájalas solo hasta donde la zona lumbar sigue en el suelo y vuelve'],
-    poses: [
-      { h: [0, 10], T: 180, pv: 8, P1: { t: 90, s: 90 }, B1: { u: 0, f: 0 } },
-      { h: [0, 10], T: 180, pv: 10, P1: { t: 22, s: 22 }, B1: { u: 0, f: 0 } },
-    ],
-    claves: ['Zona lumbar pegada al suelo: si se despega, no bajes más', 'Piernas juntas y casi estiradas'],
-  };
-  // Plancha de antebrazos con las rodillas apoyadas: el cuerpo en línea de las rodillas a los hombros.
-  const PLANCHA_RODILLAS: Pose = { s: [47, 36], T: 16.5, pv: 8, P1: { t: -163.5, s: 174 }, B1: { u: -90, f: 0 } };
-  PROPIAS['ej-plancha-rodillas'] = {
-    vista: 'lateral', titulo: 'Vista lateral', estatico: true,
-    fases: ['Rodillas y antebrazos apoyados, cuerpo en línea', 'Mantén la posición respirando'],
-    poses: [PLANCHA_RODILLAS, PLANCHA_RODILLAS],
-    claves: ['Línea de las rodillas a los hombros', 'Pelvis algo metida: la cadera no cae'],
   };
 }
 
@@ -993,17 +833,14 @@ for (const [clave, e] of Object.entries(PIERNA)) {
   if (clave.startsWith('ej-')) PROPIAS[clave] = { ...PROPIAS[clave], ...e }; else POR_NOMBRE[clave] = e as Ejecucion;
 }
 PROPIAS['ej-prensa-piernas'] = PROPIAS['ej-prensa-trineo'];
-for (const [clave, e] of Object.entries(CLASICOS)) PROPIAS[clave] = { ...PROPIAS[clave], ...e };
+for (const [clave, e] of Object.entries({ ...CLASICOS, ...RESTANTES })) PROPIAS[clave] = { ...PROPIAS[clave], ...e };
 for (const [clave, e] of Object.entries({ ...SUPERIOR, ...CORE, ...CATALOGO, ...EQUIPO })) {
   if (clave.startsWith('ej-')) PROPIAS[clave] = e; else POR_NOMBRE[clave] = e;
 }
-/**
- * Ejercicios y movilidades con el dibujo ya rehecho: enseñan el movimiento por sí solos, así que la hoja no carga además la
- * animación de la biblioteca externa. Los demás la conservan hasta que les toque.
- */
+/** Ejercicios y movilidades con el dibujo rehecho. Una prueba exige que esté aquí todo el catálogo: ninguno vuelve a enseñar un dibujo anterior. */
 const REHECHOS = new Set([
-  ...Object.keys({ ...SUPERIOR, ...CORE, ...PIERNA, ...CATALOGO, ...EQUIPO, ...CLASICOS }).filter((c) => c.startsWith('ej-')),
-  'ej-prensa-piernas', 'ej-crunch-polea', ...Object.keys(MOVILIDAD), 'mov-circulos-brazos', 'mov-flexor-cadera-arrodillada', 'mov-90-90-rotacion',
+  ...Object.keys({ ...SUPERIOR, ...CORE, ...PIERNA, ...CATALOGO, ...EQUIPO, ...CLASICOS, ...RESTANTES }).filter((c) => c.startsWith('ej-')),
+  'ej-prensa-piernas', 'ej-crunch-polea', ...Object.keys({ ...MOVILIDAD, ...MOVILIDAD_RESTANTE }), 'mov-circulos-brazos', 'mov-flexor-cadera-arrodillada', 'mov-90-90-rotacion',
 ]);
 export const dibujoRehecho = (id: string): boolean => REHECHOS.has(id);
 const sinAcentos = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -1018,7 +855,7 @@ const POR_PATRON: Record<string, Ejecucion | undefined> = {
   'tracción horizontal': PROPIAS['ej-remo-polea'],
   'tracción vertical': PROPIAS['ej-jalon'],
   impacto: PROPIAS['ej-salto-vertical'],
-  core: PLANCHA,
+  core: PROPIAS['ej-plancha'],
 };
 
 /**

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import ejercicios from '../seed/ejercicios.json';
+import movilidades from '../seed/movilidades.json';
 import rutina from '../seed/rutina.json';
 import { IDS_CON_DIBUJO_PROPIO, conQueSeAgarra, dibujoRehecho, ejecucionDe } from './ejecucion';
 import { grupoEnfoquesDe } from './enfoques';
@@ -195,17 +196,32 @@ describe('agarre elegido', () => {
   });
 });
 
+/** Una colocación con su detalle por dentro, y un isométrico: aquí no hay movimiento que enseñar. */
+const QUIETOS = ['mov-pie-corto', 'mov-isometrico-hombro-pared'];
+
 describe('dibujos rehechos', () => {
-  it('solo se deja de enlazar la animación externa cuando hay dibujo propio, no genérico', () => {
+  const todos = import.meta.glob<string>('../{ui,domain}/**/*.{ts,tsx}', { query: '?raw', import: 'default', eager: true });
+
+  it('todo el catálogo tiene su dibujo nuevo: ni el anterior, ni uno general, ni ninguno', () => {
     for (const x of ejercicios as Array<{ id: string; patron: string }>) {
-      if (!dibujoRehecho(x.id)) continue;
+      expect(dibujoRehecho(x.id), `${x.id}: dibujo anterior`).toBe(true);
       const e = ejecucionDe(x);
-      expect(e, x.id).toBeDefined();
-      expect(e!.generica, x.id).toBeFalsy();
+      expect(e, `${x.id}: sin dibujo`).toBeTruthy();
+      expect(e!.generica, `${x.id}: dibujo general`).toBeFalsy();
     }
-    for (const id of ['mov-circulos-brazos', 'mov-flexor-cadera-arrodillada', 'mov-90-90-rotacion']) {
-      expect(dibujoRehecho(id)).toBe(true);
-      expect(ejecucionDeMovilidad(id), id).toBeDefined();
+    for (const { id } of movilidades as Array<{ id: string }>) {
+      expect(dibujoRehecho(id), `${id}: dibujo anterior`).toBe(true);
+      expect(ejecucionDeMovilidad(id), `${id}: sin dibujo`).toBeTruthy();
     }
+  });
+
+  it('ninguna pantalla enseña un GIF', () => {
+    for (const [f, texto] of Object.entries(todos)) if (!f.includes('.test.')) expect(/\.gif\b|urlGif|\be\.gif/.test(texto), f).toBe(false);
+  });
+
+  it('se mueven: solo se quedan quietos los que son una colocación', () => {
+    const quietos = [...(ejercicios as Array<{ id: string; patron: string }>).map((x) => [x.id, ejecucionDe(x)] as const), ...(movilidades as Array<{ id: string }>).map((x) => [x.id, ejecucionDeMovilidad(x.id)] as const)]
+      .filter(([, e]) => e?.estatico).map(([id]) => id);
+    expect(quietos).toEqual(QUIETOS);
   });
 });

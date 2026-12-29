@@ -4,6 +4,7 @@ import movilidades from '../seed/movilidades.json';
 import { puntosDeEsqueleto } from './alineacion';
 import { CLAVES, clavesDeEjercicio, validarClaves } from './claves';
 import { ejecucionDe, type Ejecucion, type Guia } from './ejecucion';
+import { vistasDeGuia } from './vistasGuia';
 import { IDS_PREHAB_CON_DIBUJO, ejecucionDeMovilidad } from './ejecucionPrehab';
 import { calcular, mezclar } from './figura';
 import { MUSCULOS_DIBUJABLES, silueta } from './silueta';
@@ -68,8 +69,8 @@ describe('prehab con dibujo', () => {
       if (id !== 'mov-pie-corto') expect(ej!.musculos?.primarios.length ?? 0, `${id}: sin músculos`).toBeGreaterThan(0);
     }
   });
-  it('lo que el dibujo no puede enseñar no se inventa: girar la palma no se ve de lado', () => {
-    expect(ejecucionDeMovilidad('mov-giros-antebrazo')).toBeNull();
+  it('girar la palma no se ve de lado: los giros de antebrazo enseñan los huesos por dentro', () => {
+    expect(vistasDeGuia(ejecucionDeMovilidad('mov-giros-antebrazo')!)[0]).toMatchObject({ corto: 'Por dentro', antebrazo: [0, 180] });
   });
   it('las articulaciones pequeñas se dibujan de cerca', () => {
     for (const id of ['mov-circulos-muneca', 'mov-circulos-tobillo', 'mov-cuello-lateral']) expect(ejecucionDeMovilidad(id)?.cerca, id).toBeDefined();

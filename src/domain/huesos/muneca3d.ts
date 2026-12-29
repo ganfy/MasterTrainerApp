@@ -45,8 +45,9 @@ export interface Muneca3D {
 /**
  * Desde dónde se mira. `borde`: el antebrazo quieto, por el dorso y el lado del meñique. `dorso` y `canto` acompañan a la mano
  * cuando el antebrazo gira: de frente al dorso (para ver si se ladea) o por el canto del meñique (para ver si se dobla).
+ * `palma`: el antebrazo quieto, visto por el lado de la palma cuando está hacia arriba, para ver cómo el radio cruza al cúbito.
  */
-export type VistaMuneca = 'borde' | 'dorso' | 'canto';
+export type VistaMuneca = 'borde' | 'dorso' | 'canto' | 'palma';
 
 /** Encuadre, en cm. */
 export const VISTA_MUNECA = { x: -7.6, y: -13.9, w: 15.8, h: 19.6 } as const;
@@ -67,9 +68,9 @@ const gira = (eje: 0 | 1 | 2, g: number, c: V3 = [0, 0, 0]): Giro => {
 };
 
 /** La cámara mira el dorso, girada hacia el lado del meñique y un poco desde los dedos. */
-const PITCH = gira(0, 9 * RAD), GIRO_VISTA: Record<VistaMuneca, number> = { borde: -24, dorso: -10, canto: -78 };
+const PITCH = gira(0, 9 * RAD), GIRO_VISTA: Record<VistaMuneca, number> = { borde: -24, dorso: -10, canto: -78, palma: 180 };
 let camara: Giro = (p) => p;
-const mira = (v: VistaMuneca, giro: number) => { const y = gira(1, (GIRO_VISTA[v] + (v === 'borde' ? 0 : giro)) * RAD); camara = (p) => PITCH(y(p)); };
+const mira = (v: VistaMuneca, giro: number) => { const y = gira(1, (GIRO_VISTA[v] + (v === 'borde' || v === 'palma' ? 0 : giro)) * RAD); camara = (p) => PITCH(y(p)); };
 mira('borde', 0);
 const plano = (p: V3): Vec => { const q = camara(p); return [q[0], q[1]]; };
 

@@ -592,11 +592,6 @@ select.campo { color-scheme: dark; }
 .claves-art dd { margin: 0; color: var(--suave); font-size: .9rem; }
 
 /* ---------- Biblioteca externa (animaciones © Gym visual) ---------- */
-.biblio { margin: 0; display: grid; justify-items: center; gap: .3rem; }
-.biblio img { width: 180px; max-width: 100%; height: auto; aspect-ratio: 1; border-radius: 12px; background: #fff center / cover no-repeat; border: 1px solid #d9dde3; }
-.biblio figcaption { display: grid; justify-items: center; gap: .1rem; text-align: center; font-size: .75rem; color: var(--suave); }
-.biblio-nota { font-style: italic; }
-.biblio-sin { margin: 0; text-align: center; }
 .biblio-pasos { margin: .3rem 0; padding-left: 1.2rem; display: grid; gap: .3rem; }
 .subtitulo-fig { margin: .6rem 0 .1rem; font-size: .95rem; color: var(--suave); }
 
@@ -1093,3 +1088,12 @@ body:has(.barra-reloj) .contenedor { padding-bottom: 9.5rem; }
 .adaptable-aviso.tuyas { background: var(--alerta-fondo); color: var(--alerta); border-color: transparent; }
 .pie-guia { margin: .4rem 0 0; font-size: .82rem; }
 .mov-dato { margin: 0; }
+
+/* El antebrazo por dentro: el radio cruza al cúbito */
+.ga-giro { display: block; width: 100%; height: auto; border-radius: 12px; }
+.mp-hueso.radio .r { fill: #ffb84d; }
+.mp-hueso.cubito .r { fill: #6fb7ff; }
+.ga-rot line { stroke: currentColor; stroke-width: .14; }
+.ga-rot text { fill: currentColor; font-family: var(--cuerpo); font-weight: 700; font-size: 1.15px; paint-order: stroke; stroke: #0a131f; stroke-width: .3; }
+.ga-rot.radio { color: #ffb84d; }
+.ga-rot.cubito { color: #8fc7ff; }

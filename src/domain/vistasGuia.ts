@@ -9,6 +9,8 @@ export interface VistaGuia {
   fases: [string, string];
   numeros: string[];
   claves: string[];
+  /** En vez de la figura, los huesos del antebrazo girando. */
+  antebrazo?: [number, number];
 }
 
 const desde = (v: { vista: string; espalda?: boolean }) => (v.vista === 'lateral' ? 'De lado' : v.espalda ? 'Por detrás' : 'De frente');
@@ -19,6 +21,7 @@ export function vistasDeGuia(e: Ejecucion, frente?: VistaFrente): VistaGuia[] {
   const una = (id: string, c: VistaControl, fases: [string, string], claves: string[]): VistaGuia =>
     ({ id, corto: desde(c), escena: { vista: c.vista, poses: c.poses, media: c.media, props: c.props, guias: c.guias, cerca: c.cerca, espalda: c.espalda }, fases, numeros: [], claves });
   const l: VistaGuia[] = [{ id: 'principal', corto: desde(e), escena: e, fases: e.fases, numeros: (e.ajustes ?? []).map((a) => a.texto), claves: e.claves ?? [] }];
+  if (e.antebrazo) l.unshift({ ...l[0], id: 'antebrazo', corto: 'Por dentro', antebrazo: e.antebrazo });
   // El dibujo de frente con el cuerpo entero reemplaza al de control si enseña lo mismo.
   if (e.control && !(frente && desde(e.control) === 'De frente')) l.push(una('control', e.control, e.fases, e.control.claves ?? []));
   if (frente) l.push(una('frente', frente.control, frente.fases, frente.queVer));
