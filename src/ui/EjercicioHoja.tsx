@@ -21,6 +21,8 @@ import { erroresRXDe } from '../domain/erroresRX';
 import { ErroresComparados } from './ErroresComparados';
 import { VistaAgarre } from './VistaAgarre';
 import { VistaFrente } from './VistaFrente';
+import { VistaAjuste } from './VistaAjuste';
+import { ajusteDe } from '../domain/ajuste';
 import { usePreferencia } from './preferencias';
 import { TecnicaGuia } from './Alineacion';
 import { ClavesPanel } from './Claves';
@@ -67,13 +69,13 @@ function conAgarre(e: Ejecucion, nombre: string, agarre: Agarre): Ejecucion {
 /** Ejercicios cuyo dibujo lateral cambia con la colocación. */
 const CAMBIA_POSTURA = new Set(['ej-sentadilla-bulgara', 'ej-hip-thrust', 'ej-peso-muerto-rumano']);
 
-const PESTANAS = ['como', 'vista', 'claves', 'errores', 'adapta', 'musculos'] as const;
+const PESTANAS = ['como', 'ajuste', 'vista', 'claves', 'errores', 'adapta', 'musculos'] as const;
 type PestanaId = (typeof PESTANAS)[number];
 const esPestana = (v: unknown): v is PestanaId => typeof v === 'string' && (PESTANAS as readonly string[]).includes(v);
 const esLista = (v: unknown): v is CondicionId[] => Array.isArray(v) && v.every((x) => typeof x === 'string');
 const esTexto = (v: unknown): v is string => typeof v === 'string';
 
-/** Guía del ejercicio en pestañas: cómo se hace, tu vista, claves, errores, adaptaciones y músculos. */
+/** Guía del ejercicio en pestañas: cómo se hace, cómo se ajusta, tu vista, claves, errores, adaptaciones y músculos. */
 export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; onCerrar: () => void }) {
   const zonas = useLiveQuery(() => db.zonas.toArray(), [], [] as Zona[]);
   const grupo = grupoEnfoquesDe(ejercicio.id);
@@ -139,6 +141,8 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
       ),
     },
   ];
+  const ajuste = ajusteDe(ejercicio.id, ejercicio.nombre);
+  if (ajuste) pestanas.push({ id: 'ajuste', titulo: ajuste.titulo, contenido: <VistaAjuste key={ejercicio.id} a={ajuste} musculos={musculos} nombre={ejercicio.nombre} /> });
   const frente = vistaFrenteDe(ejercicio.id, enfoque?.id ?? '');
   if (frente) {
     const deFrente = comparados.filter((x) => x.vista === 'frontal' && !x.espalda);

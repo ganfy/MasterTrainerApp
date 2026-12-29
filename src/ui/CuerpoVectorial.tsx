@@ -20,13 +20,18 @@ export function CuerpoVectorial({ e, musculos = {}, espalda = false, agarra = fa
   tenue?: boolean;
 }) {
   const grupos = armarCuerpo(e, musculos, espalda, agarra, !!plano);
+  return <PlanosCuerpo capas={planos(grupos, e.vista === 'lateral', plano)} tenue={tenue} />;
+}
+
+/** Grupos del cuerpo ya colocados, por capas de la más lejana a la más cercana. */
+export function PlanosCuerpo({ capas, tenue = false }: { capas: GrupoCuerpo[][]; tenue?: boolean }) {
   const id = useId().replace(/:/g, '');
   return (
     <g className="cu" style={{ '--cu-grad': `url(#cu${id})` } as CSSProperties}>
       <defs>
         <radialGradient id={`cu${id}`} cx="38%" cy="32%" r="85%"><stop offset="0" stopColor="#f7c3bc" /><stop offset="1" stopColor="#e48a84" /></radialGradient>
       </defs>
-      {planos(grupos, e.vista === 'lateral', plano).map((plano, i) => (
+      {capas.map((plano, i) => (
         <g key={i} className={tenue && i === 0 ? 'cu-plano cu-tenue' : 'cu-plano'}>
           {/* Piel: un solo contorno para todo el plano. Primero los trazos de cada forma (cuerpo y músculos, para que rodee también lo que sobresale)
               y encima sus rellenos, que tapan los trazos interiores: donde dos formas se superponen (cuello y hombros, por ejemplo) la silueta se funde. */}

@@ -1031,3 +1031,36 @@ body:has(.barra-reloj) .contenedor { padding-bottom: 9.5rem; }
 .ayuda-series { font-size: .85rem; margin-top: .4rem; }
 .ayuda-series summary { cursor: pointer; color: var(--suave); }
 .ayuda-series p { margin: .4rem 0 0; line-height: 1.4; }
+
+/* ---------- Ajuste: máquinas y ángulos, también desde arriba ---------- */
+.fa-cojin { fill: #aab3bf; stroke: #7d8796; stroke-width: 1; }
+.fa-hierro { fill: #7d8796; }
+.fa-linea { stroke: #5f6874; stroke-width: .8; stroke-dasharray: 3.4 2.6; }
+.fa-angulo path { fill: none; stroke: #16884f; stroke-width: 1.5; }
+.fa-angulo text { fill: #12703f; font: 700 7.4px var(--cuerpo); paint-order: stroke; stroke: #f4f6f8; stroke-width: 2.4px; stroke-linejoin: round; }
+.fa-angulo.ng path { stroke: #d6202c; }
+.fa-angulo.ng text { fill: #b51722; }
+.fa-angulo.otra path { stroke: #3866b0; }
+.fa-angulo.otra text { fill: #2c5291; }
+.fa-rotulo { fill: #5f6874; font: 700 5.6px var(--cuerpo); }
+.ec-senal path.otra { stroke: #3866b0; }
+.ec-senal circle.otra { fill: #3866b0; }
+.fa-giro { fill: #ffd08a; fill-opacity: .55; stroke: #a35c00; stroke-width: 1.5; }
+.fa-cruz { fill: none; stroke: #a35c00; stroke-width: 1; }
+.fa-junta { stroke: #fff; stroke-width: .8; }
+.fa-junta.ok { fill: #16884f; }
+.fa-junta.ng { fill: #d6202c; }
+.fa-salto { stroke: #d6202c; stroke-width: 1.8; stroke-dasharray: 2.4 1.8; }
+.aj, .aj-vista { display: grid; gap: .6rem; min-width: 0; }
+.aj-vista + .aj-vista { border-top: 1px solid var(--linea); padding-top: .75rem; }
+.ec-par figure.otra { border-color: var(--linea); }
+.ec-par .otra figcaption { color: var(--tinta); }
+.aj-puntos { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; }
+.aj-puntos li { display: grid; grid-template-columns: 1fr auto; gap: .2rem .6rem; align-items: start; padding: .5rem 0; border-top: 1px solid var(--linea); }
+.aj-puntos li:first-child { border-top: 0; }
+.aj-puntos small { grid-column: 1 / -1; font-size: .85rem; }
+.aj-molesta { margin: 0; border: 1px solid var(--linea); border-radius: 12px; padding: .6rem .75rem; }
+.aj-fuentes { margin: .4rem 0 0; padding-left: 1.1rem; display: grid; gap: .35rem; }
+.lf-eje { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; background: #ffd08a; border: 2px solid #a35c00; vertical-align: -.1rem; }
+.fa-marca { fill: none; stroke: #16884f; stroke-width: 2.4; }
+.fa-marca.ng { stroke: #d6202c; }
