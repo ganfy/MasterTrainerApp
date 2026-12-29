@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import type {
   Arista, Consideracion, Ejercicio, Hipotesis, Meta, Molestia, Movilidad, PlanDia, PlanFecha, Regla, ResultadoTest,
-  Rutina, RutinaPrehab, Serie, Sesion, Test, Zona,
+  Rutina, RutinaPrehab, Serie, Sesion, Test, Zona, Doms,
 } from '../domain/types';
 import type { FormaEjercicio } from '../domain/carga';
 import type { AjustesDieta, PesoCorporal, RegistroDieta } from '../domain/dieta';
@@ -28,6 +28,7 @@ export class MasterTrainerDB extends Dexie {
   ajustesDieta!: EntityTable<AjustesDieta, 'id'>;
   registrosDieta!: EntityTable<RegistroDieta, 'id'>;
   pesosCorporales!: EntityTable<PesoCorporal, 'id'>;
+  doms!: EntityTable<Doms, 'id'>;
   perfiles!: EntityTable<Perfil, 'id'>;
   nivelesFuerza!: EntityTable<NivelFuerza, 'id'>;
   meta!: EntityTable<Meta, 'clave'>;
@@ -75,6 +76,8 @@ export class MasterTrainerDB extends Dexie {
       formasCarga: 'id, ejercicioId', ajustesDieta: 'id', registrosDieta: 'id, fecha', pesosCorporales: 'id, fecha',
       perfiles: 'id', nivelesFuerza: 'id, ejercicioId, fecha',
     });
+    // DOMS (agujetas) por grupo muscular: tabla nueva y aditiva, aparte de las molestias.
+    this.version(10).stores({ doms: 'id, fecha' });
   }
 }
 
@@ -89,7 +92,7 @@ export interface Sucio {
 export const TABLAS = [
   'zonas', 'ejercicios', 'sesiones', 'series', 'molestias', 'tests', 'resultadosTest',
   'movilidades', 'rutinasPrehab', 'reglas', 'hipotesis', 'aristas', 'planDias', 'planFechas', 'rutinas', 'consideraciones',
-  'formasCarga', 'ajustesDieta', 'registrosDieta', 'pesosCorporales', 'perfiles', 'nivelesFuerza', 'meta',
+  'formasCarga', 'ajustesDieta', 'registrosDieta', 'pesosCorporales', 'perfiles', 'nivelesFuerza', 'doms', 'meta',
 ] as const;
 export type NombreTabla = (typeof TABLAS)[number];
 

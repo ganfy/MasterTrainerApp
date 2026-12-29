@@ -45,6 +45,7 @@ export const TABLAS_DATOS: ConfigTabla[] = [
   { local: 'pesosCorporales', remota: 'pesos_corporales', tiempos: [] },
   { local: 'perfiles', remota: 'perfiles', tiempos: [] },
   { local: 'nivelesFuerza', remota: 'niveles_fuerza', tiempos: [] },
+  { local: 'doms', remota: 'doms', tiempos: [] },
 ];
 
 /** Columnas que solo existen en el servidor. */

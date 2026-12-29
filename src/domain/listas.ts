@@ -4,6 +4,7 @@ export const CUALIDADES = [
   'tensión',
   'ardor',
   'punzada',
+  'dolor sordo',
   'pulsátil',
   'hormigueo o entumecimiento',
   'rigidez',
@@ -52,6 +53,13 @@ export const GRUPOS_PREHAB = [
   'pecho', 'espalda', 'hombros', 'brazos', 'core',
 ] as const;
 export type GrupoPrehab = (typeof GRUPOS_PREHAB)[number];
+
+/** Grupos musculares donde se anota el DOMS (agujetas). Mismos nombres que en prehab; igual que el CHECK de la migración 020. */
+export const GRUPOS_DOMS = [
+  'glúteos', 'cuádriceps', 'isquiotibiales', 'aductores', 'pantorrillas y tobillo',
+  'pecho', 'espalda', 'hombros', 'brazos', 'core',
+] as const;
+export type GrupoDoms = (typeof GRUPOS_DOMS)[number];
 
 export const MOMENTOS_PREHAB = ['antes de entrenar', 'después de entrenar o en un día libre'] as const;
 export type MomentoPrehab = (typeof MOMENTOS_PREHAB)[number];

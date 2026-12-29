@@ -1,5 +1,5 @@
 import type {
-  AplicaA, CategoriaPrehab, Confianza, Cualidad, Estado, EstadoHipotesis, GrupoPrehab, Lado, LadoSerie, Momento,
+  AplicaA, CategoriaPrehab, Confianza, Cualidad, Estado, EstadoHipotesis, GrupoDoms, GrupoPrehab, Lado, LadoSerie, Momento,
   Medida, MomentoPrehab, Origen, OrigenDato, Patron, Senal, TipoArista, TipoCarga, TipoConsideracion, TipoItemPlan, TipoRegla, UnidadTest,
 } from './listas';
 import type { Drop, FormaCarga } from './carga';
@@ -112,6 +112,17 @@ export interface Molestia {
   trasHacer?: string[] | null;
   /** Qué estabas haciendo cuando apareció (en el auto, de pie mucho rato…). Opcional; ausente en registros anteriores. */
   contexto?: string | null;
+}
+
+/**
+ * DOMS (agujetas) de un grupo muscular en una fecha. Va aparte de las molestias a propósito: es solo seguimiento y
+ * ninguna regla (semáforo, patrones, recomendaciones) lo lee. 0 = ese día no hubo; sin fila = sin registro.
+ */
+export interface Doms {
+  id: string;
+  fecha: string; // AAAA-MM-DD
+  grupo: GrupoDoms;
+  intensidad: number;
 }
 
 /** Criterio estructurado de un test (ver `src/domain/tests.ts`). */

@@ -7,6 +7,7 @@ import sql004 from '../../supabase/migrations/004_semaforo_y_prehab.sql?raw';
 import sql009 from '../../supabase/migrations/009_tests_criterios.sql?raw';
 import sql010 from '../../supabase/migrations/010_semilla_catalogo_v4.sql?raw';
 import sql019 from '../../supabase/migrations/019_molestias_fuera_y_contexto.sql?raw';
+import sql020 from '../../supabase/migrations/020_dolor_sordo_y_doms.sql?raw';
 import ejercicios from '../seed/ejercicios.json';
 import movilidades from '../seed/movilidades.json';
 import rutinasPrehab from '../seed/rutinasPrehab.json';
@@ -14,7 +15,7 @@ import reglas from '../seed/reglas.json';
 import aristas from '../seed/aristas.json';
 import tests from '../seed/tests.json';
 import {
-  ACCIONES_SEMAFORO, APLICA_A, CATEGORIAS_PREHAB, CONFIANZAS, CUALIDADES, ESTADOS, ESTADOS_HIPOTESIS, GRUPOS_PREHAB,
+  ACCIONES_SEMAFORO, APLICA_A, CATEGORIAS_PREHAB, CONFIANZAS, CUALIDADES, ESTADOS, ESTADOS_HIPOTESIS, GRUPOS_DOMS, GRUPOS_PREHAB,
   LADOS, LADOS_SERIE, MEDIDAS, MOMENTOS, MOMENTOS_PREHAB, ORIGEN_DATO, ORIGENES, PATRONES, SENALES_ALARMA,
   TIPOS_ARISTA, TIPOS_CARGA, TIPOS_CONSIDERACION, TIPOS_CRITERIO, TIPOS_REGLA, UNIDADES_TEST,
 } from '../domain/listas';
@@ -24,7 +25,7 @@ import { validarCriterios } from '../domain/tests';
 // Si se desalinean, la nube rechaza filas que la app considera válidas y la sincronización se atasca sin avisar.
 // Estas pruebas fallan en cuanto cambia una sola de las dos.
 
-const SQL = [sql001, sql002, sql003, sql004, sql019].join('\n');
+const SQL = [sql001, sql002, sql003, sql004, sql019, sql020].join('\n');
 
 const textos = (trozo: string) => [...trozo.matchAll(/'((?:[^']|'')*)'/g)].map((m) => m[1].replace(/''/g, "'"));
 const orden = (xs: readonly string[]) => [...xs].sort();
@@ -49,7 +50,8 @@ describe('migraciones: los CHECK coinciden con las listas cerradas de la app', (
   it('molestias: lado, cualidad, momento y señales de alarma', () => {
     esperaLista('lado', LADOS);
     esperaLista('lado', LADOS_SERIE);
-    esperaLista('cualidad', CUALIDADES);
+    esperaLista('cualidad', CUALIDADES, sql020);
+    esperaLista('grupo', GRUPOS_DOMS, sql020);
     esperaLista('momento', MOMENTOS, sql019);
     const senales = [...sql004.matchAll(/senales\s*<@\s*array\[([^\]]*)\]/g)].map((m) => orden(textos(m[1])));
     expect(senales).toEqual([orden(SENALES_ALARMA)]);

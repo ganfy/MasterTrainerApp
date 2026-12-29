@@ -12,6 +12,7 @@ import {
 import type { Molestia, PlanDia, Zona } from '../domain/types';
 import { Cuerpo } from './Cuerpo';
 import { Hoja } from './Chips';
+import { DomsTarjeta } from './Doms';
 import { MovilidadHoja } from './EjercicioHoja';
 import { MolestiaHoja } from './MolestiaHoja';
 import { ExplicacionZona, Insignia, leyendaSemaforo, nombreDe, useSemaforo } from './Semaforo';
@@ -57,6 +58,7 @@ export function Molestias() {
       </p>
       <button type="button" className="principal grande" onClick={() => setRegistro({})}>Registrar una molestia</button>
       <MolestiasDeHoy />
+      <DomsTarjeta />
 
       {alertas.length === 0 && (
         <article className="tarjeta">
