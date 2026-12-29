@@ -81,14 +81,11 @@ export function AdaptableAviso({ ejercicio, grupo, condiciones, onVer }: {
   if (aplican.length === 0) return null;
   const tuyas = aplican.filter((c) => condiciones.includes(c.id));
   return (
-    <aside className="adaptable-aviso" aria-label="Adaptable por molestias">
-      <p>
-        <span aria-hidden="true">⚙</span> <strong>Se puede adaptar</strong> si tienes
-        {' '}{aplican.map((c) => <span key={c.id} className={'adaptable-chip' + (condiciones.includes(c.id) ? ' on' : '')}>{c.nombre}</span>)}
-      </p>
-      <button type="button" className="secundario" onClick={onVer}>
-        {tuyas.length > 0 ? `Ver cómo adaptarlo a ${tuyas.length === 1 ? 'tu condición' : 'tus condiciones'}` : 'Ver adaptaciones'}
-      </button>
-    </aside>
+    <button type="button" className={'adaptable-aviso' + (tuyas.length ? ' tuyas' : '')} onClick={onVer}>
+      {tuyas.length > 0
+        ? <span><span aria-hidden="true">▲</span> <strong>Adáptalo a ti:</strong> {tuyas.map((c) => c.nombre).join(', ')}</span>
+        : <span><span aria-hidden="true">⚙</span> ¿Alguna molestia? <strong>Se puede adaptar</strong></span>}
+      <span aria-hidden="true">›</span>
+    </button>
   );
 }

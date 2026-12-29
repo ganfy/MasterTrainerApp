@@ -13,17 +13,15 @@ const html = (id: string, condiciones: never[] = []) => {
 };
 
 describe('indicador «Se puede adaptar»', () => {
-  it('lista las condiciones con las que puede adaptarse y ofrece ver las adaptaciones', () => {
+  it('en una línea, dice que se puede adaptar', () => {
     const h = html('ej-prensa-piernas');
     expect(h).toContain('Se puede adaptar');
-    expect(h).toContain('Condromalacia');
-    expect(h).toContain('Ver adaptaciones');
-    expect(h).not.toContain('adaptable-chip on');
+    expect(h).not.toContain('tuyas');
   });
-  it('resalta las condiciones marcadas', () => {
+  it('con condiciones marcadas, las nombra y se resalta', () => {
     const h = html('ej-prensa-piernas', ['condromalacia'] as never[]);
-    expect(h).toContain('adaptable-chip on');
-    expect(h).toContain('Ver cómo adaptarlo a tu condición');
+    expect(h).toContain('tuyas');
+    expect(h).toContain('Condromalacia');
   });
   it('todos los ejercicios del catálogo muestran el indicador', () => {
     for (const e of EJ) {

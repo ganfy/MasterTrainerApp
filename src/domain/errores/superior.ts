@@ -10,7 +10,7 @@ const FLEXION = 'https://www.physio-network.com/review/to-flex-or-not-to-flex-is
 const NUCA = 'https://pubmed.ncbi.nlm.nih.gov/19855327/';
 
 const ESPALDA = { primarios: ['dorsal ancho', 'romboides'], secundarios: ['bíceps', 'trapecio medio'] };
-type Base = Pick<TestRX, 'testId' | 'props' | 'fases' | 'musculos'>;
+export type Base = Pick<TestRX, 'testId' | 'props' | 'fases' | 'musculos'>;
 const comun = (b: Base) => ({ ...b, vista: 'lateral' as const, foco: { punto: 'cadera', d: [0, 0] as Vec, r: 19 }, marcas: [] });
 
 // ---------- Errores que se repiten ----------
@@ -56,13 +56,13 @@ export const encogidos = (b: Base, bien: [Pose, Pose], mal: [Pose, Pose], marco:
 
 // ---------- Jalón ----------
 
-const JALON: Base = {
+export const JALON: Base = {
   testId: 'ej-jalon', musculos: ESPALDA, fases: ['Brazos largos', 'Barra abajo'],
   props: [{ t: 'banco', x: [-20, 14], h: 48 }, { t: 'rodillo', seg: 'muslo', k: 0.72, lado: 12, r: 5 }, { t: 'cable', a: [16, 210] }, { t: 'agarre' }],
 };
 const jalon = (T: number, R: number, m: Vec, mas: Partial<Pose> = {}, brazo: object = {}): Pose =>
   ({ h: [0, 56], T, R, Rc: 0.68, pv: 0, c: 0, P1: { t: -3, s: -92 }, B1: { m, e: -1, ...brazo }, ...mas });
-const JALON_BIEN: [Pose, Pose] = [jalon(94, 7, [12, 167], {}, { es: 1.2, re: -1 }), jalon(105, -16, [6, 107], { c: -4 }, { es: -1.8, re: 2.6 })];
+export const JALON_BIEN: [Pose, Pose] = [jalon(94, 7, [12, 167], {}, { es: 1.2, re: -1 }), jalon(105, -16, [6, 107], { c: -4 }, { es: -1.8, re: 2.6 })];
 
 const atras = (codo: Vec, mano: Vec, es: number, re: number): Pose => ({
   h: [0, 56], T: 90, P1: { a: [12, 8], rodilla: [12, 52] }, P2: { a: [-12, 8], rodilla: [-12, 52] },
@@ -92,13 +92,13 @@ const trasNuca: ErrorRX = {
 
 // ---------- Remo ----------
 
-const REMO: Base = {
+export const REMO: Base = {
   testId: 'ej-remo-polea', musculos: ESPALDA, fases: ['Brazos largos', 'Codos atrás'],
   props: [{ t: 'banco', x: [-24, 14], h: 48 }, { t: 'placa', ang: -28 }, { t: 'cable', a: [118, 82] }, { t: 'agarre' }],
 };
 const remo = (T: number, R: number, m: Vec, mas: Partial<Pose> = {}, brazo: object = {}): Pose =>
   ({ h: [0, 56], T, R, Rc: 0.72, pv: 0, c: 0, P1: { a: [80, 36], d: 1, fp: -12 }, B1: { m, e: -1, ...brazo }, ...mas });
-const REMO_BIEN: [Pose, Pose] = [remo(85, 6, [60, 97], {}, { es: 0.6, re: -3 }), remo(95, -10, [17, 88], {}, { es: -1.4, re: 2.6 })];
+export const REMO_BIEN: [Pose, Pose] = [remo(85, 6, [60, 97], {}, { es: 0.6, re: -3 }), remo(95, -10, [17, 88], {}, { es: -1.4, re: 2.6 })];
 
 export const espaldaRedonda: ErrorRX = {
   ...comun(REMO), id: 'espalda-redonda', corto: 'Espalda redonda', titulo: 'Zona lumbar', region: 'cadera', tipo: 'cuida', zona: 'zona lumbar',

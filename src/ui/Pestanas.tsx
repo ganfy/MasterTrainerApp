@@ -20,7 +20,7 @@ export function Pestanas({ pestanas, activa, onCambiar, nombre }: {
   };
   return (
     <div className="tabs">
-      <div className="tabs-fila" role="tablist" aria-label={nombre} onKeyDown={mover}>
+      <div className={'tabs-fila' + (pestanas.length <= 4 ? ' iguales' : '')} role="tablist" aria-label={nombre} onKeyDown={mover}>
         {pestanas.map((p, i) => (
           <button
             key={p.id} ref={(b) => { botones.current[i] = b; }} type="button" role="tab" id={`${base}-t-${p.id}`}

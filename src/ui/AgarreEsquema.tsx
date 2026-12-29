@@ -53,7 +53,7 @@ function Corchete({ de, a, clase }: { de: Vec; a: Vec; clase: string }) {
  * la postura del ejercicio, la línea de cada hombro y los corchetes «tus manos» / «tus hombros»; a la derecha, tus
  * manos de cerca, vistas desde tus ojos. Debajo, los tres agarres juntos con el tuyo marcado y lo mismo con palabras.
  */
-export function EsquemaAgarre({ g, ejercicioId, enfoque }: { g: Agarre; ejercicioId?: string; enfoque?: string }) {
+export function EsquemaAgarre({ g, ejercicioId, enfoque, breve = false }: { g: Agarre; ejercicioId?: string; enfoque?: string; /** Solo los dibujos y una frase. */ breve?: boolean }) {
   const una = !!g.una;
   const ancho = useMemo(() => anchoDe(g, ejercicioId, enfoque), [g, ejercicioId, enfoque]);
   const ves = g.con === 'suelo' ? 'Palmas apoyadas: ves los nudillos y los dedos estirados.' : una ? VES_UNA[g.orientacion] : VES[g.orientacion];
@@ -83,13 +83,13 @@ export function EsquemaAgarre({ g, ejercicioId, enfoque }: { g: Agarre; ejercici
           <p className="ag-ves">{ves}</p>
         </div>
       </div>
-      <TresAgarres actual={g.orientacion} />
+      {!breve && <TresAgarres actual={g.orientacion} />}
       <figcaption>
-        <dl className="ag-leyenda">
+        {!breve && <dl className="ag-leyenda">
           {!una && <div><dt>Ancho</dt><dd>{ANCHO_FRASE[g.ancho]}</dd></div>}
           <div><dt>Palmas</dt><dd><strong>{TITULO[g.orientacion]}</strong>{PALMA_FRASE[g.orientacion].slice(TITULO[g.orientacion].length)}</dd></div>
           <div><dt>Con</dt><dd>{CON[g.con]}</dd></div>
-        </dl>
+        </dl>}
         <p className="suave ag-nota">{g.texto}</p>
       </figcaption>
     </figure>

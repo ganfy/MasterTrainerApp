@@ -1,9 +1,11 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { primeraIdea } from '../domain/breve';
 import { RESPALDO, type AjusteEjercicio, type Caso, type EscenaFigura, type VistaAjuste as Vista } from '../domain/ajuste';
 import { rodilloEn } from '../domain/ajuste/eje';
 import { puntosDeEsqueleto } from '../domain/alineacion';
 import { calcular, poseEn, type Vec } from '../domain/figura';
 import { Chips } from './Chips';
+import { Controles } from './Controles';
 import { Figura, type Resaltados } from './Figura';
 import { FiguraArriba } from './FiguraArriba';
 import { useVaiven } from './vaiven';
@@ -50,7 +52,7 @@ export function Cuadro({ c, k, musculos, nombre }: { c: Caso; k: number; musculo
   const clase = claseDe(c.ok), titulo = `${nombre}. ${TITULO[clase]}: ${c.que}`;
   return (
     <figure className={clase}>
-      <figcaption><span aria-hidden="true">{SIGNO[clase]}</span> {TITULO[clase]}</figcaption>
+      <figcaption><span aria-hidden="true">{SIGNO[clase]}</span> {c.corto}</figcaption>
       {c.arriba && <FiguraArriba poses={c.arriba.poses} k={k} props={c.arriba.props} musculos={musculos} marco={caja(c.arriba.marco)} ok={c.ok} angulo={!c.arriba.sinAngulo} titulo={titulo} />}
       {c.figura && <Escena f={c.figura} k={k} ok={c.ok} musculos={musculos} titulo={titulo} />}
     </figure>
@@ -58,54 +60,56 @@ export function Cuadro({ c, k, musculos, nombre }: { c: Caso; k: number; musculo
 }
 
 /** Una vista (desde arriba, de lado o de frente): la referencia al lado de lo que se elige comparar. */
-function Comparacion({ v, k, musculos, nombre }: { v: Vista; k: number; musculos: Resaltados; nombre: string }) {
+function Comparacion({ v, musculos, nombre }: { v: Vista; musculos: Resaltados; nombre: string }) {
   const [id, setId] = useState(v.casos[1].id);
+  const { k, setK, reproduce, setReproduce } = useVaiven(true, `${nombre}-${v.id}`);
   const bien = v.casos[0], otros = v.casos.slice(1), otro = otros.find((c) => c.id === id) ?? otros[0];
   return (
     <section className="aj-vista" aria-label={v.titulo}>
-      <p className="pp-titulo">{v.titulo}</p>
-      {otros.length > 1 && <Chips nombre="Comparar con" opciones={otros.map((c) => c.id)} valor={otro.id} onElegir={setId} etiqueta={(n) => { const c = otros.find((x) => x.id === n)!; return `${SIGNO[claseDe(c.ok)]} ${c.corto}`; }} />}
       <div className="ec-par" style={{ '--esfuerzo': suavizar(k).toFixed(3) } as CSSProperties}>
         <Cuadro c={bien} k={k} musculos={musculos} nombre={nombre} />
         <Cuadro c={otro} k={k} musculos={musculos} nombre={nombre} />
       </div>
-      <div className="ec-que">
-        {[bien, otro].map((c) => <p key={c.id} className={claseDe(c.ok)}><strong>{c.corto}.</strong> {c.que}</p>)}
-      </div>
+      {otros.length > 1 && <Chips nombre="Comparar con" opciones={otros.map((c) => c.id)} valor={otro.id} onElegir={setId} etiqueta={(n) => { const c = otros.find((x) => x.id === n)!; return `${SIGNO[claseDe(c.ok)]} ${c.corto}`; }} />}
+      <Controles k={k} reproduce={reproduce} onReproduce={setReproduce} onK={setK} />
+      {v.casos.some((c) => c.figura?.eje) && <p className="suave"><i className="lf-eje" aria-hidden="true" /> Eje: donde gira la máquina.</p>}
     </section>
   );
 }
 
-/** Ajuste de la máquina o ángulos con pesas: dónde va cada cosa, dicho con el propio cuerpo, y de dónde sale cada indicación. */
-export function VistaAjuste({ a, musculos, nombre }: { a: AjusteEjercicio; musculos: Resaltados; nombre: string }) {
-  const { k, setK, reproduce, setReproduce } = useVaiven(true, nombre);
-  const usados = (['estudio', 'fabricante', 'habitual'] as const).filter((r) => a.puntos.some((p) => p.respaldo === r));
+const partes = (t: string) => { const [donde, que = ''] = t.split(/:\s+/); return { donde, que }; };
+const AGARRE = 'agarre';
+
+/** Cómo colocarse: una comparación a la vez (la máquina, los ángulos o las manos) y, debajo, dónde va cada cosa en pocas palabras. */
+export function Colocacion({ a, agarre, musculos, nombre }: { a?: AjusteEjercicio | null; /** El dibujo de las manos con el agarre elegido. */ agarre?: ReactNode; musculos: Resaltados; nombre: string }) {
+  const ids = [...(a?.vistas.map((v) => v.id) ?? []), ...(agarre ? [AGARRE] : [])];
+  const [id, setId] = useState(ids[0]);
+  const actual = ids.includes(id) ? id : ids[0], v = a?.vistas.find((x) => x.id === actual);
+  const usados = (['estudio', 'fabricante', 'habitual'] as const).filter((r) => a?.puntos.some((p) => p.respaldo === r));
   return (
-    <section className="ejecucion aj" aria-label={`${a.titulo}: ${nombre}`}>
-      {a.vistas.map((v) => <Comparacion key={v.id} v={v} k={k} musculos={musculos} nombre={nombre} />)}
-      <div className="controles-fig">
-        <button type="button" className="secundario" onClick={() => setReproduce(!reproduce)} aria-pressed={reproduce}>{reproduce ? '⏸ Pausar' : '▶ Animar'}</button>
-        <input type="range" min={0} max={1} step={0.01} value={k} aria-label="Posición del movimiento: de la inicial a la final"
-          onChange={(ev) => { setReproduce(false); setK(Number(ev.target.value)); }} />
-      </div>
-      {a.vistas.some((v) => v.casos.some((c) => c.figura?.eje)) && <p className="suave"><i className="lf-eje" aria-hidden="true" /> Eje: el punto donde gira la máquina. Muchas lo marcan con color.</p>}
-      <h4>Dónde va cada cosa</h4>
-      <ul className="aj-puntos">
-        {a.puntos.map((p) => (
-          <li key={p.que}>
-            <span><strong>{p.que}:</strong> {p.como}</span>
-            <span className={`insignia ${RESPALDO[p.respaldo].clase}`}>{RESPALDO[p.respaldo].corto}</span>
-            {p.nota && <small className="suave">{p.nota}</small>}
-          </li>
-        ))}
-      </ul>
-      {a.siMolesta && <p className="aj-molesta"><strong>Si te incomoda:</strong> {a.siMolesta}</p>}
-      <p className="suave">{usados.map((r) => `${RESPALDO[r].corto}: ${RESPALDO[r].que}`).join('. ')}. Son puntos de partida: cada cuerpo y cada máquina miden distinto.</p>
-      {a.fuentes.length > 0 && (
-        <details className="detalle">
-          <summary>Fuentes</summary>
-          <ul className="aj-fuentes">{a.fuentes.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noreferrer">{f.nombre}</a></li>)}</ul>
-        </details>
+    <section className="ejecucion aj" aria-label={`Cómo colocarte: ${nombre}`}>
+      {ids.length > 1 && <Chips nombre="Qué mirar" opciones={ids} valor={actual} onElegir={setId} etiqueta={(n) => (n === AGARRE ? 'Tus manos' : partes(a!.vistas.find((x) => x.id === n)!.titulo).donde)} />}
+      {v ? <><p className="pp-titulo">{partes(v.titulo).que.replace(/^./, (c) => c.toUpperCase())}</p><Comparacion key={v.id} v={v} musculos={musculos} nombre={nombre} /></> : agarre}
+      {a && v && (
+        <>
+          <ul className="aj-breve">{a.puntos.map((p) => <li key={p.que}><strong>{p.que}</strong><span>{primeraIdea(p.como)}</span></li>)}</ul>
+          {a.siMolesta && <p className="aj-molesta"><strong>Si te incomoda:</strong> {a.siMolesta}</p>}
+          <details className="detalle">
+            <summary>Detalle y de dónde sale</summary>
+            {v.casos.map((c) => <p key={c.id} className="aj-caso"><strong>{SIGNO[claseDe(c.ok)]} {c.corto}.</strong> {c.que}</p>)}
+            <ul className="aj-puntos">
+              {a.puntos.map((p) => (
+                <li key={p.que}>
+                  <span><strong>{p.que}:</strong> {p.como}</span>
+                  <span className={`insignia ${RESPALDO[p.respaldo].clase}`}>{RESPALDO[p.respaldo].corto}</span>
+                  {p.nota && <small className="suave">{p.nota}</small>}
+                </li>
+              ))}
+            </ul>
+            <p className="suave">{usados.map((r) => `${RESPALDO[r].corto}: ${RESPALDO[r].que}`).join('. ')}. Son puntos de partida: cada cuerpo y cada máquina miden distinto.</p>
+            {a.fuentes.length > 0 && <ul className="aj-fuentes">{a.fuentes.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noreferrer">{f.nombre}</a></li>)}</ul>}
+          </details>
+        </>
       )}
     </section>
   );

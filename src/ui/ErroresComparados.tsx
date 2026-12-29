@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Chips } from './Chips';
 import { Figura, resaltadosDe } from './Figura';
+import { Controles } from './Controles';
+import { MunecaEjercicio } from './MunecaEjercicio';
 import { MunecaPasos } from './MunecaPasos';
+import { primeraFrase } from '../domain/breve';
 import { VERBO, NIVEL, ZoomRX } from './RayosX';
 import { puntosDeEsqueleto } from '../domain/alineacion';
 import { centroMano, type Vec } from '../domain/figura';
@@ -46,18 +49,13 @@ function Postura({ x, s, k }: { x: ErrorRX; s: EstadoRX; k: number }) {
   );
 }
 
-const MENIQUE = 'menique';
-
-/** Los errores de un ejercicio, cada uno al lado de la forma correcta: por fuera y con rayos X. */
-export function ErroresComparados({ lista, supino = false }: { lista: ErrorRX[]; /** Con la palma hacia arriba, primero va el lado del meñique, paso a paso. */ supino?: boolean }) {
-  const ids = [...(supino ? [MENIQUE] : []), ...lista.map((e) => e.id)];
-  const [id, setId] = useState(ids[0]);
-  const x = lista.find((e) => e.id === id) ?? (supino ? undefined : lista[0]);
-  const v = useVaiven(!!x, x?.id);
-  const chips = ids.length > 1 && <Chips nombre="Error" opciones={ids} valor={x?.id ?? MENIQUE} onElegir={setId} etiqueta={(n) => (n === MENIQUE ? '✗ Muñeca, lado del meñique' : `✗ ${lista.find((e) => e.id === n)?.corto ?? n}`)} />;
-  if (!x) return <>{chips}<MunecaPasos /></>;
-  return <ErrorComparado x={x} k={v.k} reproduce={v.reproduce} onReproduce={v.setReproduce} onK={v.setK}
-    chips={chips} />;
+/** Los errores de un ejercicio, cada uno al lado de la forma correcta: por fuera y por dentro. */
+export function ErroresComparados({ lista }: { lista: ErrorRX[] }) {
+  const [id, setId] = useState(lista[0].id);
+  const x = lista.find((e) => e.id === id) ?? lista[0];
+  const v = useVaiven(true, x.id);
+  const chips = lista.length > 1 && <Chips nombre="Error" opciones={lista.map((e) => e.id)} valor={x.id} onElegir={setId} etiqueta={(n) => lista.find((e) => e.id === n)?.corto ?? n} />;
+  return <ErrorComparado x={x} k={v.k} reproduce={v.reproduce} onReproduce={v.setReproduce} onK={v.setK} chips={chips} />;
 }
 
 export function ErrorComparado({ x, k, reproduce, onReproduce, onK, chips }: {
@@ -69,34 +67,40 @@ export function ErrorComparado({ x, k, reproduce, onReproduce, onK, chips }: {
   return (
     <section className="ejecucion ec" aria-label={`Error: ${x.corto}`}>
       {chips}
-      <p className="ec-zona">
-        {x.tipo === 'cuida'
-          ? <span className="insignia amarillo"><span aria-hidden="true">▲</span> Puede cargar de más: {x.zona}</span>
-          : <span className="insignia sin">No lesiona: {x.zona}</span>}
-        {x.laxitud && <span className="insignia sin">Cuídalo más con hiperlaxitud</span>}
-      </p>
       <div className="ec-par">
         {x.estados.map((s, n) => (
           <figure key={s.id} className={s.ok ? 'ok' : 'ng'}>
-            <figcaption><span aria-hidden="true">{s.ok ? '✓' : '✗'}</span> {s.ok ? 'Así' : 'Así no'}</figcaption>
+            <figcaption><span aria-hidden="true">{s.ok ? '✓' : '✗'}</span> {s.ok ? 'Así' : x.corto}</figcaption>
             {!x.soloRX && <Postura x={x} s={s} k={ks[n]} />}
-            {x.region && <ZoomRX t={x} estado={s} k={ks[n]} grande />}
+            {x.muneca ? <MunecaEjercicio m={x.muneca} k={ks[n]} ok={s.ok} titulo={`La muñeca por dentro. ${s.que}`} /> : x.region && <ZoomRX t={x} estado={s} k={ks[n]} grande />}
           </figure>
         ))}
       </div>
-      <div className="controles-fig">
-        <button type="button" className="secundario" onClick={() => onReproduce(!reproduce)} aria-pressed={reproduce}>{reproduce ? '⏸ Pausar' : '▶ Animar'}</button>
-        <input type="range" min={0} max={1} step={0.01} value={k} aria-label="Posición del movimiento: de la inicial a la final"
-          onChange={(ev) => { onReproduce(false); onK(Number(ev.target.value)); }} />
-      </div>
-      {x.region?.startsWith('muneca') && <p className="suave">En los rayos X el antebrazo está tumbado, para comparar mejor la muñeca.</p>}
-      <div className="ec-que">
-        <p className="ok"><strong>Así.</strong> {bien.que}</p>
-        <p className="ng"><strong>Así no.</strong> {mal.que}</p>
-      </div>
-      {mal.procesos && (
-        <>
-          <h4>Qué pasa por dentro</h4>
+      <Controles k={k} reproduce={reproduce} onReproduce={onReproduce} onK={onK} />
+      <p className="ec-corrige"><strong>Corrígelo.</strong> {primeraFrase(x.corrige)}</p>
+      <p className="ec-zona">
+        {x.tipo === 'cuida'
+          ? <span className="insignia amarillo"><span aria-hidden="true">▲</span> Puede cargar: {x.zona}</span>
+          : <span className="insignia sin">No lesiona: {x.zona}</span>}
+        {x.laxitud && <span className="insignia sin">Cuídalo más con hiperlaxitud</span>}
+        {x.certeza && <span className="insignia sin">{NIVEL[x.certeza.nivel]}</span>}
+      </p>
+      <details className="detalle">
+        <summary>Por qué, y qué dicen los estudios</summary>
+        <div className="ec-que">
+          <p className="ok"><strong>Así.</strong> {bien.que}</p>
+          <p className="ng"><strong>{x.corto}.</strong> {mal.que}</p>
+          <p><strong>Cómo corregirlo.</strong> {x.corrige}</p>
+        </div>
+        {x.muneca && x.region && (
+          <>
+            <div className="ec-par">
+              {x.estados.map((s, n) => <figure key={s.id} className={s.ok ? 'ok' : 'ng'}><ZoomRX t={x} estado={s} k={ks[n]} grande /></figure>)}
+            </div>
+            <p className="suave">Aquí el antebrazo está tumbado, para comparar mejor la muñeca.</p>
+          </>
+        )}
+        {mal.procesos && (
           <ul className="rx-procesos ec-procesos">
             {mal.procesos.map((p) => (
               <li key={p.efecto} className={p.t}>
@@ -109,19 +113,16 @@ export function ErrorComparado({ x, k, reproduce, onReproduce, onK, chips }: {
               </li>
             ))}
           </ul>
-        </>
-      )}
-      <p><strong>Cómo corregirlo.</strong> {x.corrige}</p>
-      {x.region && (
-        <details className="detalle">
-          <summary>Qué es cada número</summary>
+        )}
+        {x.region && (
           <ol className="rx-lista">
             {x.estructuras.map((s) => <li key={s.nombre} className={`c-${s.color}`}><span><strong>{s.nombre}:</strong> {s.texto}</span></li>)}
           </ol>
-        </details>
-      )}
-      {x.certeza && <p className="suave"><strong>{NIVEL[x.certeza.nivel]}.</strong> {x.certeza.texto}</p>}
-      <p className="suave">El error está exagerado para que se vea. Ilustración de la anatomía general: no es una radiografía tuya ni un diagnóstico. Las barras comparan, no son medidas.</p>
+        )}
+        {x.certeza && <p className="suave"><strong>{NIVEL[x.certeza.nivel]}.</strong> {x.certeza.texto}</p>}
+        <p className="suave">El error está exagerado para que se vea. Las barras comparan, no son medidas.</p>
+      </details>
+      {x.muneca?.pasos && <details className="detalle"><summary>El lado del meñique, paso a paso</summary><MunecaPasos /></details>}
     </section>
   );
 }

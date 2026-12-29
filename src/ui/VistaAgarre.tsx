@@ -78,7 +78,6 @@ export function VistaAgarre({ escena: id, enfoque, ejercicioId, musculos, nombre
           <figure className="ng"><figcaption><span aria-hidden="true">✗</span> Así no</figcaption>{lienzo(dib, err)}</figure>
         </div>
       ) : lienzo(dib, null)}
-      <p className="fase">{fase}</p>
       <div className="controles-fig">
         <button type="button" className="secundario" onClick={() => setReproduce(!reproduce)} aria-pressed={reproduce}>
           {reproduce ? '⏸ Pausar' : '▶ Animar'}
@@ -86,32 +85,32 @@ export function VistaAgarre({ escena: id, enfoque, ejercicioId, musculos, nombre
         <input type="range" min={0} max={1} step={0.01} value={k} aria-label="Posición del movimiento: de la inicial a la final"
           onChange={(ev) => { setReproduce(false); setK(Number(ev.target.value)); }} />
       </div>
-      <ul className="al-leyenda" aria-label="Qué se mide">
-        {dib.medidas.map((m) => {
-          const activa = !m.valor.startsWith('en otra fase');
-          return (
-            <li key={m.texto} className={'al-fila ' + (!activa ? 'inactiva' : m.ok ? 'ok' : 'ng')}>
-              <span className={'al-num ' + (m.ok ? 'ok' : 'ng')} aria-hidden="true">{m.ok ? '✓' : '✗'}</span>
-              <span className="al-texto">{m.texto}<span className="suave"> · referencia {m.referencia}</span></span>
-              <span className="al-valor">{m.valor.replace(/^[✓✗] /, '')}</span>
-            </li>
-          );
-        })}
-      </ul>
       {err ? (
         <div className="al-error riesgo">
           <p><strong>Qué se ve.</strong> {err.que}</p>
           <p><strong>Cómo corregirlo.</strong> {err.correccion}</p>
         </div>
-      ) : (
+      ) : null}
+      {onErrores && <button type="button" className="secundario" onClick={onErrores}>✗ Qué evitar</button>}
+      {agarre && <EsquemaAgarre g={agarre} ejercicioId={ejercicioId} enfoque={enfoque} breve />}
+      <details className="detalle">
+        <summary>Qué mirar en tus manos y codos</summary>
+        <p className="suave">{fase}</p>
         <ul className="claves-si">{vista.queVer.map((t) => <li key={t}>{t}</li>)}</ul>
-      )}
-      {onErrores && <button type="button" className="secundario" onClick={onErrores}>✗ Ver errores comunes, con rayos X</button>}
-      {agarre && <EsquemaAgarre g={agarre} ejercicioId={ejercicioId} enfoque={enfoque} />}
-      {ocultos.length > 0 && (
-        <p className="suave">No se ven aquí: {ocultos.join(', ')} (ver «Músculos»).</p>
-      )}
-      <p className="suave">Esquema orientativo, no una medición.</p>
+        <ul className="al-leyenda" aria-label="Qué se mide">
+          {dib.medidas.map((m) => {
+            const activa = !m.valor.startsWith('en otra fase');
+            return (
+              <li key={m.texto} className={'al-fila ' + (!activa ? 'inactiva' : m.ok ? 'ok' : 'ng')}>
+                <span className={'al-num ' + (m.ok ? 'ok' : 'ng')} aria-hidden="true">{m.ok ? '✓' : '✗'}</span>
+                <span className="al-texto">{m.texto}<span className="suave"> · referencia {m.referencia}</span></span>
+                <span className="al-valor">{m.valor.replace(/^[✓✗] /, '')}</span>
+              </li>
+            );
+          })}
+        </ul>
+        {ocultos.length > 0 && <p className="suave">No se ven aquí: {ocultos.join(', ')}.</p>}
+      </details>
     </section>
   );
 }

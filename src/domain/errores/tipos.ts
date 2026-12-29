@@ -2,6 +2,24 @@ import type { Vec } from '../figura';
 import { EJERCICIOS_RX } from '../ejerciciosRX';
 import type { EstructuraRX, TestRX } from '../testsRX';
 
+/** La muñeca en tres dimensiones, girada como en el ejercicio, y hacia dónde la vence el peso. */
+export interface MunecaError {
+  /** 0, palma hacia arriba; 90, pulgar arriba (neutro); 180, palma hacia abajo. */
+  giro: number;
+  /** Grados hacia el meñique (negativo, hacia el pulgar). */
+  menique?: number;
+  /** Grados hacia la palma (negativo, hacia el dorso). */
+  palma?: number;
+  /** Cuánto se vence al empezar y al terminar (0–1); si no se dice, va de 0 a 1. */
+  va?: [number, number];
+  /** Movimiento de la muñeca que sí es del ejercicio, en grados hacia la palma: del principio al final. */
+  mueve?: [number, number];
+  /** Mano izquierda: el dibujo se dobla hacia el mismo lado que se ve por fuera. */
+  espejo?: boolean;
+  /** Con la palma hacia arriba: además, el lado del meñique paso a paso. */
+  pasos?: boolean;
+}
+
 /**
  * Errores uno al lado del otro: la forma correcta y la que conviene evitar, moviéndose a la vez, con la parte que se tuerce
  * marcada y, cuando ayuda a entenderlo, lo que pasa por dentro. El error se dibuja exagerado a propósito, para que se
@@ -24,6 +42,8 @@ export interface ErrorRX extends TestRX {
   /** Por fuera casi no se ve: solo rayos X. */
   soloRX?: boolean;
   corrige: string;
+  /** Muñeca por dentro, en vez de los rayos X de lado. */
+  muneca?: MunecaError;
   /** Conviene cuidarlo sobre todo si las articulaciones ceden de más (hiperlaxitud). */
   laxitud?: boolean;
 }

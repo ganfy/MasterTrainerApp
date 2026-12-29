@@ -641,8 +641,6 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .nivel-alivio.empeora { color: var(--peligro); }
 
 /* ---------- Hoja del ejercicio en pestañas ---------- */
-.hoja-resumen { display: flex; gap: .7rem; align-items: center; }
-.hoja-resumen p { margin: 0; flex: 1; font-size: .9rem; color: var(--suave); }
 .tabs { display: grid; gap: .6rem; }
 .tabs-fila {
   position: sticky; top: -1rem; z-index: 2; display: flex; gap: .3rem; overflow-x: auto; scrollbar-width: none;
@@ -664,7 +662,6 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .enfoque-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -1rem; padding: 0 1rem; }
 .enfoque-chips::-webkit-scrollbar { display: none; }
 .enfoque-chips .chip { flex: none; min-height: 38px; padding: .35rem .8rem; }
-.enfoque-musculos { display: flex; flex-wrap: wrap; gap: .3rem; }
 .m-chip { border-radius: 999px; padding: .1rem .6rem; font-size: .8rem; border: 1px solid var(--acento); }
 .m-chip.principal { background: var(--acento); color: var(--acento-tinta); font-weight: 600; }
 .m-chip.secundario { background: var(--acento-suave); color: var(--acento); border-style: dashed; }
@@ -696,11 +693,6 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .adapta-enfoques { display: grid; gap: .3rem; }
 .adapta-enf { text-align: left; font-size: .86rem; min-height: 40px; padding: .4rem .6rem; border-radius: 10px; }
 .adapta-enf.recomendado { background: var(--hecho-suave); color: var(--hecho); border-color: transparent; }
-.adaptable-aviso { display: grid; gap: .4rem; font-size: .88rem; margin: .5rem 0; }
-.adaptable-aviso p { margin: 0; line-height: 1.7; }
-.adaptable-chip { display: inline-block; border: 1px solid var(--linea); border-radius: 999px; padding: 0 .55rem; margin: 0 .25rem .2rem 0; font-size: .8rem; color: var(--suave); }
-.adaptable-chip.on { background: var(--alerta-fondo); color: var(--alerta); border-color: transparent; font-weight: 600; }
-.adaptable-aviso .secundario { justify-self: start; min-height: 40px; }
 .adapta-enf.precaucion { background: var(--alerta-fondo); color: var(--alerta); border-color: transparent; }
 .adapta-antes { font-weight: 600; font-size: .85rem; color: var(--suave); }
 
@@ -1064,3 +1056,40 @@ body:has(.barra-reloj) .contenedor { padding-bottom: 9.5rem; }
 .lf-eje { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; background: #ffd08a; border: 2px solid #a35c00; vertical-align: -.1rem; }
 .fa-marca { fill: none; stroke: #16884f; stroke-width: 2.4; }
 .fa-marca.ng { stroke: #d6202c; }
+
+/* La muñeca por dentro, girada como en cada ejercicio */
+.me-linea path { fill: none; stroke-width: .34; stroke-linecap: round; stroke-linejoin: round; stroke: #45e08d; }
+.me-linea path.ng { stroke: #ff5a4d; }
+.me-linea path.debia { stroke-dasharray: .7 .6; stroke-width: .28; }
+.me-linea circle { fill: #45e08d; stroke: #0a131f; stroke-width: .14; }
+.me-linea circle.ng { fill: #ff5a4d; }
+.me text { font-family: var(--cuerpo); font-weight: 700; font-size: 1.35px; paint-order: stroke; stroke: #0a131f; stroke-width: .3; fill: #dbe9f4; }
+.me-lados text { font-weight: 600; font-size: 1.2px; opacity: .85; }
+.me-rot line { stroke: currentColor; stroke-width: .14; }
+.me-rot.estira { color: #ffb84d; }
+.me-rot.aprieta { color: #ff7a6e; }
+.me-rot text { fill: currentColor; }
+
+/* Guía simple: el dibujo primero, frases cortas y lo demás plegado */
+.tabs-fila.iguales { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.tabs-fila.iguales .tab { padding: .35rem .2rem; min-width: 0; }
+.enfoque { gap: .3rem; }
+.enfoque p { margin: 0; }
+.ga, .ga > * { min-width: 0; }
+.ga { display: grid; gap: .55rem; }
+.ga > .figura { max-height: 58vh; width: 100%; }
+.ga .fase { min-height: 2.4em; display: grid; align-items: center; }
+.ga-numeros { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; }
+.ga-numeros li { display: grid; grid-template-columns: 1.6rem 1fr; gap: .5rem; align-items: start; line-height: 1.35; }
+.ga-numeros .num { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--ajuste); color: var(--ajuste-tinta); font-weight: 700; font-size: .85rem; }
+.aj-breve { list-style: none; margin: 0; padding: 0; display: grid; }
+.aj-breve li { display: grid; grid-template-columns: 6.4rem 1fr; gap: .6rem; padding: .42rem 0; border-top: 1px solid var(--linea); line-height: 1.35; }
+.aj-breve li:first-child { border-top: 0; }
+.aj-breve span::first-letter { text-transform: uppercase; }
+.aj-caso, .ec-corrige { margin: 0; }
+.detalle > p, .detalle > ul, .detalle > div, .detalle > section, .detalle > dl { margin-top: .5rem; }
+.ec-zona { display: flex; flex-wrap: wrap; gap: .35rem; }
+.adaptable-aviso { display: flex; justify-content: space-between; align-items: center; gap: .6rem; width: 100%; min-height: 44px; padding: .5rem .8rem; text-align: left; font-size: .92rem; font-weight: 400; color: var(--tinta); background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); }
+.adaptable-aviso.tuyas { background: var(--alerta-fondo); color: var(--alerta); border-color: transparent; }
+.pie-guia { margin: .4rem 0 0; font-size: .82rem; }
+.mov-dato { margin: 0; }

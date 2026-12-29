@@ -29,13 +29,24 @@ export interface Muneca3D {
   tendonPalma: string;
   /** Cinta de la punta del cúbito a los huesos de ese lado. */
   cinta: string;
+  /** Tendones que abren la mano (dorso) y que la cierran (palma), por el centro. */
+  dorso: string;
+  cierra: string;
+  /** Tendones y borde del lado del pulgar. */
+  bordePulgar: string;
   funda: string;
   aros: string[];
   /** Por dónde seguiría el tendón si saliera recto. */
   recto: string;
   cuna: string;
-  puntos: { tendon: Vec; funda: Vec; almohadilla: Vec; palma: Vec; cinta: Vec; pulgar: Vec; menique: Vec; cubito: Vec; radio: Vec };
+  puntos: { tendon: Vec; funda: Vec; almohadilla: Vec; palma: Vec; cinta: Vec; pulgar: Vec; menique: Vec; cubito: Vec; radio: Vec; codo: Vec; centro: Vec; nudillos: Vec; dorso: Vec; cierra: Vec; bordePulgar: Vec };
 }
+
+/**
+ * Desde dónde se mira. `borde`: el antebrazo quieto, por el dorso y el lado del meñique. `dorso` y `canto` acompañan a la mano
+ * cuando el antebrazo gira: de frente al dorso (para ver si se ladea) o por el canto del meñique (para ver si se dobla).
+ */
+export type VistaMuneca = 'borde' | 'dorso' | 'canto';
 
 /** Encuadre, en cm. */
 export const VISTA_MUNECA = { x: -7.6, y: -13.9, w: 15.8, h: 19.6 } as const;
@@ -56,8 +67,10 @@ const gira = (eje: 0 | 1 | 2, g: number, c: V3 = [0, 0, 0]): Giro => {
 };
 
 /** La cámara mira el dorso, girada hacia el lado del meñique y un poco desde los dedos. */
-const YAW = gira(1, -24 * RAD), PITCH = gira(0, 9 * RAD);
-const camara: Giro = (p) => PITCH(YAW(p));
+const PITCH = gira(0, 9 * RAD), GIRO_VISTA: Record<VistaMuneca, number> = { borde: -24, dorso: -10, canto: -78 };
+let camara: Giro = (p) => p;
+const mira = (v: VistaMuneca, giro: number) => { const y = gira(1, (GIRO_VISTA[v] + (v === 'borde' ? 0 : giro)) * RAD); camara = (p) => PITCH(y(p)); };
+mira('borde', 0);
 const plano = (p: V3): Vec => { const q = camara(p); return [q[0], q[1]]; };
 
 // ---------- De volumen a contorno ----------
@@ -149,7 +162,8 @@ export const estiraBorde = ({ menique }: PosturaMuneca): number => tope(0.16 + 0
 /** Cuánto se aprieta la almohadilla entre el cúbito y la mano (0–1), al doblar la muñeca hacia el meñique. No es una medida. */
 export const aprietaBorde = ({ menique }: PosturaMuneca): number => tope(0.16 + 0.7 * S(menique, 2, 28) - 0.12 * S(-menique, 0, 22));
 
-export function muneca3D(p: PosturaMuneca): Muneca3D {
+export function muneca3D(p: PosturaMuneca, vista: VistaMuneca = 'borde'): Muneca3D {
+  mira(vista, p.giro);
   // El radio gira sobre una línea que va de la cabeza del cúbito al codo: abajo casi no se mueve.
   const eje = (y: number) => (y < 0 ? 0.07 * y : 0);
   const pro: Giro = (q) => gira(1, -p.giro * RAD, [eje(q[1]), 0, 0])(q);
@@ -200,6 +214,10 @@ export function muneca3D(p: PosturaMuneca): Muneca3D {
   // Por el lado de la palma: el otro tendón del meñique, y la cinta que une la punta del cúbito con el piramidal.
   const palma = ([[-0.2, -11, -1.3], [0.6, -5, -1.25], [0.95, -1, -1.2]] as V3[]).concat([F1([0.95, 1.75, -1.0])]).map(plano);
   const cinta = [([0.98, 0.5, 0.05] as V3), entre([1.12, 0.5, 0.02], F1([1.12, 1.9, 0]), 0.5), F1([0.98, 2.15, 0])].map(plano);
+  const T1 = (a: V3) => plano(pro(a)), T2 = (a: V3) => plano(F1(a)), T3 = (a: V3) => plano(M(a));
+  const dorso = [T1([-1.9, -11, 1.75]), T1([-1.8, -4, 1.5]), T1([-1.75, -0.9, 1.45]), T2([-1.75, 1.2, 1.25]), T3([-1.75, 3.4, 1.15]), T3([-1.75, 6.6, 0.9]), T3([-1.75, 9.6, 1.0])];
+  const cierra = [T1([-1.6, -11, -1.7]), T1([-1.7, -4, -1.5]), T1([-1.7, -0.9, -1.45]), T2([-1.7, 1.2, -1.3]), T3([-1.7, 3.4, -1.35]), T3([-1.75, 6.8, -1.15]), T3([-1.75, 9.2, -1.3])];
+  const bordePulgar = [T1([-3.7, -9, -0.2]), T1([-4.1, -3, -0.2]), T1([-4.6, 0.3, -0.2]), T2([-4.55, 1.7, -0.5]), T3([-4.75, 3.6, -0.8]), T3([-5.6, 6.4, -2.3])];
   // La funda: un túnel propio de unos dos centímetros sobre el surco.
   const aro = (y: number): Vec[] => Array.from({ length: 9 }, (_, i) => { const g = (-12 + (204 * i) / 8) * RAD; return plano([SURCO[0] + 0.47 * Math.cos(g), y, SURCO[2] - 0.08 + 0.42 * Math.sin(g)]); });
   const funda: Seccion[] = [[[SURCO[0], -1.75, SURCO[2]], 0.47, 0.4], [[SURCO[0], 0.3, SURCO[2]], 0.47, 0.4]];
@@ -222,12 +240,13 @@ export function muneca3D(p: PosturaMuneca): Muneca3D {
     almohadilla: cerrado(envolvente(alm.map(plano))),
     tendon: suave(t2), salida: suave(t2.slice(4)),
     vientre: volumen([[[-1.15, -15, 1.1], 0.75, 0.5], [[-0.85, -11.5, 1.1], 0.7, 0.45], [[-0.45, -8, 1.0], 0.38, 0.3], [[-0.15, -5.4, 0.98], 0.12, 0.12]], fijo),
-    tendonPalma: suave(palma), cinta: suave(cinta),
+    tendonPalma: suave(palma), cinta: suave(cinta), dorso: suave(dorso), cierra: suave(cierra), bordePulgar: suave(bordePulgar),
     funda: volumen(funda, fijo), aros: [-1.6, -0.7, 0.2].map((y) => abierto(aro(y))),
     recto: abierto([t2[4], sigue]), cuna: cerrado(cuna),
     puntos: {
       tendon: [(t2[4][0] + t2[6][0]) / 2, (t2[4][1] + t2[6][1]) / 2], funda: plano([SURCO[0], -1, SURCO[2] + 0.3]), almohadilla: media(alm.map(plano)), palma: palma[2], cinta: cinta[1],
       pulgar: plano(M(PULGAR[2])), menique: plano(M(mas(METACARPOS[3][1], [0.2, 0.3, 0]))), cubito: plano([-0.4, -7, 0]), radio: plano(pro([-2.75, -7, 0])),
+      codo: T1([-1.6, -9, 0]), centro: T2([-1.7, 1.3, 0]), nudillos: T3([-1.75, 9.6, 0]), dorso: T2([-1.75, 1.5, 1.25]), cierra: T2([-1.7, 1.5, -1.3]), bordePulgar: T2([-4.5, 1.4, -0.4]),
     },
   };
 }
