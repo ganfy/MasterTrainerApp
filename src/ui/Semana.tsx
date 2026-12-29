@@ -28,6 +28,7 @@ import { BotonGuia, MusculosMini } from './Musculos';
 import { MolestiasEjercicio } from './MolestiasEjercicio';
 import { ReemplazarHoja, type Alcance } from './Reemplazar';
 import { ReordenarDiaHoja } from './ReordenarDia';
+import { CopiarDiaHoja } from './CopiarDia';
 import { AvisoEjercicio, AvisoMovilidad, BannerAlertas, useSemaforo } from './Semaforo';
 import { categoriaDe } from '../domain/prehab';
 import type { ResultadoZona } from '../domain/semaforo';
@@ -91,6 +92,14 @@ export function Semana() {
   const sesion = calc.sesionDe(fecha);
   const series = calc.seriesDe(sesion);
 
+  /** Muestra esa fecha, aunque sea de otra semana. */
+  function irA(f: string) {
+    const [a, m, d] = f.split('-').map(Number);
+    // Entre dos lunes puede haber un cambio de hora: se redondea a semanas enteras.
+    setOffset(Math.round((lunesDe(new Date(a, m - 1, d)).getTime() - lunesDe(new Date()).getTime()) / (7 * 86_400_000)));
+    setDia(diaDeSemana(f));
+  }
+
   return (
     <section>
       <div className="fila-split semana-nav">
@@ -133,7 +142,7 @@ export function Semana() {
           ejercicios={calc.ejercicios} movilidades={calc.movilidades} zonas={datos.zonas} consideraciones={datos.consideraciones}
           semaforos={semaforo?.semaforos ?? null}
           planSemana={datos.plan.map((p, i) => planEfectivo(calc.planDe(i) ?? p, calc.sesionDe(fechas[i])))} seriesSemana={datos.series}
-          onEditar={() => setEditando(true)}
+          onEditar={() => setEditando(true)} onIr={irA}
         />
       )}
 
@@ -146,17 +155,19 @@ export function Semana() {
 
 // ---------- Un día ----------
 
-function DiaVista({ fecha, diaIdx, plan, soloFecha, hoy, sesion, series, ejercicios, movilidades, zonas, consideraciones, semaforos, planSemana, seriesSemana, onEditar }: {
+function DiaVista({ fecha, diaIdx, plan, soloFecha, hoy, sesion, series, ejercicios, movilidades, zonas, consideraciones, semaforos, planSemana, seriesSemana, onEditar, onIr }: {
   fecha: string; diaIdx: number; plan: PlanDia; /** La rutina es solo de esta fecha, no la del día de la semana. */ soloFecha: boolean;
   hoy: string; sesion: Sesion | undefined; series: Serie[];
   ejercicios: Map<string, Ejercicio>; movilidades: Map<string, Movilidad>; zonas: Zona[]; consideraciones: Consideracion[];
   semaforos: ReadonlyMap<string, ResultadoZona> | null; planSemana: PlanDia[]; seriesSemana: Serie[]; onEditar: () => void;
+  /** Pasa a ver otra fecha. */ onIr: (fecha: string) => void;
 }) {
   const [cerrando, setCerrando] = useState(false);
   const [reordenando, setReordenando] = useState(false);
   const [opciones, setOpciones] = useState(false);
   const [añadiendo, setAñadiendo] = useState(false);
   const [moviendo, setMoviendo] = useState(false);
+  const [copiando, setCopiando] = useState(false);
   const [errorFecha, setErrorFecha] = useState<string | null>(null);
   const [avisoFecha, setAvisoFecha] = useState<string | null>(null);
   const futuro = fecha > hoy;
@@ -282,6 +293,11 @@ function DiaVista({ fecha, diaIdx, plan, soloFecha, hoy, sesion, series, ejercic
               <strong>Reordenar</strong><span className="suave">Solo este día o en la rutina.</span>
             </button>
           )}
+          {(plan.items.length > 0 || extras.length > 0 || (sesion?.movilidadIds?.length ?? 0) > 0) && (
+            <button type="button" className="opcion" onClick={() => { setOpciones(false); setCopiando(true); }}>
+              <strong>Copiar a otro día</strong><span className="suave">Repite lo de este día en otra fecha, con sus cambios y lo añadido. Este día no cambia.</span>
+            </button>
+          )}
           {cambiable && plan.items.length > 0 && (
             <>
               <button type="button" className="opcion" onClick={() => { setOpciones(false); setMoviendo(true); }}>
@@ -316,6 +332,7 @@ function DiaVista({ fecha, diaIdx, plan, soloFecha, hoy, sesion, series, ejercic
             setAvisoFecha(`«${plan.titulo}» pasa al ${fmtLargo(destino)}${reemplazado ? ` (en lugar de «${reemplazado}»)` : ''}. Este día queda de descanso.`);
           }} />
       )}
+      {copiando && <CopiarDiaHoja fecha={fecha} hoy={hoy} onIr={onIr} onCerrar={() => setCopiando(false)} />}
       {reordenando && <ReordenarDiaHoja planId={plan.id} fecha={fecha} nombreDia={DIAS[diaIdx]} lineas={delDia.items} futuro={futuro} soloFecha={soloFecha} onCerrar={() => setReordenando(false)} />}
       {cerrando && <CerrarDiaHoja fecha={fecha} sesion={sesion} onCerrar={() => setCerrando(false)} />}
     </>

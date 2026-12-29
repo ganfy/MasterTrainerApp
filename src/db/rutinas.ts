@@ -137,7 +137,7 @@ export async function aplicarItemsAFecha(db: MasterTrainerDB, nombre: string, it
 }
 
 /** Dentro de una transacción: deja `lineas` como la rutina propia de la fecha, si ese día no tiene series registradas. */
-async function escribirPlanFecha(db: MasterTrainerDB, fecha: string, titulo: string, lineas: ItemPlan[]) {
+export async function escribirPlanFecha(db: MasterTrainerDB, fecha: string, titulo: string, lineas: ItemPlan[]) {
   const sesion = await sesionDelDia(db, fecha);
   if (sesion && (await db.series.where('sesionId').equals(sesion.id).count()) > 0) {
     throw new Error('Ese día ya tiene series registradas: su rutina ya no se cambia.');
@@ -155,7 +155,7 @@ async function escribirPlanFecha(db: MasterTrainerDB, fecha: string, titulo: str
 
 const fechaCorta = (f: string) => new Date(`${f}T00:00:00`).toLocaleDateString('es', { weekday: 'long', day: 'numeric' });
 
-function comprobarFecha(fecha: string, ahora: Date) {
+export function comprobarFecha(fecha: string, ahora: Date) {
   if (!FECHA.test(fecha) || Number.isNaN(new Date(`${fecha}T00:00:00`).getTime())) throw new Error('Fecha inválida.');
   if (fecha < fechaLocal(ahora)) throw new Error('Solo se puede cambiar la rutina de hoy o de una fecha que todavía no llega.');
 }
