@@ -20,7 +20,7 @@ const trazo = (ps: Vec[]) => 'M' + ps.map((p) => `${r1(p[0])},${r1(-p[1])}`).joi
 
 /** Una de las dos posturas, de cerca, con su línea: verde si va recta; en el error, roja junto a la verde de donde debía ir. */
 function Postura({ x, s, k }: { x: ErrorRX; s: EstadoRX; k: number }) {
-  const escena = useMemo(() => ({ vista: x.vista, poses: s.poses, props: x.props }), [x, s]);
+  const escena = useMemo(() => ({ vista: x.vista, poses: s.poses, props: s.props ?? x.props }), [x, s]);
   const musculos = useMemo(() => resaltadosDe(x.musculos.primarios, x.musculos.secundarios), [x]);
   const p = puntosDe(x, s, k), bien = puntosDe(x, x.estados[0], k);
   // El encuadre es el mismo en las dos: quieto, o siguiendo a la articulación.
@@ -73,6 +73,7 @@ export function ErrorComparado({ x, k, reproduce, onReproduce, onK, chips }: {
         {x.tipo === 'cuida'
           ? <span className="insignia amarillo"><span aria-hidden="true">▲</span> Puede cargar de más: {x.zona}</span>
           : <span className="insignia sin">No lesiona: {x.zona}</span>}
+        {x.laxitud && <span className="insignia sin">Cuídalo más con hiperlaxitud</span>}
       </p>
       <div className="ec-par">
         {x.estados.map((s, n) => (

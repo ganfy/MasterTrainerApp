@@ -158,7 +158,7 @@ const DELANTE: EstructuraRX[] = [
 ];
 const PRESS: Base = { testId: 'ej-press-pecho-maquina', musculos: { primarios: ['pectoral mayor', 'tríceps'], secundarios: ['deltoides anterior'] }, fases: ['Brazos largos', 'Asas al pecho'], props: PRESS_PROPS };
 const codosAtras: ErrorRX = {
-  ...comun(PRESS), id: 'codos-atras', corto: 'Codos muy atrás', titulo: 'Hombro desde arriba', region: 'hombro-arriba', tipo: 'cuida', zona: 'parte de delante del hombro',
+  ...comun(PRESS), id: 'codos-atras', corto: 'Codos muy atrás', laxitud: true, titulo: 'Hombro desde arriba', region: 'hombro-arriba', tipo: 'cuida', zona: 'parte de delante del hombro',
   senal: ['hombro', 'codo.0', 'mano.0'], marco: { punto: 'hombro', d: [14, -14], r: 42 }, estructuras: DELANTE,
   estados: [
     { ...BIEN, poses: [pressSentado([50, 107], [27, 102], -0.4), pressSentado([22, 105], [-1, 97], 2)], contexto: (k) => ({ brazoAtras: -58 + 60 * k }), que: 'El codo para en la línea del cuerpo.' },
@@ -181,7 +181,7 @@ const abierta = (codo: Vec, m: Vec, es: number, re: number): Pose => ({
 });
 const APERTURA_BIEN: [Pose, Pose] = [abierta([20, 108], [15, 109], 0, -2.8), abierta([43, 107], [67, 108], -1, 1.6)];
 const pasarteAtras: ErrorRX = {
-  ...comun(APERTURA), id: 'pasarte-atras', corto: 'Pasarte hacia atrás', titulo: 'Hombro desde arriba', region: 'hombro-arriba', soloRX: true, tipo: 'cuida', zona: 'parte de delante del hombro',
+  ...comun(APERTURA), id: 'pasarte-atras', corto: 'Pasarte hacia atrás', laxitud: true, titulo: 'Hombro desde arriba', region: 'hombro-arriba', soloRX: true, tipo: 'cuida', zona: 'parte de delante del hombro',
   senal: ['hombro.0', 'codo.0', 'mano.0'], marco: { punto: 'hombro.0', d: [0, 0], r: 40 }, estructuras: DELANTE,
   estados: [
     { ...BIEN, poses: APERTURA_BIEN, contexto: (k) => ({ brazoAtras: -72 + 72 * k }), que: 'Los brazos abren hasta la línea de los hombros y paran ahí.' },
@@ -231,7 +231,7 @@ const ROTACION = deRX('ej-rotacion-externa-banda', {
   corrige: 'Baja la carga hasta que el codo se quede en el costado. Una toalla bajo el brazo te avisa si se separa.',
 });
 const COLGADA = deRX('colgada con retraccion escapular', {
-  corto: 'Colgar sin control', tipo: 'cuida', zona: 'parte baja del hombro', senal: ['cuello', 'hombro.0', 'codo.0'], marco: { punto: 'hombro.0', d: [-8, 6], r: 40 },
+  corto: 'Colgar sin control', laxitud: true, tipo: 'cuida', zona: 'parte baja del hombro', senal: ['cuello', 'hombro.0', 'codo.0'], marco: { punto: 'hombro.0', d: [-8, 6], r: 40 },
   corrige: 'Deja más peso en los pies y baja los omóplatos antes de soltar nada. Empieza con pocos segundos.',
 });
 

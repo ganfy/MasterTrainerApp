@@ -4,24 +4,14 @@ import movilidades from '../seed/movilidades.json';
 import { CONDICIONES, condicionesDeEnfoque, condicionesPara, consejosPara, familiaDe, notaDe } from './adaptaciones';
 import { sinRegion } from './anatomia';
 import { ejecucionDe } from './ejecucion';
-import { GRUPOS_ENFOQUE, ejecucionConEnfoque, escenaDe, grupoEnfoquesDe } from './enfoques';
-import { ESCENAS, type EscenaId } from './escenasPP';
+import { GRUPOS_ENFOQUE, ejecucionConEnfoque, grupoEnfoquesDe } from './enfoques';
 import { calcular, mezclar, todosLosPuntos } from './figura';
-import { TOLERANCIA_RODILLA, dibujar, resolverPierna } from './primeraPersona';
 import { MUSCULOS_DIBUJABLES } from './silueta';
 import type { Ejercicio } from './types';
 
 const EJ = ejercicios as unknown as Ejercicio[];
 const ej = (id: string) => EJ.find((e) => e.id === id)!;
 const K = [0, 0.25, 0.5, 0.75, 1];
-
-/** Ángulo interno de la rodilla (180 = estirada) en grados. */
-function anguloRodilla(p: ReturnType<typeof resolverPierna>): number {
-  const a = p.cadera.map((v, i) => v - p.rodilla[i]);
-  const b = p.tobillo.map((v, i) => v - p.rodilla[i]);
-  const d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-  return (Math.acos(d / (Math.hypot(...a) * Math.hypot(...b))) * 180) / Math.PI;
-}
 
 describe('enfoques (colocaciones y variantes)', () => {
   it('cada grupo apunta a ejercicios del catálogo, sin repetir ejercicio entre grupos, y su enfoque base existe', () => {
@@ -83,90 +73,6 @@ describe('enfoques (colocaciones y variantes)', () => {
       const [a, b] = g.enfoques.map((e) => ejecucionConEnfoque(id, base, e.id));
       expect(JSON.stringify(a.poses)).not.toBe(JSON.stringify(b.poses));
     }
-  });
-});
-
-describe('vista en primera persona', () => {
-  const casos = GRUPOS_ENFOQUE.flatMap((g) => g.ejercicioIds.flatMap((id) => {
-    const esc = escenaDe(g, id);
-    return esc && esc in ESCENAS ? g.enfoques.map((e) => ({ g, id, esc: esc as EscenaId, enfoque: e.id })) : [];
-  }));
-
-  it('cada escena sabe dibujar todos los enfoques de su grupo', () => {
-    for (const { esc, enfoque } of casos) expect(ESCENAS[esc].enfoques, `${esc}/${enfoque}`).toContain(enfoque);
-    expect(escenaDe(grupoEnfoquesDe('ej-puente-gluteo'), 'ej-puente-gluteo')).toBeUndefined();
-  });
-
-  it('bien hecho, cada rodilla sigue la línea del pie; con valgo se va hacia dentro', () => {
-    for (const { esc, enfoque, id } of casos) {
-      for (const k of K) {
-        const bien = dibujar(ESCENAS[esc].cuadro(k, { enfoque, error: null, ejercicioId: id }));
-        expect(bien.lecturas.length, `${esc}/${enfoque}`).toBeGreaterThan(0);
-        for (const l of bien.lecturas) expect(Math.abs(l.desvio), `${esc}/${enfoque} k=${k}`).toBeLessThanOrEqual(TOLERANCIA_RODILLA);
-      }
-      const valgo = ESCENAS[esc].errores.some((e) => e.id === 'valgo');
-      if (!valgo) continue;
-      // Con la rodilla doblada el valgo se ve; se mira en el extremo más flexionado.
-      const flexionado = esc === 'prensa' || esc === 'prensa-una' || esc === 'hipthrust' ? 0 : 1;
-      const mal = dibujar(ESCENAS[esc].cuadro(flexionado, { enfoque, error: 'valgo', ejercicioId: id }));
-      for (const l of mal.lecturas) {
-        expect(l.ok, `${esc}/${enfoque}`).toBe(false);
-        expect(l.desvio, `${esc}/${enfoque}`).toBeLessThan(0);
-      }
-    }
-  });
-
-  it('los trazos son números válidos en todo el recorrido y en cada error', () => {
-    for (const { esc, enfoque, id } of casos) {
-      for (const error of [null, ...ESCENAS[esc].errores.map((e) => e.id)]) {
-        for (const k of K) {
-          const d = dibujar(ESCENAS[esc].cuadro(k, { enfoque, error, ejercicioId: id }), { 'cuádriceps': 'principal', aductores: 'secundario' });
-          for (const c of [...d.capas, ...d.guias]) expect(c.d, `${esc}/${enfoque}/${error}`).not.toMatch(/NaN|Infinity/);
-        }
-      }
-    }
-  });
-
-  it('los huesos conservan su largo (la rodilla se calcula, no se estira)', () => {
-    for (const { esc, enfoque, id } of casos) {
-      for (const k of K) {
-        for (const p of ESCENAS[esc].cuadro(k, { enfoque, error: null, ejercicioId: id }).piernas) {
-          const r = resolverPierna(p);
-          const muslo = Math.hypot(...r.rodilla.map((v, i) => v - r.cadera[i]));
-          expect(muslo, `${esc}/${enfoque}`).toBeCloseTo(46, 0);
-        }
-      }
-    }
-  });
-
-  it('en la prensa, con los pies altos la rodilla se dobla menos abajo que con los pies bajos', () => {
-    const rodilla = (enfoque: string) =>
-      anguloRodilla(resolverPierna(ESCENAS.prensa.cuadro(0, { enfoque, error: null, ejercicioId: 'ej-prensa-piernas' }).piernas[0]));
-    expect(rodilla('altos')).toBeGreaterThan(rodilla('medio'));
-    expect(rodilla('medio')).toBeGreaterThan(rodilla('bajos'));
-    // Arriba, sin bloquear.
-    const arriba = anguloRodilla(resolverPierna(ESCENAS.prensa.cuadro(1, { enfoque: 'medio', error: null, ejercicioId: 'ej-prensa-piernas' }).piernas[0]));
-    expect(arriba).toBeLessThan(172);
-  });
-
-  it('en la búlgara, con paso corto la rodilla avanza más allá de la punta y con paso largo la espinilla queda casi vertical', () => {
-    const pierna = (enfoque: string) => resolverPierna(ESCENAS.dividida.cuadro(1, { enfoque, error: null, ejercicioId: 'ej-sentadilla-bulgara' }).piernas[0]);
-    const corto = pierna('cuadriceps');
-    const largo = pierna('gluteo');
-    expect(corto.rodilla[1]).toBeGreaterThan(20);
-    expect(Math.abs(largo.rodilla[1] - largo.tobillo[1])).toBeLessThan(8);
-  });
-
-  it('cubre los ejercicios de pierna donde la vista ayuda a colocarse', () => {
-    for (const id of ['ej-prensa-piernas', 'ej-prensa-unilateral', 'ej-sentadilla-bulgara', 'ej-sentadilla-goblet', 'ej-hip-thrust', 'ej-hip-thrust-unilateral', 'ej-subida-cajon', 'ej-step-down', 'ej-gemelos-pie', 'ej-gemelos-unilateral']) {
-      expect(escenaDe(grupoEnfoquesDe(id), id), id).toBeDefined();
-    }
-  });
-
-  it('en los gemelos el talón baja del escalón al empezar y sube al final', () => {
-    const talon = (k: number) => ESCENAS.gemelos.cuadro(k, { enfoque: 'neutras', error: null, ejercicioId: 'ej-gemelos-pie' }).piernas[0].pie.talon[2];
-    expect(talon(0)).toBeLessThan(0);
-    expect(talon(1)).toBeGreaterThan(5);
   });
 });
 

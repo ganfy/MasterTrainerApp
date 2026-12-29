@@ -34,8 +34,9 @@ export function munecaLado(e: Esqueleto, x: ContextoRX): Region {
   const atras = tope(ext / 60), dentro = tope(-ext / 60);
 
   // La mancuerna, de punta, y los dedos que la rodean.
-  L.pon('pesa', 'mango', M, arco(5, 0, 350, 24, [7.4, 2.5]));
-  L.pon('mango', 'mango', M, arco(1.45, 0, 350, 16, [7.4, 2.5]));
+  const abierta = x.abierta ?? false;
+  if (!abierta) L.pon('pesa', 'mango', M, arco(5, 0, 350, 24, [7.4, 2.5]));
+  if (!abierta) L.pon('mango', 'mango', M, arco(1.45, 0, 350, 16, [7.4, 2.5]));
   // Detrás del corte: escafoides, trapecio y pulgar.
   L.pon('escafoides', 'hueso', F1, '-0.35,0.95 0.4,1.35 1.5,1.75 2.05,1.55 1.7,0.95 0.7,0.5 -0.2,0.35', { tenue: true });
   L.pon('trapecio', 'hueso', M, '1.9,1.95 2.8,2.25 3.3,1.75 2.9,1.05 2,1.05', { tenue: true });
@@ -47,9 +48,8 @@ export function munecaLado(e: Esqueleto, x: ContextoRX): Region {
   L.pon('semilunar', 'hueso', F1, '0.35,1.1 -0.2,0.95 -0.52,0.45 -0.5,-0.2 -0.15,-0.7 0.35,-0.85 0.6,-0.6 0.3,-0.3 0.16,0.1 0.3,0.55 0.65,0.85');
   L.pon('grande', 'hueso', M, '0.3,0.1 0.45,-0.35 0.95,-0.5 1.6,-0.4 2.3,-0.75 3.3,-0.75 3.45,0 3.3,0.75 2.3,0.7 1.6,0.55 0.95,0.65 0.45,0.5');
   L.pon('metacarpo-3', 'hueso', M, hueso([3.6, 0], [9.2, 0], 1.25));
-  L.pon('dedo-1', 'hueso', M, hueso([9.6, 0.4], [10.1, 4], 0.95));
-  L.pon('dedo-2', 'hueso', M, hueso([9.9, 4.5], [7.7, 5], 0.8));
-  L.pon('dedo-3', 'hueso', M, hueso([7.2, 4.9], [5.7, 4], 0.7));
+  const dedos: Array<[Vec, Vec, number]> = abierta ? [[[9.5, 0.1], [13.2, 0.4], 0.95], [[13.5, 0.4], [15.8, 0.6], 0.8], [[16.1, 0.6], [17.6, 0.7], 0.7]] : [[[9.6, 0.4], [10.1, 4], 0.95], [[9.9, 4.5], [7.7, 5], 0.8], [[7.2, 4.9], [5.7, 4], 0.7]];
+  dedos.forEach(([a, b, w], i) => L.pon(`dedo-${i + 1}`, 'hueso', M, hueso(a, b, w)));
 
   // Con la muñeca hacia atrás los flexores se apoyan en los huesos; hacia la palma, en la cinta que cierra el túnel.
   const tension = 0.42 * dentro - 0.3 * atras;
@@ -127,11 +127,12 @@ export function codoLado(e: Esqueleto, x: ContextoRX): Region {
   L.pon('tendon-biceps', 'tendon', mundo, [H([3.4, 10 + 1.4 * lleno]), sale, paso, inserta], { g: 0.75 });
   L.pon('capsula-codo', 'ligamento', mundo, [H([1, 2.9]), H([1.9, 0.6]), A([1.6, 1.6])], { g: 0.28 });
 
-  const carga = x.tiron ?? 0, recto = 1 - S(flex, 2, 22);
+  const carga = x.tiron ?? 0, recto = 1 - S(flex, 2, 22), pasado = S(-flex, 2, 16);
   const efectos: Efecto[] = [
     { id: 'biceps', t: 'tira', en: H([4 + g * 0.5, 13 + lleno]), dir: ang(H([3.6, 8]), H([3.6, 18])), r: 2.6, fuerza: tope(0.06 + 0.84 * Math.max(0, palancaCodo(e))) },
     { id: 'tendon', t: 'estira', en: paso, dir: ang(inserta, sale), r: 2, fuerza: tope(0.16 + 0.2 * palancaCodo(e) + 0.8 * carga) },
-    { id: 'tope', t: 'comprime', en: H([-1.05, 1.75]), dir: ang(A([-2, -1.2]), H([-0.4, 2.2])), r: 1.4, fuerza: recto * (0.25 + 0.6 * carga) },
+    { id: 'tope', t: 'comprime', en: H([-1.05, 1.75]), dir: ang(A([-2, -1.2]), H([-0.4, 2.2])), r: 1.4, fuerza: tope(recto * (0.25 + 0.6 * carga) + 0.55 * pasado) },
+    { id: 'delante', t: 'estira', en: H([1.9, 0.6]), dir: ang(A([1.6, 1.6]), H([1, 2.9])), r: 1.8, fuerza: 0.1 + 0.75 * pasado },
   ];
   return { formas: L.formas, efectos, camara: { c: H([1.6, 3.4]), g: 0, r: 13 }, piel: ['brazo0'] };
 }

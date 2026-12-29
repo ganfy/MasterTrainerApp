@@ -245,11 +245,12 @@ function musculosDe(segs: Segmento[], vista: 'L' | 'F' | 'D', resaltados: Record
 }
 
 /** Pie de frente: del tobillo al suelo, un poco más ancho abajo y con la punta algo hacia fuera. */
-function pieFrontal(tob: Vec, punta: Vec, lado: 1 | -1): Vec[] {
+function pieFrontal(tob: Vec, punta: Vec, lado: 1 | -1, empeine?: number, abre = 0): Vec[] {
   const x = tob[0];
-  const suelo = Math.min(punta[1] - 1, tob[1] - 7);
+  // Mirado desde arriba se ve el empeine entero: el mismo contorno, más largo.
+  const suelo = empeine ? tob[1] - empeine : Math.min(punta[1] - 1, tob[1] - 7), alto = empeine ? empeine / 8 : 1;
   // `f` positivo va hacia fuera: el maléolo externo queda más bajo que el interno y el dedo gordo, por dentro.
-  const en = (f: number, h: number): Vec => [x + f * lado, suelo + h];
+  const en = (f: number, h: number): Vec => [x + (f + abre * (1 - h / 9)) * lado * Math.sign(alto), suelo + h * alto];
   return [en(-2.6, 9), en(-3.1, 7.4), en(-3.0, 5), en(-3.7, 2.8), en(-3.9, 0.9), en(-2.9, 0), en(0.6, 0), en(3.6, 0), en(5.0, 0.7), en(4.7, 2.2), en(3.4, 4.4), en(3.2, 6.6), en(2.7, 9)];
 }
 
@@ -300,7 +301,7 @@ export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> =
       ...(frontal ? [circulo(cad, 6.6)] : []),
       circulo(rod, frontal ? 4.4 : 4.8),
       circulo(tob, 2.6),
-      curvaCerrada(frontal ? pieFrontal(tob, f.punta, lado) : contornoPie(e, i)),
+      curvaCerrada(frontal ? pieFrontal(tob, f.punta, lado, e.empeine?.[i], e.abre?.[i]) : contornoPie(e, i)),
     ];
     const lineas: string[] = [];
     const ms = segs[0].m;

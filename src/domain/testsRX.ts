@@ -27,6 +27,8 @@ export interface EstadoRX {
   titulo: string;
   ok: boolean;
   poses: [Pose, Pose];
+  /** Escenario propio, si no es el mismo en las dos formas. */
+  props?: Prop[];
   /** Qué se ve en el zoom. */
   que: string;
   /** Marcas que este estado incumple al final. */

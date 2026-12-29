@@ -92,6 +92,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   --maquina: #7d8796; --maquina-claro: #aab3bf;
 }
 .fig-suelo { stroke: #b9c0c9; }
+.fig-placa-frente { fill: #c3cad3; stroke: #7d8796; stroke-width: 2.4; }
+.fig-placa-raya { stroke: #a7b0bb; stroke-width: 1; }
+.fig-piso { fill: #e6eaee; }
+.fig-piso-junta { fill: none; stroke: #cfd6dd; stroke-width: 1; }
+.fig-banco-tapa { fill: #aab3bf; stroke: #7d8796; stroke-width: 1; stroke-linejoin: round; }
+.fig-banco-canto { fill: #7d8796; stroke: #6c7480; stroke-width: 1; stroke-linejoin: round; }
 .fig-cable { stroke: #6c7480; stroke-dasharray: 3 3; }
 .fig-zona { fill: none; stroke: var(--zona); stroke-width: 1.4; stroke-opacity: .9; stroke-dasharray: 2.2 1.6; }
 .sil-borde { fill: none; stroke: #868d97; stroke-width: 2.1; stroke-linejoin: round; }
@@ -710,13 +716,11 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .pp-suelo + .pp-textura { stroke: #d0d5db; stroke-width: .7; }
 .pp-ref { fill: none; stroke: #8b95a3; stroke-width: .9; stroke-dasharray: 3 2.4; }
 .pp-rotulo { fill: #5f6874; font: 600 6px var(--cuerpo); letter-spacing: .04em; text-transform: uppercase; }
-.pp-rotula { fill: #dfe2e6; stroke: #a3a9b2; stroke-width: .7; }
 .sil-brillo { fill: #fff; fill-opacity: .38; stroke: none; }
 .pp-desvio { fill: none; stroke: #c92a2a; stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 2.4 1.8; }
 .pp-marco { border: 2px solid var(--sem-verde-linea); }
 .pp-marco.ng { border-color: var(--sem-rojo-linea); }
 .pp-marco .figura { border: none; border-radius: 0; }
-.pp-oculto { fill: none; stroke: #4f5864; stroke-width: .9; stroke-dasharray: 2.2 1.6; stroke-opacity: .75; }
 .sup-metal { fill: #8b95a3; stroke: #4f5864; stroke-width: .9; stroke-linejoin: round; }
 .sil-relleno.sup-mano { fill: #dcdfe3; }
 
@@ -796,9 +800,6 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .mn-suelo { fill: #dfe4ea; stroke: #c3cad3; stroke-width: .3; }
 .mn-nudo { fill: #c8a977; stroke: #8b6f45; stroke-width: .2; }
 .mn-trenza { fill: none; stroke: #8b6f45; stroke-width: .16; }
-.pp-lamina { margin: 0; display: grid; gap: .3rem; }
-.pp-lamina img { width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--linea); display: block; }
-.pp-lamina figcaption { font-size: .82rem; color: var(--suave); }
 .pasos-respira { list-style: none; margin: 0; padding: 0; display: grid; gap: .1rem; font-size: .92rem; }
 .pasos-ajustes strong, .pasos-respira strong { font-weight: 600; color: var(--tinta); }
 /* En las vistas 3D, los músculos se tiñen sobre las piezas ilustradas sin taparlas. */

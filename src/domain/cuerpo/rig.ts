@@ -147,8 +147,9 @@ export function armarRig(e: Esqueleto): Rig {
       if (frontal) {
         // De frente el pie es corto: del tobillo al suelo, con la punta un poco hacia fuera.
         const real = e.piernas[i].extremo;
-        const fuera = lado(i);
-        return dosPuntos(tob, [tob[0] + fuera * 1.5, tob[1] - REF.tobillo], real, [real[0] + fuera * 1.5, real[1] - REF.tobillo]);
+        // Con el cuerpo cabeza abajo (la prensa desde el asiento) la punta va hacia arriba y lo de fuera cambia de lado.
+        const largo = e.empeine?.[i] ?? REF.tobillo, fuera = largo < 0 ? -lado(i) : lado(i);
+        return dosPuntos(tob, [tob[0] + lado(i) * 1.5, tob[1] - REF.tobillo], real, [real[0] + fuera * (1.5 + (e.abre?.[i] ?? 0)), real[1] - largo]);
       }
       const F = marcoPie(e, i);
       return (p) => F([p[0] - tob[0], p[1] - tob[1]]);

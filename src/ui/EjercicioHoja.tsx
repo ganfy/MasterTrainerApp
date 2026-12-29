@@ -11,7 +11,7 @@ import { guiasDe } from '../domain/tecnica';
 import type { Ejercicio, Movilidad, Zona } from '../domain/types';
 import type { CondicionId } from '../domain/adaptaciones';
 import { baseDe, ejecucionConEnfoque, escenaDe, grupoEnfoquesDe } from '../domain/enfoques';
-import { VISTAS } from '../domain/vistas3d';
+import { vistaFrenteDe } from '../domain/vistaFrente';
 import { AdaptableAviso, Adaptaciones } from './Adaptaciones';
 import { SelectorEnfoque } from './Enfoques';
 import { ConAdaptacion } from './ConAdaptacion';
@@ -19,7 +19,8 @@ import { PasosEjecucion } from './Instrucciones';
 import { Pestanas, type Pestana } from './Pestanas';
 import { erroresRXDe } from '../domain/erroresRX';
 import { ErroresComparados } from './ErroresComparados';
-import { PrimeraPersona } from './PrimeraPersona';
+import { VistaAgarre } from './VistaAgarre';
+import { VistaFrente } from './VistaFrente';
 import { usePreferencia } from './preferencias';
 import { TecnicaGuia } from './Alineacion';
 import { ClavesPanel } from './Claves';
@@ -99,7 +100,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
   // Con la palma hacia arriba y tirando del peso, el lado del meñique se explica aparte.
   const supino = enfoque?.agarre?.orientacion === 'supino' && primarios.concat(secundarios).includes('bíceps');
   const hayErrores = comparados.length > 0 || supino;
-  const escena = escenaDe(grupo, ejercicio.id);
+  const escena = escenaDe(grupo);
   const clavesTecnica = guias.flatMap((g) => g.claves);
 
   const pestanas: Pestana[] = [
@@ -119,7 +120,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
               <LeyendaFigura ajustes={!!ej.ajustes?.length} />
               {ej.generica && <p className="suave">Dibujo genérico del patrón «{ejercicio.patron}».</p>}
               {grupo && !CAMBIA_POSTURA.has(ejercicio.id) && (
-                <p className="suave">{escena && VISTAS[escena].tipo === 'agarre' ? 'Postura estándar; tu agarre, en «Agarre».' : 'Colocación estándar'}{' '}· músculos según tu elección.</p>
+                <p className="suave">{escena ? 'Postura estándar; tu agarre, en «Agarre».' : 'Colocación estándar'}{' '}· músculos según tu elección.</p>
               )}
             </>
           ) : (
@@ -131,17 +132,21 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
               <DemostracionRX t={rx} />
             </details>
           )}
-          {ej && <PasosEjecucion ejecucion={ej} ejercicioId={ejercicio.id} enfoque={enfoque?.id} conFiguraAgarre={(escena !== undefined && VISTAS[escena].tipo === 'agarre') || (ej.agarre !== undefined && ej.agarre.con !== 'asas')} />}
+          {ej && <PasosEjecucion ejecucion={ej} ejercicioId={ejercicio.id} enfoque={enfoque?.id} conFiguraAgarre={escena !== undefined || (ej.agarre !== undefined && ej.agarre.con !== 'asas')} />}
           {ej && <ConAdaptacion ejercicio={ejercicio} base={ej} condiciones={condiciones} />}
           {biblio && <PasosBiblioteca e={biblio} />}
         </>
       ),
     },
   ];
-  if (escena && enfoque) {
+  const frente = vistaFrenteDe(ejercicio.id, enfoque?.id ?? '');
+  if (frente) {
+    const deFrente = comparados.filter((x) => x.vista === 'frontal' && !x.espalda);
+    pestanas.push({ id: 'vista', titulo: 'De frente', contenido: <VistaFrente key={ejercicio.id} vista={frente} errores={deFrente} musculos={musculos} nombre={ejercicio.nombre} /> });
+  } else if (escena && enfoque) {
     pestanas.push({
-      id: 'vista', titulo: VISTAS[escena].tipo === 'primera' ? 'Tu vista' : VISTAS[escena].tipo === 'frente' ? 'De frente' : 'Agarre',
-      contenido: <PrimeraPersona escena={escena} enfoque={enfoque.id} ejercicioId={ejercicio.id} musculos={musculos} nombre={ejercicio.nombre} agarre={VISTAS[escena].tipo === 'agarre' ? ej?.agarre ?? enfoque.agarre : undefined}
+      id: 'vista', titulo: 'Agarre',
+      contenido: <VistaAgarre escena={escena} enfoque={enfoque.id} ejercicioId={ejercicio.id} musculos={musculos} nombre={ejercicio.nombre} agarre={ej?.agarre ?? enfoque.agarre}
         onErrores={hayErrores ? () => setPestana('errores') : undefined} />,
     });
   }

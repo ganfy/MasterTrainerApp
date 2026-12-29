@@ -7,18 +7,13 @@ import { BrazosAgarre } from './BrazosAgarre';
 import { CuerpoAgarre } from './CuerpoAgarre';
 import { useVaiven } from './vaiven';
 
-/** Ilustraciones de la prensa en primera persona (láminas de referencia), por colocación y por error. */
-const LAMINAS_PRENSA = import.meta.glob('../assets/laminas/prensa-*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const laminaPrensa = (clave: string) => LAMINAS_PRENSA[`../assets/laminas/prensa-${clave}.webp`];
-
 const suavizar = (k: number) => k * k * (3 - 2 * k);
 
 /**
- * Vista 3D animada de un ejercicio: en primera persona (tren inferior: lo que ves desde tus ojos) o del agarre
- * (tren superior: manos y codos desde fuera). Cuerpo gris con relieve, músculos que trabajan en rojo y, en verde, las
+ * Vista animada del agarre (tren superior): manos y codos desde fuera. Cuerpo gris con relieve, músculos que trabajan en rojo y, en verde, las
  * referencias de alineación; debajo, lo que se mide y si está dentro de la referencia.
  */
-export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nombre, agarre, onErrores }: {
+export function VistaAgarre({ escena: id, enfoque, ejercicioId, musculos, nombre, agarre, onErrores }: {
   escena: VistaId; enfoque: string; ejercicioId: string; musculos: Resaltados; nombre: string;
   /** Esquema del agarre del enfoque elegido (tren superior). */
   agarre?: Agarre;
@@ -40,7 +35,6 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
   const err = vista.errores.find((e) => e.id === error);
   const ocultos = Object.keys(musculos).filter((m) => !vista.visibles.includes(m));
   const fase = k < 0.5 ? vista.fases[0] : vista.fases[1];
-  const tipo = vista.tipo === 'primera' ? 'Vista en primera persona' : 'Vista 3D del agarre';
 
   /** Un dibujo de la escena: el elegido, o el correcto al lado del error para compararlos. */
   const lienzo = (d: typeof dib, e: typeof err | null) => {
@@ -52,7 +46,7 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
           <defs>
             <radialGradient id={visor} cx="50%" cy="46%" r="72%">
               <stop offset="62%" stopColor="#000" stopOpacity="0" />
-              <stop offset="100%" stopColor="#1d2330" stopOpacity={vista.tipo === 'primera' ? '.28' : '.1'} />
+              <stop offset="100%" stopColor="#1d2330" stopOpacity=".1" />
             </radialGradient>
           </defs>
           {d.capas.map((c, i) => <CapaSvg key={i} c={c} />)}
@@ -71,16 +65,9 @@ export function PrimeraPersona({ escena: id, enfoque, ejercicioId, musculos, nom
     );
   };
 
-  const lamina = id === 'prensa' ? laminaPrensa(error === 'valgo' ? 'valgo' : enfoque) : undefined;
   return (
-    <section className="pp" aria-label={`${tipo}: ${vista.titulo}`}>
+    <section className="pp" aria-label={`Vista del agarre: ${vista.titulo}`}>
       <p className="pp-titulo">{dib.brazos?.titulo ?? vista.titulo}</p>
-      {lamina && (
-        <figure className="pp-lamina">
-          <img src={lamina} alt={`Ilustración: ${err ? err.titulo.toLowerCase() : 'colocación elegida'}, desde el asiento`} />
-          <figcaption>Ilustración de referencia. Debajo, la animación con medidas.</figcaption>
-        </figure>
-      )}
       {vista.errores.length > 0 && !onErrores && (
         <Chips nombre="Qué ver" opciones={['correcto', ...vista.errores.map((e) => e.id)]} valor={error} onElegir={setError}
           etiqueta={(v) => (v === 'correcto' ? '✓ Bien' : `✗ ${vista.errores.find((e) => e.id === v)?.titulo ?? v}`)} />

@@ -14,7 +14,13 @@ export type Prop =
   | { t: 'linea'; de: Vec; a: Vec; ancho?: number; rol?: 'estructura' }
   | { t: 'disco'; en: 'cadera' | 'mano' | 'tobillo' | 'hombro' | 'rodilla'; /** Solo en un lado (vista frontal). */ i?: 0 | 1; r?: number; d?: Vec; detras?: boolean; /** Visto de canto, plano contra el pecho (vista lateral). */ canto?: boolean }
   /** Barra vista de frente sobre los hombros o en las manos; se mueve con el cuerpo. `ancho`: medio largo en cm. */
-  | { t: 'barra'; en: 'hombro' | 'mano'; ancho: number; dh?: number; /** Barra de polea, sin discos. */ lisa?: boolean; /** Queda al otro lado del cuerpo: se dibuja detrás. */ detras?: boolean }
+  | { t: 'barra'; en: 'hombro' | 'mano' | 'cadera'; ancho: number; dh?: number; /** Barra de polea, sin discos. */ lisa?: boolean; /** Queda al otro lado del cuerpo: se dibuja detrás. */ detras?: boolean }
+  /** Suelo visto desde arriba (hasta la altura `h` del dibujo), en vez de la raya de perfil. */
+  | { t: 'piso'; h: number }
+  /** Plataforma de la prensa vista desde el asiento: acompaña a los pies. `alto`: cuánto se ve por encima y por debajo del tobillo. */
+  | { t: 'plataforma'; ancho: number; alto: [number, number]; detras: true }
+  /** Banco visto de frente y desde arriba: borde de delante (`h`), fondo que se ve (`fondo`) y medio ancho. */
+  | { t: 'bancoFrente'; h: number; ancho: number; fondo: number; patas: number }
   /** Banda elástica entre dos puntos del cuerpo (`rodilla.0`, `tobillo.1`…) o de un punto a un anclaje fijo. */
   | { t: 'banda'; de: string; a: string | Vec }
   /** Cable de polea desde la mano (o el tobillo cercano) hasta `a`. */

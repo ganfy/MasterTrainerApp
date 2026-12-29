@@ -38,9 +38,8 @@ export interface GrupoEnfoques extends Trazabilidad {
   id: string;
   titulo: string;
   ejercicioIds: string[];
-  /** Vista en primera persona y ejercicios que la muestran (todos si no se dice). */
+  /** Vista del agarre que lo enseña. */
   escena?: VistaId;
-  escenaSolo?: string[];
   enfoques: Enfoque[];
   /** Enfoque por defecto. */
   base: string;
@@ -55,7 +54,7 @@ const NOTA_GENERAL = 'La colocación desplaza el énfasis, no aísla un músculo
 
 export const GRUPOS_ENFOQUE: GrupoEnfoques[] = [
   g({
-    id: 'enf-prensa', titulo: 'Colocación de los pies', ejercicioIds: ['ej-prensa-piernas', 'ej-prensa-trineo'], escena: 'prensa', base: 'medio',
+    id: 'enf-prensa', titulo: 'Colocación de los pies', ejercicioIds: ['ej-prensa-piernas', 'ej-prensa-trineo'], base: 'medio',
     nota: NOTA_GENERAL,
     enfoques: [
       {
@@ -96,7 +95,7 @@ export const GRUPOS_ENFOQUE: GrupoEnfoques[] = [
     ],
   }),
   g({
-    id: 'enf-prensa-una', titulo: 'Colocación del pie', ejercicioIds: ['ej-prensa-unilateral'], escena: 'prensa-una', base: 'medio',
+    id: 'enf-prensa-una', titulo: 'Colocación del pie', ejercicioIds: ['ej-prensa-unilateral'], base: 'medio',
     nota: NOTA_GENERAL,
     enfoques: [
       {
@@ -122,7 +121,7 @@ export const GRUPOS_ENFOQUE: GrupoEnfoques[] = [
   }),
   g({
     id: 'enf-dividida', titulo: 'Largo del paso e inclinación', ejercicioIds: ['ej-sentadilla-bulgara', 'ej-sentadilla-dividida', 'ej-zancada-atras', 'ej-zancada-caminando'],
-    escena: 'dividida', base: 'equilibrado', nota: NOTA_GENERAL,
+    base: 'equilibrado', nota: NOTA_GENERAL,
     enfoques: [
       {
         id: 'cuadriceps', nombre: 'Paso corto, tronco erguido', corto: 'Paso corto',
@@ -147,7 +146,7 @@ export const GRUPOS_ENFOQUE: GrupoEnfoques[] = [
   }),
   g({
     id: 'enf-sentadilla', titulo: 'Anchura de los pies', ejercicioIds: ['ej-sentadilla-goblet', 'ej-sentadilla-barra', 'ej-sentadilla-caja', 'ej-sentadilla-smith'],
-    escena: 'sentadilla', base: 'caderas', nota: NOTA_GENERAL,
+    base: 'caderas', nota: NOTA_GENERAL,
     enfoques: [
       {
         id: 'caderas', nombre: 'Ancho de caderas u hombros', corto: 'Normal',
@@ -179,7 +178,7 @@ export const GRUPOS_ENFOQUE: GrupoEnfoques[] = [
     ],
   }),
   g({
-    id: 'enf-hip-thrust', titulo: 'Distancia de los pies', ejercicioIds: ['ej-hip-thrust', 'ej-puente-gluteo'], escena: 'hipthrust', escenaSolo: ['ej-hip-thrust'],
+    id: 'enf-hip-thrust', titulo: 'Distancia de los pies', ejercicioIds: ['ej-hip-thrust', 'ej-puente-gluteo'],
     base: 'estandar', nota: NOTA_GENERAL,
     enfoques: [
       {
@@ -206,7 +205,7 @@ export const GRUPOS_ENFOQUE: GrupoEnfoques[] = [
   }),
   // ---------- Tren inferior (más) ----------
   g({
-    id: 'enf-hip-thrust-una', titulo: 'Distancia del pie', ejercicioIds: ['ej-hip-thrust-unilateral', 'ej-puente-una-pierna'], escena: 'hipthrust', escenaSolo: ['ej-hip-thrust-unilateral'],
+    id: 'enf-hip-thrust-una', titulo: 'Distancia del pie', ejercicioIds: ['ej-hip-thrust-unilateral', 'ej-puente-una-pierna'],
     base: 'estandar', nota: NOTA_GENERAL,
     enfoques: [
       { id: 'estandar', nombre: 'Espinilla vertical', corto: 'Estándar', como: ['Pie de apoyo bajo la rodilla cuando subes; la otra pierna recogida.'], efecto: 'Glúteo mayor y, para que la pelvis no caiga, glúteo medio.', primarios: ['glúteo mayor'], secundarios: ['glúteo medio', 'isquiotibiales'] },
@@ -215,7 +214,7 @@ export const GRUPOS_ENFOQUE: GrupoEnfoques[] = [
     ],
   }),
   g({
-    id: 'enf-unipodal', titulo: 'Rodilla delante o cadera atrás', ejercicioIds: ['ej-subida-cajon', 'ej-step-down', 'ej-sentadilla-una-pierna-caja'], escena: 'unipodal',
+    id: 'enf-unipodal', titulo: 'Rodilla delante o cadera atrás', ejercicioIds: ['ej-subida-cajon', 'ej-step-down', 'ej-sentadilla-una-pierna-caja'],
     base: 'rodilla', nota: NOTA_GENERAL,
     enfoques: [
       {
@@ -290,7 +289,7 @@ export const GRUPOS_ENFOQUE: GrupoEnfoques[] = [
     ],
   }),
   g({
-    id: 'enf-gemelos', titulo: 'Orientación de las puntas', ejercicioIds: ['ej-gemelos-pie', 'ej-gemelos-unilateral'], escena: 'gemelos', base: 'neutras',
+    id: 'enf-gemelos', titulo: 'Orientación de las puntas', ejercicioIds: ['ej-gemelos-pie', 'ej-gemelos-unilateral'], base: 'neutras',
     nota: 'Con la rodilla estirada trabajan sobre todo los gemelos; con la rodilla doblada (sentada), el sóleo. Girar las puntas cambia poco y solo qué cabeza del gemelo trabaja más.',
     enfoques: [
       { id: 'neutras', nombre: 'Puntas al frente', corto: 'Al frente', como: ['Pies paralelos, al ancho de caderas, base de los dedos en el borde.'], efecto: 'Las dos cabezas del gemelo por igual.', primarios: ['gemelos'], secundarios: ['sóleo'] },
@@ -345,7 +344,7 @@ export const GRUPOS_ENFOQUE: GrupoEnfoques[] = [
     ],
   }),
   g({
-    id: 'enf-remo', titulo: 'Tipo de agarre', ejercicioIds: ['ej-remo-polea', 'ej-remo-pecho-apoyado', 'ej-remo-invertido'], escena: 'remo', escenaSolo: ['ej-remo-polea', 'ej-remo-pecho-apoyado'],
+    id: 'enf-remo', titulo: 'Tipo de agarre', ejercicioIds: ['ej-remo-polea', 'ej-remo-pecho-apoyado', 'ej-remo-invertido'], escena: 'remo',
     base: 'neutro', nota: 'Lo que más cambia el músculo es el camino del codo: pegado al cuerpo (dorsal) o abierto a la altura del pecho (espalda alta y deltoides posterior).',
     enfoques: [
       {
@@ -424,7 +423,7 @@ export const GRUPOS_ENFOQUE: GrupoEnfoques[] = [
     ],
   }),
   g({
-    id: 'enf-curl', titulo: 'Tipo de agarre', ejercicioIds: ['ej-curl-biceps', 'ej-curl-martillo', 'ej-curl-concentrado'], escena: 'curl', escenaSolo: ['ej-curl-biceps', 'ej-curl-martillo'],
+    id: 'enf-curl', titulo: 'Tipo de agarre', ejercicioIds: ['ej-curl-biceps', 'ej-curl-martillo', 'ej-curl-concentrado'], escena: 'curl',
     base: 'supino', basePor: { 'ej-curl-martillo': 'neutro' }, nota: 'El bíceps también gira el antebrazo: con la palma hacia arriba trabaja más; con la palma hacia abajo, menos.',
     enfoques: [
       { id: 'supino', nombre: 'Supino (palmas arriba)', corto: 'Supino', como: ['Palmas hacia delante y hacia arriba al subir.'], efecto: 'Más bíceps.', primarios: ['bíceps'], secundarios: ['braquial', 'antebrazo'], agarre: { orientacion: 'supino', ancho: 'hombros', con: 'mancuernas', texto: 'Palmas hacia arriba.' } },
@@ -461,11 +460,8 @@ export const grupoEnfoquesDe = (ejercicioId: string) => GRUPOS_ENFOQUE.find((x) 
 /** Enfoque por defecto de un ejercicio dentro de su grupo. */
 export const baseDe = (grupo: GrupoEnfoques, ejercicioId: string) => grupo.basePor?.[ejercicioId] ?? grupo.base;
 
-export function escenaDe(grupo: GrupoEnfoques | undefined, ejercicioId: string): VistaId | undefined {
-  if (!grupo?.escena) return undefined;
-  if (grupo.escenaSolo && !grupo.escenaSolo.includes(ejercicioId)) return undefined;
-  return grupo.escena;
-}
+
+export const escenaDe = (grupo: GrupoEnfoques | undefined): VistaId | undefined => grupo?.escena;
 
 // ---------- El dibujo lateral también cambia con el enfoque ----------
 

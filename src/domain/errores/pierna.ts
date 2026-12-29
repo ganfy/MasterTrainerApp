@@ -18,7 +18,7 @@ const PRENSA = deRX('ej-prensa-piernas', {
   corrige: 'Pon el tope de seguridad donde la pelvis todavía no se despega. Gana recorrido poco a poco, si no molesta.',
 });
 const EXTENSION = deRX('ej-extension-cuadriceps', {
-  corto: 'Bloquear arriba', tipo: 'cuida', zona: 'rótula', senal: ['cadera.0', 'rodilla.0', 'tobillo.0'], marco: { punto: 'rodilla.0', d: [2, -6], r: 50 },
+  corto: 'Bloquear arriba', laxitud: true, tipo: 'cuida', zona: 'rótula', senal: ['cadera.0', 'rodilla.0', 'tobillo.0'], marco: { punto: 'rodilla.0', d: [2, -6], r: 50 },
   corrige: 'Para a unos 45° y baja despacio. Si la máquina lo permite, limita ahí el recorrido.',
 });
 const ESCALON = deRX('ej-step-down', {
@@ -193,6 +193,7 @@ export const ERRORES_PIERNA: Record<string, PorAgarre> = {
   'mov-tobillo-pared': () => [TALON_DESPEGA],
   'ej-hip-thrust': () => HIP_THRUST,
   'ej-prensa-piernas': () => PRENSA,
+  'ej-prensa-trineo': () => PRENSA,
   'ej-extension-cuadriceps': () => EXTENSION,
   'ej-step-down': () => ESCALON,
   'ej-curl-femoral': () => [caderaArriba],

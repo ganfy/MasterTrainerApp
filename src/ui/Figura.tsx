@@ -70,6 +70,16 @@ export function Escenario({ props }: { props: Prop[] }) {
             </g>
           );
         }
+        if (p.t === 'bancoFrente') {
+          const a = p.ancho, b = p.ancho * 0.9;
+          return (
+            <g key={i}>
+              {[-1, 1].map((s) => <line key={s} className="fig-estructura" x1={s * (a - 6)} y1={y(p.h - 6)} x2={s * (a - 6)} y2={y(p.h - p.patas)} strokeWidth={4} />)}
+              <path className="fig-banco-canto" d={`M${-a},${y(p.h)}L${a},${y(p.h)}L${a},${y(p.h - 7)}L${-a},${y(p.h - 7)}Z`} />
+              <path className="fig-banco-tapa" d={`M${-a},${y(p.h)}L${a},${y(p.h)}L${b},${y(p.h + p.fondo)}L${-b},${y(p.h + p.fondo)}Z`} />
+            </g>
+          );
+        }
         if (p.t === 'pared') {
           const alto = p.alto ?? 190;
           const x0 = p.hacia === 1 ? p.x : p.x - 9;
@@ -207,8 +217,18 @@ export function Accesorios({ props, e }: { props: Prop[]; e: Esqueleto }) {
           }
           return (p.i !== undefined ? pts.slice(p.i, p.i + 1) : pts.slice(0, e.vista === 'frontal' ? 2 : 1)).map((q, k) => <circle key={`${i}-${k}`} className="fig-disco" cx={q[0] + d[0]} cy={y(q[1] + d[1])} r={p.r ?? 5} />);
         }
+        if (p.t === 'plataforma') {
+          const h = Math.max(...puntos(e, 'tobillo').map((q) => q[1])), [abajo, arriba] = p.alto;
+          return (
+            <g key={i}>
+              <rect className="fig-placa-frente" x={-p.ancho} y={y(h + arriba)} width={2 * p.ancho} height={arriba + abajo} rx={3} />
+              {[0.25, 0.5, 0.75].map((f) => <line key={f} className="fig-placa-raya" x1={-p.ancho + 3} x2={p.ancho - 3} y1={y(h - abajo + f * (arriba + abajo))} y2={y(h - abajo + f * (arriba + abajo))} />)}
+              <line className="fig-placa-raya" x1={0} x2={0} y1={y(h + arriba - 2)} y2={y(h - abajo + 2)} />
+            </g>
+          );
+        }
         if (p.t === 'barra') {
-          const pts = p.en === 'hombro' ? e.hombro : [0, 1].map((k) => centroMano(e, k));
+          const pts = p.en === 'hombro' ? e.hombro : p.en === 'cadera' ? e.cadera : [0, 1].map((k) => centroMano(e, k));
           const cx = (pts[0][0] + pts[pts.length - 1][0]) / 2;
           const h = (pts[0][1] + pts[pts.length - 1][1]) / 2 + (p.dh ?? 0);
           return (
@@ -298,14 +318,8 @@ export function resaltadosDe(primarios: string[] = [], secundarios: string[] = [
 const URL_PIEZA = import.meta.glob('../assets/piezas/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const urlPieza = (n: string) => URL_PIEZA[`../assets/piezas/${n}.webp`];
 
-/** Una capa de un dibujo 3D: un trazo o una pieza ilustrada colocada con su matriz. */
+/** Una capa de un dibujo 3D. */
 export function CapaSvg({ c }: { c: Capa }) {
-  if (c.img) {
-    return (
-      <image href={urlPieza(c.img.pieza)} width={c.img.w} height={c.img.h} preserveAspectRatio="none" className={c.clase}
-        transform={`matrix(${c.img.m.map((v) => Math.round(v * 1000) / 1000).join(' ')})`} />
-    );
-  }
   return <path d={c.d} className={c.clase}>{c.titulo && <title>{c.titulo}</title>}</path>;
 }
 
@@ -410,13 +424,14 @@ export function encuadre(ej: Escena): { x: number; y: number; w: number; h: numb
     if (p.t === 'pared') pts.push([p.x + p.hacia * 6 - p.hacia * 22, 0]);
     if (p.t === 'torre') pts.push([p.x, p.polea[1]], p.polea);
     if (p.t === 'comba') pts.push([0, 212]);
+    if (p.t === 'bancoFrente') pts.push([-p.ancho, p.h], [p.ancho, p.h + p.fondo]);
     if (p.t === 'banda' && typeof p.a !== 'string') pts.push(p.a);
   }
   for (const k of [0, 1]) {
     const e = calcular(ej.poses[k], ej.vista);
     for (const p of ej.props ?? []) {
       if (p.t !== 'barra') continue;
-      const q = p.en === 'hombro' ? e.hombro[0] : e.brazos[0].extremo;
+      const q = p.en === 'hombro' ? e.hombro[0] : p.en === 'cadera' ? e.cadera[0] : e.brazos[0].extremo;
       pts.push([q[0] - p.ancho - 26, q[1]], [q[0] + p.ancho + 26, q[1]]);
     }
   }
@@ -524,9 +539,16 @@ export function Figura({ ejecucion, k, zonas, titulo, musculos, espalda = false,
   const marco = fijo ?? entero;
   const e = { ...calcular(poseEn(ejecucion, k), ejecucion.vista), apoyos: apoyosDe(ejecucion.props) };
   const props = ejecucion.props ?? [];
+  const piso = props.find((p) => p.t === 'piso');
   return (
     <svg className="figura" viewBox={`${marco.x} ${marco.y} ${marco.w} ${marco.h}`} role="img" aria-label={titulo}>
-      <line x1={marco.x} y1={0} x2={marco.x + marco.w} y2={0} className="fig-suelo" strokeWidth={2} />
+      {piso ? (
+        <>
+          <rect className="fig-piso" x={marco.x} y={marco.y} width={marco.w} height={marco.h} />
+          {/* Baldosas: se juntan hacia el fondo, y así se ve que el cuerpo está tumbado y no de pie. */}
+          <path className="fig-piso-junta" d={[-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5].map((n) => `M${n * 40},${y(-20)}L${n * 26},${y(piso.h)}`).join('') + [0, 32, 61, 87, 111, 133, 153, 171].map((h) => `M-300,${y(h)}L300,${y(h)}`).join('')} />
+        </>
+      ) : <line x1={marco.x} y1={0} x2={marco.x + marco.w} y2={0} className="fig-suelo" strokeWidth={2} />}
       <Escenario props={props} />
       <Palancas props={props} e={e} />
       <Accesorios props={props.filter(detras)} e={e} />

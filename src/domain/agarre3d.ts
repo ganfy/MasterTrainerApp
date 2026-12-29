@@ -41,7 +41,7 @@ function deReferencia(g: Agarre): CuadroSup {
 /** El cuadro del agarre de un ejercicio: su propia escena 3D si la tiene; si no, la postura de referencia. */
 export function cuadroAgarre(g: Agarre, ejercicioId?: string, enfoque?: string): CuadroSup {
   const grupo = ejercicioId ? grupoEnfoquesDe(ejercicioId) : undefined;
-  const esc0 = grupo && ejercicioId ? escenaDe(grupo, ejercicioId) : undefined;
+  const esc0 = grupo && ejercicioId ? escenaDe(grupo) : undefined;
   if (esc0 && esc0 in ESCENAS_SUP && enfoque) {
     const id = esc0 as EscenaSupId;
     return ESCENAS_SUP[id].cuadro(K_AGARRE[id] ?? 0, { enfoque, error: null, ejercicioId: ejercicioId! });
@@ -146,6 +146,6 @@ const DESDE_CABEZA = new Set<string>(['remo', 'press']);
 /** El ancho de un ejercicio, desde donde mejor se ven las manos. */
 export function anchoDe(g: Agarre, ejercicioId?: string, enfoque?: string): VistaAncho {
   const grupo = ejercicioId ? grupoEnfoquesDe(ejercicioId) : undefined;
-  const escena = grupo && ejercicioId && enfoque ? escenaDe(grupo, ejercicioId) : undefined;
+  const escena = grupo && ejercicioId && enfoque ? escenaDe(grupo) : undefined;
   return vistaAncho(cuadroAgarre(g, ejercicioId, enfoque), !!escena && DESDE_CABEZA.has(escena));
 }

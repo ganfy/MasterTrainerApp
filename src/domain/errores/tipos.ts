@@ -24,6 +24,8 @@ export interface ErrorRX extends TestRX {
   /** Por fuera casi no se ve: solo rayos X. */
   soloRX?: boolean;
   corrige: string;
+  /** Conviene cuidarlo sobre todo si las articulaciones ceden de más (hiperlaxitud). */
+  laxitud?: boolean;
 }
 
 /** Los errores de un ejercicio, según el agarre elegido. */
@@ -33,7 +35,7 @@ export const BIEN = { id: 'recomendada', titulo: 'Así', ok: true } as const;
 export const MAL = { id: 'evitar', titulo: 'Así no', ok: false } as const;
 
 /** Lo que le falta a unos rayos X que ya existen para verse como error comparado: la misma pareja de posturas, lado a lado. */
-export type DeRX = Pick<ErrorRX, 'corto' | 'tipo' | 'zona' | 'senal' | 'marco' | 'corrige'>;
+export type DeRX = Pick<ErrorRX, 'corto' | 'tipo' | 'zona' | 'senal' | 'marco' | 'corrige' | 'laxitud'>;
 export const deRX = (testId: string, m: DeRX, /** Procesos que se comparan, si no son todos. */ solo?: string[]): ErrorRX[] => {
   const t = EJERCICIOS_RX.find((x) => x.testId === testId);
   const estados = t?.estados.map((e) => (solo ? { ...e, procesos: e.procesos?.filter((p) => solo.includes(p.efecto)) } : e));

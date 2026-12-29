@@ -30,6 +30,10 @@ export interface Pierna {
    * estirada, negativo = punta hacia la espinilla. Sin darla, 0 en el aire y la punta estirada con la espinilla en el suelo.
    */
   fp?: number;
+  /** De frente, cuánto baja la punta del pie desde el tobillo (cm) si se mira desde arriba y se ve el empeine. Sin darlo, 8: solo el alto del pie. Negativo: la punta va hacia arriba. */
+  empeine?: number;
+  /** De frente, cuánto queda la punta del pie por fuera (+) o por dentro (−) del tobillo (cm): pie girado o tobillo que se tuerce. */
+  abre?: number;
 }
 
 /** Brazo: mano fija (el codo se calcula) o ángulos hombro→codo y codo→muñeca. */
@@ -67,6 +71,8 @@ export interface Pose {
   apoyo?: Vec;
   /** Ángulo del tronco: cadera→hombro. */
   T: number;
+  /** Largo con que se ve el tronco (cm), si se aleja de quien mira: por ejemplo, un cuerpo tumbado visto desde los pies. */
+  tronco?: number;
   /** Inclinación extra de la cabeza. */
   c?: number;
   /**
@@ -162,6 +168,10 @@ export interface Esqueleto {
   puntaAltura?: number[];
   /** Flexión plantar pedida para cada pie (grados), cuando no está plano en el suelo. */
   flexionPlantar?: Array<number | undefined>;
+  /** De frente: cuánto baja la punta del pie, si se ve el empeine. */
+  empeine?: Array<number | undefined>;
+  /** De frente: cuánto queda la punta por fuera o por dentro del tobillo. */
+  abre?: number[];
   /** Superficies donde el cuerpo se apoya y se aplasta (bancos, suelo): tramo en x y altura. */
   apoyos?: Array<{ x: readonly [number, number]; h: number }>;
 }
@@ -208,19 +218,19 @@ function calcBrazo(hombro: Vec, b: Brazo): MiembroCalculado {
 }
 
 export function calcular(pose: Pose, vista: Vista): Esqueleto {
-  const eje = dir(pose.T);
+  const eje = dir(pose.T), tronco = pose.tronco ?? LARGO.tronco;
   let cadera: Vec;
   let hombro: Vec;
   if (pose.s) {
     hombro = pose.s;
-    cadera = suma(hombro, esc(eje, -LARGO.tronco));
+    cadera = suma(hombro, esc(eje, -tronco));
   } else if (pose.apoyo) {
     const rodilla = suma(pose.apoyo, esc(dir(pose.P1.s ?? -90), -LARGO.pierna));
     cadera = suma(rodilla, esc(dir(pose.P1.t ?? -90), -LARGO.muslo));
-    hombro = suma(cadera, esc(eje, LARGO.tronco));
+    hombro = suma(cadera, esc(eje, tronco));
   } else {
     cadera = pose.h ?? [0, 98];
-    hombro = suma(cadera, esc(eje, LARGO.tronco));
+    hombro = suma(cadera, esc(eje, tronco));
   }
   const frontal = vista === 'frontal';
   const lado = (c: Vec, ang: number, w: number, sig: 1 | -1): Vec => (frontal ? suma(c, esc(dir(ang), w * sig)) : c);
@@ -259,6 +269,8 @@ export function calcular(pose: Pose, vista: Vista): Esqueleto {
     sobre: [pose.P1.sobre, p2.sobre],
     puntaAltura: [pose.P1.pu ?? 0, p2.pu ?? 0],
     flexionPlantar: [pose.P1.fp, p2.fp],
+    empeine: [pose.P1.empeine, p2.empeine],
+    abre: [pose.P1.abre ?? 0, p2.abre ?? 0],
   };
 }
 

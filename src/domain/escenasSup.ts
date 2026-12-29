@@ -1,4 +1,3 @@
-import type { OpcionesCuadro } from './escenasPP';
 import { mezcla, type V3 } from './primeraPersona';
 import {
   BARRA_EN_DEDOS, angulo, derechaDe, hombroDe, v3, type Brazo3D, type BrazoResuelto, type CuadroSup, type Implemento, type Medida, type Torso,
@@ -8,6 +7,9 @@ import {
  * Escenas 3D del tren superior: el agarre elegido (prono, supino o neutro; ancho o estrecho) y el camino de los codos,
  * con medidas orientativas y errores comunes. `k` va de 0 (posición inicial) a 1 (final), como en el resto de figuras.
  */
+
+/** Con qué agarre, con qué error (o ninguno) y de qué ejercicio se dibuja la escena. */
+export interface OpcionesCuadro { enfoque: string; error: string | null; ejercicioId: string }
 
 const { sum, res, esc, pto, cruz, uni, mez3, sinComponente, norma } = v3;
 const rad = (g: number) => (g * Math.PI) / 180;

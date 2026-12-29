@@ -3,6 +3,7 @@ import { puntos as P } from '../cuerpo/geometria';
 import type { FormaHueso } from './armar';
 import { ang, arco, campana, hueso, Lamina, marco, mundo, polar, RAD, S, tope, vuelta, type Marco } from './lamina';
 import { codoLado, munecaLado } from './brazoLado';
+import { tobilloFrente } from './pieFrente';
 import { arcoPie, tobilloLado } from './pieLado';
 
 /**
@@ -11,7 +12,7 @@ import { arcoPie, tobilloLado } from './pieLado';
  * cada momento. Es una ilustración de la anatomía general, con medidas de un adulto medio: enseña qué cambia de una forma
  * de hacerlo a otra, no lo que pasa en una articulación concreta.
  */
-export type NombreRegion = 'hombro' | 'hombro-arriba' | 'rodilla' | 'cadera' | 'rodilla-frente' | 'muneca' | 'muneca-lado' | 'codo' | 'tobillo' | 'arco';
+export type NombreRegion = 'hombro' | 'hombro-arriba' | 'rodilla' | 'cadera' | 'rodilla-frente' | 'muneca' | 'muneca-lado' | 'codo' | 'tobillo' | 'tobillo-frente' | 'arco';
 
 export interface Efecto {
   id: string;
@@ -52,6 +53,10 @@ export interface ContextoRX {
   palma?: 1 | -1;
   /** Con qué brusquedad se frena el peso al estirar el codo (0–1). */
   tiron?: number;
+  /** Mano apoyada con la palma abierta, en vez de cerrada sobre un mango. */
+  abierta?: boolean;
+  /** Rodilla de lado: enseña la tela que la cierra por detrás, para ver qué pasa si se va más allá de recta. */
+  bloqueo?: boolean;
   /** Pie corto: cuánto sube el arco y cuánto se encogen los dedos (0–1). */
   arco?: number;
   garra?: number;
@@ -299,6 +304,12 @@ export const flexionRodilla = (e: Esqueleto): number => {
   return Math.abs(vuelta(ang(p.articulacion, p.extremo) - ang(e.cadera[0], p.articulacion))) / RAD;
 };
 
+/** Cuánto pasa de recta la rodilla cercana, hacia atrás (grados): 0 si está recta o doblada. */
+export const rodillaPasada = (e: Esqueleto): number => {
+  const p = e.piernas[0];
+  return Math.max(0, vuelta(ang(p.articulacion, p.extremo) - ang(e.cadera[0], p.articulacion)) / RAD);
+};
+
 /**
  * Presión media en la articulación de la rótula (MPa) en la extensión de rodilla en máquina y en la sentadilla sin peso, por grados de
  * flexión: Powers y otros, 2014 (tabla del artículo).
@@ -315,7 +326,7 @@ function rodilla(e: Esqueleto, x: ContextoRX): Region {
   const L = new Lamina();
   const R = e.piernas[0].articulacion;
   const F = marco(R, ang(e.cadera[0], R) + Math.PI / 2), B = marco(R, ang(R, e.piernas[0].extremo) + Math.PI / 2);
-  const flex = flexionRodilla(e);
+  const pasada = rodillaPasada(e), flex = pasada > 0 ? 0 : flexionRodilla(e);
   // La rótula cuelga del tendón rotuliano, que no se alarga: resbala por la tróclea hasta que la distancia cuadra.
   const tub = B([3.95, -6.4]);
   const enTroclea = (g: number): { c: Vec; eje: number } => {
@@ -346,6 +357,7 @@ function rodilla(e: Esqueleto, x: ContextoRX): Region {
   L.pon('menisco-detras', 'menisco', B, '-3.5,-3.5 -3.6,-2.4 -2.6,-2.85 -1.6,-3.55');
   L.pon('cartilago-femur', 'cartilago', F, Array.from({ length: 14 }, (_, i) => { const q = 48 - i * 12; return polar(radioFemur(q) + 0.06, q * RAD); }), { g: 0.26 });
   L.pon('cartilago-tibia', 'cartilago', B, '-3,-3.6 -1,-3.68 1,-3.68 2.8,-3.52', { g: 0.2 });
+  if (x.bloqueo) L.pon('capsula', 'ligamento', mundo, [F([-3.2, 3.6]), F([-4.5, 0.6]), ...(flex < 20 ? [B([-4.6, -1.8])] : []), B([-3.7, -4.6])], { g: 0.62 });
   L.pon('grasa', 'bolsa', mundo, [K([-0.7, -2.2]), B([3.3, -2.4]), B([3.2, -4.2])], { g: 0.9 });
   L.pon('tendon-rotuliano', 'tendon', mundo, [K([0.15, -2]), ...[0.5].map((t): Vec => { const p = K([0.15, -2]); return [p[0] + (tub[0] - p[0]) * t, p[1] + (tub[1] - p[1]) * t]; }), tub], { g: 0.6 });
   L.pon('rotula', 'hueso', K, '-0.95,1.35 -0.4,2.05 0.6,1.95 1.15,0.9 1.1,-0.6 0.55,-1.75 0.1,-2.25 -0.35,-1.7 -0.75,-0.9 -1,0.2');
@@ -357,6 +369,8 @@ function rodilla(e: Esqueleto, x: ContextoRX): Region {
   const efectos: Efecto[] = [
     { id: 'rotula', t: 'comprime', en: K([-1.05, donde]), dir: ang(K([0, donde]), K([-1, donde])), r: 1.35 + 0.5 * S(flex, 0, 60), fuerza: presion },
     { id: 'rotuliano', t: 'estira', en: [(K([0.15, -2])[0] + tub[0]) / 2, (K([0.15, -2])[1] + tub[1]) / 2], dir: ang(tub, K([0.15, -2])), r: 2.3, fuerza: x.cerrada ? 0.15 + 0.65 * tope(flex / 100) : 0.25 + 0.6 * (1 - tope(flex / 90)) },
+    { id: 'detras', t: 'estira', en: B([-4.6, -1.2]), dir: ang(B([-3.7, -4.6]), F([-3.2, 3.6])), r: 2.6, fuerza: x.bloqueo ? 0.12 + 0.78 * S(pasada, 2, 16) : 0 },
+    { id: 'delante', t: 'comprime', en: B([2.3, -3.2]), dir: ang(R, e.piernas[0].extremo) + Math.PI, r: 1.6, fuerza: x.bloqueo ? 0.14 + 0.7 * S(pasada, 2, 16) : 0 },
     { id: 'desliza', t: 'roza', en: K([-2.1, 0.2]), dir: ang(K([0, 0]), K([0, 1])), r: 1.4, fuerza: 0 },
   ];
   return { formas: L.formas, efectos: efectos.filter((x) => x.fuerza > 0), camara: { c: [R[0] + 0.6, R[1] - 0.6], g: 0, r: 11 }, piel: ['pierna0'] };
@@ -419,7 +433,7 @@ function rodillaFrente(e: Esqueleto, x: ContextoRX): Region {
     { id: 'pata', t: 'estira', en: cintas[1][3], dir: ang(cintas[1][3], cintas[1][2]), r: 3, fuerza: 0.12 * flex + 0.75 * cierra },
     { id: 'ligamento', t: 'estira', en: B([-4.75, -2.6]), dir: ang(lmB, lmA), r: 2.6, fuerza: 0.5 * cierra },
   ];
-  return { formas: L.formas, efectos, camara: { c: [R[0], R[1] - 1.8], g: 0, r: 13.5 }, piel: ['pierna0'] };
+  return { formas: L.formas, efectos, camara: { c: B([0, -1.8]), g: Math.abs(vuelta(gt)) > Math.PI / 2 ? Math.PI : 0, r: 13.5 }, piel: ['pierna0'] };
 }
 
 // ---------- Muñeca, por el dorso, con el pulgar arriba ----------
@@ -473,4 +487,4 @@ function muneca(e: Esqueleto): Region {
   return { formas: L.formas, efectos, camara: { c: C, g: ga, r: 9.5 }, piel: ['brazo0'] };
 }
 
-export const REGIONES_RX: Record<NombreRegion, (e: Esqueleto, x: ContextoRX) => Region> = { hombro, 'hombro-arriba': hombroArriba, rodilla, cadera: caderaLado, 'rodilla-frente': rodillaFrente, muneca, 'muneca-lado': munecaLado, codo: codoLado, tobillo: tobilloLado, arco: arcoPie };
+export const REGIONES_RX: Record<NombreRegion, (e: Esqueleto, x: ContextoRX) => Region> = { hombro, 'hombro-arriba': hombroArriba, rodilla, cadera: caderaLado, 'rodilla-frente': rodillaFrente, muneca, 'muneca-lado': munecaLado, codo: codoLado, tobillo: tobilloLado, 'tobillo-frente': tobilloFrente, arco: arcoPie };

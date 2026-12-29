@@ -6,7 +6,7 @@ import { VISTAS } from './vistas3d';
 
 const K = [0, 0.25, 0.5, 0.75, 1];
 const casos = GRUPOS_ENFOQUE.flatMap((g) => g.ejercicioIds.flatMap((id) => {
-  const esc = escenaDe(g, id);
+  const esc = escenaDe(g);
   return esc && esc in ESCENAS_SUP ? g.enfoques.map((e) => ({ id, esc: esc as EscenaSupId, enfoque: e.id })) : [];
 }));
 const brazos = (esc: EscenaSupId, k: number, enfoque: string, id: string, error: string | null = null) => {

@@ -70,6 +70,8 @@ export function puntosDeEsqueleto(e: Esqueleto): Puntos {
     p[`mano.${i}`] = e.brazos[i].extremo;
     p[`talon.${i}`] = f.talon;
     p[`punta.${i}`] = f.punta;
+    // De frente: la base de los dedos bajo el tobillo, para ver si el pie se tuerce.
+    if (e.vista === 'frontal') p[`dedos.${i}`] = [e.piernas[i].extremo[0] + (i === 0 ? 1 : -1) * (e.abre?.[i] ?? 0) * ((e.empeine?.[i] ?? 8) < 0 ? -1 : 1), e.piernas[i].extremo[1] - (e.empeine?.[i] ?? 8)];
   }
   return p;
 }
