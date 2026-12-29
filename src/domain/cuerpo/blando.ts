@@ -108,8 +108,10 @@ export function bultoDe(e: Esqueleto, seg: Exclude<Segmento, 'tronco'>, i: 0 | 1
 }
 
 /** Los bancos y el suelo no se atraviesan: lo que queda por debajo de la superficie se aplasta contra ella. */
-export function aplastar(e: Esqueleto): (p: Vec) => Vec {
-  const apoyos = e.apoyos ?? [];
+export function aplastar(e: Esqueleto, brazo?: 0 | 1): (p: Vec) => Vec {
+  // Un codo por debajo de la superficie es un brazo que baja por el costado del banco: ahí no hay nada que lo aplaste.
+  const codo = brazo === undefined ? null : e.brazos[brazo]?.articulacion;
+  const apoyos = (e.apoyos ?? []).filter((a) => !codo || a.h <= 0 || codo[1] > a.h - 1);
   if (!apoyos.length) return (p) => p;
   return ([x, h]) => {
     for (const a of apoyos) {

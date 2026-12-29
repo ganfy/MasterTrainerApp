@@ -187,7 +187,7 @@ export const EQUIPO: Record<string, Ejecucion> = {
   },
   'ej-remo-mancuerna': {
     vista: 'lateral', titulo: 'Vista lateral',
-    fases: ['Mano y rodilla en el banco, brazo largo', 'Lleva el codo hacia la cadera sin girar el tronco'],
+    fases: ['Mano y rodilla en el banco, brazo largo', 'Sube el codo sin girar el tronco'],
     props: [{ t: 'banco', x: [-46, 80], h: 45 }, { t: 'mancuerna', i: 0, hueca: true }],
     poses: [enBancoRemo([50, 47], [52, 72], 0.6, -2.4, 5), enBancoRemo([24, 78], [25, 104], -1.2, 2.4, 7)],
     claves: ['La espalda queda larga, como una mesa', 'Los dos hombros a la misma altura', 'Piensa en el codo, no en la mano'], control: ESCAPULAS_REMO,

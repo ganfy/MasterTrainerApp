@@ -26,12 +26,22 @@ export function caraDe(palmaMira: number, pulgarMira: number): Cara {
 
 const alto = (e: Esqueleto) => Math.sin((e.manos[0].dir * Math.PI) / 180);
 
-/** La cara de la mano en un dibujo entero: no cambia a mitad del movimiento. */
+const postura = (poses: readonly Pose[]): keyof typeof DE_FRENTE => {
+  const h = alto(calcular(poses[0], 'frontal'));
+  return h > 0.5 ? 'arriba' : h < -0.5 ? 'abajo' : 'cruz';
+};
+
+/** La cara de la mano en un dibujo entero: no cambia a mitad del movimiento, salvo que el brazo cruce el pecho (ver `alCruzar`). */
 export function caraEnFigura(o: Orientacion, vista: Vista, espalda: boolean, poses: readonly Pose[]): Cara {
   if (vista === 'lateral') return DE_LADO[o];
-  const h = poses.map((p) => alto(calcular(p, 'frontal')));
-  const c = DE_FRENTE[h[0] > 0.5 ? 'arriba' : h[0] < -0.5 ? 'abajo' : 'cruz'][o];
+  const c = DE_FRENTE[postura(poses)][o];
   return espalda ? REVES[c] : c;
+}
+
+/** Con el brazo en horizontal y cruzado por delante se ve la otra cara: el pulgar sigue arriba, o la palma sigue hacia el suelo. */
+export function alCruzar(c: Cara, e: Esqueleto, i: 0 | 1, poses: readonly Pose[]): Cara {
+  if (e.vista !== 'frontal' || postura(poses) !== 'cruz') return c;
+  return (e.hombro[i][0] - e.base[0]) * Math.cos((e.manos[i].dir * Math.PI) / 180) < 0 ? REVES[c] : c;
 }
 
 /** Los dibujos son de una mano derecha: la izquierda, en espejo. De frente, la derecha de la figura queda a la izquierda del dibujo. */

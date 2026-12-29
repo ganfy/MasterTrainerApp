@@ -219,7 +219,7 @@ export interface Silueta { grupos: Grupo[] }
 interface Segmento { seg: Seg; m: Marco; perfil: Perfil | null; ancho: (u: number, lado: 1 | -1) => number }
 
 function segmentoRecto(e: Esqueleto, i: 0 | 1, seg: Exclude<Seg, 'tronco'>, a: Vec, b: Vec, perfil: Perfil, positivo: Vec | 'izq' | 'der'): Segmento {
-  const recto = marcoRecto(a, b, positivo), f = bultoDe(e, seg, i), A = aplastar(e);
+  const recto = marcoRecto(a, b, positivo), f = bultoDe(e, seg, i), A = aplastar(e, seg === 'brazo' || seg === 'antebrazo' ? i : undefined);
   const m: Marco = { en: (u, v) => A(recto.en(u, v * f(u, v >= 0 ? 1 : -1))) };
   return { seg, m, perfil, ancho: (u, lado) => anchoEn(perfil, u, lado === 1 ? 1 : 2) };
 }

@@ -63,7 +63,10 @@ export function LeyendaFigura({ ajustes = false }: { ajustes?: boolean }) {
 /** Las indicaciones que hablan de cómo agarrar pasan a decir el agarre elegido, y el esquema lo dibuja. */
 const HABLA_DE_AGARRE = /agarre|prono|supino|neutro|palmas?\b|nudillos/i;
 function conAgarre(e: Ejecucion, nombre: string, agarre: Agarre): Ejecucion {
-  const ajustes = e.ajustes?.map((a) => (HABLA_DE_AGARRE.test(a.texto) ? { ...a, texto: `Las manos, con agarre ${nombre.charAt(0).toLowerCase()}${nombre.slice(1)}: mira «Colócate».` } : a));
+  // «Plano del omóplato» o «Barra prona» no completan «con agarre…»: ahí se dice qué hacen las palmas.
+  const bajo = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
+  const manos = /^(neutr|supin|pron)/i.test(nombre) ? `Las manos, con agarre ${bajo(nombre)}` : `Las manos, ${bajo(agarre.texto.replace(/\.$/, ''))}`;
+  const ajustes = e.ajustes?.map((a) => (HABLA_DE_AGARRE.test(a.texto) ? { ...a, texto: `${manos}: mira «Colócate».` } : a));
   return { ...e, ajustes, mano: agarre.con === 'suelo' ? undefined : agarre.orientacion, agarre: e.agarre ? { ...agarre, con: conQueSeAgarra(e.agarre, agarre) } : e.agarre };
 }
 

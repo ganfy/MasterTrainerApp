@@ -6,7 +6,7 @@ import { colocarPiezas } from '../domain/piezas';
 import { CuerpoVectorial } from './CuerpoVectorial';
 import type { Capa } from '../domain/primeraPersona';
 import { delanteDelPecho, silueta, type NivelMusculo } from '../domain/silueta';
-import { caraEnFigura, centroPuno, enEspejo, type Cara } from '../domain/caraMano';
+import { alCruzar, caraEnFigura, centroPuno, enEspejo, type Cara } from '../domain/caraMano';
 import type { Orientacion } from '../domain/manos';
 import { ManoYAgarre, type LoAgarrado, type ManoPuesta } from './Manos';
 import { curvaVaiven } from './vaiven';
@@ -538,7 +538,10 @@ function sitioLupa(ej: Escena, lados: Array<0 | 1>): Sitio {
     tramo(e.cadera[0], e.base, 13); pts.push([...e.cabeza, 11]);
     lados.forEach((i, n) => { const m = centroMano(e, i); pts.push([...m, 11]); manosEn[n].push(m); });
     for (const a of ej.ajustes ?? []) { const p = puntoDeAncla(e, a.ancla); pts.push([p[0] + a.d[0], p[1] + a.d[1], 7]); }
-    for (const p of ej.props ?? []) if (p.t === 'cable') tramo(centroMano(e, p.i ?? 0), p.a, 1);
+    for (const p of ej.props ?? []) {
+      if (p.t === 'cable') tramo(centroMano(e, p.i ?? 0), p.a, 1);
+      if (p.t === 'asa' && p.pivote) for (const i of lados) tramo(centroMano(e, i), p.pivote, 3);
+    }
   }
   for (const p of ej.props ?? []) {
     if (p.t === 'linea') tramo(p.de, p.a, 3);
@@ -604,7 +607,7 @@ export function Figura({ ejecucion, k, zonas, titulo, musculos, espalda = false,
   const conMano = useMemo(() => (mano ? manosConAgarre(ejecucion, espalda, mano) : null), [ejecucion, espalda, mano]);
   const conBarra = props.some((p) => p.t === 'barra' && p.en === 'mano');
   // Por detrás, las manos que están delante del pecho no se ven.
-  const puestas = (conMano?.lados ?? []).filter((i) => !(espalda && delanteDelPecho(e, i, 22, 64))).map((i) => ({ i, m: { c: centroPuno(e, i), dir: e.manos[i].dir, cara: conMano!.cara, espejo: enEspejo(ejecucion.vista, espalda, i) } }));
+  const puestas = (conMano?.lados ?? []).filter((i) => !(espalda && delanteDelPecho(e, i, 22, 64))).map((i) => ({ i, m: { c: centroPuno(e, i), dir: e.manos[i].dir, cara: alCruzar(conMano!.cara, e, i, ejecucion.poses), espejo: enEspejo(ejecucion.vista, espalda, i) } }));
   // Lo que se agarra va entre los dedos: se dibuja con la mano, y no encima de ella.
   const sueltos = conMano ? props.filter((p) => p.t !== 'mancuerna' && p.t !== 'agarre' && p.t !== 'asa') : props;
   return (
@@ -624,7 +627,7 @@ export function Figura({ ejecucion, k, zonas, titulo, musculos, espalda = false,
       {puestas.map(({ i, m }) => (
         <g key={i}><ManoYAgarre m={m} con={conMano!.con} recta={conBarra} /></g>
       ))}
-      {conMano && !fijo && <LupaMano sitio={conMano.lupa} m={{ c: centroPuno(e, conMano.lupa.i), dir: e.manos[conMano.lupa.i].dir, cara: conMano.cara, espejo: enEspejo(ejecucion.vista, espalda, conMano.lupa.i) }} con={conMano.con} recta={conBarra} />}
+      {conMano && !fijo && <LupaMano sitio={conMano.lupa} m={{ c: centroPuno(e, conMano.lupa.i), dir: e.manos[conMano.lupa.i].dir, cara: alCruzar(conMano.cara, e, conMano.lupa.i, ejecucion.poses), espejo: enEspejo(ejecucion.vista, espalda, conMano.lupa.i) }} con={conMano.con} recta={conBarra} />}
       <Guias guias={ejecucion.guias ?? []} e={e} />
       {conMarcas && <Marcas ejecucion={ejecucion as Ejecucion} e={e} />}
       {lupa && <rect className="fig-lupa" x={n1(lupa.x)} y={n1(lupa.y)} width={n1(lupa.w)} height={n1(lupa.h)} rx={3} />}

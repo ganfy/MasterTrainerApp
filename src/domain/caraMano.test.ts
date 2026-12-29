@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { caraDe, caraEnFigura } from './caraMano';
+import { alCruzar, caraDe, caraEnFigura } from './caraMano';
 import { dibujoPropio } from './ejecucion';
+import { calcular } from './figura';
 import { GRUPOS_ENFOQUE } from './enfoques';
 import { manoDe, manoSuelta, type Orientacion } from './manos';
 import { vistasDeGuia } from './vistasGuia';
@@ -44,5 +45,11 @@ describe('supino, prono y neutro no se confunden', () => {
       expect(manoSuelta(o).length).toBeLessThan(manoDe(o).length);
       for (const c of manoSuelta(o)) expect(c.d).not.toMatch(/NaN|Infinity/);
     }
+  });
+  it('al cruzar el brazo por delante, el pulgar sigue arriba en neutro y la palma sigue abajo en prono', () => {
+    const p = dibujoPropio('ej-aperturas-posteriores-unilateral')!.poses, [ini, fin] = p.map((q) => calcular(q, 'frontal'));
+    const cara = (o: Orientacion, e: typeof ini) => alCruzar(caraEnFigura(o, 'frontal', true, p), e, 0, p);
+    expect([cara('neutro', ini), cara('neutro', fin)]).toEqual(['supino', 'prono']);
+    expect([cara('prono', ini), cara('prono', fin)]).toEqual(['neutro', 'canto']);
   });
 });

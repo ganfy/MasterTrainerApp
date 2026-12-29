@@ -102,7 +102,7 @@ export function troncoDe(e: Esqueleto): Transformacion {
 
 /** Añade a un hueso largo de la referencia el vientre de sus músculos y lo que se aplasta contra un apoyo. */
 function conBulto(e: Esqueleto, seg: 'muslo' | 'pierna' | 'brazo' | 'antebrazo', i: 0 | 1, ra: Vec, largo: number, T: Transformacion): Transformacion {
-  const f = bultoDe(e, seg, i), A = aplastar(e);
+  const f = bultoDe(e, seg, i), A = aplastar(e, seg === 'brazo' || seg === 'antebrazo' ? i : undefined);
   return ([x, y]) => {
     const v = x - ra[0];
     return A(T([ra[0] + v * f((ra[1] - y) / largo, v >= 0 ? 1 : -1), y]));
