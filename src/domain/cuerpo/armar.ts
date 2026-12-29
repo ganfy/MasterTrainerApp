@@ -123,9 +123,10 @@ function forma(T: Transformacion, pts: readonly PuntoArte[], abierta: boolean, a
 
 /**
  * El cuerpo vectorial: para cada grupo de la silueta (en su orden de dibujo), su cuerpo gris y las piezas dibujadas
- * de cada músculo, llevadas a la pose del esqueleto. `resaltados` marca los músculos que trabajan.
+ * de cada músculo, llevadas a la pose del esqueleto. `resaltados` marca los músculos que trabajan; en `sinMano` van los
+ * brazos cuya mano se dibuja aparte.
  */
-export function armarCuerpo(e: Esqueleto, resaltados: Record<string, NivelMusculo> = {}, espalda = false, agarra = false, antebrazosAparte = false): GrupoCuerpo[] {
+export function armarCuerpo(e: Esqueleto, resaltados: Record<string, NivelMusculo> = {}, espalda = false, agarra = false, antebrazosAparte = false, sinMano: ReadonlyArray<0 | 1> = []): GrupoCuerpo[] {
   const rig = armarRig(e);
   const base = silueta(e, {}, espalda, agarra).grupos;
   const frontal = e.vista === 'frontal';
@@ -139,6 +140,7 @@ export function armarCuerpo(e: Esqueleto, resaltados: Record<string, NivelMuscul
       if (!huesos.includes(primero(pz.h))) continue;
       const lados: Array<0 | 1> = pz.sim && frontal ? [0, 1] : [lado];
       for (const l of lados) {
+        if (primero(pz.h) === 'mano' && sinMano.includes(l)) continue;
         const espejo = frontal && (pz.sim ? l === 1 : lado === 1);
         const hueso = primero(pz.h);
         const aCm = (q: PuntoArte): Vec => {
@@ -152,10 +154,11 @@ export function armarCuerpo(e: Esqueleto, resaltados: Record<string, NivelMuscul
       }
     }
     const aparte = antebrazosAparte && g.id.startsWith('brazo');
-    (g.detalles ?? []).forEach((d, k) => (aparte ? deAntebrazo : piezas).push({ id: `mano-${k}`, t: 'r', d }));
-    if (!aparte) return [{ id: g.id, lejano: g.lejano, base: g.formas, lineasBase: g.lineas, piezas }];
     // Formas del brazo, en el orden de la silueta: hombro, brazo, antebrazo, codo y mano.
-    const [hombro, brazo, antebrazo, codo, ...mano] = g.formas;
+    const corta = g.id.startsWith('brazo') && sinMano.includes(lado), formas = corta ? g.formas.slice(0, 4) : g.formas;
+    (corta ? [] : g.detalles ?? []).forEach((d, k) => (aparte ? deAntebrazo : piezas).push({ id: `mano-${k}`, t: 'r', d }));
+    if (!aparte) return [{ id: g.id, lejano: g.lejano, base: formas, lineasBase: g.lineas, piezas }];
+    const [hombro, brazo, antebrazo, codo, ...mano] = formas;
     return [
       { id: g.id, lejano: g.lejano, base: [hombro, brazo, codo], lineasBase: g.lineas, piezas },
       { id: `antebrazo${lado}`, lejano: g.lejano, base: [antebrazo, codo, ...mano], lineasBase: [], piezas: deAntebrazo },

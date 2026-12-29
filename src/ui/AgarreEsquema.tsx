@@ -20,14 +20,14 @@ export const PALMA_FRASE = {
 const CON = { barra: 'Barra', asas: 'Asas', cuerda: 'Cuerda', mancuernas: 'Mancuernas', triangulo: 'Triángulo', banda: 'Banda o polea', suelo: 'Manos en el suelo' } as const;
 const TITULO = { prono: 'Prono', supino: 'Supino', neutro: 'Neutro' } as const;
 const VES = {
-  prono: 'Las palmas miran hacia abajo o hacia delante: ves los nudillos.',
-  supino: 'Las palmas miran hacia ti: ves los dedos cerrados y las uñas.',
-  neutro: 'Las palmas se miran entre sí: ves los pulgares.',
+  prono: 'Prono: ves el dorso y los nudillos, con los pulgares por dentro.',
+  supino: 'Supino: ves la palma y las uñas, con los pulgares por fuera.',
+  neutro: 'Neutro: ves los pulgares de frente; las palmas se miran.',
 } as const;
 const VES_UNA = {
-  prono: 'La palma mira hacia abajo o hacia atrás: ves los nudillos.',
-  supino: 'La palma mira hacia ti: ves los dedos cerrados y las uñas.',
-  neutro: 'La palma mira hacia el centro del cuerpo: ves el pulgar.',
+  prono: 'Prono: ves el dorso y los nudillos, con el pulgar por dentro.',
+  supino: 'Supino: ves la palma y las uñas, con el pulgar por fuera.',
+  neutro: 'Neutro: ves el pulgar de frente; la palma mira hacia tu cuerpo.',
 } as const;
 
 const n1 = (n: number) => Math.round(n * 10) / 10;

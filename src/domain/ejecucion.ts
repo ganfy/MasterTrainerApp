@@ -147,6 +147,8 @@ export interface Ejecucion {
   /** Dónde colocar rodillos, almohadillas y manos según la máquina. */
   ajustes?: Ajuste[];
   agarre?: Agarre;
+  /** El agarre elegido: la mano del dibujo enseña la cara que le toca (sin él, un puño sin más). */
+  mano?: Agarre['orientacion'];
 }
 
 const espejo = (a: number) => 180 - a;

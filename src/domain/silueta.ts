@@ -425,12 +425,7 @@ export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> =
   };
 
   // De espaldas, las manos que quedan delante del pecho las tapa el tronco.
-  const delante = (i: 0 | 1): boolean => {
-    const m = e.brazos[i].extremo;
-    const alto = (m[0] - midCadera[0]) * ejeTronco[0] + (m[1] - midCadera[1]) * ejeTronco[1];
-    const lado = Math.abs((m[0] - midCadera[0]) * ejeTronco[1] - (m[1] - midCadera[1]) * ejeTronco[0]);
-    return espalda && alto > 8 && alto < 56 && lado < 13;
-  };
+  const delante = (i: 0 | 1): boolean => espalda && delanteDelPecho(e, i);
   if (frontal) {
     const b = [0, 1] as const;
     grupos.push(pierna(0), pierna(1), ...b.filter(delante).map(brazo), tronco(), cabeza(), ...b.filter((i) => !delante(i)).map(brazo));
@@ -439,4 +434,11 @@ export function silueta(e: Esqueleto, resaltados: Record<string, NivelMusculo> =
     grupos.push(pierna(1), brazo(1), pierna(0), tronco(), cabeza(), brazo(0));
   }
   return { grupos };
+}
+
+/** De frente o de espaldas: la mano queda a la altura del tronco y dentro de su ancho (a menos de `ancho` cm del centro y de `techo` cm sobre la cadera). */
+export function delanteDelPecho(e: Esqueleto, i: 0 | 1, ancho = 13, techo = 56): boolean {
+  const m = e.brazos[i].extremo, c = esc(suma(e.cadera[0], e.cadera[1]), 0.5);
+  const t = unidad(resta(e.base, c)), alto = (m[0] - c[0]) * t[0] + (m[1] - c[1]) * t[1];
+  return alto > 8 && alto < techo && Math.abs((m[0] - c[0]) * t[1] - (m[1] - c[1]) * t[0]) < ancho;
 }

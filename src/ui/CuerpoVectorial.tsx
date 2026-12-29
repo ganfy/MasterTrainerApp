@@ -12,14 +12,16 @@ const planos = (grupos: GrupoCuerpo[], lateral: boolean, plano?: (id: string) =>
  * Muñeco vectorial: el cuerpo gris de la silueta y, encima, cada músculo como una pieza dibujada propia. Los músculos
  * que trabajan se tiñen de rojo y su intensidad sigue la variable CSS `--esfuerzo` del contenedor.
  */
-export function CuerpoVectorial({ e, musculos = {}, espalda = false, agarra = false, plano, tenue = false }: {
+export function CuerpoVectorial({ e, musculos = {}, espalda = false, agarra = false, plano, tenue = false, sinMano }: {
   e: Esqueleto; musculos?: Record<string, NivelMusculo>; espalda?: boolean; agarra?: boolean;
   /** En qué plano va cada grupo, del más lejano al más cercano (los antebrazos van aparte como `antebrazo0` y `antebrazo1`). */
   plano?: (id: string) => number;
   /** El primer plano solo da contexto: casi transparente. */
   tenue?: boolean;
+  /** Brazos cuya mano se dibuja aparte. */
+  sinMano?: ReadonlyArray<0 | 1>;
 }) {
-  const grupos = armarCuerpo(e, musculos, espalda, agarra, !!plano);
+  const grupos = armarCuerpo(e, musculos, espalda, agarra, !!plano, sinMano);
   return <PlanosCuerpo capas={planos(grupos, e.vista === 'lateral', plano)} tenue={tenue} />;
 }
 

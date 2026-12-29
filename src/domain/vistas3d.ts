@@ -5,7 +5,7 @@ import { MUSCULOS_SUP, camaraBrazos, camaraPlana, dibujarSup, type CuadroSup, ty
 
 /** De frente o de espaldas: el plano donde mejor se ve el camino de los codos en cada ejercicio. */
 const LADO_PLANO: Record<EscenaSupId, 1 | -1> = {
-  jalon: -1, remo: -1, 'remo-uno': -1, flexiones: -1, press: 1, 'press-hombro': 1, curl: 1, triceps: 1, laterales: 1,
+  jalon: -1, remo: -1, 'remo-uno': -1, flexiones: -1, press: 1, 'press-hombro': -1, curl: 1, triceps: 1, laterales: 1,
 };
 /** Desde atrás o de frente, en estos el tronco tapa las manos o se confunde con ellas. */
 const SOLO_BRAZOS: Partial<Record<EscenaSupId, { modo: 'cerca' | 'tenue'; titulo: string }>> = {

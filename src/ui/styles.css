@@ -769,6 +769,14 @@ button.enlace { background: none; border: none; padding: 0; color: var(--acento)
 .tres-agarres li.on svg { opacity: 1; }
 .manos { width: 100%; height: auto; display: block; }
 .mn-piel { fill: var(--mn-piel, #f7e4de); stroke: #6d5f68; stroke-width: .2; stroke-linejoin: round; }
+.lm-hilo { stroke: #8a94a3; stroke-width: .7; stroke-dasharray: 2 1.6; }
+.lm-fondo { fill: #fbfcfd; }
+.lm-aro { fill: none; stroke: #8a94a3; stroke-width: 1.1; }
+.mn-palma { fill: #e79a92; stroke: none; }
+.mn-monte { fill: #f0b3aa; stroke: #cf7f78; stroke-width: .12; stroke-linejoin: round; }
+.mn-raya { fill: none; stroke: #a94f4c; stroke-width: .26; stroke-linecap: round; }
+.mn-pulgar { fill: #f3bb55; stroke: #8a5a12; stroke-width: .22; stroke-linejoin: round; }
+.mn-nudillo { fill: none; stroke: #7d6c75; stroke-width: .24; stroke-linecap: round; }
 .mn-funde { fill: #f7e4dd; stroke: none; }
 .mn-musculo { fill: var(--mn-musculo, #eba9a3); stroke: #fbeeea; stroke-width: .12; stroke-linejoin: round; }
 .mn-tendon { fill: none; stroke: #fffaf5; stroke-width: .42; stroke-linecap: round; filter: drop-shadow(0 0 .05px #a98f86); }

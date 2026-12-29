@@ -78,6 +78,8 @@ export function VistaAgarre({ escena: id, enfoque, ejercicioId, musculos, nombre
           <figure className="ng"><figcaption><span aria-hidden="true">✗</span> Así no</figcaption>{lienzo(dib, err)}</figure>
         </div>
       ) : lienzo(dib, null)}
+      {/* Al doblar el codo, de frente se pasa de ver la palma a ver el dorso: el pulgar no engaña. */}
+      {!err && agarre && agarre.orientacion !== 'neutro' && (id === 'curl' || id === 'triceps') && <p className="ag-ves">{agarre.orientacion === 'supino' ? 'Supino: el pulgar va por fuera todo el recorrido.' : 'Prono: el pulgar va por dentro todo el recorrido.'}</p>}
       <div className="controles-fig">
         <button type="button" className="secundario" onClick={() => setReproduce(!reproduce)} aria-pressed={reproduce}>
           {reproduce ? '⏸ Pausar' : '▶ Animar'}

@@ -78,8 +78,8 @@ export interface VistaAncho {
   rotuloHombros: Vec;
 }
 
-/** De frente al pecho (o desde arriba, si el pecho mira al suelo): el ancho de las manos frente al de los hombros. */
-export function vistaAncho(c: CuadroSup, desdeCabeza = false): VistaAncho {
+/** De frente al pecho (`porDetras`: por la espalda; o desde arriba, si el pecho mira al suelo): el ancho de las manos frente al de los hombros. */
+export function vistaAncho(c: CuadroSup, desdeCabeza = false, porDetras = false): VistaAncho {
   const t = c.torso;
   // Solo cuentan las manos que agarran algo (en los ejercicios a una mano, la otra descansa).
   const cerca = (p: V3, im: Implemento) => {
@@ -97,7 +97,7 @@ export function vistaAncho(c: CuadroSup, desdeCabeza = false): VistaAncho {
   const hombros = [hombroDe(t, 0), hombroDe(t, 1)];
   const centroManos = manosR.reduce((a, b) => sum(a, esc(b.agarre, 1 / manosR.length)), V(0, 0, 0));
   const mira = mez3(mez3(hombros[0], hombros[1], 0.5), centroManos, 0.5);
-  const lado = t.delante[2] < -0.3 ? -1 : 1;
+  const lado = porDetras || t.delante[2] < -0.3 ? -1 : 1;
   // Hacia dónde va el alto del dibujo: el tronco, o lo que mira el pecho si se ve desde la cabeza.
   const alto = desdeCabeza ? t.delante : t.arriba;
   const ojo = desdeCabeza ? sum(mira, esc(t.arriba, 240)) : sum(sum(mira, esc(t.delante, 240 * lado)), esc(t.arriba, -8));
@@ -143,9 +143,11 @@ export function vistaAncho(c: CuadroSup, desdeCabeza = false): VistaAncho {
 }
 
 const DESDE_CABEZA = new Set<string>(['remo', 'press']);
+/** Con las manos por encima de los hombros se mira por detrás: así se ve la misma cara de la mano que te ves tú. */
+const POR_DETRAS = new Set<string>(['jalon', 'press-hombro']);
 /** El ancho de un ejercicio, desde donde mejor se ven las manos. */
 export function anchoDe(g: Agarre, ejercicioId?: string, enfoque?: string): VistaAncho {
   const grupo = ejercicioId ? grupoEnfoquesDe(ejercicioId) : undefined;
   const escena = grupo && ejercicioId && enfoque ? escenaDe(grupo) : undefined;
-  return vistaAncho(cuadroAgarre(g, ejercicioId, enfoque), !!escena && DESDE_CABEZA.has(escena));
+  return vistaAncho(cuadroAgarre(g, ejercicioId, enfoque), !!escena && DESDE_CABEZA.has(escena), !!escena && POR_DETRAS.has(escena));
 }

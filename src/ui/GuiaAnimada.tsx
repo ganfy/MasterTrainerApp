@@ -26,7 +26,7 @@ export function GuiaAnimada({ ejecucion, frente, zonas, titulo, mapa, musculos }
   return (
     <section className="ejecucion ga" aria-label={titulo} style={{ '--esfuerzo': (estatico ? 1 : suavizar(k)).toFixed(3) } as CSSProperties}>
       {vistas.length > 1 && <Chips nombre="Desde dónde lo miras" opciones={vistas.map((x) => x.id)} valor={v.id} onElegir={setId} etiqueta={(n) => vistas.find((x) => x.id === n)!.corto} />}
-      {v.antebrazo ? <GiroAntebrazo giro={v.antebrazo[0] + (v.antebrazo[1] - v.antebrazo[0]) * kv} titulo={`${titulo}. ${v.corto}`} /> : <Figura ejecucion={v.escena} k={kv} zonas={zonas} titulo={`${titulo}. ${v.corto}`} musculos={res} espalda={v.escena.espalda} conMarcas={numeros.length > 0} />}
+      {v.antebrazo ? <GiroAntebrazo giro={v.antebrazo[0] + (v.antebrazo[1] - v.antebrazo[0]) * kv} titulo={`${titulo}. ${v.corto}`} /> : <Figura ejecucion={v.escena} k={kv} zonas={zonas} titulo={`${titulo}. ${v.corto}`} musculos={res} espalda={v.escena.espalda} mano={ejecucion.mano} conMarcas={numeros.length > 0} />}
       <div className="fase-fila">
         {mapa && <div className="fase-mapa">{mapa}</div>}
         <p className="fase" aria-live="off">{primeraIdea(v.fases[estatico || k < 0.5 ? 0 : 1])}</p>

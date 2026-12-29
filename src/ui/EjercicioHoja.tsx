@@ -64,7 +64,7 @@ export function LeyendaFigura({ ajustes = false }: { ajustes?: boolean }) {
 const HABLA_DE_AGARRE = /agarre|prono|supino|neutro|palmas?\b|nudillos/i;
 function conAgarre(e: Ejecucion, nombre: string, agarre: Agarre): Ejecucion {
   const ajustes = e.ajustes?.map((a) => (HABLA_DE_AGARRE.test(a.texto) ? { ...a, texto: `Las manos, con agarre ${nombre.charAt(0).toLowerCase()}${nombre.slice(1)}: mira «Colócate».` } : a));
-  return { ...e, ajustes, agarre: e.agarre ? { ...agarre, con: conQueSeAgarra(e.agarre, agarre) } : e.agarre };
+  return { ...e, ajustes, mano: agarre.con === 'suelo' ? undefined : agarre.orientacion, agarre: e.agarre ? { ...agarre, con: conQueSeAgarra(e.agarre, agarre) } : e.agarre };
 }
 
 type PestanaId = 'haz' | 'coloca' | 'evita' | 'mas';
@@ -143,7 +143,7 @@ export function EjercicioHoja({ ejercicio, onCerrar }: { ejercicio: Ejercicio; o
       id: 'evita', titulo: 'Evita',
       contenido: (
         <>
-          {comparados.length > 0 ? <ErroresComparados key={comparados.map((x) => x.id).join()} lista={comparados} /> : medir}
+          {comparados.length > 0 ? <ErroresComparados key={comparados.map((x) => x.id).join()} lista={comparados} mano={ej?.mano} /> : medir}
           {evitar.length > 0 && <Plegable si={comparados.length + guias.length > 0} titulo="Más que evitar"><ul className="claves-no">{evitar.map((t) => <li key={t}>{t}</li>)}</ul></Plegable>}
           {comparados.length > 0 && guias.length > 0 && <Plegable si titulo="Medir la alineación">{medir}</Plegable>}
         </>

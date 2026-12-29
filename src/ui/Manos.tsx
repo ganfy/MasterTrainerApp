@@ -1,12 +1,49 @@
 import { useId, type CSSProperties } from 'react';
 import type { Agarre } from '../domain/ejecucion';
-import { EJE_AGARRE, manoDe, type DibujoMano, type Orientacion } from '../domain/manos';
+import type { Cara } from '../domain/caraMano';
+import { EJE_AGARRE, manoDe, manoSuelta, type CapaMano, type DibujoMano, type Orientacion } from '../domain/manos';
 
 const n1 = (n: number) => Math.round(n * 100) / 100;
 
 /** Una mano (derecha, o izquierda en espejo) en dos planos: lo que va detrás de la barra y lo que la cierra por delante. */
 export function Mano({ o, detras, antebrazo }: { o: DibujoMano; detras: boolean; antebrazo?: number }) {
-  return <>{manoDe(o, antebrazo).filter((c) => !!c.detras === detras).map((c, i) => <path key={i} d={c.d} className={`mn-${c.t}`} />)}</>;
+  return <Capas l={manoDe(o, antebrazo)} detras={detras} />;
+}
+const Capas = ({ l, detras }: { l: CapaMano[]; detras: boolean }) => <>{l.filter((c) => !!c.detras === detras).map((c, i) => <path key={i} d={c.d} className={`mn-${c.t}`} />)}</>;
+
+/** Una mano ya puesta en el brazo de un muñeco: dónde está lo que agarra, hacia dónde apuntan los dedos (grados) y qué cara enseña. */
+export interface ManoPuesta { c: readonly [number, number]; dir: number; cara: Cara; espejo: boolean; escala?: number }
+export type LoAgarrado = 'mancuerna' | 'barra' | 'asa' | 'cuerda';
+/** Algo mayor que la del cuerpo: es lo que hay que mirar. */
+const ESCALA_MANO = 1.25;
+
+/** Una mano del muñeco: `detras` y `delante` de lo que agarra, que se dibuja entre las dos. */
+export function ManoCuerpo({ m, capa }: { m: ManoPuesta; capa: 'detras' | 'delante' }) {
+  const id = useId().replace(/:/g, ''), s = m.escala ?? ESCALA_MANO;
+  return (
+    <g className="mano-cuerpo" transform={`translate(${n1(m.c[0])} ${n1(-m.c[1])}) rotate(${n1(90 - m.dir)}) scale(${m.espejo ? -s : s} ${s}) translate(0 ${EJE_AGARRE[m.cara]})`}>
+      {/* La muñeca acaba dentro del antebrazo, sin línea que la corte. */}
+      <clipPath id={`mc${id}`}><rect x={-14} y={-16} width={28} height={17.2} /></clipPath>
+      <g clipPath={`url(#mc${id})`}><Capas l={manoSuelta(m.cara)} detras={capa === 'detras'} /></g>
+    </g>
+  );
+}
+
+/** Lo que agarra una mano del muñeco: de punta si se le ve el canto, a lo largo si se le ve la palma o el dorso. */
+export function EnLaMano({ m, con, capa, recta = false }: { m: ManoPuesta; con: LoAgarrado; capa: 'detras' | 'entre'; /** Lo agarrado es una barra que cruza el dibujo en horizontal. */ recta?: boolean }) {
+  const s = m.escala ?? ESCALA_MANO, punta = m.cara === 'neutro' || m.cara === 'canto', pesa = con === 'mancuerna';
+  const t = `translate(${n1(m.c[0])} ${n1(-m.c[1])}) rotate(${recta ? 0 : n1(90 - m.dir)}) scale(${s})`;
+  // El cabezal de la mancuerna, solo el del otro lado: el cercano taparía la mano.
+  if (capa === 'detras') return punta && pesa ? <g transform={t}><polygon className="mn-pesa" points={hex(0, 0, 7.6)} /></g> : null;
+  if (punta) return <g transform={t}><circle r={1.75} className={con === 'cuerda' ? 'mn-nudo' : 'mn-barra'} /><circle r={0.85} className={con === 'cuerda' ? 'mn-trenza' : 'mn-brillo'} /></g>;
+  const l = pesa ? 6.4 : con === 'asa' ? 6.8 : 7;
+  return (
+    <g transform={t}>
+      <rect x={-l} y={-1.35} width={2 * l} height={2.7} rx={0.4} className="mn-barra" />
+      <line x1={-l + 0.3} x2={l - 0.3} y1={-0.6} y2={-0.6} className="mn-brillo" />
+      {pesa && [-1, 1].map((q) => <g key={q}><rect className="mn-pesa" x={q * 7.4 - 1.6} y={-4.6} width={3.2} height={9.2} rx={0.9} /><rect className="mn-pesa" x={q * 9.5 - 0.7} y={-3.4} width={1.4} height={6.8} rx={0.5} /></g>)}
+    </g>
+  );
 }
 
 /** Degradados de la mano y del metal, y el estilo que los aplica al grupo que los usa. */
@@ -97,10 +134,22 @@ export function ManosAgarre({ g, titulo }: { g: Agarre; titulo: string }) {
   );
 }
 
+/** La mano entera con lo que agarra, en el orden en que se tapan. */
+export function ManoYAgarre({ m, con, recta }: { m: ManoPuesta; con: LoAgarrado; recta?: boolean }) {
+  return (
+    <>
+      <EnLaMano m={m} con={con} capa="detras" />
+      <ManoCuerpo m={m} capa="detras" />
+      <EnLaMano m={m} con={con} capa="entre" recta={recta} />
+      <ManoCuerpo m={m} capa="delante" />
+    </>
+  );
+}
+
 const AGARRES: Array<{ o: Orientacion; nombre: string; pista: string }> = [
-  { o: 'prono', nombre: 'Prono', pista: 'ves los nudillos' },
-  { o: 'neutro', nombre: 'Neutro', pista: 'ves el pulgar' },
-  { o: 'supino', nombre: 'Supino', pista: 'ves las uñas' },
+  { o: 'prono', nombre: 'Prono', pista: 'ves los nudillos; pulgar por dentro' },
+  { o: 'neutro', nombre: 'Neutro', pista: 'ves el pulgar de frente' },
+  { o: 'supino', nombre: 'Supino', pista: 'ves la palma; pulgar por fuera' },
 ];
 
 /** Los tres agarres juntos, con el de este ejercicio marcado: para no confundirlos. */
